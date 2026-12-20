@@ -73,6 +73,49 @@ function totals(state){
     visited:Object.values(state.levels).filter(n=>n===3).length,hints:state.hints.length};
 }
 
+// Normal saves on one road are a single write, without a header change.
+// Two tabs in a fresh context see the same storage but keep different maps.
+async function checkContinuedRoad(browser,url) {
+  const context=await browser.newContext();
+  async function openTab(){
+    const tab=await context.newPage();
+    await tab.goto(url);
+    await tab.evaluate(loadMapWorld,false);
+    await tab.evaluate(async()=>{
+      const {createKnowledge}=await import('/src/narrative/knowledge.js');
+      const {roadStation}=await import('/src/narrative/turnouts.js');
+      const {world,county}=window.mapWorld;
+      const memory=createKnowledge({world,storage:localStorage});
+      window.continueRoad=start=>{
+        memory.interrupt();
+        for(let i=start;i<=start+4;i++){
+          const position=roadStation(county,'belt-8-3',i);
+          memory.update({position,heading:position.yaw,speed:32,dt:.25});
+        }
+        return {ok:memory.save(),error:memory.persistenceError,data:{...localStorage}};
+      };
+    });
+    return tab;
+  }
+  try{
+    const active=await openTab();
+    const initial=await active.evaluate(()=>window.continueRoad(110));
+    assert(initial.ok);
+    const other=await openTab();
+    const next=await active.evaluate(()=>window.continueRoad(350));
+    assert(next.ok);
+    const key='elsewhere.geography.v1';
+    assert(initial.data[key]&&initial.data[key]===next.data[key]);
+    assert.notDeepEqual(initial.data,next.data);
+    const outdated=await other.evaluate(()=>window.continueRoad(210));
+    assert.equal(outdated.ok,false);
+    assert.equal(outdated.error,'changed');
+    assert.deepEqual(outdated.data,next.data);
+    assert.deepEqual(await active.evaluate(()=>({...localStorage})),next.data);
+    return {sameHeader:true,rejectedStaleTab:true};
+  }finally{await context.close();}
+}
+
 let original,current,browser;
 try{
   const previous=await checkout();
@@ -141,7 +184,8 @@ try{
   assert.equal(Math.round(history.driven),totals(built.state).driven);
   assert.equal(draw.mode,'memory');
   assert.deepEqual(errors,[]);
-  console.log({revision,metres,updates,junctionLegs,entries:entries.length,bytes,journeyMs,saveMs,
+  const tabs=await checkContinuedRoad(browser,current.url);
+  console.log({revision,metres,updates,junctionLegs,entries:entries.length,bytes,journeyMs,saveMs,tabs,
     original:totals(old.state),restored:totals(restored.state),rebuilt:totals(again.state),
     oldReadMs:old.readMs,restoredReadMs:restored.readMs,rebuiltSaveMs:built.saveMs,
     rebuiltReadMs:again.readMs,settledMs:draw.settled});

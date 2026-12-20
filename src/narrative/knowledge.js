@@ -203,6 +203,9 @@ function knowledgeStore(storage, qa, network, geography) {
   // A partition has two possible keys. The header selects its committed
   // key. Original v1 headers already select the first bank (0 through 31).
   let slots = new Array(BUCKETS), committed = null;
+  // One-road saves keep the header unchanged. Track each payload version
+  // independently so a stale tab cannot erase the latest stretch of road.
+  const serials = new Float64Array(BUCKETS);
   let error = storage ? null : 'unavailable', changed = false;
 
   function check(value) {
@@ -253,6 +256,9 @@ function knowledgeStore(storage, qa, network, geography) {
       slots[i] = slot;
       const data = read(keys[slot]);
       check(Array.isArray(data?.roads) && data.roads.length);
+      const serial = data.serial ?? 0;
+      check(Number.isSafeInteger(serial) && serial >= 0 && serial < Number.MAX_SAFE_INTEGER);
+      serials[i] = serial;
       const seen=new Set();
       for (const pair of data.roads) {
         check(Array.isArray(pair) && pair.length === 2);
@@ -305,9 +311,21 @@ function knowledgeStore(storage, qa, network, geography) {
         error = 'changed';
         return false;
       }
+      // Preflight every affected key before staging the first change.
+      // Current writers put the serial first to avoid reparsing road arrays.
+      // Earlier v1 payloads have no serial, so treat them as generation zero.
+      for (const i of dirty) {
+        if (slots[i] == null) continue;
+        const raw = storage.getItem(keys[slots[i]]);
+        if (raw?.startsWith('{"serial":'+serials[i]+',')) continue;
+        if (raw == null || (JSON.parse(raw).serial ?? 0) !== serials[i]) {
+          error = 'changed';
+          return false;
+        }
+      }
       for (const i of dirty) {
         if (publish) next[i] = slots[i] === i ? i+BUCKETS : i;
-        storage.setItem(keys[next[i]],JSON.stringify({version:1,roads:[...parts[i]]}));
+        storage.setItem(keys[next[i]],JSON.stringify({serial:serials[i]+1,version:1,roads:[...parts[i]]}));
         if (publish) staged.push(keys[next[i]]);
       }
       if (publish) {
@@ -323,6 +341,7 @@ function knowledgeStore(storage, qa, network, geography) {
           try { storage.removeItem?.(keys[previous[i]]); } catch {}
         }
       }
+      for (const i of dirty) serials[i]++;
       changed = false;
       dirty.clear();
       error = null;

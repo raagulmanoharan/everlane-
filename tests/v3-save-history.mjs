@@ -136,6 +136,25 @@ assert.equal(stale.save(),false);
 assert.equal(stale.persistenceError,'changed');
 assert.deepEqual(snapshot(open(shared)),final);
 
+// A driver can stay on one long road through several batched saves before
+// the next story checkpoint. This changes only a single payload, leaving
+// the key list and the story byte-for-byte identical in the other tab.
+for (const mixed of [false,true]) {
+  const data = store(initial.data), first = open(data), second = open(data);
+  const header = data.getItem(KNOWLEDGE_KEY);
+  travel(first,inland,350);
+  assert.ok(first.save());
+  assert.equal(data.writes.length,1);
+  assert.equal(data.getItem(KNOWLEDGE_KEY),header);
+  const saved = new Map(data.data);
+  travel(second,inland,210);
+  if (mixed) travel(second,coast,425);
+  assert.equal(second.save(),false,'stale edits to a continued stretch must be rejected');
+  assert.equal(second.persistenceError,'changed');
+  assert.deepEqual(data.data,saved);
+  assert.deepEqual(snapshot(open(data)),snapshot(first));
+}
+
 // Losing a receiving road must hide its stale hint as well. Test clipping
 // old ranges during migration and a second save/reload on the new geometry.
 const old = county.roads.get(coast), oldShore = county.roads.get(shore);
