@@ -1,3 +1,4 @@
+import {SAW_CREEK} from './saw-creek.js';
 import {REACH,PORTAL_EAST,PORTAL_WEST} from './west-reach.js';
 import {hillGround} from './crosstown.js';
 import { decodePavement } from "./county-pavement.js";
@@ -874,6 +875,7 @@ export function createCountyAtlas({
     sampleCache.set(z, r);
     return r;
   }
+  let cableSpan=true;
   function* supportItemsNear(x, z, radius = 80, groundAt = terrainAt) {
     for (const i of segments(x, z, radius)) {
       const a = i * stride;
@@ -885,6 +887,10 @@ export function createCountyAtlas({
         continue;
       const c = cell(i,false),
         p = c.center;
+      // The central tidal channel hangs from two portal bents. Keep the
+      // approach bents, including the ones hidden by the abutment slope.
+      // Rendering, distant silhouettes and Jolt use this same iterator.
+      if(cableSpan&&c.edge===SAW_CREEK.road&&c.index>=SAW_CREEK.towerA&&c.index<SAW_CREEK.towerB)continue;
       if (Math.abs(p.x - trunkAt(p.z).x) < trunkAt(p.z).halfWidth + 4) continue;
       // The lower street must stay driveable as well as the bridge deck.
       // Leave the crossing span clear; adjacent regularly spaced piers carry it.
@@ -972,6 +978,9 @@ export function createCountyAtlas({
     excludes,
     waterLevelAt,
     regionAt,
+    // If the remote steelwork fails to load on approach, keep the
+    // original piers under the open channel as tiles are built.
+    useCreekPiers(){cableSpan=false;},
     supportsNear,
     supportItemsNear,
     inside: insideCounty,

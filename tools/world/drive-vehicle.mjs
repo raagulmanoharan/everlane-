@@ -7,7 +7,7 @@ export function createCountyDriver(world,vehicleConfig) {
     fs.readFileSync("public/assets/uploaded-car-surfaces.json"),
   ).vehicleConfig);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  return async function drive(name, path, targetSpeed = 5, {allowFlight=false,passengerKg=0}={}) {
+  return async function drive(name, path, targetSpeed = 5, {allowFlight=false,passengerKg=0,trackImpacts=false}={}) {
     let length = 0;
     path = path
       .filter(
@@ -33,6 +33,7 @@ export function createCountyDriver(world,vehicleConfig) {
       maxSpeed:0,minUp:1,flights:[],maxFlight:0,finalContacts:0,
       trace: [],
     };
+    if (trackImpacts) report.strikes = { impacts: 0, scrapeTicks: 0 };
     try {
       if(passengerKg)car.vehicle.setPassengerLoad(passengerKg);
       car.body.setTranslation(
@@ -86,6 +87,12 @@ export function createCountyDriver(world,vehicleConfig) {
         assert(near, `${name} lost path`);
         progress = near.s;
         report.maxError = Math.max(report.maxError, near.d);
+        if (trackImpacts) {
+          // The event queue expires between one-second trace samples.
+          const { impacts, scrape } = car.audioState();
+          report.strikes.impacts += impacts.length;
+          if (scrape.speed > 0) report.strikes.scrapeTicks++;
+        }
         const contacts=car.wheelState().wheels.filter(w=>w.contact).length,qNow=car.body.rotation();
         report.finalContacts=contacts;report.maxSpeed=Math.max(report.maxSpeed,Math.abs(car.speed()));report.minUp=Math.min(report.minUp,1-2*(qNow.x*qNow.x+qNow.z*qNow.z));
         if(contacts===0){flight??={start:step/60,station:progress,duration:0};flight.duration+=1/60;report.maxFlight=Math.max(report.maxFlight,flight.duration);}

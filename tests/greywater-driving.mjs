@@ -8,7 +8,8 @@ import {routePoints} from '../tools/world/drive-path.mjs';
 import {createCountyDriver} from '../tools/world/drive-vehicle.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
-import {scenicDriveStart} from '../src/drive-starts.js';
+import {driveStartPose,scenicDriveStart} from '../src/drive-starts.js';
+import {roadStation} from '../src/narrative/turnouts.js';
 import {greywaterChart,greywaterGrade,greywaterBed} from '../src/greywater.js';
 import {surfaceDetailsAt,buildSurfaceDetails} from '../src/surface-details.js';
 import {finishBuild} from '../src/cooperative.js';
@@ -119,4 +120,33 @@ const drive=createCountyDriver(world);
 for(const direction of [1,-1]){
  const result=await drive('Greywater '+direction,direction===1?road:[...road].reverse(),14);
  assert(result.completed&&result.finalContacts===4&&result.recoveries===0);
+}
+
+// --creek adds both travel lanes across Saw Creek, including the approach
+// and exit on solid ground. Never reposition the car at either landing.
+if(process.argv.includes('--creek')){
+ const id='peninsula-sound',r=county.roads.get(id),span=r.engineeredSpans[1];
+ assert.equal(r.width,7.6);
+ for(const direction of [1,-1]){
+   const path=[];
+   for(let index=692;index<=810;index++){
+     const p=roadStation(county,id,index,direction,1.8);
+     const surface=world.driveSurfaceAt(p.x,p.z,p.y+1.2);
+     assert.equal(surface?.edge,id,`missing Saw Creek road at ${index}`);
+     if(index===710||index===792){
+       const pose=driveStartPose(county,{road:id,index},direction);
+       assert(pose&&Math.hypot(pose.x-p.x,pose.z-p.z,pose.y-surface.surfaceY)<.02,
+         `invalid Saw Creek lane start at ${index} direction ${direction}`);
+       assert.equal(surface.structure,'ground');
+     }
+     if(index===735||index===767)assert.equal(surface.structure,'deck');
+     path.push({...p,y:surface.surfaceY,width:r.width});
+   }
+   assert(path[0].s<span.from&&path.at(-1).s>span.to);
+   const result=await drive('Saw Creek '+direction,direction===1?path:path.reverse(),14,{trackImpacts:true});
+   assert(result.completed&&result.finalContacts===4&&result.recoveries===0);
+   assert.equal(result.maxFlight,0);
+   assert(result.maxError<.5,`Saw Creek lane error ${result.maxError} m`);
+   assert.deepEqual(result.strikes,{impacts:0,scrapeTicks:0});
+ }
 }

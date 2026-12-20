@@ -1,3 +1,4 @@
+import {creekDeck} from './saw-creek.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
 import {roadCells,roadSurfaceCandidates,nearestRoadSurface} from './destination-road-network.js';
 
@@ -171,11 +172,21 @@ export function deckRailQuads(cell){
     dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,nx=dz/run*sign,nz=-dx/run*sign;
   // Continuous concrete parapet: sloped traffic face, narrow cap and outer face.
   // The collision triangles are the very same profile used by the renderer.
-  const profile=[[ -.44,0 ],[-.2,.56],[-.2,1.04],[.08,1.04],[.08,0]];
-  return profile.slice(1).map((v,i)=>{
-   const u=profile[i],point=(r,k)=>[r[0]+nx*k[0],r[1]+k[1],r[2]+nz*k[0]];
-   return [point(p,u),point(p,v),point(q,u),point(q,v)];
-  });
+  // At Saw Creek the left parapet has a raised kerb and a folded steel
+  // beam. This gap reveals the service pavement. Keep its face at the
+  // old traffic limit and share the complete section with the tyre mesh.
+  const walk=side===0&&creekDeck(cell);
+  const point=(r,k)=>[r[0]+nx*k[0],r[1]+k[1],r[2]+nz*k[0]];
+  function section(profile,steel=false){
+   return profile.slice(1).map((v,i)=>{
+    const u=profile[i],quad=[point(p,u),point(p,v),point(q,u),point(q,v)];
+    if(steel)quad.steel=true;
+    return quad;
+   });
+  }
+  if(!walk)return section([[-.44,0],[-.2,.56],[-.2,1.04],[.08,1.04],[.08,0]]);
+  const kerb=section([[-.44,0],[-.40,.185],[.09,.185],[.09,0]]);
+  return kerb.concat(section([[-.04,.405],[-.20,.44],[-.20,.84],[-.04,.865],[-.04,.405]],true));
  });
  return [[0,2],[1,3]].filter((_,i)=>rails[i]).map(([a,b])=>{
   const beam=cell.railPoints??cell.points,p=beam[a],q=beam[b];

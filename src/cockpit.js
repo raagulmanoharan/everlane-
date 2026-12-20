@@ -226,7 +226,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // cross the HDR bloom threshold. Braking is independent of the low beams.
       brakeLamps=!!braking;
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
-      rearLampMaterial.emissiveIntensity=brakeLamps?15:2.15+3.6*headlamps.level;
+      rearLampMaterial.emissiveIntensity=brakeLamps?15:1.32+3.1*headlamps.level;
       if(displayGear!==previousGear)paintDisplays();
       // Cool diffuse bounce through the roofline. Keep the same physical
       // light in both views, fading with available daylight.

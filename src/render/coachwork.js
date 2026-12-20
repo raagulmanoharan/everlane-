@@ -33,16 +33,16 @@ export function createCoachworkProbe(renderer){
     const offset=positionWorld.sub(live(center,'vec3'));
     const toWall=vec3(11,15,11).sub(sign(ray).mul(offset)).div(abs(ray).max(.001));
     const r=normalize(ray.mul(min(toWall.x,min(toWall.y,toWall.z)).max(3)).add(offset.mul(.74)));
-    // Preserve the dark treeline against the reflected overcast sky. The
-    // lift is proportional to radiance so a black night stays black.
     // Paint scatters a wider cone than glass. Filter in direction space
     // so the footprint crosses cube seams without a six-face mip rebuild.
     // The four tetrahedron vertices have zero mean and equal axial spread.
-    const tap=(x,y,z)=>cubeTexture(target.texture,r.add(vec3(x,y,z).mul(.023))).level(0).rgb;
+    const tap=(x,y,z)=>cubeTexture(target.texture,r.add(vec3(x,y,z).mul(.051))).level(0).rgb;
     const capture=softPaint
       ? tap(1,1,1).add(tap(-1,-1,1)).add(tap(1,-1,-1)).add(tap(-1,1,-1)).mul(.25)
       : cubeTexture(target.texture,r).level(0).rgb;
-    const light=capture.mul(smoothstep(.037,.33,capture.g).mul(.96).add(.82));
+    // Keep the captured radiance in scene space. Boosting the bright
+    // half of the sky made pale paint converge on the window highlight.
+    const light=capture;
     const weight=live(strength).mul(smoothstep(-.035,.225,r.y));
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);
     return {light,weight,edge};

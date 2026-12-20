@@ -1,3 +1,4 @@
+import {creekDeck,creekApproach} from './saw-creek.js';
 import {retainingFace} from './meridian-cuttings.js';
 import {vergeWalls} from './road-corridor.js';
 import {laneDashes,noPassingZone,markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
@@ -145,10 +146,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    if(run<.1)continue;
    const sign=(side?-1:1)/run,yaw=Math.atan2(dx,dz);
    const at=(p,w,h)=>[p[0]+dz*sign*w,p[1]+h,p[2]-dx*sign*w];
-   for(let i=1;i<profile.length;i++)quad([at(a,...profile[i-1]),at(a,...profile[i]),at(b,...profile[i-1]),at(b,...profile[i])],material);
+   const walk=deck&&side===0&&creekDeck(cell);
+   if(!walk)for(let i=1;i<profile.length;i++)quad([at(a,...profile[i-1]),at(a,...profile[i]),at(b,...profile[i-1]),at(b,...profile[i])],material);
    for(let s=Math.ceil(cell.fromS/spacing)*spacing;s<cell.toS;s+=spacing){
     const t=(s-cell.fromS)/(cell.toS-cell.fromS),p=a.map((v,k)=>v+(b[k]-v)*t);
-    if(deck){
+    if(walk){
+     box(...at(p,.015,.5),.11,.65,.16,materials.metal,yaw);
+     box(...at(p,.012,.2),.19,.06,.28,materials.metal,yaw);
+    }else if(deck){
      box(...at(p,-.09,1.18),.095,.34,.09,materials.metal,yaw);
      box(...at(p,-.09,1.05),.18,.06,.18,materials.metal,yaw);
     }else{
@@ -222,6 +227,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }
+  const landing=creekApproach(cell);
   for(const wall of vergeWalls(world,cell)){
    const stone=world.wallMaterial||materials.concrete;
    quad(wall.face,stone,false,null,null,null,null,cell);
@@ -229,6 +235,23 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    quad(wall.top,stone);
    quad(wall.start,stone);
    quad(wall.end,stone);
+   if(landing){
+    // Short precast coping stones follow the existing retaining wall.
+    // Leave the joints open so the old masonry reads between the slabs.
+    const [a,b,c,d]=wall.top;
+    const on=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+    const edge=(t,side,h)=>{
+     const v=on(on(a,c,t),on(b,d,t),side);
+     v[1]+=h;return v;
+    };
+    for(let j=0;j<4;j++){
+     const t=j/4+.003,u=(j+1)/4-.003,h=.073+(cell.index+j*3)%5*.003;
+     const l=edge(t,-.103,h),r=edge(t,1.103,h),m=edge(u,-.103,h),n=edge(u,1.103,h);
+     const e=edge(t,-.084,-.015),f=edge(t,1.084,-.015),g=edge(u,-.084,-.015),k=edge(u,1.084,-.015);
+     quad([l,r,m,n],materials.concrete);
+     for(const face of [[e,l,g,m],[f,r,k,n],[e,l,f,r],[g,m,k,n]])quad(face,materials.concrete);
+    }
+   }
   }
   const shelf=retainingFace(cell);
   if(shelf){
@@ -259,7 +282,12 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      const t=(s-cell.fromS)/(cell.toS-cell.fromS);
      const x=p[0]+dx*t,y=p[1]+(q[1]-p[1])*t,z=p[2]+dz*t;
      const post=(w,h,l)=>[x+nx*w+dx/run*l,y+h,z+nz*w+dz/run*l];
-     for(const face of [[.10,-.065,.10,.065],[.10,.065,.23,.065],[.23,-.065,.10,-.065]]){
+     if(landing){
+      // Cast shoes at the landings transfer the rail to the abutment.
+      box(...post(.163,-.096,0),.35,.34,.43,materials.concrete,yaw);
+      box(...post(.163,.09,0),.237,.04,.325,materials.metal,yaw);
+      box(...post(.163,.519,0),.16,.855,.182,steel,yaw);
+     }else for(const face of [[.10,-.065,.10,.065],[.10,.065,.23,.065],[.23,-.065,.10,-.065]]){
       const [a,b,c,d]=face;
       quad([post(a,-.13,b),post(a,.95,b),post(c,-.13,d),post(c,.95,d)],steel);
      }
@@ -277,7 +305,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      box(end[0]+nx*.11,end[1]+.79,end[2]+nz*.11,.11,.19,.225,world.roadsideReflector||materials.concrete,yaw);
     }
    }
-  }else for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
+  }else for(const rail of deckRailQuads(cell))quad(rail,!rail.steel&&cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
   if(!cell.county&&!valleyRail&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=cell.crosstown?cell.role==='fork'||world.county.manifest.crosstown.centres.some(j=>Math.hypot(cell.center.x-j.x,cell.center.z-j.z)<(cell.laneLayout==='four-lane'?13:14)):junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);

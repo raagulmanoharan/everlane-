@@ -4,6 +4,7 @@
 // to hold at the rock cut, the bend and a rightward cockpit view.
 // Use --sea instead to survey the shoreline and check for fog stripes.
 // Use --workload to measure the camera, shadows and other draws separately.
+// --creek compares the wet and dry coat, then the Saw Creek deck and side elevation.
 // --cut-only stops after the first station during lighting trials.
 // Use --lamps for the same position under the automatic headlamps in rain and fog.
 import {serve,stats} from './narrative/bench-browser.mjs';
@@ -21,10 +22,14 @@ const windowOnly=process.argv.includes('--bank-window');
 const sea=process.argv.includes('--sea');
 const lamps=process.argv.includes('--lamps');
 // --workload attributes the final settled frame to its actual WebGPU draws.
-const workload=process.argv.includes('--workload');
+const creek=process.argv.includes('--creek');
+const workload=creek||process.argv.includes('--workload');
 const surfaces=workload||lamps||windowOnly||sea||process.argv.includes('--surfaces');
-const stations=workload?[['89-1',2,56],['89-1',35,56],['88-2',1,59],['89-1',3,56,true]]:lamps?[['night',1,59],['night',1,59,true],['mist',1,59],['rain',1,59]]:sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
+const stations=creek?[
+  ['rain',1,59],['dry',1,59],['approach',714,1242],['deck',730,1242],['profile',751,1242]
+]:workload?[['89-1',2,56],['89-1',35,56],['88-2',1,59],['89-1',3,56,true]]:lamps?[['night',1,59],['night',1,59,true],['mist',1,59],['rain',1,59]]:sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
+if(creek&&process.argv.includes('--bridge-first'))stations.push(...stations.splice(0,2));
 if(process.argv.includes('--cut-only'))stations.splice(1);
 const review={name:'surface-review',enforce:'pre',transform(src,id){
   // Read the actual half-float cube after a sweep. QA only, no readbacks
@@ -33,7 +38,8 @@ const review={name:'surface-review',enforce:'pre',transform(src,id){
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
   assert(src.includes(anchor),'Missing QA capture API');
-  return src.replace(anchor,`    lampView:(sky,cockpitView)=>{
+  return src.replace(anchor,`    creekReady:async()=>{await world.headlandModels?.prepare(position);},
+    lampView:(sky,cockpitView)=>{
       if(!cockpitView){
         environment.setState({elapsed:1800*(sky==='night'?7.94:sky==='mist'?7.746:7.31),
           weatherAmount:.83,cloudCover:.93,wetness:.94,mist:sky==='mist'?.96:.66,mood:.79,wind:.26});
@@ -161,25 +167,36 @@ try{
   console.log('Cold',run.coldBytes,start);save();
   assert.equal(start.game,'free');assert(Math.abs(start.position[2]+43084)<6);
   for(const [part,i,n,side=false] of stations){
-    const id=lamps?part+(side?'-cockpit':'-chase'):part+'-'+i;
-    const frame=await page.evaluate(async({part,i,n,side,surfaces,lamps})=>{
+    const id=creek?part:lamps?part+(side?'-cockpit':'-chase'):part+'-'+i;
+    const frame=await page.evaluate(async({part,i,n,side,surfaces,lamps,creek})=>{
       if(!lamps||part==='night'&&!side){
-        __everwild.relocateCounty('greywater-coast/part-'+(lamps?'88-2':part),i/n);
+        if(creek){
+          const dry=part==='dry';
+          __everwild.climate({elapsed:13158,solarElapsed:13158,weatherAmount:dry?0:.83,
+            cloudCover:dry?.72:.93,wetness:dry?0:.94,mist:dry?.28:.54,mood:.76,wind:.24});
+          __everwild.relocateCounty(n===59?'greywater-coast/part-88-2':'peninsula-sound',i/n);
+          await __everwild.creekReady();
+        }else __everwild.relocateCounty('greywater-coast/part-'+(lamps?'88-2':part),i/n);
         if(side)__everwild.lookAtBank();
         await __everwild.botanyReady();
       }
       const lighting=lamps?__everwild.lampView(part,side):undefined;
       const reflections=surfaces?await __everwild.settleRoadView(side):undefined;
       if(!surfaces)__everwild.settleFilm();
+      if(creek&&part==='profile'){
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        __everwild.countyFrame('peninsula-sound',i/n,{x:2,y:30,z:160,targetY:6});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      }
       const s=__everwild.snapshot(),camera=__everwild.captureState();
       return {lighting,reflections,view:s.camera.mode,position:s.position,cam:camera.position,q:camera.quaternion,render:s.render,weather:s.weather.weatherAmount,
         wetness:s.weather.wetness,quality:s.quality.ratio,scene:s.sceneQuality.name,memory:s.memory};
-    },{part,i,n,side,surfaces,lamps});
+    },{part,i,n,side,surfaces,lamps,creek});
     if(surfaces){
       assert.equal(frame.view,side?'cockpit':'third-person');
-      assert.equal(frame.reflections.enabled,true);
+      assert.equal(frame.reflections.enabled,!(creek&&part==='dry'));
       assert.equal(frame.reflections.geometryPasses,0);
-      assert.equal(frame.reflections.mask?.pending,false);
+      if(frame.reflections.enabled)assert.equal(frame.reflections.mask?.pending,false);
     }
     if(sea||(workload&&id==='89-1-2'))frame.profile=await page.evaluate(()=>__everwild.seaProfile());
     await page.screenshot({path:output+'/'+id+'.jpg',type:'jpeg',quality:94});
@@ -196,9 +213,9 @@ try{
     console.log('Stationary',run.intervals,run.callbacks,errors);
     assert(run.frames.every(f=>Math.abs(f.speed)<.1));
   }
-  if(sea||workload)run.seaBands=seaBands(shots.find(s=>s.id==='89-1-2').profile);
+  if(sea||workload&&!creek)run.seaBands=seaBands(shots.find(s=>s.id==='89-1-2').profile);
   run.requests=requests;save();
-  if(sea||workload){
+  if(sea||workload&&!creek){
     console.log('Open water',run.seaBands);
     assert(run.seaBands.optics.peak<.003,'bright scan lines over the Greywater sea');
   }

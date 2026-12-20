@@ -1,10 +1,12 @@
+import {SAW_CREEK} from './saw-creek.js';
+import {dressCreekBridge} from './render/saw-creek.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from 'three/webgpu';
 import {float,mix} from 'three/tsl';
 import {surfaceLayer,live} from './render/surface-nodes.js';
 import {configureSnowMaterial} from './snow.js';
 
-// At most three immutable models. The streaming owner clones transforms, while
+// At most four immutable models. The streaming owner clones transforms, while
 // the world owns GPU resources. Decode in the approach, outside the reveal.
 export function createHeadlandModels(world){
   const states=new Map(),loader=new GLTFLoader();
@@ -19,7 +21,39 @@ export function createHeadlandModels(world){
     [-30580,-11164,.68,.84,1.26,-1.38],
   ];
   const stacks={id:'stacks'};
-  let disposed=false,visible=false;
+  const road=world.county.roads?.get(SAW_CREEK.road);
+  const originOffset=road?(road.start+(SAW_CREEK.start+SAW_CREEK.end)/2)*8:0;
+  const cx=road&&world.county.points[originOffset],cz=road&&world.county.points[originOffset+2];
+  let disposed=false,visible=false,creekRange=Infinity,creekMesh=null;
+  function showCreek(model){
+    if(!model||disposed)return;
+    if(!creekMesh){
+      creekMesh=model.children[0];
+      model.position.set(creekMesh.userData.origin[0],0,creekMesh.userData.origin[2]);
+      world.scene.add(model);
+    }
+    model.visible=creekRange<1024;
+    const ends=creekMesh.userData.drawEnds;
+    const count=ends[creekRange>470?0:creekRange>286?1:2];
+    if(creekMesh.geometry.drawRange.count!==count)creekMesh.geometry.setDrawRange(0,count);
+  }
+  function prepareCreek(pos){
+    if(!road)return;
+    const dx=pos.x-cx,dz=pos.z-cz;
+    const square=dx*dx+dz*dz;
+    creekRange=square>1350*1350?Infinity:Math.sqrt(square);
+    if(!Number.isFinite(creekRange)&&!creekMesh)return;
+    let state=states.get(SAW_CREEK.id);
+    if(!state){
+      state={};states.set(SAW_CREEK.id,state);
+      state.ready=read(SAW_CREEK).then(()=>showCreek(state.model)).catch(err=>{
+        if(disposed)return;
+        world.county.useCreekPiers();
+        console.warn('Using the causeway piers at Saw Creek',err);
+      });
+    }else showCreek(state.model);
+    return state.ready;
+  }
   const instances=[];
   function showStacks(model){
     if(disposed||!model)return;
@@ -59,7 +93,10 @@ export function createHeadlandModels(world){
       const weatheredPane=p.id==='north_observatory'&&m.name==='Dark wired glass';
       const next=new MeshStandardNodeMaterial({name:m.name,map:p===stacks?world.rockTexture:m.map,color:m.color,metalness:weatheredPane?0:m.metalness,
         roughness:weatheredPane?.7:m.roughness,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:true});
-      if(!m.emissiveIntensity||!m.emissive.getHex()){
+      if(p===SAW_CREEK){
+        dressCreekBridge(next,world);
+        configureSnowMaterial(next,world.surfaceUniforms.surfaceSnow);
+      }else if(!m.emissiveIntensity||!m.emissive.getHex()){
         const wet=live(world.surfaceUniforms.surfaceWetness);
         surfaceLayer(next,'rain-darkening',20,s=>({color:s.color.mul(mix(float(1),float(.84),wet)),
           roughness:s.roughness.mul(mix(float(1),float(.77),wet)).max(.2)}));
@@ -84,7 +121,16 @@ export function createHeadlandModels(world){
         }
         showStacks(states.get(stacks.id)?.model);
       }
-      if(near)return states.get(stacks.id)?.ready;
+      if(near||creekRange!==Infinity){
+        const bridge=prepareCreek(pos);
+        if(near){
+          const coast=states.get(stacks.id)?.ready;
+          if(!bridge)return coast;
+          // No promises allocated in steady driving.
+          const state=states.get(SAW_CREEK.id);
+          return state.combined??=Promise.all([coast,bridge]);
+        }
+      }
     }
     for(const p of sites){
       if(Math.abs(p.x-pos.x)>1220||Math.abs(p.z-pos.z)>1220)continue;
@@ -101,5 +147,5 @@ export function createHeadlandModels(world){
   }
   return {prepare,has:p=>!!states.get(p.id)?.model,
     instance:p=>states.get(p.id)?.model?.clone(),
-    dispose(){disposed=true;for(const rock of instances)rock.removeFromParent();instances.length=0;for(const s of states.values())free(s.model);states.clear();}};
+    dispose(){disposed=true;states.get(SAW_CREEK.id)?.model?.removeFromParent();for(const rock of instances)rock.removeFromParent();instances.length=0;for(const s of states.values())free(s.model);states.clear();}};
 }
