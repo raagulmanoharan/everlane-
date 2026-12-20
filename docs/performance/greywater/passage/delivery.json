@@ -1,0 +1,73 @@
+{
+  "release": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3",
+  "original": 24269329,
+  "transfer": 13914410,
+  "files": [
+    {
+      "name": "roads-0.bin.gz",
+      "url": "/world/transfer/267614040b13adf10907905e.df32.gz",
+      "original": 5037668,
+      "transfer": 2588919,
+      "decoded": 8388608,
+      "decodedSHA256": "c6d8fd193f5eb93c1f317d8a7447276af19248bc260453f045e6475c29cf42c5"
+    },
+    {
+      "name": "roads-1.bin.gz",
+      "url": "/world/transfer/11764d37c1ec9b2e3375b007.df32.gz",
+      "original": 4586311,
+      "transfer": 2226437,
+      "decoded": 8388608,
+      "decodedSHA256": "1af99e52f07e4ebcda084447b448f40a20f9b71fa3c0d3daa749cc6753c1f2fa"
+    },
+    {
+      "name": "roads-2.bin.gz",
+      "url": "/world/transfer/680a919add5a885bebbb7951.df32.gz",
+      "original": 5353598,
+      "transfer": 3597121,
+      "decoded": 8388608,
+      "decodedSHA256": "e00084f08ba695f42c614c79720b7e84a83def786ae3322cd2246da0493dccfb"
+    },
+    {
+      "name": "roads-3.bin.gz",
+      "url": "/world/transfer/71813892e5ed5bf2bc7176eb.df32.gz",
+      "original": 3151641,
+      "transfer": 2164583,
+      "decoded": 5354048,
+      "decodedSHA256": "f64a68a13e009df2972a6fe860bf60fc2448f6f729f61afa3868425bfed42830"
+    },
+    {
+      "name": "river-of-hills.bin.gz",
+      "url": "/world/transfer/d5b87d5fa94f8eb122b419d1.df32.gz",
+      "original": 23158,
+      "transfer": 9948,
+      "decoded": 37728,
+      "decodedSHA256": "a80c049a0b435dad18e0a9ea517d180496e102d9d442233c1eab168f6359287f"
+    },
+    {
+      "name": "crosstown-links.bin.gz",
+      "url": "/world/transfer/c93bc0e814e44ca9d6d4a2a8.df32.gz",
+      "original": 395,
+      "transfer": 346,
+      "decoded": 960,
+      "decodedSHA256": "8d93daf9db2bc5b4085158ecbe897b2883cf1357cf7c968210b9a8c3628743cd"
+    },
+    {
+      "name": "peninsula-roads.bin.gz",
+      "url": "/world/transfer/b2835a4ea8cf5dadf4144c76.df32.gz",
+      "original": 106754,
+      "transfer": 59114,
+      "decoded": 151456,
+      "decodedSHA256": "3913311be2c7ec14863f6263138811b43c14d0dbe2a20bd9a90d9cabf07127d6"
+    },
+    {
+      "name": "terrain.bin",
+      "url": "/world/transfer/219c7a71e074e06c67b3d6a9.df32.gz",
+      "original": 6009804,
+      "transfer": 3267942,
+      "decoded": 6009804,
+      "decodedSHA256": "7b0dce6ed40c05394d3364db54da5f640bc505cce3ea9ac1300e6f0fb74df24a"
+    }
+  ],
+  "saved": 10354919,
+  "requests": 26
+}

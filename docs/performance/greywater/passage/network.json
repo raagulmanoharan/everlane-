@@ -1,0 +1,49 @@
+{
+  "browser": "156.0.8078.79",
+  "scope": "Changed buffers only. HTTP fetch plus gzip and float decode. Cache disabled. No game boot or GPU.",
+  "files": 8,
+  "bytesPerSecond": 5000000,
+  "latencyMs": 30,
+  "samples": [
+    {
+      "packed": false,
+      "ms": 5123,
+      "decoded": 36719820,
+      "bytes": 24269329
+    },
+    {
+      "packed": true,
+      "ms": 3002,
+      "decoded": 36719820,
+      "bytes": 13914410
+    },
+    {
+      "packed": true,
+      "ms": 3060,
+      "decoded": 36719820,
+      "bytes": 13914410
+    },
+    {
+      "packed": false,
+      "ms": 5184,
+      "decoded": 36719820,
+      "bytes": 24269329
+    },
+    {
+      "packed": false,
+      "ms": 5691,
+      "decoded": 36719820,
+      "bytes": 24269329
+    },
+    {
+      "packed": true,
+      "ms": 3265,
+      "decoded": 36719820,
+      "bytes": 13914410
+    }
+  ],
+  "medianMs": {
+    "original": 5184,
+    "packed": 3060
+  }
+}

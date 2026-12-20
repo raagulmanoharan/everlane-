@@ -1,0 +1,80 @@
+{
+  "revision": "f142659",
+  "command": "node tests/<name>.mjs",
+  "checks": {
+    "branch-rings": "pass",
+    "plant-visibility": "pass",
+    "rain-lighting": "pass",
+    "botanical-batches": "pass",
+    "botanical-cancellation": "pass",
+    "botanical-diversity": "pass",
+    "botanical-grounding": "pass",
+    "botanical-paired": "pass",
+    "botanical-upload-layout": "pass",
+    "tree-fidelity": "pass",
+    "tree-detail-policy": "pass",
+    "tree-page-residency": "pass",
+    "tree-upload-queue": "pass",
+    "forest-reserve": "pass",
+    "forest-stream-progress": "pass",
+    "adaptive-foliage": "pass",
+    "grass-cover": "pass",
+    "grass-blade-profile": "pass",
+    "county-grass-patches": "pass",
+    "groundcover-clearance-reuse": "pass",
+    "groundcover-detail": "pass",
+    "groundcover-height": "pass",
+    "groundcover-colonies": "pass",
+    "understory-batches": "pass",
+    "coachwork": "pass",
+    "wet-reflections": "pass",
+    "greywater-policy": "pass",
+    "greywater-driving": "pass",
+    "performance-policy": "pass",
+    "gloomy-weather": "pass",
+    "environment-weather-input": "pass",
+    "mood-weather": "pass",
+    "night-scene": "pass",
+    "mirror-shadow-reuse": "pass",
+    "headlamps": "pass",
+    "volumetric-fog": "pass",
+    "xz-fog": "pass",
+    "fog-streaming-cover": "pass",
+    "weather-glass-lifecycle": "pass",
+    "persistent-wet-weather": "pass",
+    "mobile-weather": "pass",
+    "vegetation-upload-ranges": "pass",
+    "render-budget": "pass",
+    "stream-work-budget": "pass",
+    "tree-groves": "pass"
+  },
+  "suites": {
+    "node tools/run-checks.mjs narrative": "17/17 narrative checks passed.",
+    "node tools/run-checks.mjs exploration": "12/12 exploration checks passed."
+  },
+  "notes": [
+    "night-scene initially caught excessive fill in moderate rain. It passed on rerun with the original assertion.",
+    "The canopy exposure check is inside branch-rings. An attempted standalone check did not exist and is excluded.",
+    "Browser timings use a software adapter. No physical-device performance result."
+  ],
+  "delivery": {
+    "revision": "393f664",
+    "checks": {
+      "county-float-codec": "pass",
+      "county-delivery": "pass",
+      "county-atlas": {
+        "passed": true,
+        "sites": 12,
+        "roads": 25772,
+        "connectedNodes": 14149,
+        "merges": 48,
+        "roadKm": 3874.564681358981,
+        "samples": 30121,
+        "deck": 488,
+        "maxRoadGrade": 0.10033557878302143,
+        "maxTerrainError": 0.0349006928736344,
+        "cache": 4096
+      }
+    }
+  }
+}

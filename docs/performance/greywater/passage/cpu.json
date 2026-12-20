@@ -1,0 +1,16 @@
+{
+  "node": "v24.22.3",
+  "forms": 3,
+  "capacity": 2048,
+  "description": "Three full grass pools. CPU render hooks only. Source copies, matrix setup and GPU work excluded.",
+  "publish": {
+    "samples": 500,
+    "medianMs": 0.1796989999999994,
+    "p95Ms": 0.3375949999999932
+  },
+  "cached": {
+    "samples": 2500,
+    "medianMs": 0.0007109999999954653,
+    "p95Ms": 0.001402000000013004
+  }
+}
