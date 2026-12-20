@@ -32,12 +32,15 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
-export async function loadCountyAtlas(fetcher = fetch) {
+// Vite provides smaller, bit-identical encodings of selected buffers.
+const transferPaths = typeof __COUNTY_DELIVERY__ === 'undefined' ? null : __COUNTY_DELIVERY__;
+export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths) {
   const root = COUNTY.assetRoot;
   const read = async (name, binary = false) => {
-    const r = await fetcher(`${root}/${name}`);
+    const url = (binary && delivery?.[name]) || `${root}/${name}`;
+    const r = await fetcher(url);
     if (!r.ok) throw Error(`County map unavailable: ${name} (${r.status})`);
-    if (name.endsWith(".gz")) {
+    if (url.endsWith(".gz")) {
       const bytes = new Uint8Array(await r.arrayBuffer());
       // Static hosts may already send Content-Encoding: gzip; fetch then
       // returns decoded bytes. Accept both that and an ordinary gzip file.
@@ -50,7 +53,7 @@ export async function loadCountyAtlas(fetcher = fetch) {
             ).arrayBuffer()
           : bytes.buffer;
       return binary
-        ? decodeCountyFloatsAsync(data,{packed:name.endsWith('.df32.gz')})
+        ? decodeCountyFloatsAsync(data,{packed:url.endsWith('.df32.gz')})
         : JSON.parse(new TextDecoder().decode(data));
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();

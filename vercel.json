@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "headers": [{"source":"/world/releases/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]}],
+  "headers": [
+    {"source":"/world/releases/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
+    {"source":"/world/transfer/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]}
+  ],
   "git": {
     "deploymentEnabled": {
       "feat/cinematic-quality-continuation": false,

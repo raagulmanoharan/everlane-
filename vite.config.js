@@ -2,6 +2,7 @@ import {cpSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
 import {defineConfig} from 'vite';
+import {buildCountyDelivery} from './tools/world/county-delivery.mjs';
 
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
@@ -14,10 +15,15 @@ export default defineConfig(({command, mode}) => {
     resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
   };
   const portable=mode==='game';
+  const delivery=buildCountyDelivery(resolve('public','.'+COUNTY_ASSET_ROOT));
   return {
+    define:{__COUNTY_DELIVERY__:JSON.stringify(delivery.paths)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
+      buildStart(){
+        for(const asset of delivery.assets)this.emitFile(asset);
+      },
       writeBundle(options) {
         const publicDir = resolve('public');
         // The source checkout keeps the comparison and bake inputs. Neither
