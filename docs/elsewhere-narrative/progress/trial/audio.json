@@ -1,0 +1,440 @@
+{
+  "passed": true,
+  "mode": "Chromium Web Audio, stepped game clocks, live full-length dialogue, no GPU scene",
+  "browser": "156.0.8078.79",
+  "sampleRate": 48000,
+  "unlockMs": 1659.4,
+  "primeStartMs": 81.1,
+  "primeMs": 36.7,
+  "primeCompleteMs": 117.8,
+  "takes": [
+    {
+      "id": "A01",
+      "speaker": "Researcher",
+      "seconds": 1.78,
+      "decoded": 1.78,
+      "startOffset": 0,
+      "scheduled": 1.78,
+      "endedAfter": 1.784,
+      "peak": 0.72896,
+      "masterRms": [
+        0.02596,
+        0.02114
+      ],
+      "leftMinusRightDb": 1.78511,
+      "samples": 107,
+      "jaw": null
+    },
+    {
+      "id": "A02",
+      "speaker": "Woman",
+      "seconds": 2.16,
+      "decoded": 2.16,
+      "startOffset": 0,
+      "scheduled": 2.16,
+      "endedAfter": 2.15733,
+      "peak": 0.4356,
+      "masterRms": [
+        0.02076,
+        0.02509
+      ],
+      "leftMinusRightDb": -1.64678,
+      "samples": 136,
+      "jaw": null
+    },
+    {
+      "id": "A03",
+      "speaker": "Researcher",
+      "seconds": 2.25,
+      "decoded": 2.25,
+      "startOffset": 0,
+      "scheduled": 2.25,
+      "endedAfter": 2.25067,
+      "peak": 0.67607,
+      "masterRms": [
+        0.02312,
+        0.01874
+      ],
+      "leftMinusRightDb": 1.82495,
+      "samples": 145,
+      "jaw": null
+    },
+    {
+      "id": "A04",
+      "speaker": "Woman",
+      "seconds": 1.8,
+      "decoded": 1.8,
+      "startOffset": 0,
+      "scheduled": 1.8,
+      "endedAfter": 1.8,
+      "peak": 0.30597,
+      "masterRms": [
+        0.01721,
+        0.0208
+      ],
+      "leftMinusRightDb": -1.64703,
+      "samples": 114,
+      "jaw": null
+    },
+    {
+      "id": "A05",
+      "speaker": "Researcher",
+      "seconds": 1.6,
+      "decoded": 1.6,
+      "startOffset": 0,
+      "scheduled": 1.6,
+      "endedAfter": 1.6,
+      "peak": 0.47708,
+      "masterRms": [
+        0.01742,
+        0.01419
+      ],
+      "leftMinusRightDb": 1.78615,
+      "samples": 104,
+      "jaw": null
+    },
+    {
+      "id": "A06",
+      "speaker": "Woman",
+      "seconds": 1.35,
+      "decoded": 1.35,
+      "startOffset": 0,
+      "scheduled": 1.35,
+      "endedAfter": 1.352,
+      "peak": 0.40368,
+      "masterRms": [
+        0.02076,
+        0.0251
+      ],
+      "leftMinusRightDb": -1.64703,
+      "samples": 88,
+      "jaw": null
+    },
+    {
+      "id": "A07",
+      "speaker": "Researcher",
+      "seconds": 1.35,
+      "decoded": 1.35,
+      "startOffset": 0,
+      "scheduled": 1.35,
+      "endedAfter": 1.352,
+      "peak": 0.53461,
+      "masterRms": [
+        0.0217,
+        0.01766
+      ],
+      "leftMinusRightDb": 1.78614,
+      "samples": 79,
+      "jaw": null
+    },
+    {
+      "id": "A08",
+      "speaker": "Woman",
+      "seconds": 2.45,
+      "decoded": 2.45,
+      "startOffset": 0,
+      "scheduled": 2.45,
+      "endedAfter": 2.456,
+      "peak": 0.35183,
+      "masterRms": [
+        0.02003,
+        0.0242
+      ],
+      "leftMinusRightDb": -1.64274,
+      "samples": 158,
+      "jaw": null
+    },
+    {
+      "id": "A09",
+      "speaker": "Researcher",
+      "seconds": 1.6,
+      "decoded": 1.6,
+      "startOffset": 0,
+      "scheduled": 1.6,
+      "endedAfter": 1.6,
+      "peak": 0.51137,
+      "masterRms": [
+        0.02066,
+        0.01682
+      ],
+      "leftMinusRightDb": 1.78663,
+      "samples": 98,
+      "jaw": null
+    },
+    {
+      "id": "A10",
+      "speaker": "Woman",
+      "seconds": 0.82,
+      "decoded": 0.82,
+      "startOffset": 0,
+      "scheduled": 0.82,
+      "endedAfter": 0.82133,
+      "peak": 0.27056,
+      "masterRms": [
+        0.01801,
+        0.02177
+      ],
+      "leftMinusRightDb": -1.64703,
+      "samples": 52,
+      "jaw": null
+    },
+    {
+      "id": "A11",
+      "speaker": "Woman",
+      "seconds": 1.4,
+      "decoded": 1.4,
+      "startOffset": 0,
+      "scheduled": 1.4,
+      "endedAfter": 1.4,
+      "peak": 0.35437,
+      "masterRms": [
+        0.01337,
+        0.01616
+      ],
+      "leftMinusRightDb": -1.64703,
+      "samples": 89,
+      "jaw": null
+    },
+    {
+      "id": "A12",
+      "speaker": "Researcher",
+      "seconds": 1.65,
+      "decoded": 1.65,
+      "startOffset": 0,
+      "scheduled": 1.65,
+      "endedAfter": 1.65067,
+      "peak": 0.38531,
+      "masterRms": [
+        0.0198,
+        0.01611
+      ],
+      "leftMinusRightDb": 1.79552,
+      "samples": 98,
+      "jaw": null
+    },
+    {
+      "id": "A13",
+      "speaker": "Woman",
+      "seconds": 3.35,
+      "decoded": 3.35,
+      "startOffset": 0,
+      "scheduled": 3.35,
+      "endedAfter": 3.35467,
+      "peak": 0.47769,
+      "masterRms": [
+        0.01793,
+        0.02168
+      ],
+      "leftMinusRightDb": -1.64704,
+      "samples": 212,
+      "jaw": null
+    },
+    {
+      "id": "B03",
+      "speaker": "Photographer",
+      "seconds": 4.1,
+      "decoded": 4.1,
+      "startOffset": 0,
+      "scheduled": 4.1,
+      "endedAfter": 4.104,
+      "peak": 0.48624,
+      "masterRms": [
+        0.02186,
+        0.01339
+      ],
+      "leftMinusRightDb": 4.2536,
+      "samples": 266,
+      "jaw": {
+        "min": 0,
+        "max": 0.84879,
+        "totalMotion": 10.38603
+      }
+    },
+    {
+      "id": "B05",
+      "speaker": "Photographer",
+      "seconds": 2.15,
+      "decoded": 2.15,
+      "startOffset": 0,
+      "scheduled": 2.15,
+      "endedAfter": 2.152,
+      "peak": 0.63074,
+      "masterRms": [
+        0.02594,
+        0.0159
+      ],
+      "leftMinusRightDb": 4.24996,
+      "samples": 134,
+      "jaw": {
+        "min": 0,
+        "max": 0.9493,
+        "totalMotion": 5.67107
+      }
+    },
+    {
+      "id": "B07",
+      "speaker": "Photographer",
+      "seconds": 3.6,
+      "decoded": 3.6,
+      "startOffset": 0,
+      "scheduled": 3.6,
+      "endedAfter": 3.6,
+      "peak": 0.45455,
+      "masterRms": [
+        0.02675,
+        0.01639
+      ],
+      "leftMinusRightDb": 4.25326,
+      "samples": 233,
+      "jaw": {
+        "min": 0,
+        "max": 1,
+        "totalMotion": 16.10614
+      }
+    },
+    {
+      "id": "B08a",
+      "speaker": "Photographer",
+      "seconds": 2.25,
+      "decoded": 2.25,
+      "startOffset": 0,
+      "scheduled": 2.25,
+      "endedAfter": 2.264,
+      "peak": 0.54819,
+      "masterRms": [
+        0.02324,
+        0.01424
+      ],
+      "leftMinusRightDb": 4.25361,
+      "samples": 139,
+      "jaw": {
+        "min": 0,
+        "max": 0.90184,
+        "totalMotion": 5.64195
+      }
+    },
+    {
+      "id": "B08b",
+      "speaker": "Photographer",
+      "seconds": 4.2,
+      "decoded": 4.2,
+      "startOffset": 0,
+      "scheduled": 4.2,
+      "endedAfter": 4.2,
+      "peak": 0.46904,
+      "masterRms": [
+        0.02951,
+        0.01808
+      ],
+      "leftMinusRightDb": 4.25361,
+      "samples": 265,
+      "jaw": {
+        "min": 0,
+        "max": 0.98487,
+        "totalMotion": 15.91593
+      }
+    },
+    {
+      "id": "B09a",
+      "speaker": "Photographer",
+      "seconds": 6.4,
+      "decoded": 6.4,
+      "startOffset": 0,
+      "scheduled": 6.4,
+      "endedAfter": 6.4,
+      "peak": 0.40486,
+      "masterRms": [
+        0.02691,
+        0.01649
+      ],
+      "leftMinusRightDb": 4.25384,
+      "samples": 418,
+      "jaw": {
+        "min": 0,
+        "max": 0.97843,
+        "totalMotion": 19.66496
+      }
+    },
+    {
+      "id": "B09b",
+      "speaker": "Photographer",
+      "seconds": 4.7,
+      "decoded": 4.7,
+      "startOffset": 0,
+      "scheduled": 4.7,
+      "endedAfter": 4.70133,
+      "peak": 0.40619,
+      "masterRms": [
+        0.02107,
+        0.01289
+      ],
+      "leftMinusRightDb": 4.26733,
+      "samples": 287,
+      "jaw": {
+        "min": 0,
+        "max": 0.94107,
+        "totalMotion": 11.56042
+      }
+    },
+    {
+      "id": "B10",
+      "speaker": "Photographer",
+      "seconds": 2.2,
+      "decoded": 2.2,
+      "startOffset": 0,
+      "scheduled": 2.2,
+      "endedAfter": 2.2,
+      "peak": 0.3808,
+      "masterRms": [
+        0.01878,
+        0.01151
+      ],
+      "leftMinusRightDb": 4.25361,
+      "samples": 142,
+      "jaw": {
+        "min": 0,
+        "max": 0.86044,
+        "totalMotion": 4.49554
+      }
+    },
+    {
+      "id": "B11",
+      "speaker": "Driver",
+      "seconds": 1.55,
+      "decoded": 1.55,
+      "startOffset": 0,
+      "scheduled": 1.55,
+      "endedAfter": 1.54933,
+      "peak": 0.43138,
+      "masterRms": [
+        0.01456,
+        0.01678
+      ],
+      "leftMinusRightDb": -1.23235,
+      "samples": 102,
+      "jaw": null
+    }
+  ],
+  "firstPass": {
+    "voiceStarts": 22,
+    "requests": 22,
+    "maxOpenRequests": 2,
+    "failedTakes": 0,
+    "totalSeconds": 54.71
+  },
+  "checks": {
+    "concurrentUnlock": true,
+    "failedPrimeIsolation": true,
+    "locked": true,
+    "unrecorded": true,
+    "muted": true,
+    "corrupt": true,
+    "missing": true,
+    "skipDuringFetch": true,
+    "replay": true,
+    "blur": true,
+    "resume": true,
+    "skipDuringSpeech": true,
+    "skipResidualRms": 6.052489973482444e-8
+  }
+}

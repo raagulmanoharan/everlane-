@@ -1,5 +1,7 @@
 # 04 · The opening and shared sound
 
+> [Current opening and listening review](trial/README.md) · 1db288e. The notes below document the earlier production pass.
+
 **Owner** Camera and audio, with the lead owning the entry gesture, menu, input, camera selection, simulation, vehicle and save lifecycle. Depends on 03 and the existing car, ignition, glass and weather systems. The director owns the shared [recording manifest](../../../src/narrative/lines.js). No new packages.
 
 **Status** Implemented and exercised in Node with the actual sedan geometry, steering rig and wiper drive. Reviewed all eight shots and the stationary handoff in stepped WebGPU captures. Hardware listening and continuous playback checks remain open. The timings and frame references came from the supplied [silent study](../Elsewhere-Opening.mp4), [caption file](../Opening.ass) and [boards 1](../boards/board-01.jpg) and [2](../boards/board-02.jpg). None of those media enter the game.

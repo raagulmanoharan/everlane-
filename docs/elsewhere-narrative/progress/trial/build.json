@@ -1,0 +1,630 @@
+{
+  "label": "west-interview",
+  "node": "v24.22.3",
+  "vite": "7.3.7",
+  "mode": "game",
+  "sourceSha256": "be71934e86d9caabd619fc1dec26017f1cf1c61bb888bb3db6d24ee8271c736b",
+  "compression": "gzip-6 per file",
+  "checkedQaAndReferenceExclusions": true,
+  "emitted": {
+    "files": 57,
+    "bytes": 20913975,
+    "gzipBytes": 16197193
+  },
+  "js": {
+    "files": 40,
+    "bytes": 4379682,
+    "gzipBytes": 1313601
+  },
+  "desktopCode": {
+    "files": 22,
+    "bytes": 3646401,
+    "gzipBytes": 1078533
+  },
+  "desktopFiles": [
+    "assets/main-BEOjCDvM.js",
+    "assets/three.core-pwPN9rjU.js",
+    "assets/local-view-OzFDlSJg.js",
+    "assets/places-Cc1VoKnj.js",
+    "assets/local-skin-DqtiHQZd.js",
+    "assets/main-BZGyC4bi.css",
+    "assets/style-BwDtN3o1.css",
+    "assets/destination-road-network-DVEqWnbK.js",
+    "assets/three.module-DZvT5Q5M.js",
+    "index.html",
+    "assets/BufferGeometryUtils-7WsAXjbu.js",
+    "assets/usage-analytics-prWA2Ddq.js",
+    "assets/road-paving-DRW497iP.js",
+    "assets/game-CytFOFQo.css",
+    "assets/homecoming-DfVf9dZu.js",
+    "assets/county-road-profile-DELmztdl.js",
+    "assets/game-CUj1snbS.js",
+    "assets/west-reach-dPf4Tgom.js",
+    "assets/remote-input-CSRmbYkh.js",
+    "assets/preload-helper-BXl3LOEh.js",
+    "assets/__vite-browser-external-B5Qt9EMX.js",
+    "assets/_commonjsHelpers-CqkleIqs.js"
+  ],
+  "files": [
+    {
+      "file": "world/transfer/680a919add5a885bebbb7951.df32.gz",
+      "bytes": 3597121,
+      "gzipBytes": 3590977,
+      "sha256": "680a919add5a885bebbb7951a05e1642ee90f6eb3a06f21e0821aab5cb88fdaa"
+    },
+    {
+      "file": "world/transfer/219c7a71e074e06c67b3d6a9.df32.gz",
+      "bytes": 3267942,
+      "gzipBytes": 3268777,
+      "sha256": "219c7a71e074e06c67b3d6a9219756c33042d539d5aab1cbbc84857d5e9daf7c"
+    },
+    {
+      "file": "assets/main-BEOjCDvM.js",
+      "bytes": 2848147,
+      "gzipBytes": 832132,
+      "sha256": "42c75885d8e2135516886d6c4f5cef4fd5441929e61743af3303e415f2c03203",
+      "chunk": "main",
+      "imports": [
+        "assets/preload-helper-BXl3LOEh.js",
+        "assets/west-reach-dPf4Tgom.js",
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/homecoming-DfVf9dZu.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/places-Cc1VoKnj.js",
+        "assets/local-view-OzFDlSJg.js",
+        "assets/county-road-profile-DELmztdl.js",
+        "assets/destination-road-network-DVEqWnbK.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js",
+        "assets/road-paving-DRW497iP.js",
+        "assets/usage-analytics-prWA2Ddq.js",
+        "assets/remote-input-CSRmbYkh.js",
+        "assets/local-skin-DqtiHQZd.js",
+        "assets/_commonjsHelpers-CqkleIqs.js"
+      ],
+      "lazy": [
+        "assets/west-reach-scenery-DHhXa-iC.js",
+        "assets/homecoming-door-DE_puffW.js",
+        "assets/homecoming-player-DQO-N6M2.js",
+        "assets/character-PtiQeEg-.js",
+        "assets/passenger-encounter-Dp-eH8Xi.js",
+        "assets/places-Cc1VoKnj.js",
+        "assets/KTX2Loader-DGiqRtI-.js",
+        "assets/__vite-browser-external-B5Qt9EMX.js",
+        "assets/rear-passenger-door-BU1KXXqc.js",
+        "assets/touring-engine-SnIjtH34.js",
+        "assets/second-bell-browser-Bi9jnZD2.js",
+        "assets/phone-host-ibDZ_r3v.js",
+        "assets/qa-planted-details-BAsIyC16.js",
+        "assets/material-review-DDs4kGfR.js",
+        "assets/qa-scene-picking-BrbSj8kJ.js",
+        "assets/qa-groundcover-layers-NmigRYUE.js"
+      ]
+    },
+    {
+      "file": "world/transfer/267614040b13adf10907905e.df32.gz",
+      "bytes": 2588919,
+      "gzipBytes": 2573914,
+      "sha256": "267614040b13adf10907905ec1bbef587564337bc81bb69ea32aa6785a57d504"
+    },
+    {
+      "file": "world/transfer/11764d37c1ec9b2e3375b007.df32.gz",
+      "bytes": 2226437,
+      "gzipBytes": 2201613,
+      "sha256": "11764d37c1ec9b2e3375b007ae112a515d4916669cf442b7c096719a5ef58c6d"
+    },
+    {
+      "file": "world/transfer/71813892e5ed5bf2bc7176eb.df32.gz",
+      "bytes": 2164583,
+      "gzipBytes": 2159169,
+      "sha256": "71813892e5ed5bf2bc7176eb6f5fbc18f09b217fe1ea851faba9a8118e7c1de3"
+    },
+    {
+      "file": "assets/jolt-physics.wasm-CJw0GgDc.wasm",
+      "bytes": 2024218,
+      "gzipBytes": 752693,
+      "sha256": "a6994fb44adddd63441d127679fd13200f02d892fa6dcca27fc4ab2587bc731c"
+    },
+    {
+      "file": "assets/basis_transcoder-VXdx5NbI.wasm",
+      "bytes": 527333,
+      "gzipBytes": 247619,
+      "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a"
+    },
+    {
+      "file": "assets/three.core-pwPN9rjU.js",
+      "bytes": 314196,
+      "gzipBytes": 84191,
+      "sha256": "9f02445161b592ef24af56cebd23e3c2508c2dbd879743f42a29fa89f7c9c438",
+      "chunk": "three.core",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/touring-engine-SnIjtH34.js",
+      "bytes": 237522,
+      "gzipBytes": 60558,
+      "sha256": "eae664c9ab1604e8849ce5226e90c2c8036eef3abad80a7b92fb25bcc05e29dd",
+      "chunk": "touring-engine",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/local-view-OzFDlSJg.js",
+      "bytes": 212682,
+      "gzipBytes": 63548,
+      "sha256": "58278a45c9613783941d922f8392e7e9f8d71166bea9f397f3b62b8baabc01ca",
+      "chunk": "local-view",
+      "imports": [
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/botanical-worker-BIlAjYDv.js",
+      "bytes": 168694,
+      "gzipBytes": 46896,
+      "sha256": "0197ae3ccc033a5081b496f2a91cdd91a5441c8ff392928f2e2a6b6ffaf263a0"
+    },
+    {
+      "file": "assets/places-Cc1VoKnj.js",
+      "bytes": 118320,
+      "gzipBytes": 47714,
+      "sha256": "9459a1ab0b3011e9307e6f2ad44e2df265947a02bbb5046f22485157d8aa3921",
+      "chunk": "places",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/destination-road-network-DVEqWnbK.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/road-paving-DRW497iP.js",
+        "assets/west-reach-dPf4Tgom.js",
+        "assets/_commonjsHelpers-CqkleIqs.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/remote-connection-wZFbchYz.js",
+      "bytes": 94443,
+      "gzipBytes": 26298,
+      "sha256": "bb82f50f09cd71f39a41aab487b497b8b427ac6c36803c5b519e6b081a87bebf",
+      "chunk": "remote-connection",
+      "imports": [
+        "assets/_commonjsHelpers-CqkleIqs.js",
+        "assets/remote-input-CSRmbYkh.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/KTX2Loader-DGiqRtI-.js",
+      "bytes": 60259,
+      "gzipBytes": 24511,
+      "sha256": "d8a521b4741de11a75e27126d9830260467b76cbc20f5da74467a9073707a2b9",
+      "chunk": "KTX2Loader",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "world/transfer/b2835a4ea8cf5dadf4144c76.df32.gz",
+      "bytes": 59114,
+      "gzipBytes": 59130,
+      "sha256": "b2835a4ea8cf5dadf4144c764ca20251cbc2ae7d84fa4fece2fb37b360141d5a"
+    },
+    {
+      "file": "assets/basis_transcoder-o4Hde_L7.js",
+      "bytes": 57529,
+      "gzipBytes": 15169,
+      "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1"
+    },
+    {
+      "file": "assets/local-skin-DqtiHQZd.js",
+      "bytes": 47471,
+      "gzipBytes": 14206,
+      "sha256": "8e0488fd1ca4472ea5058f6b0146c0b05a6c4b0edb0fe5410cbd740064ff0cb7",
+      "chunk": "local-skin",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/passenger-performance-D11mcXip.js",
+      "bytes": 38524,
+      "gzipBytes": 16498,
+      "sha256": "89b3ffc27b8f8196d540385c175f1f476ab87acba3d19129c7d3b2ddcbc042b1",
+      "chunk": "passenger-performance",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/homecoming-DfVf9dZu.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/phone-host-ibDZ_r3v.js",
+      "bytes": 29067,
+      "gzipBytes": 11261,
+      "sha256": "7fa32ae717400b885fb2e1f18e054108998ebd552db7aabb01cb0e7e8f487ffc",
+      "chunk": "phone-host",
+      "imports": [
+        "assets/_commonjsHelpers-CqkleIqs.js",
+        "assets/usage-analytics-prWA2Ddq.js",
+        "assets/remote-connection-wZFbchYz.js",
+        "assets/remote-input-CSRmbYkh.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/second-bell-browser-Bi9jnZD2.js",
+      "bytes": 27433,
+      "gzipBytes": 12278,
+      "sha256": "ecac5b3090b582c194284f883588dd29a824235595f8ca20214b5884b81fa0bd",
+      "chunk": "second-bell-browser",
+      "imports": [
+        "assets/destination-road-network-DVEqWnbK.js",
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/local-skin-DqtiHQZd.js",
+        "assets/local-view-OzFDlSJg.js",
+        "assets/road-paving-DRW497iP.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/main-BZGyC4bi.css",
+      "bytes": 25493,
+      "gzipBytes": 6098,
+      "sha256": "ba88310d24d0ac058e9c15d68f917966543c7b354bc0b5a7c7dcbcef893c63eb"
+    },
+    {
+      "file": "assets/style-BwDtN3o1.css",
+      "bytes": 22114,
+      "gzipBytes": 5997,
+      "sha256": "1927c3fb19966fccb304084e526dc29e42b16722bedb6e147987d541906b3934"
+    },
+    {
+      "file": "assets/passenger-encounter-Dp-eH8Xi.js",
+      "bytes": 15989,
+      "gzipBytes": 7723,
+      "sha256": "6089f39234c41ddc8173e2fdb6be6497dc0c6c2bb324d55bd4bd32f3752f3130",
+      "chunk": "passenger-encounter",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/homecoming-door-DE_puffW.js",
+        "assets/passenger-performance-D11mcXip.js",
+        "assets/homecoming-DfVf9dZu.js",
+        "assets/local-view-OzFDlSJg.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/destination-road-network-DVEqWnbK.js",
+      "bytes": 10657,
+      "gzipBytes": 4656,
+      "sha256": "ec10dfcb36e507152f37a6deca851e58a073379a9a31932a5279db0349af9cdd",
+      "chunk": "destination-road-network",
+      "imports": [
+        "assets/road-paving-DRW497iP.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "world/transfer/d5b87d5fa94f8eb122b419d1.df32.gz",
+      "bytes": 9948,
+      "gzipBytes": 9971,
+      "sha256": "d5b87d5fa94f8eb122b419d1d32d94b601699f85e297f817237d956133aa5029"
+    },
+    {
+      "file": "assets/three.module-DZvT5Q5M.js",
+      "bytes": 9743,
+      "gzipBytes": 4066,
+      "sha256": "38f383ee71b3a68c8cf59f3fd317e87bb441b7f384365bbe0c5854970530015e",
+      "chunk": "three.module",
+      "imports": [
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/controller-BGSfWrd2.js",
+      "bytes": 9370,
+      "gzipBytes": 3917,
+      "sha256": "320eb16e1da7fc280c17396d96407f7c42843f23b6189cd37a1eb8426501f6a2",
+      "chunk": "controller",
+      "imports": [
+        "assets/__vite-browser-external-B5Qt9EMX.js",
+        "assets/remote-connection-wZFbchYz.js",
+        "assets/usage-analytics-prWA2Ddq.js",
+        "assets/remote-input-CSRmbYkh.js",
+        "assets/_commonjsHelpers-CqkleIqs.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/homecoming-player-DQO-N6M2.js",
+      "bytes": 9359,
+      "gzipBytes": 4773,
+      "sha256": "fe8d1d491989eaa2b7225fe95ea1b8ca4b69f1bf9696e35ccee65adf3d4b58a8",
+      "chunk": "homecoming-player",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/local-skin-DqtiHQZd.js",
+        "assets/local-view-OzFDlSJg.js",
+        "assets/homecoming-door-DE_puffW.js",
+        "assets/passenger-performance-D11mcXip.js",
+        "assets/homecoming-DfVf9dZu.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/road-synthesis-BLpXQRxo.js",
+      "bytes": 8479,
+      "gzipBytes": 3507,
+      "sha256": "52e23bf1d35ebee95faf093ee621e757924cf045954b48babe8fe1cc33d5096e"
+    },
+    {
+      "file": "index.html",
+      "bytes": 7973,
+      "gzipBytes": 2436,
+      "sha256": "95922bcb39287e6f4fb7e972e551efb8cf2751f213bd3fdd0deb3af914090ec5"
+    },
+    {
+      "file": "assets/weather-synthesis-BsrpxLOf.js",
+      "bytes": 7807,
+      "gzipBytes": 3295,
+      "sha256": "2ace2d83d976744f8b8c317b2f10e75b76037ba1bef5d84b3b669b9bf0dc0d95"
+    },
+    {
+      "file": "assets/west-reach-scenery-DHhXa-iC.js",
+      "bytes": 7237,
+      "gzipBytes": 3733,
+      "sha256": "17bcc9d9fa8b6fb1b46359e353a714d0e193edc1d8dae3b4d6ea0f21b9f62407",
+      "chunk": "west-reach-scenery",
+      "imports": [
+        "assets/county-road-profile-DELmztdl.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js",
+        "assets/west-reach-dPf4Tgom.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/road-paving-DRW497iP.js",
+        "assets/three.module-DZvT5Q5M.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/BufferGeometryUtils-7WsAXjbu.js",
+      "bytes": 6594,
+      "gzipBytes": 2048,
+      "sha256": "5cd732c27f5ce8fc2cbe4a8a0ab2e7d67cb89d85ee51c91369e90d1765ceb10c",
+      "chunk": "BufferGeometryUtils",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/character-PtiQeEg-.js",
+      "bytes": 6048,
+      "gzipBytes": 3001,
+      "sha256": "3e69ef6349a5bfc11455c75856ae84895e8827b39e021c454748bb374236c322",
+      "chunk": "character",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/local-skin-DqtiHQZd.js",
+        "assets/local-view-OzFDlSJg.js",
+        "assets/homecoming-DfVf9dZu.js",
+        "assets/three.core-pwPN9rjU.js",
+        "assets/BufferGeometryUtils-7WsAXjbu.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/controller-C9Lo48hn.css",
+      "bytes": 5404,
+      "gzipBytes": 1833,
+      "sha256": "c7cd1ace9553b14b68b37d2b3ab3adad4d3a18ce121738623a97272e271cca4a"
+    },
+    {
+      "file": "assets/material-review-DDs4kGfR.js",
+      "bytes": 3823,
+      "gzipBytes": 1934,
+      "sha256": "5b3cacb7a7949536a3cc0d10badb1710cbf1453ee958be7cb7644e4b735d1638",
+      "chunk": "material-review",
+      "imports": [
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/usage-analytics-prWA2Ddq.js",
+      "bytes": 3719,
+      "gzipBytes": 1799,
+      "sha256": "f804397860d3cdd62b67300fc77f66166bb24a9e21cfd36920203d2fce7259f8",
+      "chunk": "usage-analytics",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/road-paving-DRW497iP.js",
+      "bytes": 3557,
+      "gzipBytes": 1632,
+      "sha256": "52868ddfe6811ed157fb92af29eb571f3d78668904c0e60d5aa28ef719adbeed",
+      "chunk": "road-paving",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/qa-groundcover-layers-NmigRYUE.js",
+      "bytes": 3344,
+      "gzipBytes": 1578,
+      "sha256": "100384eced4659a3e308880dce7af6d8beeb5696e1e3e12a490b9574de074026",
+      "chunk": "qa-groundcover-layers",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "controller.html",
+      "bytes": 3047,
+      "gzipBytes": 1213,
+      "sha256": "52cc373f7850493373669b4b367a5481d744d2b83b6116c5692c6fed8961c635"
+    },
+    {
+      "file": "assets/game-CytFOFQo.css",
+      "bytes": 2961,
+      "gzipBytes": 1144,
+      "sha256": "15f854ee350056d7467a122c2b4178acf21bf0e97b4e20307bfe1421ad586f5e"
+    },
+    {
+      "file": "assets/homecoming-DfVf9dZu.js",
+      "bytes": 2822,
+      "gzipBytes": 1482,
+      "sha256": "1d9b43bdaacf47985997a64562fa398211df3c0eedf6b0fd2f874e005e1e6794",
+      "chunk": "homecoming",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/homecoming-door-DE_puffW.js",
+      "bytes": 2639,
+      "gzipBytes": 1416,
+      "sha256": "892e87a79b31503ace6b548cbbc3a31e6163c7e7cde77a13e608f71c9cbe49ae",
+      "chunk": "homecoming-door",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/county-road-profile-DELmztdl.js",
+      "bytes": 2223,
+      "gzipBytes": 1090,
+      "sha256": "4890b98aae7e5668f456963d5234dfae93e6b15066f4ccf6e2fe7e24865685f7",
+      "chunk": "county-road-profile",
+      "imports": [
+        "assets/road-paving-DRW497iP.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/game-CUj1snbS.js",
+      "bytes": 2221,
+      "gzipBytes": 1093,
+      "sha256": "12c897f55f9ef82b4fa80184d35cb17b6e88ce60995358219dc830c25e8f39f3",
+      "chunk": "game",
+      "imports": [
+        "assets/__vite-browser-external-B5Qt9EMX.js",
+        "assets/preload-helper-BXl3LOEh.js",
+        "assets/usage-analytics-prWA2Ddq.js"
+      ],
+      "lazy": [
+        "assets/style-BJHdtQ4q.js",
+        "assets/main-BEOjCDvM.js"
+      ]
+    },
+    {
+      "file": "assets/west-reach-dPf4Tgom.js",
+      "bytes": 2041,
+      "gzipBytes": 1180,
+      "sha256": "674521cfb01244af52cbeeca9ca28516069d30ff854cf90de1d8d487143b0e6b",
+      "chunk": "west-reach",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/remote-input-CSRmbYkh.js",
+      "bytes": 1530,
+      "gzipBytes": 846,
+      "sha256": "e0edd824a5c9441cbbd6ab697dd7b37efaf2191ff69a63983455d9d2f7c3a668",
+      "chunk": "remote-input",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/cloud-noise.worker-b-9epmqt.js",
+      "bytes": 1374,
+      "gzipBytes": 744,
+      "sha256": "9a49e5b1b4cad3bd854e664783df5025fc590aed384d0b6af5f2ae9f0125c87c"
+    },
+    {
+      "file": "assets/phone-host-Dr57Dw43.css",
+      "bytes": 1340,
+      "gzipBytes": 639,
+      "sha256": "a1b6e84eebf52d19b8bde647b67a745521ba1f6d94180fcd2071603831ef16bb"
+    },
+    {
+      "file": "assets/preload-helper-BXl3LOEh.js",
+      "bytes": 1110,
+      "gzipBytes": 650,
+      "sha256": "d887044e7c17fd90344fc4f74f53cac686584daf2a458ab2136d36f1946e9ab6",
+      "chunk": "preload-helper",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "assets/qa-planted-details-BAsIyC16.js",
+      "bytes": 1055,
+      "gzipBytes": 586,
+      "sha256": "839699a8e20f85e4c1b3a358db2b726d6aba3ebad3f65f61ec4ab511951d2407",
+      "chunk": "qa-planted-details",
+      "imports": [
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/rear-passenger-door-BU1KXXqc.js",
+      "bytes": 948,
+      "gzipBytes": 567,
+      "sha256": "8d550e189dd46f951e4e656f6533ff06c772fad0d6b6173069a9fb4fc27dd258",
+      "chunk": "rear-passenger-door",
+      "imports": [
+        "assets/three.module-DZvT5Q5M.js",
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/qa-scene-picking-BrbSj8kJ.js",
+      "bytes": 879,
+      "gzipBytes": 500,
+      "sha256": "5a00e73b5f8d0e9790773931accefb309e9ed9a1630579d9a2293b527cb5c5ff",
+      "chunk": "qa-scene-picking",
+      "imports": [
+        "assets/three.core-pwPN9rjU.js"
+      ],
+      "lazy": []
+    },
+    {
+      "file": "assets/__vite-browser-external-B5Qt9EMX.js",
+      "bytes": 711,
+      "gzipBytes": 399,
+      "sha256": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0",
+      "chunk": "__vite-browser-external",
+      "imports": [],
+      "lazy": []
+    },
+    {
+      "file": "world/transfer/c93bc0e814e44ca9d6d4a2a8.df32.gz",
+      "bytes": 346,
+      "gzipBytes": 369,
+      "sha256": "c93bc0e814e44ca9d6d4a2a8ce92abb041f73ddb18fc92594ef5b1643734e0d5"
+    },
+    {
+      "file": "assets/_commonjsHelpers-CqkleIqs.js",
+      "bytes": 116,
+      "gzipBytes": 126,
+      "sha256": "4c81dcd54e7e877a79145c4c6fde30ac0e8d857f412b73f48f6970e5d7eab938",
+      "chunk": "_commonjsHelpers",
+      "imports": [],
+      "lazy": []
+    }
+  ]
+}

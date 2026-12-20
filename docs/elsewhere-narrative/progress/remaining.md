@@ -1,6 +1,6 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `50fe050bf7a81a32070a1d47b657c15193de30b8` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `1db288e3aeebe7165d613228a8ccdd7a18ebbce7` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
@@ -61,7 +61,7 @@ This file is the editable task register. Close a chapter after its tasks have ev
 
 - [West Reach photographer and road check](photographer/README.md) · 75e5ca4. Both coastal directions, voluntary pickup and pass, isolated saves, local WebGPU frames and sampled verge clearances. The narrative and exploration suites passed 15/15 and 12/12. Twenty focused world, interface and driving checks passed. Remaining scope includes normal-speed visual review of the whole journey and hardware frame pacing.
 
-- The audible opening and photographer are integrated. All 93 original quotations match the first brief, counting repetitions. The V3 timing supplement adds A12 and A13. The 11 opening and 9 first-ride MP3 hashes match. The remaining 75 lines currently use captions. The outstanding takes cover the new opening exchange (2), window (2), four later riders (34), radio (31), bakery (1) and farewell (5).
+- [Chapter 01 opening and voice review](trial/README.md) · 1db288e. The original brief, V3 exchange and trial slate amendment account for 95 cues. All 13 opening and 9 first-ride files have matching MP3 hashes. The other 73 remain captioned, covering the window (2), four later riders (34), radio (31), bakery (1) and farewell (5).
 - Four independent reviews covered progression and ending, passengers and cabin, broadcasts and geography, and performance and regression tests. Source checks and simulations do not constitute an unbriefed human playtest.
 - The [Chapter 00 evidence](chapter-00.json) includes 15 passing narrative checks and live browser tests. The [opening audit](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 records the two-capacity test that resolved that mismatch.
 - [Additional checks](audit-extra.json) ran all five riders in the sampled cabin harness and measured the local environment modules on CPU. The harness passed. Asset hashes match all five GLBs. Neither check establishes how the rig looks in a live drive.
@@ -76,7 +76,7 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 
 | Case | Scope | Evidence | Result and remaining check |
 |---|---|---|---|
-| Discovery01 | Browser | tests/v3-legacy-browser.mjs | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. |
+| Discovery01 | Browser | tests/v3-legacy-browser.mjs | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. The isolated 1db288e opening returned to third person after 32.149 s and W moved the car without a save. See trial/live.json. |
 | Discovery02 | Browser | map-studies/README.md | The first bend shows the car, local relief and nearby roads. Check legibility with an unfamiliar player. |
 | Discovery03 | Browser | tests/v3-map-menu.mjs | The West Reach preview showed the car and zero destinations on a fresh journey. Known labels appeared as knowledge changed in the map test. |
 | Discovery04 | Simulated | tests/v3-knowledge.mjs | Traversal strengthens local intervals. Entering a long road does not reveal its far end. |
@@ -259,7 +259,7 @@ P0 · Closed · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Nee
 
 **Stage** Story
 
-**Start** Play the opening from a cold start. Review the eleven VO02 opening takes and the two new captioned lines here. Review the nine ride takes in Chapter 03.
+**Start** Listen to all thirteen lines on a cold start with motion enabled. Compare the bonnet, the empty seat and the title to the [single-take study](trial/README.md). Keep the nine ride performances in Chapter 03.
 
 **Chapter check** The car emerges through the rain in 32 seconds. Skip, replay and the real wiper return control with the correct engine state. Record time to control and voice transfer.
 
@@ -267,31 +267,32 @@ P0 · Closed · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Nee
 
 **Related** VO02, QA04
 
-**Check result** The WebGPU drive reached the first bend. Navigation, geography and 18 route targets have automated coverage. Review the two new captioned lines and the initial view with a driver.
+**Check result** A single 32 s path replaces the eight cuts. Both voices, the destination exchange and yellow captions are in the game. The 17 narrative checks passed, including a simulated renderer stall. The earlier first-bend drive and 18 route checks still stand. Live results and outstanding hardware review are in [Trial two](trial/README.md).
 
-### OP02 · Refine A01–A08 at normal exposure
+### OP02 · Review the continuous pullback at normal exposure
 
-P2 · Partial · §03 · Cinematic · Needs – · Opening and sea
+P2 · Verify · §03 · Cinematic · Needs – · Opening and sea
 
-- **Evidence** The grille in A03 reads very dark. The hand briefly obscures the ignition in A06. The capture study confirms the right-hand cabin, wet reveal and one wiper stroke.
-- **To close** Compare all eight shots to boards 1–2 in dark and bright rooms. Read the grille, almost-white bonnet, bend and real key contact without lifting the initial black, adding shake or changing the wiper. Preserve the 32 s rhythm.
-- **Inspect** opening.md, review.md, opening.js
+- **Evidence** One lens recedes along the wet road, crosses the real windscreen and rear screen, then eases onto the chase camera. Geometry sweeps hit only those panes. A second review prompted a closer lamp fit and more separation between the last caption and the boot lock.
+- **To close** Watch continuously at normal brightness on hardware, including a narrow screen. Check that the bonnet reads off-white at A08, the mirror and headliner clear the lens, the last line stays legible and the camera settles without a jump. Keep the reduced-motion alternative still.
+- **Inspect** trial/README.md, opening-lens.js, opening.js, tests/narrative-opening.mjs
+- **Cost** No video, new textures, extra render passes or additional camera draws. Existing rear lenses keep their draw count.
 
 ### OP01 · Verify the actual first launch and replay
 
 P1 · Verify · §01,03,12 · Cinematic · Needs – · Opening and sea
 
-- **Evidence** Eight WebGPU samples, keyboard skip, a staged recording and simulated cue interrupts exist. Real input and cold media timing remain open.
-- **To close** From clean and returning saves, unlock audio, wait for the nearby scene, test all eight skips, blur and resume, muted play, settings replay with the engine off and on, deep links, both preferred views, touch and gamepad. One crank, one real sweep, no reset, no stale cues, same position until input.
-- **Inspect** opening.js:44–80,141–269, src/main.js:224–240,449–479, flags.js
+- **Evidence** The disposable West Reach opening can be played without touching either save. The opening suite checks each interruption, cockpit replay, reduced motion, key turn, single wiper sweep, focus holds, stalled animation and control return. The old eight-shot review remains in opening.md.
+- **To close** Check clean and returning saves, slow media, settings replay with the engine off and on, both preferred views, touch and gamepad on physical devices. Confirm a normal first journey plays once and a skipped replay restores the previous view. Verify normal motion through both glass surfaces.
+- **Inspect** trial/README.md, opening.js, modes.js, src/main.js, tests/v3-modes.mjs, tests/narrative-opening.mjs
 
 ### PERF03 · Recheck startup with voices
 
 P1 · Verify · §10,12 · Performance · Needs PERF01 · Performance and release
 
-- **Evidence** Chapter 00 added 1,278 gzip bytes over the voiced preview. Both full software launches reached control but skipped A10 during a long stall. The paced audio probe played all 20 takes. Check the short reply at 20.40 s on hardware. See chapter-00.json. PERF07 reduces county downloads for both entry modes. The voice and first-control timing still needs a physical device.
-- **To close** Measure release cold and warm bytes before unlock, through first control excluding deliberate story time, skipped and returning. Check A01 against the 1.8 s timeout, slow connection and blocked media. Keep required boot growth below 1 MB where practical and actors lazy.
-- **Inspect** performance.md:97–121, voices.md, dialogue.json, tools/narrative/bench-build.mjs
+- **Evidence** 1db288e reduces desktop gzip by 64 bytes versus 50fe050. The opening uses 247,052 on-demand MP3 bytes, up 54,088. Local Web Audio loaded the first phrase 117.8 ms after unlock began. The older Chapter 00 timing and PERF07 transfer evidence remain in the register. The first live test of the new path lost words under severe GPU stalls, prompting a separate wake timer during the opening.
+- **To close** Measure cold and warm time through control on target GPUs, including skip and returning launches. Listen for A01 and A10 under a slow connection and verify the 1.8 s audio gate, muted and blocked playback. Preserve the existing budget and lazy actor loads.
+- **Inspect** trial/README.md, trial/build.json, trial/audio.json, tools/narrative/bench-build.mjs
 
 ### MAP01 · Let the first bend reveal only its surroundings
 
@@ -347,15 +348,15 @@ P0 · Verify · §V3.02,V3.03,V3.06,V3.12,V3.17 · Map and navigation · Needs M
 
 ### MAP05 · End the opening with the destination question
 
-P1 · Partial · §V3.01,V3.07,V3.16,V3.18 · Narrative systems · Needs OP01 · V3 exploration
+P1 · Verify · §V3.01,V3.07,V3.16,V3.18 · Narrative systems · Needs OP01 · V3 exploration
 
 - **Phase** D
-- **Evidence** The original eight shots and eleven takes reached the ignition without asking where they went.
-- **Change** Add A12 and A13 over the first sweep. Keep the final line “I think I’d recognise it if I saw it.” Record both using the established voices and approve the phrasing.
-- **To close** Check both captions against the title, wiper and engine. Skip or replay without displacement and hear two matched performances once available.
-- **Inspect** lines.js, opening.js, Opening-V3.ass, tests/narrative-opening.mjs
-- **Cost** No new film or audio payload yet. Use the existing single next-take buffer.
-- **Checks** Seven opening checks pass. Both additions are caption-only and require voice and mix sign-off.
+- **Evidence** The V3 destination exchange now has both performances. The interviewer asks during the pull through the rear screen. Her answer spans the exterior reveal and title.
+- **Change** Keep “I think I’d recognise it if I saw it.” in one recorded breath. Split its subtitle at her hesitation. Give no destination name or navigation hint.
+- **To close** Confirm the two performances and small yellow text on the intended hardware during a full first drive. Listen for the key and starter competing with A12. Review title overlap and skip from both camera views.
+- **Inspect** trial/README.md, lines.js, opening.js, Opening-V3.ass, Opening-trial.json, tests/narrative-opening.mjs
+- **Cost** A12 and A13 total 51,688 bytes within the 247,052-byte opening. One playing and one upcoming take at most.
+- **Checks** Eleven opening checks pass. The uninterrupted stereo print includes A12 and A13. Unbriefed reviewers inferred a memory experiment and an unknown destination. See trial/README.md for playback limits.
 
 ## 02 A memory of the sea
 
@@ -480,13 +481,13 @@ P1 · Closed · §05,06 · Cabin · Needs ARC05 · Five passengers
 - **Checks** The 952.7 m preview test starts the sequence at 20.90 s and hands back control at 37.72 s. The ride completes all nine cues and one shutter. The preview pass bypasses all cuts.
 - **Cost** Reuses the existing camera, player car and passenger rig. The pickup and car changes together added 1,822 compressed desktop bytes.
 
-### VO02 · Direct the existing 20 performances
+### VO02 · Direct the existing 22 performances
 
 P1 · Partial · §03,05,10 · Audio · Needs – · Voice and sound
 
-- **Evidence** 11 opening cues and 9 first-ride cues play. The woman may sound young. A listener found B08 pauses formal. Its written small laugh was omitted. Jaw movement follows loudness.
-- **To close** Listen blind to A01–11 and B03 through B11 in order. Review age, lift in the quote, separation of thoughts, grief, subtle laugh and driver response. Adjust or document any creative omission. Check facial timing at normal viewing distance.
-- **Inspect** voices.md, dialogue.json, tools/narrative/voice
+- **Evidence** All 13 interview and 9 first-ride performances play. Independent reviewers distinguished the two voices without speaker labels. A11 moved closer to A10 after the first session. Earlier concerns about the woman’s age, B08 pauses and missing laugh still need listening on devices. The ride jaw follows loudness.
+- **To close** Listen with new players to A01–13 and B03 through B11 in order. Review age, lift in the quote, separation of thoughts, grief, subtle laugh and driver response. Adjust or document any creative omission. Check facial timing at normal viewing distance.
+- **Inspect** trial/README.md, voices.md, dialogue.json, tools/narrative/voice
 
 ### RIDE02 · Hold B05–B10 in real driving
 
@@ -1128,7 +1129,7 @@ P1 · Verify · §05 · Cabin · Needs ART02 · Five passengers
 
 P1 · Verify · §03,05,08,10 · Audio · Needs VO02 · Voice and sound
 
-- **Evidence** Web Audio decoded the first 20 takes and measured pan. Device listening, mouth movement, unobtrusive foley and later bank levels remain unjudged.
+- **Evidence** Chromium played 22 recorded cues with two requests outstanding at most and no failures. A 32 s stereo capture contains the full interview. A reviewer briefly mistook the starter for speech. Check the mix in the car on different speakers. See trial/audio.json and trial/mix.json.
 - **To close** Review current clips now and repeat for every new bank. On headphones, laptop and phone, check cabin and exterior, closed glass, footsteps, cloth, hinge, buckle, shutter, breathing, rain, starter, idle, impact and skid. Verify separate dialogue, radio and effects gains, anonymous captions and silent play. No score.
 - **Inspect** sound.js:110–244, foley.js, tests/narrative-sound.mjs, voices.md
 

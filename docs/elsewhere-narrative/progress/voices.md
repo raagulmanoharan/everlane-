@@ -1,5 +1,7 @@
 # The first two voices in the dark and the first ride
 
+> [Current opening and listening review](trial/README.md) · 1db288e. The notes below document the earlier production pass.
+
 ## In the game
 
 The opening plays 11 recorded cues. The first ride plays eight photographer lines and the driver's reply. The first coastal window memory, the remaining passengers, radio and later story material still use timed captions. This leaves 73 cues to record.

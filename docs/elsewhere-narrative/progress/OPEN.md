@@ -1,6 +1,6 @@
 # Elsewhere · Open work by chapter
 
-**88 open** · 19 closed · 17 chapters. Game `50fe050`. Story spoilers follow. Players can go anywhere.
+**88 open** · 19 closed · 17 chapters. Game `1db288e`. Story spoilers follow. Players can go anywhere.
 
 **Open P0 checks** [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
 
@@ -11,7 +11,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | Chapter | Open | Next open item |
 |---|---:|---|
 | [00 Shared foundations](#chapter-00) | 1 | PERF01 · Measure the actual game on hardware |
-| [01 Almost white](#chapter-01) | 8 | OP02 · Refine A01–A08 at normal exposure |
+| [01 Almost white](#chapter-01) | 8 | OP02 · Review the continuous pullback at normal exposure |
 | [02 A memory of the sea](#chapter-02) | 3 | VO03 · Record the two window lines |
 | [03 The photographer](#chapter-03) | 6 | RIDE01 · Meet the photographer without a prompt |
 | [04 Familiar voices](#chapter-04) | 4 | VO08 · Record R01–R04 and the bakery |
@@ -40,20 +40,20 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 ## Chapter 01
 
-**[Almost white](remaining.md#01-almost-white)** · Play the opening from a cold start. Review the eleven VO02 opening takes and the two new captioned lines here. Review the nine ride takes in Chapter 03.
+**[Almost white](remaining.md#01-almost-white)** · Listen to all thirteen lines on a cold start with motion enabled. Compare the bonnet, the empty seat and the title to the [single-take study](trial/README.md). Keep the nine ride performances in Chapter 03.
 
-**Evidence so far** The WebGPU drive reached the first bend. Navigation, geography and 18 route targets have automated coverage. Review the two new captioned lines and the initial view with a driver.
+**Evidence so far** A single 32 s path replaces the eight cuts. Both voices, the destination exchange and yellow captions are in the game. The 17 narrative checks passed, including a simulated renderer stall. The earlier first-bend drive and 18 route checks still stand. Live results and outstanding hardware review are in [Trial two](trial/README.md).
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
-| [OP02](remaining.md#op02--refine-a01a08-at-normal-exposure) · Refine A01–A08 at normal exposure | P2 | Partial | Cinematic | – | – |
+| [OP02](remaining.md#op02--review-the-continuous-pullback-at-normal-exposure) · Review the continuous pullback at normal exposure | P2 | Verify | Cinematic | – | – |
 | [OP01](remaining.md#op01--verify-the-actual-first-launch-and-replay) · Verify the actual first launch and replay | P1 | Verify | Cinematic | – | – |
 | [PERF03](remaining.md#perf03--recheck-startup-with-voices) · Recheck startup with voices | P1 | Verify | Performance | – | PERF01 |
 | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) · Let the first bend reveal only its surroundings | P1 | Verify | Map and navigation | C | SAVE01 |
 | [MAP02](remaining.md#map02--learn-roads-at-speed-without-seeing-through-hills) · Learn roads at speed without seeing through hills | P1 | Verify | Memory and persistence | C | MAP01 |
 | [MAP03](remaining.md#map03--recognise-a-place-before-naming-it) · Recognise a place before naming it | P1 | Verify | World design | C | MAP02 |
 | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) · Close spoilers across the route and driving interfaces | P0 | Verify | Map and navigation | C | MAP03 |
-| [MAP05](remaining.md#map05--end-the-opening-with-the-destination-question) · End the opening with the destination question | P1 | Partial | Narrative systems | D | OP01 |
+| [MAP05](remaining.md#map05--end-the-opening-with-the-destination-question) · End the opening with the destination question | P1 | Verify | Narrative systems | D | OP01 |
 
 ## Chapter 02
 
@@ -76,7 +76,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
 | [RIDE01](remaining.md#ride01--meet-the-photographer-without-a-prompt) · Meet the photographer without a prompt | P1 | Verify | Cabin | – | ARC05 |
-| [VO02](remaining.md#vo02--direct-the-existing-20-performances) · Direct the existing 20 performances | P1 | Partial | Audio | – | – |
+| [VO02](remaining.md#vo02--direct-the-existing-22-performances) · Direct the existing 22 performances | P1 | Partial | Audio | – | – |
 | [RIDE02](remaining.md#ride02--hold-b05b10-in-real-driving) · Hold B05–B10 in real driving | P1 | Verify | QA | – | RIDE01 |
 | [RIDE03](remaining.md#ride03--keep-every-visible-passenger-present) · Keep every visible passenger present | P1 | Verify | Cabin | – | RIDE01 |
 | [RIDE04](remaining.md#ride04--return-to-his-turnout-in-the-same-light) · Return to his turnout in the same light | P1 | Partial | Geography | – | RIDE03 |
@@ -275,7 +275,7 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 
 | Case | Exercise | Work | Evidence | Result and remaining check |
 |---|---|---|---|---|
-| Discovery01 | Start a new narrative journey. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-legacy-browser.mjs) | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. |
+| Discovery01 | Start a new narrative journey. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-legacy-browser.mjs) | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. The isolated 1db288e opening returned to third person after 32.149 s and W moved the car without a save. See trial/live.json. |
 | Discovery02 | Open the map immediately. | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) | [Browser](map-studies/README.md) | The first bend shows the car, local relief and nearby roads. Check legibility with an unfamiliar player. |
 | Discovery03 | Verify that distant destinations remain hidden. | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) | [Browser](../../../tests/v3-map-menu.mjs) | The West Reach preview showed the car and zero destinations on a fresh journey. Known labels appeared as knowledge changed in the map test. |
 | Discovery04 | Drive down a previously unknown road. | [MAP02](remaining.md#map02--learn-roads-at-speed-without-seeing-through-hills) | [Simulated](../../../tests/v3-knowledge.mjs) | Traversal strengthens local intervals. Entering a long road does not reveal its far end. |
@@ -315,5 +315,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs cb50b5cf39559d2efc489bcc6c52ab0d1ac66800a1bd0a8249d21e014845c73a -->
-<!-- reader outputs 4b14f4a5ad38f442cd92389209d8af9ad8c48ce3691cfb4ef745d0d3937fbf10 -->
+<!-- reader inputs bfc87debfb3352294c323b901fbbb04c9ce0b721f8f992a82d03e7520562341f -->
+<!-- reader outputs fea895a406cf1caba84dea1a1a7f0894fbc4962936cf64e385e46f21a0f9cd0d -->

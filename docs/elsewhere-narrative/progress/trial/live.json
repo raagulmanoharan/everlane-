@@ -1,0 +1,176 @@
+{
+  "before": {
+    "frames": 1,
+    "mode": "elsewhere",
+    "camera": "third-person",
+    "position": [
+      -24380.276261752475,
+      144.68375865011149,
+      -44261.12083665112
+    ],
+    "speed": 0,
+    "wipes": 0,
+    "audio": "locked"
+  },
+  "captions": [
+    {
+      "at": 0.20810000000149012,
+      "text": "Memory test. Trial two.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 2.1481000000014903,
+      "text": "I don’t know where to start.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 4.63229999999702,
+      "text": "What’s the first thing you remember?",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 7.2831000000014905,
+      "text": "It was raining.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 10.08570000000298,
+      "text": "Good. What else?",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 11.85279999999702,
+      "text": "There was a car.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 13.28370000000298,
+      "text": "What colour was it?",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 14.8495,
+      "text": "White. Well, almost white.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 18.16439999999851,
+      "text": "Were you driving?",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 20.482700000002982,
+      "text": "No.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 22.04620000000298,
+      "text": "He was.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 25.88789999999851,
+      "text": "Where were you going?",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 28.05029999999702,
+      "text": "I think…",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    },
+    {
+      "at": 29.24929999999702,
+      "text": "I’d recognise it if I saw it.",
+      "color": "rgb(255, 226, 138)",
+      "font": "13px",
+      "speaker": ""
+    }
+  ],
+  "started": 85331.39999999851,
+  "end": 117480.10000000149,
+  "control": {
+    "frames": 6,
+    "mode": "elsewhere",
+    "camera": "third-person",
+    "position": [
+      -24380.276261752475,
+      144.68375865011149,
+      -44261.12083665112
+    ],
+    "speed": 0,
+    "wipes": 0,
+    "audio": "running"
+  },
+  "ms": 32149,
+  "voices": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+  ],
+  "matches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "errors": [],
+  "drive": {
+    "frames": 10,
+    "mode": "elsewhere",
+    "camera": "third-person",
+    "position": [
+      -24380.484948392048,
+      144.67681814576537,
+      -44261.06366832024
+    ],
+    "speed": 4.599420136191736,
+    "wipes": 0,
+    "audio": "running"
+  },
+  "saved": []
+}

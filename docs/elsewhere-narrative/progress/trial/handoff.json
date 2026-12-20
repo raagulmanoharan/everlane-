@@ -1,0 +1,139 @@
+{
+  "film": {
+    "active": false,
+    "held": false,
+    "replay": false,
+    "time": 32,
+    "beat": 8,
+    "started": true,
+    "sweeping": true,
+    "returning": true,
+    "preferred": "third-person"
+  },
+  "story": {
+    "version": 1,
+    "elapsed": 0,
+    "distance": 0,
+    "phase": "solitude",
+    "decline": 0,
+    "reversed": false,
+    "quietUntil": 0,
+    "offerAt": 360,
+    "offers": {},
+    "rides": {},
+    "heard": {},
+    "memories": {
+      "window": null,
+      "place": null,
+      "roads": []
+    },
+    "variants": {
+      "turnout": null,
+      "house": false,
+      "bakery": false,
+      "pool": false,
+      "projection": false,
+      "amber": false
+    },
+    "evidence": {},
+    "pending": {},
+    "ride": null,
+    "sequence": null,
+    "line": null,
+    "offer": null,
+    "lastStatus": "idle",
+    "driving": false,
+    "safe": true,
+    "stopped": 0,
+    "gentle": 0,
+    "eligible": null
+  },
+  "variants": {
+    "light": false,
+    "bakery": false,
+    "house": false,
+    "court": 0,
+    "pool": -1,
+    "film": -1,
+    "moving": false,
+    "angle": 0,
+    "puddle": false,
+    "amber": false
+  },
+  "sound": {
+    "caption": "",
+    "starts": 8,
+    "failures": 0,
+    "contacts": 0,
+    "beds": [],
+    "mix": {
+      "weather": 1,
+      "vehicle": 1,
+      "ambience": 1,
+      "window": 0,
+      "rainFloor": 0
+    },
+    "levels": {
+      "dialogue": 1,
+      "radio": 0.7,
+      "effects": 1
+    },
+    "clarity": 0
+  },
+  "where": {
+    "site": null,
+    "road": "coast-feeder-88",
+    "parent": "coast-feeder-88",
+    "direction": -1,
+    "community": false,
+    "view": null,
+    "coast": false,
+    "seaApproach": null,
+    "seaCanStart": false,
+    "seaCanOpen": false,
+    "cinema": false,
+    "bakeryFacing": false,
+    "screenFacing": false,
+    "baths": false,
+    "dome": false,
+    "summit": false,
+    "signal": 0,
+    "houseNear": false,
+    "houseFacing": false,
+    "houseAhead": false,
+    "housePassed": false
+  },
+  "rider": {
+    "phase": "idle",
+    "age": 0,
+    "id": null,
+    "site": null
+  },
+  "window": {
+    "age": -1,
+    "open": 0,
+    "final": false,
+    "glass": true
+  },
+  "ending": {
+    "dark": false,
+    "age": 0,
+    "reveal": -1,
+    "roll": -1
+  },
+  "position": [
+    -24380.276261752475,
+    144.68375865011149,
+    -44261.12083665112
+  ],
+  "mode": "third-person",
+  "sweep": 0.1735693156211974,
+  "engineTime": 47.311099999994056,
+  "recoveries": 0,
+  "speed": 0,
+  "calls": 474,
+  "triangles": 1278830,
+  "sampledCpuMs": 3,
+  "storyTicks": 1,
+  "errors": []
+}
