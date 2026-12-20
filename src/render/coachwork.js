@@ -27,7 +27,7 @@ export function createCoachworkProbe(renderer){
   }
   // The capture origin stays fixed for a sweep. Centre the projection box
   // on the car every frame so the body never slides out of that volume.
-  function sample(normal){
+  function sample(normal,softPaint=false){
     const incident=normalize(positionView);
     const ray=reflect(incident,normal).transformDirection(cameraWorldMatrix);
     const offset=positionWorld.sub(live(center,'vec3'));
@@ -35,7 +35,13 @@ export function createCoachworkProbe(renderer){
     const r=normalize(ray.mul(min(toWall.x,min(toWall.y,toWall.z)).max(3)).add(offset.mul(.74)));
     // Preserve the dark treeline against the reflected overcast sky. The
     // lift is proportional to radiance so a black night stays black.
-    const capture=cubeTexture(target.texture,r).level(0).rgb;
+    // Paint scatters a wider cone than glass. Filter in direction space
+    // so the footprint crosses cube seams without a six-face mip rebuild.
+    // The four tetrahedron vertices have zero mean and equal axial spread.
+    const tap=(x,y,z)=>cubeTexture(target.texture,r.add(vec3(x,y,z).mul(.023))).level(0).rgb;
+    const capture=softPaint
+      ? tap(1,1,1).add(tap(-1,-1,1)).add(tap(1,-1,-1)).add(tap(-1,1,-1)).mul(.25)
+      : cubeTexture(target.texture,r).level(0).rgb;
     const light=capture.mul(smoothstep(.037,.33,capture.g).mul(.96).add(.82));
     const weight=live(strength).mul(smoothstep(-.035,.225,r.y));
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);

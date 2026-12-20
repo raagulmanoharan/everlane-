@@ -43,5 +43,29 @@ lighting.update(.001,position,{daylight:0,mist:1});
 assert(lights.every(l=>l.intensity===0),'unloaded sources cannot leave ghost illumination');
 assert.equal(lighting.atmosphere.strength,0);
 assert.equal(scene.children.length,count,'streaming may not allocate lights');
+// Wet daylight can catch the car's bulbs. Street fixtures stay switched off.
+const rain={daylight:1,wetness:.96},rotation=new THREE.Quaternion();
+const rear=()=>lights.filter(l=>l.isPointLight&&l.intensity>0);
+lighting.update(0,position,rain,rotation,false,0,.36);
+assert.equal(rear().length,2);
+assert(lights.every(l=>!l.isSpotLight||l.intensity===0));
+const running=rear()[0].intensity;
+assert(running>0&&running<1.65);
+assert.equal(rear()[0].position.z,position.z+2.52);
+lighting.update(0,position,rain,rotation,true,4,.36);
+assert.equal(rear().length,1,'the left rear emitter is broken');
+assert(rear()[0].position.x>position.x&&rear()[0].intensity>running);
+lighting.update(0,position,{daylight:0,wetness:.96},rotation,true,0,1);
+assert.equal(rear()[0].intensity,5.25,'do not stack wet and night light');
+for(const state of [{...rain,wetness:0},{...rain,snowBlend:1}]){
+  lighting.update(0,position,state,rotation,false,0,.36);
+  assert.equal(rear().length,0);
+}
+lighting.update(0,position,rain,rotation,false,0,0);
+assert.equal(rear().length,0);
+lighting.setEnabled(false);
+lighting.update(0,position,rain,rotation,true,0,1);
+assert.equal(rear().length,0);
+assert.equal(scene.children.length,count,'wet daylight reuses the fixed pool');
 lighting.dispose();assert.equal(scene.children.length,0);
 console.log('Local lighting passed: source alignment, street illumination, neon flicker, rotating fog beacon, daylight, streaming and disposal.');

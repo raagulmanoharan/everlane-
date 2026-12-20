@@ -70,7 +70,7 @@ export function createVehicleFinish(source,coachwork){
    const coatNormal=normalize(mix(wetNormal,normalViewGeometry,.43).add(modelViewMatrix.mul(vec4(crownUV,0)).xyz));
    let diffuse=mix(bruised,steel,chips);
    if(coachwork){
-     const {light,weight,edge}=coachwork.sample(coatNormal);
+     const {light,weight,edge}=coachwork.sample(coatNormal,true);
      const f=weight.mul(coat).mul(mix(wetNode.mul(.354).add(.182),.94,edge));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.

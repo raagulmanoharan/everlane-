@@ -640,10 +640,10 @@ try {
     const braking=!film?.active&&(renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake);
     crashVisuals(dt,physics,camera,Math.abs(lastVelocity));
     if(wreckNotice.hidden===physics.damage.wrecked)wreckNotice.hidden=!physics.damage.wrecked;
-    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps);post.setBeacon(nightLighting.atmosphere);
     headlampLevel=engineOff||film?.active&&engineTime<0?0:THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     if(!engineOff)headlampLevel=Math.max(headlampLevel,cover*.91);
     headlamps.setLevel(headlampLevel);
+    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps,headlampLevel);post.setBeacon(nightLighting.atmosphere);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     const contact=physics.audioState();
     tyreSpray.update(dt,contact,state);

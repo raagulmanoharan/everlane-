@@ -3,6 +3,7 @@ import {createCrashDebris} from './crash-debris.js';
 import {createCrashDamage} from './crash-damage.js';
 import {retention} from './street-drainage.js';
 import initJolt from './jolt-runtime.js';
+import {uploadJoltMesh} from './jolt-mesh-upload.js';
 import {readVehicleInput} from './vehicle-input.js';
 import {yawMoment} from './stability.js';
 import {TOURING_REAR,HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse,tyreLoadFactor} from './vehicle-handling.js';
@@ -305,10 +306,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    else if(d.kind==='sphere')shape=keep(new J.SphereShapeSettings(d.data));
    else{
     shape=keep(new J.MeshShapeSettings());const {v:verts,i:indices,tags}=d.data;shape.mPerTriangleUserData=!!tags;
-    shape.mTriangleVertices.resize(verts.length/3);
-    for(let i=0;i<verts.length;i+=3){const a=shape.mTriangleVertices.at(i/3);a.x=verts[i];a.y=verts[i+1];a.z=verts[i+2];if(i%384===381)yield;}
-    shape.mIndexedTriangles.resize(indices.length/3);
-    for(let i=0;i<indices.length;i+=3){const t=shape.mIndexedTriangles.at(i/3);for(let j=0;j<3;j++)t.set_mIdx(j,indices[i+j]);if(tags)t.mUserData=tags[i/3]||0;if(i%384===381)yield;}
+    yield* uploadJoltMesh(J,shape,verts,indices,tags);
     shape.Sanitize();yield;
    }
    const result=keep(shape.Create());if(result.HasError())throw Error(result.GetError().c_str());

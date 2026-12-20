@@ -71,7 +71,7 @@ export function createNightLighting(scene,world){
     atmosphere,enabled:true,
     setEnabled(value){this.enabled=!!value;},
     get dustSources(){return dustSources;},
-    update(dt,position,state,vehicleRotation=null,braking=false,broken=0){
+    update(dt,position,state,vehicleRotation=null,braking=false,broken=0,drivingLights=0){
       timer+=dt;
       if(timer>=.2||dt===0||revision!==world.streamRevision||position.distanceToSquared(lastPosition)>64){
         timer=0;revision=world.streamRevision;lastPosition.copy(position);
@@ -134,11 +134,19 @@ export function createNightLighting(scene,world){
         l.intensity=practicalPower*300*fade(l.position.distanceTo(position),70,110);
       });
       // Borrow two idle bounce slots as a pair. Local signs keep priority.
-      const rear=vehicleRotation&&night>0&&!emitters[2]&&!emitters[3];
+      // A wet road still catches the low rear bulbs in overcast daylight.
+      // Let the road BRDF place this broad return alongside the much
+      // sharper screen-space image. Respect the photocells on the street.
+      const damp=THREE.MathUtils.smoothstep(state.wetness??0,.32,.93)*(1-(state.snowBlend??0));
+      const running=this.enabled?damp*(braking ? .31 : drivingLights*.54):0;
+      const tailPower=Math.max(night,running)*(braking?5.25:1.65);
+      const rear=vehicleRotation&&tailPower>0&&!emitters[2]&&!emitters[3];
       spill.forEach((l,i)=>{const s=emitters[i];
         if(rear&&i>=2){
-          l.position.set(i===2?-.64:.64,.73,2.56).applyQuaternion(vehicleRotation).add(position);
-          l.color.setHex(0xff1206);l.distance=3.9;l.intensity=(broken&(1<<i))?0:night*(braking?5.25:1.65);return;
+          // Keep the source just outside the lens face at 2.47 m. A high
+          // bulb offset throws a visible patch onto the boot above it.
+          l.position.set(i===2?-.64:.64,.718,2.52).applyQuaternion(vehicleRotation).add(position);
+          l.color.setHex(0xff1206);l.distance=3.9;l.intensity=(broken&(1<<i))?0:tailPower;return;
         }
         l.distance=24;
         if(!s){l.intensity=0;return;}l.position.set(s.x,s.y,s.z);l.color.setHex(s.color||0xffce8b);l.intensity=night*(s.power||180)*fade(l.position.distanceTo(position),110,160)*(s.seed===undefined?1:neonPower(s.seed,elapsed));});
