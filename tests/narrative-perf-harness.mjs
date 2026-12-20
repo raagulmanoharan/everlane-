@@ -1,9 +1,34 @@
 // Deterministic checks only. Browser and hardware evidence comes from bench-pairs.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {controls,fixture,hardwareAdapter,launchMetrics,phases,stats} from '../tools/narrative/bench-browser.mjs';
-import {compareVisits,evidence,summarize} from '../tools/narrative/bench-pairs.mjs';
+import {controls,expectedMode,fixture,hardwareAdapter,launchMetrics,phases,stats,verifyMode} from '../tools/narrative/bench-browser.mjs';
+import {checkManifests,compareVisits,evidence,summarize} from '../tools/narrative/bench-pairs.mjs';
 import {readNarrativeState,STORY_KEY} from '../src/narrative/director.js';
+
+test('Pinned baseline tolerates the standalone V3 checks but rejects runtime or build drift',()=>{
+  const source={type:'module',scripts:{build:'vite build'},dependencies:{three:'1'}};
+  const revision={...source,scripts:{...source.scripts,'test:exploration':'node test.mjs'}};
+  checkManifests(source,revision);
+  for(const delta of [{scripts:{...revision.scripts,build:'different'}},{type:'commonjs'},
+    {engines:{node:24}},{dependencies:{three:'2'}},{scripts:{...revision.scripts,postinstall:'other'}}])
+    assert.throws(()=>checkManifests(source,{...revision,...delta}));
+});
+
+test('Journey identity is independent of the camera and the pre-V3 narrative switch',()=>{
+  const mode=(q,scenario='route')=>expectedMode(new URLSearchParams(q),scenario);
+  assert.equal(mode('qa=1&route=keeper'),'elsewhere');
+  assert.equal(mode('qa=1&route=keeper&mode=free'),'free');
+  assert.equal(mode('qa=1&narrative=0'),'legacy');
+  assert.throws(()=>mode('qa=1&mode=free','seated'));
+  assert.throws(()=>mode('qa=1&mode=free','launch'));
+  const old={mode:'cockpit'};
+  verifyMode('elsewhere',old);
+  assert.equal(old.gameMode,'elsewhere');
+  assert.equal(old.mode,'cockpit');
+  assert.throws(()=>verifyMode('free',{mode:'cockpit'}));
+  assert.throws(()=>verifyMode('elsewhere',{mode:'cockpit',gameMode:'free'}));
+  verifyMode('free',{mode:'third-person',gameMode:'free'});
+});
 
 test('Unknown and software adapters cannot certify hardware frame pacing',()=>{
   assert(!hardwareAdapter(null));
@@ -12,12 +37,21 @@ test('Unknown and software adapters cannot certify hardware frame pacing',()=>{
   assert(!hardwareAdapter({isFallbackAdapter:true}));
   assert(!hardwareAdapter({isFallbackAdapter:false,architecture:'swiftshader'}));
   assert(!hardwareAdapter({isFallbackAdapter:false,description:'Mesa llvmpipe'}));
+  for(const description of ['Microsoft Basic Render Driver','Swift Shader','Vulkan CPU','softpipe'])
+    assert(!hardwareAdapter({isFallbackAdapter:false,description}));
   assert(hardwareAdapter({isFallbackAdapter:false,vendor:'apple'}));
   const protocol={scenario:'route',software:false,profile:'desktop',frames:240,visits:['cold','warm']};
   const sample={hardwareRenderer:true,phaseIntervals:{ordinary:{count:240}}};
-  const pair={visits:protocol.visits.map(()=>({baseline:sample,candidate:sample}))};
+  const pair={visits:protocol.visits.map(cache=>({cache,baseline:sample,candidate:sample}))};
   const check=()=>evidence(protocol,[pair,pair,pair],{cold:{matched:3},warm:{matched:3}});
   assert(!check().diagnosticOnly);
+  assert(check().visitsComplete&&check().phaseP99Resolved);
+  pair.visits[1].cache='cold';
+  assert(check().diagnosticOnly&&!check().visitsComplete);
+  pair.visits[1].cache='warm';
+  sample.phaseIntervals.ordinary.count=1;
+  assert(check().diagnosticOnly&&check().phaseEvidence&&!check().phaseP99Resolved);
+  sample.phaseIntervals.ordinary.count=240;
   protocol.software=true;
   assert(!check().hardwareEvidence&&check().diagnosticOnly);
   protocol.software=false;
@@ -29,6 +63,7 @@ test('Unknown and software adapters cannot certify hardware frame pacing',()=>{
 
 test('Real input schedule and custom route guards',()=>{
   assert.deepEqual(controls('route',240),[[0,'w'],[30,'wd'],[40,'w']]);
+  assert.deepEqual(controls('exit',240),[[0,' '],[160,'w']]);
   assert.deepEqual(controls('transition',3),[[0,'w'],[1,'wc'],[2,'w']]);
   assert.deepEqual(controls('route',4,'[[0,"w"],[2," "]]'),[[0,'w'],[2,' ']]);
   for(const bad of ['[[0,"x"]]','[[1,"w"]]','[[0,"w"],[0,"d"]]','[[0,"w"],[4,"s"]]'])
@@ -81,6 +116,36 @@ function report(ms){
   return {completed:true,scenario:'route',runs:[{ready,drive,cache:'cold',bodyBytes:100,
     device:{cores:8},inputs:[{at:0,actual:0,keys:'w'}],errors:[]}]};
 }
+
+test('The interleaved V3 comparison varies only mode, and checks observed game state',()=>{
+  const a=report(15),b=report(16);
+  for(const [r,gameMode] of [[a,'free'],[b,'elsewhere']]){
+    Object.assign(r,{profile:'desktop',gameMode,query:'qa=1&route=keeper&weather=rain&mode='+gameMode});
+    for(const key of ['ready','drive'])r.runs[0][key].gameMode=gameMode;
+  }
+  assert(compareVisits(a,b,'cold').mismatches.includes('protocol'));
+  assert.deepEqual(compareVisits(a,b,'cold',true).mismatches,[]);
+  b.query=b.query.replace('keeper','other');
+  assert(compareVisits(a,b,'cold',true).mismatches.includes('protocol'));
+  b.runs[0].drive.gameMode='free';
+  assert.throws(()=>compareVisits(a,b,'cold',true));
+});
+
+test('A stable non-fallback WebGPU renderer is required at both boundaries',()=>{
+  const a=report(15);
+  const {ready,drive}=a.runs[0];
+  const renderer={backend:'WebGPU',adapter:{isFallbackAdapter:false,vendor:'apple'}};
+  const measured=()=>compareVisits(a,a,'cold').candidate.hardwareRenderer;
+  ready.renderer=renderer;
+  assert(!measured());
+  drive.renderer=structuredClone(renderer);
+  assert(measured());
+  drive.renderer.adapter.vendor='intel';
+  assert(!measured());
+  drive.renderer.adapter.vendor='apple';
+  drive.renderer.backend='WebGL';
+  assert(!measured());
+});
 
 test('Matched comparisons identify changes to driving, settings, inputs and phase coverage',()=>{
   const a=report(15),b=report(17);

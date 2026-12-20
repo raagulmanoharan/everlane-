@@ -28,10 +28,10 @@ const suites = {
   ],
   exploration: [
     'v3-modes','v3-knowledge','v3-save-history','v3-map','v3-navigation','v3-world',
-    'v3-approaches','v3-approach-court','v3-presentation','v3-narrative','v3-journey',
+    'v3-approaches','v3-approach-court','v3-presentation','v3-narrative','v3-journey','v3-mode-drive',
   ],
   'exploration-browser': [
-    'v3-map-menu','v3-browser-history','v3-presentation-browser',
+    'v3-map-menu','v3-browser-history','v3-presentation-browser','v3-legacy-browser',
   ],
   narrative: [
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',

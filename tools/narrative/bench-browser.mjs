@@ -47,7 +47,7 @@ export function stats(values) {
 
 export function hardwareAdapter(adapter){
   const name=[adapter?.vendor,adapter?.architecture,adapter?.device,adapter?.description].join(' ');
-  return adapter?.isFallbackAdapter===false&&name.trim()!==''&&!/swiftshader|llvmpipe|lavapipe|software|\bwarp\b/i.test(name);
+  return adapter?.isFallbackAdapter===false&&name.trim()!==''&&!/swift\s*shader|llvmpipe|lavapipe|softpipe|software|basic render driver|\b(?:warp|cpu)\b/i.test(name);
 }
 
 // A route is real keyboard input at submitted-frame boundaries. Keep the
@@ -55,6 +55,9 @@ export function hardwareAdapter(adapter){
 export function controls(scenario,frames,custom){
   const steps=custom ? JSON.parse(custom) : [[0,'w']];
   if(!custom && scenario==='route' && frames>=60)steps.push([30,'wd'],[40,'w']);
+  // Hold a natural glance and the handbrake before pulling away. Throttle
+  // from the first frame can leave the passenger in view for the whole run.
+  if(!custom && scenario==='exit')steps.splice(0,1,[0,' '],[Math.floor(frames*2/3),'w']);
   if(!custom && scenario==='transition'){
     assert(frames>=3,'A camera transition requires at least three frames');
     steps.push([Math.floor(frames/3),'wc'],[Math.floor(frames/3)+1,'w']);
@@ -65,6 +68,24 @@ export function controls(scenario,frames,custom){
       /^[wasdc ]*$/.test(keys),'Expected strictly increasing [frame, keys] within the drive');
   }
   return steps;
+}
+
+// Camera mount and game mode have different meanings. The pre-V3 builds
+// had no game-mode field, and no Free Drive equivalent to the V3 selector.
+export function expectedMode(params,scenario){
+  const legacy=params.get('narrative')==='0'||['homecoming','second-bell'].includes(params.get('encounter'));
+  if(legacy)return 'legacy';
+  const mode=params.get('mode')??'elsewhere';
+  assert(['elsewhere','free'].includes(mode),'Unknown journey mode');
+  assert(mode!=='free'||['route','transition','legacy'].includes(scenario),
+    'A story fixture or opening needs Elsewhere mode');
+  return mode;
+}
+
+export function verifyMode(expected,snapshot){
+  if(expected==='legacy')return;
+  assert.equal(snapshot.gameMode??'elsewhere',expected,'Unexpected game mode, check the benchmark URL and revision');
+  snapshot.gameMode=expected;
 }
 
 export function phases(frames,cuts=[]){
@@ -147,7 +168,7 @@ async function launchVisit(page,run,frames,readBytes,skip){
   const snapshot=()=>page.evaluate(()=>{
     const s=window.__everwild.snapshot();
     const canvas=document.querySelector('#game canvas');
-    return {ms:performance.now(),seed:s.seed,frame:s.frames,position:s.position,speed:s.speed,mode:s.camera.mode,
+    return {ms:performance.now(),seed:s.seed,frame:s.frames,position:s.position,speed:s.speed,mode:s.camera.mode,gameMode:s.mode,
       weather:s.weather.weatherAmount,wetness:s.weather.wetness,quality:s.quality,scene:s.sceneQuality,
       pixels:[canvas.width,canvas.height],hidden:document.hidden,render:s.render,memory:s.memory,
       audio:s.audio.status,recovery:s.recovery,heapBytes:performance.memory?.usedJSHeapSize};
@@ -181,13 +202,14 @@ export async function benchmark({files,output,label}) {
   const viewport=remote?null:phone?{width:390,height:844}:software?{width:480,height:270}:{width:1280,height:720};
   const query=process.env.BENCH_QUERY??(launch?'':'qa=1&route=keeper&weather=rain&stream-trace=1'+(scenario==='exit'?'&view=cockpit':''));
   assert(new URLSearchParams(query).has('qa')!==launch,'Launch needs a non-QA URL. Native traces need qa=1');
+  const gameMode=expectedMode(new URLSearchParams(query),scenario);
   const instructions=launch?[]:controls(scenario,frames,process.env.BENCH_INPUTS);
   const visits=process.env.BENCH_COLD_ONLY==='1' ? ['cold'] : ['cold','warm'];
   // The passenger must be outside both direct and reflected sight. Hold
   // a modest glance towards the driver's side. Never force a departure.
   const gaze=scenario==='exit'?[-.52,-.08]:null;
   const report = {label,software,viewport,dpr:remote?null:phone?2:1,query,frames,repeat,visits,gaze,
-    scenario,skip,instructions,profile:phone?(remote?'phone':'emulated-phone'):'desktop',
+    scenario,gameMode,skip,instructions,profile:phone?(remote?'phone':'emulated-phone'):'desktop',
     scope:phone?'Mobile handoff screen only. No game renderer.':
       launch?'Normal Play. Browser rAF intervals, no QA hooks. Body bytes through control.':
       'Native QA drive. HTTP body bytes through unpaused scene. Software timings are diagnostic only.',
@@ -255,7 +277,11 @@ export async function benchmark({files,output,label}) {
             });
             run.bodyBytes=readBytes();
             assert(!run.mobile.game&&run.mobile.copyLink&&!run.errors.length);
-          }else await launchVisit(page,run,frames,readBytes,skip);
+          }else{
+            await launchVisit(page,run,frames,readBytes,skip);
+            verifyMode(gameMode,run.ready);
+            verifyMode(gameMode,run.drive);
+          }
           run.requests=requests.slice();save();
           console.log('Launch',cache,run.bodyBytes,run.mobile??run.launch);
           if(!phone&&process.env.BENCH_JOURNEY==='1'){
@@ -283,7 +309,7 @@ export async function benchmark({files,output,label}) {
           const s=__everwild.snapshot(),r=__everwild.rendererInfo();
           const timings=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
             .filter(e=>new URL(e.name).origin===location.origin);
-          return {ms:window.benchReady,frame:s.frames,position:s.position,seed:s.seed,mode:s.camera.mode,
+          return {ms:window.benchReady,frame:s.frames,position:s.position,seed:s.seed,mode:s.camera.mode,gameMode:s.mode,
             opening:!!document.querySelector('.recollection'),ending:!!document.querySelector('.afterimage'),
             renderer:r,weather:s.weather.weatherAmount,wetness:s.weather.wetness,quality:s.quality,scene:s.sceneQuality,
             pixels:[document.querySelector('#game canvas').width,document.querySelector('#game canvas').height],
@@ -291,6 +317,7 @@ export async function benchmark({files,output,label}) {
             timing:{count:timings.length,overflow:!!window.timingOverflow,reportedBytes:timings.reduce((n,e)=>n+e.transferSize,0),
               zeroTransfer:timings.filter(e=>!e.transferSize).length}};
         });
+        verifyMode(gameMode,run.ready);
         run.requests=requests.slice();
         run.bodyBytes=run.requests.reduce((n,e)=>n+e.bodyBytes,0);
         console.log('Ready',cache,run.ready.ms,run.bodyBytes,run.ready.mode,run.ready.renderer.adapter);save();
@@ -344,7 +371,7 @@ export async function benchmark({files,output,label}) {
         run.drive=await page.evaluate(()=>{
           const s=__everwild.stopNativeLoop(),m=__everwild.motionSnapshot();
           const resources=__everwild.renderResources();
-          return {frames:window.benchFrames,cuts:window.benchCuts,position:s.position,speed:s.speed,hidden:document.hidden,mode:s.camera.mode,
+          return {frames:window.benchFrames,cuts:window.benchCuts,position:s.position,speed:s.speed,hidden:document.hidden,mode:s.camera.mode,gameMode:s.mode,
             renderer:__everwild.rendererInfo(),memory:s.memory,heapBytes:performance.memory?.usedJSHeapSize,
             recovery:m.recovery,streaming:m.streaming,streamingDiagnostics:__everwild.streamingDiagnostics(),
             sourceBufferBytes:resources.sourceBufferBytes,sceneTextures:resources.textures.length,quality:s.quality,scene:s.sceneQuality,
@@ -360,7 +387,9 @@ export async function benchmark({files,output,label}) {
         drive.sampleEnd=drive.frames.at(-1).position;
         drive.intervalMs=stats(drive.frames.map(f=>f.elapsedMs));
         drive.callbackMs=stats(drive.frames.map(f=>f.callbackMs));
-        drive.tracePhaseFields=drive.frames.some(f=>f.storyPhase!==undefined);
+        verifyMode(gameMode,drive);
+        drive.tracePhaseFields=drive.frames.every(f=>typeof f.transitioning==='boolean'&&
+          (gameMode==='free'?f.storyPhase===undefined:f.storyPhase!==undefined));
         run.afterReadyRequests=requests.slice(run.requests.length);
         console.log('Drive',cache,drive.metres,drive.intervalMs,run.errors);save();
         assert(!drive.hidden && !drive.renderer.lost && !drive.renderer.errors.length && !run.errors.length);
