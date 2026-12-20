@@ -1,6 +1,6 @@
 # Elsewhere · Open work by chapter
 
-**80 open** · 19 closed · 17 chapters. Game `e57879a`. Story spoilers follow. Players can go anywhere.
+**82 open** · 19 closed · 17 chapters. Game `3bbd1f6`. Story spoilers follow. Players can go anywhere.
 
 **Open P0 checks** [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
 
@@ -25,7 +25,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [12 Turning the key](#chapter-12) | 5 | ARC09 · Protect personal history across sessions |
 | [13 The final window](#chapter-13) | 3 | SEA03 · Recognise the final coast |
 | [14 Cast and sound](#chapter-14) | 7 | ART01 · Differentiate the five adults |
-| [15 Driving and performance](#chapter-15) | 9 | PERF02 · Isolate long physics and rendering frames |
+| [15 Driving and performance](#chapter-15) | 11 | PERF02 · Isolate long physics and rendering frames |
 | [16 The full journey](#chapter-16) | 6 | QA02 · Test flag isolation and production boundaries |
 
 ## Chapter 00
@@ -232,7 +232,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[Driving and performance](remaining.md#15-driving-and-performance)** · Use the Chapter 00 baseline and the two passing pool cases. Isolate slow frames and compare the same routes and weather in both modes.
 
-**Evidence so far** ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Evidence so far** ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -245,12 +245,14 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [QA11](remaining.md#qa11--measure-coverage-of-vegetation-checks-across-the-county) · Measure coverage of vegetation checks across the county | P1 | Partial | QA | – | QA10 |
 | [ART05](remaining.md#art05--check-greywater-before-extending-the-graphics-trial) · Check Greywater before extending the graphics trial | P2 | Verify | Rendering | – | PERF02 |
 | [ART07](remaining.md#art07--reflect-the-moving-landscape-in-the-weathered-sedan) · Reflect the moving landscape in the weathered sedan | P1 | Verify | Rendering | – | ART05 |
+| [ART08](remaining.md#art08--align-wet-asphalt-drainage-and-reflections) · Align wet asphalt, drainage and reflections | P1 | Verify | Rendering | – | ART05 |
+| [ART09](remaining.md#art09--expose-stone-on-the-roadside-banks) · Expose stone on the roadside banks | P1 | Verify | Rendering | – | ART05 |
 
 ## Chapter 16
 
 **[The full journey](remaining.md#16-the-full-journey)** · Exercise independent flags and real controls, then give unbriefed players a fresh save. Keep their first interpretations separate from the production notes.
 
-**Evidence so far** The reader covers 17 chapters, 99 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Evidence so far** The reader covers 17 chapters, 101 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -307,5 +309,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs 0b09b674a136defed21be9b8662dd827cab6f4fa7bb5ba4d1a9040294abe66a6 -->
-<!-- reader outputs d1c0aaf34e31d755844cbc9461f27abb85b6ea0a2edb5c5c6119cc6064711cc1 -->
+<!-- reader inputs 9342b4cf62f05dc7b3f54e1095ba718d61233ff413138726fe4b825cef1c137b -->
+<!-- reader outputs 10f565932963e8f09912f09a0e92192c399d0db3c9306ae38daa955dc315b497 -->
