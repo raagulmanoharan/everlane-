@@ -1,0 +1,308 @@
+{
+  "base": "2f5698784abf34c305a93c2b4d603bf57c5883fe",
+  "bridge": "48bd12c54e8f8d59ce3a1081532372fd9d76199d",
+  "final": "50fe050bf7a81a32070a1d47b657c15193de30b8",
+  "passes": {
+    "firstTrial": [
+      "drive",
+      "coachwork",
+      "vehicle-fit",
+      "vehicle-handling",
+      "headlamps",
+      "wet-reflections",
+      "weather-glass-lifecycle",
+      "road-contact-physics",
+      "snow-material",
+      "camera-transitions",
+      "driving-cameras",
+      "county-silhouettes",
+      "authored-site-streaming",
+      "county-surface-context",
+      "road-engineering",
+      "county-rail-safety",
+      "headlands",
+      "junction-guardrails",
+      "site-bend-guardrails",
+      "pavement-physics",
+      "peninsula-atlas",
+      "drive-starts",
+      "render-budget",
+      "architecture-materials",
+      "material-relief",
+      "mirrors",
+      "mirror-shadow-reuse",
+      "postprocessing",
+      "world-lifecycle"
+    ],
+    "regression": [
+      "greywater-policy",
+      "county-atlas",
+      "county-rail-safety",
+      "authored-road-integration",
+      "county-silhouettes",
+      "county-surface-context",
+      "headlands",
+      "authored-site-streaming",
+      "road-engineering",
+      "road-contact-physics",
+      "peninsula-atlas",
+      "snow-material",
+      "mirrors",
+      "mirror-shadow-reuse",
+      "headlamps",
+      "coachwork",
+      "vehicle-fit",
+      "vehicle-handling",
+      "weather-glass-lifecycle",
+      "camera-transitions",
+      "pavement-physics",
+      "drive-starts",
+      "windward-trees",
+      "stream-arrival-budget",
+      "startup-reserve",
+      "performance-policy",
+      "gpu-frame-queue",
+      "jolt-mesh-upload",
+      "tree-draw-edges",
+      "stream-work-budget",
+      "stream-publication-budget",
+      "v3-mode-drive",
+      "v3-approaches"
+    ],
+    "thirdTrial": [
+      "coachwork",
+      "weather-glass-lifecycle",
+      "snow-material",
+      "headlamps",
+      "vehicle-fit",
+      "wet-reflections",
+      "mirrors",
+      "render-budget"
+    ],
+    "finalFinish": [
+      "coachwork",
+      "vehicle-fit",
+      "wet-reflections",
+      "snow-material",
+      "render-budget",
+      "weather-glass-lifecycle",
+      "mirrors",
+      "headlamps"
+    ],
+    "geometry": [
+      "saw-creek"
+    ]
+  },
+  "uniqueTests": [
+    "architecture-materials",
+    "authored-road-integration",
+    "authored-site-streaming",
+    "camera-transitions",
+    "coachwork",
+    "county-atlas",
+    "county-rail-safety",
+    "county-silhouettes",
+    "county-surface-context",
+    "drive-starts",
+    "driving-cameras",
+    "gpu-frame-queue",
+    "greywater-driving --creek",
+    "greywater-policy",
+    "headlamps",
+    "headlands",
+    "jolt-mesh-upload",
+    "junction-guardrails",
+    "material-relief",
+    "mirror-shadow-reuse",
+    "mirrors",
+    "pavement-physics",
+    "peninsula-atlas",
+    "performance-policy",
+    "postprocessing",
+    "render-budget",
+    "road-contact-physics",
+    "road-engineering",
+    "saw-creek",
+    "site-bend-guardrails",
+    "snow-material",
+    "startup-reserve",
+    "stream-arrival-budget",
+    "stream-publication-budget",
+    "stream-work-budget",
+    "tree-draw-edges",
+    "v3-approaches",
+    "v3-mode-drive",
+    "vehicle-fit",
+    "vehicle-handling",
+    "weather-glass-lifecycle",
+    "wet-reflections",
+    "windward-trees",
+    "world-lifecycle"
+  ],
+  "bridgeGeometry": {
+    "bytes": 467468,
+    "requests": 1,
+    "ranges": [
+      10548,
+      22920,
+      35480
+    ],
+    "margin": 3.8549905639662003,
+    "headroom": 15.664544263004228,
+    "drains": 5376,
+    "ropes": 7586,
+    "shared": 3542,
+    "restored": 5
+  },
+  "drives": [
+    {
+      "name": "Greywater 1",
+      "length": 1002.1889692956545,
+      "completed": true,
+      "maxError": 0.12734031030396084,
+      "recoveries": 0,
+      "maxSpeed": 14.097268969521144,
+      "minUp": 0.9969442173912356,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "seconds": 74.05,
+      "collision": {
+        "rebuilds": 42,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 21.134030999999595,
+        "terrainTriangles": 1142,
+        "terrainSamples": 129
+      }
+    },
+    {
+      "name": "Greywater -1",
+      "length": 1002.1889692956546,
+      "completed": true,
+      "maxError": 0.117432963097885,
+      "recoveries": 0,
+      "maxSpeed": 14.098644969348499,
+      "minUp": 0.9969269935421654,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "seconds": 74.16666666666667,
+      "collision": {
+        "rebuilds": 42,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 28.773446999999578,
+        "terrainTriangles": 1016,
+        "terrainSamples": 257
+      }
+    },
+    {
+      "name": "Saw Creek 1",
+      "length": 589.6691670373351,
+      "completed": true,
+      "maxError": 0.08381456824070828,
+      "recoveries": 0,
+      "maxSpeed": 14.003319096626713,
+      "minUp": 0.9993776402370718,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      },
+      "seconds": 44.233333333333334,
+      "collision": {
+        "rebuilds": 25,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 26.78396799999973,
+        "terrainTriangles": 728,
+        "terrainSamples": 43
+      }
+    },
+    {
+      "name": "Saw Creek -1",
+      "length": 590.1429503025915,
+      "completed": true,
+      "maxError": 0.07534254970928729,
+      "recoveries": 0,
+      "maxSpeed": 13.962812167852519,
+      "minUp": 0.9992235085193115,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      },
+      "seconds": 44.21666666666667,
+      "collision": {
+        "rebuilds": 26,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 24.772259999999733,
+        "terrainTriangles": 676,
+        "terrainSamples": 98
+      }
+    }
+  ],
+  "county": {
+    "passed": true,
+    "sites": 12,
+    "roads": 25772,
+    "connectedNodes": 14149,
+    "merges": 48,
+    "roadKm": 3874.564681358981,
+    "samples": 30121,
+    "deck": 488,
+    "maxRoadGrade": 0.10033557878302143,
+    "maxTerrainError": 0.0349006928736344,
+    "cache": 4096
+  },
+  "browserBuilds": {
+    "prior": {
+      "label": "west-windward",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "sourceSha256": "fdd48ceb239192715ca5e7a53cccfedc6d9b995f70d91975dd77b11d3e0c4d7e",
+      "compression": "gzip-6 per file",
+      "checkedQaAndReferenceExclusions": true,
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3643317,
+        "gzipBytes": 1077286
+      },
+      "js": {
+        "files": 40,
+        "bytes": 4376648,
+        "gzipBytes": 1312361
+      }
+    },
+    "final": {
+      "label": "west-satin",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "sourceSha256": "a791a64bfa0a76d83dea229d23374f2b38ff55341eca1ec071b511e6853ccd99",
+      "compression": "gzip-6 per file",
+      "checkedQaAndReferenceExclusions": true,
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3646665,
+        "gzipBytes": 1078597
+      },
+      "js": {
+        "files": 40,
+        "bytes": 4379996,
+        "gzipBytes": 1313672
+      }
+    }
+  },
+  "compressedDesktopChange": 1311,
+  "asset": {
+    "file": "saw-creek.glb.gz",
+    "sha256": "f1ad3a28c0aff578a797167f69fd74fe1d74f4412872a7ea114b282604ffd5aa",
+    "bytes": 467468,
+    "decodedBytes": 3462236
+  },
+  "scope": "Separate targeted executions during iteration. The counts are distinct test scripts. The geometry and drive runs include numerical checks, the browser builds count transferred code, and screen measurements are in comparison.json. No hardware FPS result."
+}

@@ -1,0 +1,199 @@
+{
+  "initial": {
+    "probe": {
+      "submitted": 3,
+      "strength": 0,
+      "side": 96
+    },
+    "mode": "free",
+    "position": [
+      -30494.11527922956,
+      15.55070442730006,
+      -10915.597608012667
+    ],
+    "speed": 0,
+    "frame": 3,
+    "camera": "third-person",
+    "weather": 0.8300926334696538,
+    "lamps": 0.3641605489697538,
+    "daylight": 1
+  },
+  "moving": {
+    "probe": {
+      "submitted": 6,
+      "strength": 0.6000000000000001,
+      "side": 96
+    },
+    "mode": "free",
+    "position": [
+      -30493.82441869534,
+      15.546743130736457,
+      -10915.758172451773
+    ],
+    "speed": 5.608059949353647,
+    "frame": 8,
+    "camera": "third-person",
+    "weather": 0.8305858301015618,
+    "lamps": 0.36496524106821443,
+    "daylight": 1
+  },
+  "exterior": {
+    "probe": {
+      "submitted": 6,
+      "strength": 0.9000000000000001,
+      "side": 96
+    },
+    "mode": "free",
+    "position": [
+      -30493.672982737873,
+      15.544361912785563,
+      -10915.841689462648
+    ],
+    "speed": 7.081193665033078,
+    "frame": 9,
+    "camera": "third-person",
+    "weather": 0.8306902426510953,
+    "lamps": 0.3651265330595295,
+    "daylight": 1
+  },
+  "bridgeMatchesSource": true,
+  "resources": [
+    "/assets/game-BqLHyj70.js",
+    "/assets/game-CytFOFQo.css",
+    "/assets/headlands/saw-creek.glb.gz"
+  ],
+  "county": [
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/sites.json",
+      "bytes": 0,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/trunk.bin",
+      "bytes": 0,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/regions.json",
+      "bytes": 0,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/manifest.json.gz",
+      "bytes": 10218444,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/c93bc0e814e44ca9d6d4a2a8.df32.gz",
+      "bytes": 346,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/b2835a4ea8cf5dadf4144c76.df32.gz",
+      "bytes": 59114,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/d5b87d5fa94f8eb122b419d1.df32.gz",
+      "bytes": 9948,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/71813892e5ed5bf2bc7176eb.df32.gz",
+      "bytes": 2164583,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-paving.bin.gz",
+      "bytes": 25478,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-paving.bin.gz",
+      "bytes": 2533,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-local.bin.gz",
+      "bytes": 806393,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/267614040b13adf10907905e.df32.gz",
+      "bytes": 2588919,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-2.bin.gz",
+      "bytes": 2286693,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-3.bin.gz",
+      "bytes": 2236483,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-6.bin.gz",
+      "bytes": 1845426,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-8.bin.gz",
+      "bytes": 1220969,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-preservation.bin.gz",
+      "bytes": 248703,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/680a919add5a885bebbb7951.df32.gz",
+      "bytes": 3597121,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-5.bin.gz",
+      "bytes": 2255718,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-7.bin.gz",
+      "bytes": 1721786,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-0.bin.gz",
+      "bytes": 1946610,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/219c7a71e074e06c67b3d6a9.df32.gz",
+      "bytes": 3267942,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-regional.bin.gz",
+      "bytes": 469516,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-1.bin.gz",
+      "bytes": 1931700,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-4.bin.gz",
+      "bytes": 2249507,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/11764d37c1ec9b2e3375b007.df32.gz",
+      "bytes": 2226437,
+      "cache": "public, max-age=31536000, immutable"
+    }
+  ],
+  "errors": [],
+  "scriptErrors": []
+}

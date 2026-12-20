@@ -1,0 +1,810 @@
+{
+  "revisions": {
+    "before": "2f56987",
+    "after": "50fe050"
+  },
+  "context": "Separate Node invocations of tests/greywater-driving.mjs --creek after both software WebGPU runs exited. Same driver, paths and impact accounting on both revisions. Baseline uses the existing piers. Each maxSliceMs is a wall-clock peak during the cooperative collision job, not FPS. Garbage collection and scheduling can affect it.",
+  "runs": [
+    {
+      "label": "before1",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.097208398165115,
+          "minUp": 0.9969128649108615,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.03333333333333,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 22.179877999999917,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.11683339526728038,
+          "recoveries": 0,
+          "maxSpeed": 14.098627264590075,
+          "minUp": 0.9968926112538296,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 35.590564000000086,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.08421286275900126,
+          "recoveries": 0,
+          "maxSpeed": 14.003209129261739,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 5.042257000000063,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07534254970928729,
+          "recoveries": 0,
+          "maxSpeed": 13.962827057203105,
+          "minUp": 0.9992233638547636,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.21666666666667,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.803770000000441,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    },
+    {
+      "label": "after1",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.097025338671418,
+          "minUp": 0.9969160220329245,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.03333333333333,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 8.196473999999398,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.117432963097885,
+          "recoveries": 0,
+          "maxSpeed": 14.098633280851786,
+          "minUp": 0.9969146826634091,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 20.42435800000021,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.08421286275900126,
+          "recoveries": 0,
+          "maxSpeed": 14.003359666297166,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.540902000000642,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07529333112100209,
+          "recoveries": 0,
+          "maxSpeed": 14.0576919632021,
+          "minUp": 0.9992132035620569,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.18333333333333,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.142568999999639,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    },
+    {
+      "label": "after2",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.096836642419278,
+          "minUp": 0.996916510416998,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.03333333333333,
+          "collision": {
+            "rebuilds": 41,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 7.664595999999619,
+            "terrainTriangles": 902,
+            "terrainSamples": 112
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.11683339526728038,
+          "recoveries": 0,
+          "maxSpeed": 14.098607464086705,
+          "minUp": 0.9969092669044451,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.892663000000539,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.0837943440613079,
+          "recoveries": 0,
+          "maxSpeed": 14.003359666297166,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 15.70168299999932,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07529333112100209,
+          "recoveries": 0,
+          "maxSpeed": 14.0576919632021,
+          "minUp": 0.9992132035620569,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.2,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 27.45071900000039,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    },
+    {
+      "label": "before2",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.096876327018558,
+          "minUp": 0.9969147236441601,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.03333333333333,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 7.624058000000332,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.11561682467505474,
+          "recoveries": 0,
+          "maxSpeed": 14.098622758731766,
+          "minUp": 0.9969002410388711,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.252958000000035,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.0837943440613079,
+          "recoveries": 0,
+          "maxSpeed": 14.003359666297166,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 5.088753999999426,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07534254970928729,
+          "recoveries": 0,
+          "maxSpeed": 13.962827057203105,
+          "minUp": 0.9992233638547636,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.21666666666667,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 5.075574000000415,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    },
+    {
+      "label": "before3",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.097168021601641,
+          "minUp": 0.996915552338805,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.05,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 7.682947999999669,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.11683339526728038,
+          "recoveries": 0,
+          "maxSpeed": 14.098629285492915,
+          "minUp": 0.9969175270093652,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.524545999999646,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.08295730666940608,
+          "recoveries": 0,
+          "maxSpeed": 14.003319096626713,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 34.38671200000044,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07529333112100209,
+          "recoveries": 0,
+          "maxSpeed": 14.057687608430594,
+          "minUp": 0.9992132035620569,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.2,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.357841000000008,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    },
+    {
+      "label": "after3",
+      "list": [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.09758224792877,
+          "minUp": 0.9969166119513442,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.05,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.793488000000252,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.11683339526728038,
+          "recoveries": 0,
+          "maxSpeed": 14.09861503569039,
+          "minUp": 0.9969122230512528,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.15,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 7.488256999999976,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.08463138145495219,
+          "recoveries": 0,
+          "maxSpeed": 14.003359666297166,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 8.45974599999954,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07529333112100209,
+          "recoveries": 0,
+          "maxSpeed": 14.057697735172557,
+          "minUp": 0.9992132035620569,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.2,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 6.791847000000416,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    }
+  ],
+  "samples": {
+    "Greywater 1": {
+      "before": [
+        22.18,
+        7.624,
+        7.683
+      ],
+      "after": [
+        8.196,
+        7.665,
+        6.793
+      ],
+      "beforeMedianPeak": 7.683,
+      "afterMedianPeak": 7.665
+    },
+    "Greywater -1": {
+      "before": [
+        35.591,
+        6.253,
+        6.525
+      ],
+      "after": [
+        20.424,
+        6.893,
+        7.488
+      ],
+      "beforeMedianPeak": 6.525,
+      "afterMedianPeak": 7.488
+    },
+    "Saw Creek 1": {
+      "before": [
+        5.042,
+        5.089,
+        34.387
+      ],
+      "after": [
+        6.541,
+        15.702,
+        8.46
+      ],
+      "beforeMedianPeak": 5.089,
+      "afterMedianPeak": 8.46
+    },
+    "Saw Creek -1": {
+      "before": [
+        6.804,
+        5.076,
+        6.358
+      ],
+      "after": [
+        6.143,
+        27.451,
+        6.792
+      ],
+      "beforeMedianPeak": 6.358,
+      "afterMedianPeak": 6.792
+    }
+  },
+  "simultaneousRuns": {
+    "description": "Same final geometry during concurrent work with software rendering. Two examples, no isolated frame-time claim.",
+    "runs": [
+      [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.097268969521144,
+          "minUp": 0.9969442173912356,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.05,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 21.134030999999595,
+            "terrainTriangles": 1142,
+            "terrainSamples": 129
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.117432963097885,
+          "recoveries": 0,
+          "maxSpeed": 14.098644969348499,
+          "minUp": 0.9969269935421654,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 28.773446999999578,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.08381456824070828,
+          "recoveries": 0,
+          "maxSpeed": 14.003319096626713,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 26.78396799999973,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07534254970928729,
+          "recoveries": 0,
+          "maxSpeed": 13.962812167852519,
+          "minUp": 0.9992235085193115,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.21666666666667,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 24.772259999999733,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ],
+      [
+        {
+          "name": "Greywater 1",
+          "length": 1002.1889692956545,
+          "completed": true,
+          "maxError": 0.12734031030396084,
+          "recoveries": 0,
+          "maxSpeed": 14.097479632590579,
+          "minUp": 0.9969151604825733,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.03333333333333,
+          "collision": {
+            "rebuilds": 41,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 68.5497149999992,
+            "terrainTriangles": 902,
+            "terrainSamples": 112
+          }
+        },
+        {
+          "name": "Greywater -1",
+          "length": 1002.1889692956546,
+          "completed": true,
+          "maxError": 0.117432963097885,
+          "recoveries": 0,
+          "maxSpeed": 14.0986401551748,
+          "minUp": 0.9969119018122126,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "seconds": 74.16666666666667,
+          "collision": {
+            "rebuilds": 42,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 44.4054670000005,
+            "terrainTriangles": 1016,
+            "terrainSamples": 257
+          }
+        },
+        {
+          "name": "Saw Creek 1",
+          "length": 589.6691670373351,
+          "completed": true,
+          "maxError": 0.0837943440613079,
+          "recoveries": 0,
+          "maxSpeed": 14.003359666297166,
+          "minUp": 0.9993776402370718,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.233333333333334,
+          "collision": {
+            "rebuilds": 25,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 29.464685999999347,
+            "terrainTriangles": 728,
+            "terrainSamples": 43
+          }
+        },
+        {
+          "name": "Saw Creek -1",
+          "length": 590.1429503025915,
+          "completed": true,
+          "maxError": 0.07491257367777464,
+          "recoveries": 0,
+          "maxSpeed": 13.962793807850698,
+          "minUp": 0.9992210328271081,
+          "flights": [],
+          "maxFlight": 0,
+          "finalContacts": 4,
+          "strikes": {
+            "impacts": 0,
+            "scrapeTicks": 0
+          },
+          "seconds": 44.21666666666667,
+          "collision": {
+            "rebuilds": 26,
+            "emergencyBuilds": 0,
+            "maxSliceMs": 94.66845599999942,
+            "terrainTriangles": 676,
+            "terrainSamples": 98
+          }
+        }
+      ]
+    ]
+  }
+}
