@@ -1,3 +1,4 @@
+import {greywaterBed,greywaterBanks} from './greywater.js';
 import * as THREE from 'three';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {silhouetteFade} from './render/detail-nodes.js';
@@ -8,7 +9,9 @@ import {nearestJourney} from './authored-journeys.js';
 // The collision builder and renderer consume the same immutable outcrops.
 // A cluster lives entirely in its owner tile. Refuse the whole edge strip
 // near pavement, even for the smaller satellite stones.
-export function* buildBankDetails(world,cx,cz,rocks){
+export function* buildBankDetails(world,cx,cz,rocks,rocksOnly=false){
+  const bed=greywaterBed(world.county,cx,cz);
+  if(bed)return yield* greywaterBanks(world,bed,rocks,rocksOnly);
   const ferns=[];
   let coast=false,attempts=12;
   if(Math.abs(world.county?.passHabitat?.(cx*64,cz*64)??0)<.32){

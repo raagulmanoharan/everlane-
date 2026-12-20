@@ -1,5 +1,11 @@
 # Asset credits
 
+## Greywater coastal pilot
+
+[Leonxlnx and Strada contributors](https://github.com/Leonxlnx/Strada/tree/49c6e860c5370dbeac152e8b1a59f57cb88c219a/src), 2026. The [MIT notice](public/assets/STRADA-LICENSE.txt) ships with the game. `src/render/road-surface.js` adapts moisture, puddle roughness and rain distance weighting from Strada's `surface.js` to Three.js nodes. `src/greywater.js` adapts the rock contact falloff from `soil.js` to the existing terrain vertices. Strada's `fidelity.js` informed the order of quality adjustments. The road, scenery, vehicle, audio and textures come from Elsewhere and its existing licensed sources.
+
+The smaller [road maps](public/assets/road-pbr/README.md) use the existing CC0 scans by Rob Tuytel.
+
 ## West Reach passenger
 
 The full character, skeleton, facial controls, original fabric and skin maps are Microsoft Rocketbox **Male_Adult_03**. The [pinned source](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_03) and [MIT licence](public/assets/homecoming/LICENSE.txt) cover the base. The Blender export scales the figure, bakes the checked coat into the original clothing atlas and adds wire spectacles, lapels, a cravat, a pocket square and a carnation. The greeting, stride, waiting posture and seated glance use [four licensed Rocketbox performances](tools/homecoming/motion-sources.json) from the same revision under the same MIT terms. The boarding, door contacts and hand warming are animated specifically for this sedan. Source hashes are in [tools/homecoming/source.json](tools/homecoming/source.json).

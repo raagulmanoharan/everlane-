@@ -9,6 +9,7 @@ import { createRiverField } from "./county-rivers.js";
 import { junctionApron, containsRoadPolygon } from "./junction-apron.js";
 import { roadHeightOn, pavementTriangles } from "./road-paving.js";
 import { ruralJunctions, fanCutFilter, paveTurn } from './rural-junctions.js';
+import {greywaterChart,greywaterGrade,indexGreywater} from './greywater.js';
 import {indexRoadWoods} from './road-woods.js';
 import {countyProfileWeight, countyCrossSectionRise, profileCountyPavement} from './county-road-profile.js';
 import {createPassRelief} from './upland-passes.js';
@@ -122,6 +123,7 @@ export function createCountyAtlas({
     grid = new Map(),
     apronGrid = new Map(),
     roads = new Map(manifest.roads.map((r) => [r.id, r])),
+    shoreOffsets=greywaterChart(roads).offsets,
     passes=createPassRelief(roads,points,manifest.seedNumber),
     terrainDetail=createCountyTerrainDetail(manifest.seedNumber,passes.relief),
     cellCache = new Map(),
@@ -718,6 +720,10 @@ export function createCountyAtlas({
     if (q) {
       h=gradedRoadBank(base,q.y,q.distance,q.width,{surface:q.road.surface,x,z,seed:manifest.seedNumber});
     }
+    if(q&&z < -43000 && z > -44000 && x < -30000){
+      const start=shoreOffsets.get(q.edge);
+      if(start!==undefined)h=greywaterGrade(h,q,start);
+    }
     let cutting=regionalCuttingWeight(x,z);
     if(cutting>0){
       // Reuse the ordinary nearest result in the inner corridor. Only the
@@ -941,6 +947,7 @@ export function createCountyAtlas({
     junctionNodes,
     trunkNodes,
     splitJunctions,
+    get greywater(){return this.greywaterTiles??=indexGreywater(roads,points);},
     roadWoods:manifest.peninsula ? indexRoadWoods(manifest,points,splitJunctions) : null,
     points,
     trunkAt,

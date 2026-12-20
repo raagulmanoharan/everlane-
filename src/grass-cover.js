@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
 import {configureGrassNodes} from './render/grass-nodes.js';
-import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
+import {GROUND_DETAIL,groundDetailVariant,COAST_TUFT} from './groundcover-profile.js';
 import {buildBadlandsEcology} from './badlands-ecology.js';
 import {buildCountyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
 
@@ -145,5 +145,5 @@ export function configureGrassCover(world,{material=world.grass.material,detail=
  world.grassViewer ||= {value:new THREE.Vector3()};world.grassCemetery ||= {value:new THREE.Vector3()};
  material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
  material.defines={...material.defines,SURFACE_FOG_PLANT:1,MATERIAL_RELIEF:1};
- configureGrassNodes(world,material,{detail,detailVariant,fade:GRASS_FADE});
+ configureGrassNodes(world,material,{detail,detailVariant,fade:world.greywaterPilot?COAST_TUFT.fade:GRASS_FADE});
 }

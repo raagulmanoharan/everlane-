@@ -12,7 +12,7 @@ const types = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', 
   '.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.glb':'model/gltf-binary',
   '.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2'};
 
-function serve(files, log) {
+export function serve(files, log) {
   const root = realpathSync('public') + sep;
   return createServer((req,res) => {
     try {

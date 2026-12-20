@@ -231,7 +231,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[Driving and performance](remaining.md#15-driving-and-performance)** · Use the Chapter 00 baseline and the two passing pool cases. Isolate slow frames and compare the same routes and weather in both modes.
 
-**Evidence so far** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. Sustained hardware frame pacing remains open.
+**Evidence so far** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. Sustained hardware frame pacing remains open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -303,5 +303,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs d4a985dc1cfb67ecdde154e6dc259851626e089abce4e45f3c666e5247a35ba0 -->
-<!-- reader outputs 79315a5372775acfdcd763b1e6eb2b97787933dab75117b8f3b3832c1bc74782 -->
+<!-- reader inputs e6494798b388dc6cb42b0459b5dce87523be101336a254888cf2641e7ee85a29 -->
+<!-- reader outputs ac6ba9e29ba9b72e491219e958705ac893dc47768902f53c85c45c40c1f09380 -->

@@ -5,8 +5,8 @@ import {civicLocal,civicWorld} from './civic-spaces.js';
 const plans=new WeakMap();
 const tile=(x,z)=>Math.floor((x+32)/64)+','+Math.floor((z+32)/64);
 export const CT_LIMITS={west:WEST-120,east:WEST+1130,north:-21580,south:-21220};
-export function nearHill(x,z){
-  return x>=CT_LIMITS.west&&x<=CT_LIMITS.east&&z>=CT_LIMITS.north&&z<=CT_LIMITS.south;
+export function nearHill(x,z,margin=0){
+  return x>=CT_LIMITS.west-margin&&x<=CT_LIMITS.east+margin&&z>=CT_LIMITS.north-margin&&z<=CT_LIMITS.south+margin;
 }
 
 // The yard is open at the centre, with a narrower dropped kerb at the road.

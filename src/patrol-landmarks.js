@@ -15,7 +15,7 @@ function growth(t,x,z,kind,size){
 // Fill in the old gravel and split tile joints with the same Three.Terrain
 // oat texture as Alder Avenue. One static instanced draw per streamed site.
 function* oatBanks(t,jitter,patches){
- const map=t.world.hill?.materials?.growth?.map;
+ const map=t.world.streetPlants??t.world.hill?.materials?.growth?.map;
  if(!map)return;
  const m=t.material({map,alphaTest:.29,roughness:.93,envMapIntensity:.14,side:THREE.DoubleSide,forceSinglePass:true});
  const {geometry}=createGrass({width:1.25,height:1,material:m});

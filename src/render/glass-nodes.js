@@ -49,7 +49,10 @@ class GlassLighting extends PhysicalLightingModel {
       const tint=rear.select(vec3(.88,.93,.92).mul(float(1).sub(lines.mul(.085))),vec3(.985,.997,.992));
       // The environment map sees open sky even inside the cabin. Keep the
       // grazing reflection and point highlights without washing out the road.
-      const reflection=light.indirectSpecular.mul(fresnel.mul(.72).add(.2)).add(light.directSpecular.mul(.7));
+      // The outward-facing rear pane sees the sky. Recover its specular
+      // response from the same environment sample without lifting the cabin.
+      const rearExposure=rear.select(live(u.glassExterior),float(0));
+      const reflection=light.indirectSpecular.mul(fresnel.mul(.72).add(.2).add(rearExposure.mul(.82))).add(light.directSpecular.mul(.7));
       const deposits=light.directDiffuse.add(light.indirectDiffuse).mul(coating);
       const view=transmitted.mul(tint).mul(float(1).sub(reflectance)).mul(float(1).sub(coating));
       // A convex drop picks up the bright upper hemisphere on one edge

@@ -20,11 +20,34 @@ function canvasMap(w,h,paint){
 const surface=(map,properties={})=>new MeshStandardNodeMaterial({
   map,vertexColors:true,roughness:.79,...properties
 });
+// The succession atlas also supplies the seed heads at the baths. Keep it
+// resident. Storefronts, terrace windows and fixtures belong to one street.
+export async function prepareHill(world,defer=false){
+  if(!defer)return loadHill(world);
+  if(!world.county?.manifest.crosstown||typeof document==='undefined')return;
+  world.streetPlants=await world.textureLoader.loadAsync(path+'succession.webp');
+  world.streetPlants.colorSpace=THREE.SRGBColorSpace;
+  world.streetPlants.anisotropy=4;
+  let pending=null,retryAfter=0;
+  world.ensureHill=({x,z})=>{
+    if(!nearHill(x,z,2300)||world.hill||world.disposed||performance.now()<retryAfter)return;
+    return pending??=loadHill(world).then(()=>{
+      if(world.disposed){world.hill.dispose();return;}
+      world.ensureHill=null;
+      // An instant map relocation may have published fallback buildings.
+      world.refreshHill=true;
+    }).catch(error=>{
+      console.warn('Crosstown detail unavailable',error);
+      pending=null;retryAfter=performance.now()+15000;
+    });
+  };
+}
 export async function loadHill(world){
   if(!world.county?.manifest.crosstown||typeof document==='undefined')return;
   const [model,brick,shops,succession]=await Promise.all([
     new GLTFLoader().loadAsync(path+'fixtures.glb'),
-    ...['sash','shops','succession'].map(id=>world.textureLoader.loadAsync(path+id+'.webp'))
+    ...['sash','shops'].map(id=>world.textureLoader.loadAsync(path+id+'.webp')),
+    world.streetPlants??world.textureLoader.loadAsync(path+'succession.webp')
   ]);
   const labels=canvasMap(512,labelHeight,ctx=>{
     signs.forEach((name,i)=>{
@@ -59,7 +82,8 @@ export async function loadHill(world){
   weatherStreetMaterial(materials,world.surfaceUniforms);
   world.hill={parts,materials,plan:crosstownStreet(world.county),dispose(){
     for(const g of Object.values(parts))g.dispose();
-    for(const t of [brick,shops,labels,links,succession])t.dispose();
+    for(const t of [brick,shops,labels,links])t.dispose();
+    if(!world.streetPlants)succession.dispose();
     for(const [id,m] of Object.entries(materials))if(id!=='concrete')m.dispose();
   }};
 }

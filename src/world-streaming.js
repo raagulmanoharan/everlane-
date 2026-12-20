@@ -1,5 +1,6 @@
+import {nearHill} from './crosstown-street.js';
 import {updateGrass} from 'three.terrain.js';
-import {TUFT_LOD} from './groundcover-profile.js';
+import {TUFT_LOD,COAST_TUFT} from './groundcover-profile.js';
 import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
 import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
@@ -90,6 +91,7 @@ export async function preloadWorldAsync(world,position,{initialDistance=220,onPr
   if(world.boundary().outside(position.x,position.z))return world.state;
   if(!(initialDistance>0))throw Error('Invalid initial streaming distance');
   if(world.preloading)throw Error('World preload is already active');
+  if(world.ensureHill)await world.ensureHill(position);
   world.preloadDistance=initialDistance;world.lastCell='';
   world.preloading=true;world.cooperativePreload=true;
   let completed=-1;
@@ -256,6 +258,15 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
+  world.ensureHill?.(position);
+  if(world.refreshHill&&!world.chunkJob){
+    world.refreshHill=false;
+    for(const [key,chunk] of world.chunks){
+      const {x,z}=chunk.group.position;
+      if(!nearHill(x,z))continue;
+      removeChunk(world,key,chunk);membershipDirty=true;world.lastCell='';
+    }
+  }
   if(cell!==world.lastCell){
     world.lastCell=cell;world.updateDistant(cx,cz);
     const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,maxDistance:world.preloading?world.preloadDistance:Infinity});
@@ -277,6 +288,8 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);
     world.streamCursor=0;world.streamPriorityHeading=heading;coverageDirty=true;
   }
+  const tuft=world.greywaterPilot?COAST_TUFT:TUFT_LOD;
+  const grassEnd=tuft.fade?.[1]??GRASS_FADE[1];
   // Keep a whole chunk until its nearest corner is beyond the grass fade.
   // Width stays fixed while grass settles into the distant ground texture.
   for(const chunk of world.chunks.values()){
@@ -292,9 +305,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
       if(grass.visible&&grass.isGroup)for(const patch of grass.children){
         const {center,radius}=patch.boundingSphere;
         const d2=(dx+center.x)**2+(dz+center.z)**2;
-        patch.visible=d2<(GRASS_FADE[1]+radius)**2;
+        patch.visible=d2<(grassEnd+radius)**2;
         if(patch.visible&&world.grass.farGeometry){
-          patch.geometry=d2>(TUFT_LOD.end+radius)**2?world.grass.farGeometry:world.grass.geometry;
+          patch.geometry=d2>(tuft.end+radius)**2?world.grass.farGeometry:world.grass.geometry;
         }
       }
     }

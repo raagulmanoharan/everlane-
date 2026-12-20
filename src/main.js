@@ -107,7 +107,8 @@ try {
   // Keep the superseded patrol only on explicit legacy lab links.
   const plain=flags.narrative||(!params.has('encounter')&&params.get('narrative')!=='0');
   if(plain)document.querySelectorAll('[data-patrol]').forEach(node=>node.remove());
-  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,passenger:params.get('encounter')==='second-bell'});
+  const greywater=params.get('route')==='greywater'&&journey.free;
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,greywater,passenger:params.get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
@@ -117,7 +118,7 @@ try {
     const county=await loadCountyAtlas();
     const textureDelivery=createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
     await ui.progress('Gathering the clouds…',20);
-    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
@@ -148,7 +149,7 @@ try {
   post.setReflectionSource(world);
   post.setScenePixelRatio(pixelLimits.baseRatio);
   const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>{post.setScenePixelRatio(ratio);},{minRatio:pixelLimits.minRatio,targetMs:18});
-  const sceneBudget=createSceneBudget();
+  const sceneBudget=createSceneBudget({pixelsFirst:greywater});
   let appliedSceneTier=-1,appliedReflectionTier;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   let headlampLevel=0;
@@ -712,7 +713,7 @@ try {
     previous=now;
     const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
-      sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio});
+      sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio,minRatio:quality.state.minRatio});
       quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}

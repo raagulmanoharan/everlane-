@@ -1,3 +1,4 @@
+import {GREYWATER_START} from './greywater.js';
 import {sampleJourney} from './authored-journeys.js';
 import {worldRoadPoint} from './destination-road-network.js';
 import {avenuePose} from './crosstown.js';
@@ -72,6 +73,7 @@ export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
 // These public bookmarks use ordinary validated ground poses. Avoid adding
 // heavy forest tiles or bridge spans to the random first-drive pool.
 const countyDrives=new Map([
+  ['greywater', GREYWATER_START],
   ['forest-fork', {road:'regional-108/part-1-1',index:5,direction:-1}],
   ['forest-circuit', {road:'regional-88',index:87}],
   ['blackwater', {road:'detour-3--1',index:212}],

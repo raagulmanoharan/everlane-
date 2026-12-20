@@ -63,6 +63,7 @@ function disposeModel(model){
 }
 
 export function disposeWorld(world){
+  world.disposed=true;
   world.textureLoader?.dispose?.();
   cancelAuthoredSitePreparation(world);
   world.headlandModels?.dispose();

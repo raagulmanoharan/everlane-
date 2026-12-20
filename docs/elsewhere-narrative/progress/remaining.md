@@ -1106,7 +1106,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. Sustained hardware frame pacing remains open.
+**Check result** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. Sustained hardware frame pacing remains open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1123,7 +1123,7 @@ P1 · Closed · §12 · QA · Needs – · Performance and release
 
 P1 · Verify · §12 · Performance · Needs PERF01 · Performance and release
 
-- **Evidence** Prior fixed-step comparisons found 7 of 15 routes over +5% P95 and 8 over +10% P99. Steps over 50 ms went from 68 to 69. These are physics timings. Cause remains open.
+- **Evidence** Prior fixed-step comparisons found 7 of 15 routes over +5% P95 and 8 over +10% P99. Steps over 50 ms went from 68 to 69. These are physics timings. [Greywater](../../performance/greywater/README.md) isolates a 1,002 m stretch with the same road paths and separate browser measurements. Cause remains open.
 - **To close** Repeat the 15 routes including Black Fell, reservoir, Greywater at 183 m and regional bends at 1,904 m. Separate collision slices, streaming and scheduler time. Target ordinary hardware frame P95 within 5%, investigate P99 over 10% and remove repeatable new stalls over 50 ms.
 - **Inspect** performance.md:50–78, performance.json, tools/narrative/bench-routes.mjs
 

@@ -9,7 +9,7 @@ import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 
 import {prepareDrainage} from './street-drainage.js';
-import {loadHill,buildHill} from './crosstown-renderer.js';
+import {prepareHill,buildHill} from './crosstown-renderer.js';
 import {avenueTrees,crosstownStreet,worksGrade,worksSurface} from './crosstown-street.js';
 import {civicGrade,civicSurface} from './civic-spaces.js';
 import {meadowRelief} from './meadow-relief.js';
@@ -76,7 +76,7 @@ import { Vegetation } from './vegetation.js';
 import { createUndergrowth } from './undergrowth.js';
 import { createSurfaceDetails, buildRocksNear } from './surface-details.js';
 import { AsphaltMaterial, configureGround, configureRoad, configureAuxiliarySurfaces, updateSurfaceWeather, addVillagePavement, groundSurfaceParameters } from './surfaces.js';
-import {TUFT_LOD} from './groundcover-profile.js';
+import {TUFT_LOD,COAST_TUFT} from './groundcover-profile.js';
 import {loadEZGrass} from './ez-grass.js';
 import { createGrass } from 'three.terrain.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -127,8 +127,9 @@ function vertexHeight(world,x,z){
 }
 
 export class World {
-  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader()}={}) {
+  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader(),greywater=false}={}) {
     this.textureLoader=textureLoader;
+    this.greywaterPilot=greywater;
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
     prepareDrainage(county);
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
@@ -142,7 +143,7 @@ export class World {
     this.mossNormals=load('upland/moss-normal.webp');
     this.mossNormals.colorSpace=THREE.NoColorSpace;
     this.fernMap=load('upland/fronds.webp');
-    this.roadPBR=loadRoadMaterial({loader:textureLoader});textureLoads.push(this.roadPBR.ready);
+    this.roadPBR=loadRoadMaterial({loader:textureLoader,compact:greywater});textureLoads.push(this.roadPBR.ready);
     for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
       this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
     }
@@ -202,7 +203,7 @@ export class World {
     this.grass.material.userData.grassUniforms=grassLambert.userData.grassUniforms;
     this.grass.userData.grassMaterial=this.grass.material;grassLambert.dispose();
     const grassReady=loadEZGrass().then(({geometry,map})=>{this.grass.geometry.dispose();this.grass.geometry=geometry.clone();
-      this.grass.farGeometry=geometry.clone().setIndex(new THREE.BufferAttribute(geometry.index.array.slice(0,TUFT_LOD.indices),1));
+      this.grass.farGeometry=geometry.clone().setIndex(new THREE.BufferAttribute(geometry.index.array.slice(0,(greywater?COAST_TUFT:TUFT_LOD).indices),1));
       Object.assign(this.grass.material,{map,alphaTest:.38,side:THREE.DoubleSide,forceSinglePass:true});this.grass.material.needsUpdate=true;});
     this.farTerrain=null;this.farCell='';this.treeCache=new Map();
     this.roadSamples=new Float32Array(513*4);this.roadLookup=new THREE.DataTexture(this.roadSamples,513,1,THREE.RGBAFormat,THREE.FloatType);this.roadLookup.minFilter=this.roadLookup.magFilter=THREE.NearestFilter;this.roadRange=new THREE.Vector2(-1024,4);
@@ -225,7 +226,7 @@ export class World {
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
     // Detailed destination templates use the existing approach preparation
     // generator. A distant cemetery/grove/pier must not hold up every new drive.
-    this.ready=Promise.all([...textureLoads,loadHill(this),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
+    this.ready=Promise.all([...textureLoads,prepareHill(this,greywater),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 
@@ -1065,7 +1066,7 @@ export class World {
       const grass=yield* buildGrassCover(this,g,cx,cz);
       if(grass){group.add(grass);group.userData.grass=grass;}
       yield* this.undergrowth.build(this,group,ox,oz);yield;
-      yield* this.surfaceDetails.build(group,cx,cz);yield;
+      yield* this.surfaceDetails.build(group,cx,cz,g);yield;
     }
     this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
     yield* buildAuthoredApproaches(this,group,ox,oz);yield;this.authoredWayfinding.populate(group,ox,oz);yield;this.roadSignRenderer.populate(group,ox,oz);

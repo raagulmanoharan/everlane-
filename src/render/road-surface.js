@@ -114,6 +114,23 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 
 		roadWater.mulAssign( sub( 1., smoothstep( .67, .86, roadData.r ) ) );
 
+
+        // Greywater road film. Port of Leonxlnx/Strada src/surface.js (MIT).
+        // Use the lane chart, native aggregate height and existing noise taps.
+        // The crossfall sheds water at the crown and collects it at the edge.
+        let filmRoughness=null;
+        if(u.coastal){
+          const fine=irregular.sub(.5).mul(.8).add(roadData.r.sub(.5).mul(.58));
+          const water=age.mul(.95).add(roadWater.mul(.39)).add(fine.mul(.074))
+            .add(shoulder.mul(.083)).sub(polish.mul(.053)).toVar();
+          const wet=surfaceWetness.mul(float(1).sub(surfaceSnow)).mul(float(1).sub(worn)).toVar();
+          const puddle=smoothstep(.643,.783,water.add(surfaceRain.mul(.029))).mul(wet);
+          const moisture=wet.mul(water.mul(.56).add(.28).add(fine.mul(.06)).add(polish.mul(.035)).clamp()).toVar();
+          roadWater.assign(mix(roadWater,puddle,.54));
+          filmRoughness=float(.643).sub(moisture.mul(.31)).sub(roadWater.mul(.321)).clamp(.14,.72);
+          road.mulAssign(float(1).sub(moisture.mul(.19)).sub(roadWater.mul(.16)).sub(polish.mul(.091)));
+        }
+
 		// Absorption darkens wet bitumen; the water's reflection is added by the PBR
 		// lobes, not by lifting the diffuse colour into a grey puddle decal.
 
@@ -151,6 +168,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		roughnessFactor.assign( mix( roughnessFactor, add( .26, roadData.g.mul( .29 ) ).sub( polish.mul( .07 ) ), surfaceWetness ) );
 		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .78 ), repair ) );
 		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
+        if(filmRoughness)roughnessFactor.assign(mix(roughnessFactor,filmRoughness,surfaceWetness.mul(.68)));
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .95, slush ) );
@@ -160,7 +178,13 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		const stoneNormal = (asphaltRead( roadNormal, roadA, roadB, roadBlend, roadDx, roadDy ).mul( 2. ).sub( 1. )).toVar();
 		stoneNormal.xy.mulAssign( normalScale.mul( mix( 1., .22, roadWater ) ).mul( sub( 1., slush.mul( .52 ) ) ) );
 		normal.assign( nativeRoadNormal( stoneNormal ) );
-		const rippleHeight = (rainRipple( p, surfaceTime ).mul( roadWater ).mul( surfaceRain ).mul(reliefFade).add(spatter.mul(.0015))).toVar();
+        const rippleHeight=spatter.mul(.0015).toVar();
+        if(u.coastal){
+          const metres=length(vViewPosition);
+          If(metres.lessThan(24).and(surfaceRain.greaterThan(.025)).and(roadWater.greaterThan(.02)),()=>{
+            rippleHeight.addAssign(rainRipple(p,surfaceTime).mul(roadWater).mul(surfaceRain).mul(sub(1.,smoothstep(6,24,metres))));
+          });
+        }else rippleHeight.addAssign(rainRipple(p,surfaceTime).mul(roadWater).mul(surfaceRain).mul(reliefFade));
 
 		// Broad wear stays around a centimetre: the former 35 mm noise bent the
 		// reflected sky into soft grey waves. Scanned aggregate disappears into mips

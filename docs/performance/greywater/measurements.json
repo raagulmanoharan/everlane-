@@ -1,0 +1,5714 @@
+{
+  "baseline": "f5f29210926361078df0f875477c689b1eaeb0f1 + same launch bookmark and browser harness",
+  "version": "1 km Greywater West Reach graphics pilot",
+  "distancesM": [
+    7.975,
+    216.196,
+    482.955,
+    749.896,
+    979.197
+  ],
+  "notes": [
+    "Browser and earlier step runs preceded separation of render-only fern placement from physics. finalComparison runs use the post-optimization build. The same 26 surface tile lists were confirmed byte-identical. Production browser sessions, parked camera sampling and parked native trace. Local compressed HTTP response-body sizes. No hardware GPU.",
+    "Each vehicle pair contains forward and reverse Touring Jolt results at 14 m/s without the renderer.",
+    "Shared-host pairs ran with software WebGPU and tests. The first rerun overlapped Chromium shutdown and is recorded separately. Subsequent pairs ran without Chromium, with other Node tests sharing the host."
+  ],
+  "node": "v24.22.3",
+  "metrics": {
+    "rows": [
+      [
+        "8 m",
+        "420",
+        "411",
+        "1,399,045",
+        "1,338,273",
+        "403.1",
+        "360.5"
+      ],
+      [
+        "216 m",
+        "213",
+        "221",
+        "674,407",
+        "650,231",
+        "402.6",
+        "360.0"
+      ],
+      [
+        "483 m",
+        "389",
+        "309",
+        "1,256,833",
+        "805,711",
+        "403.0",
+        "360.3"
+      ],
+      [
+        "750 m",
+        "558",
+        "528",
+        "1,468,581",
+        "1,353,471",
+        "414.8",
+        "372.0"
+      ],
+      [
+        "979 m",
+        "316",
+        "307",
+        "784,346",
+        "714,344",
+        "415.3",
+        "372.7"
+      ]
+    ],
+    "calls": [
+      "379.2",
+      "355.2",
+      "-6.3%"
+    ],
+    "tris": [
+      "1,116,642",
+      "972,406",
+      "-12.9%"
+    ],
+    "textures": [
+      "407.8",
+      "365.1",
+      "-10.5%"
+    ],
+    "total": [
+      "645.1",
+      "586.9",
+      "-9.0%"
+    ],
+    "cold": [
+      "121.9",
+      "109.9",
+      "-9.8%"
+    ]
+  },
+  "browser": {
+    "before": {
+      "query": "mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1",
+      "viewport": {
+        "width": 1152,
+        "height": 648
+      },
+      "browser": "156.0.8078.79",
+      "start": {
+        "seed": "evergreen",
+        "ms": 91162.40000000037,
+        "position": [
+          -30502.77082785597,
+          35.60073015867793,
+          -43084.67161516562
+        ],
+        "game": "free",
+        "mode": "third-person",
+        "renderer": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "frame": 2,
+        "heap": 648697478
+      },
+      "coldBytes": 121855961,
+      "startup": [
+        {
+          "name": "index.html",
+          "bodyBytes": 2437
+        },
+        {
+          "name": "assets/game-C70-x6LU.js",
+          "bodyBytes": 1091
+        },
+        {
+          "name": "assets/game-CytFOFQo.css",
+          "bodyBytes": 1144
+        },
+        {
+          "name": "assets/__vite-browser-external-B5Qt9EMX.js",
+          "bodyBytes": 399
+        },
+        {
+          "name": "assets/preload-helper-BXl3LOEh.js",
+          "bodyBytes": 650
+        },
+        {
+          "name": "assets/usage-analytics-prWA2Ddq.js",
+          "bodyBytes": 1799
+        },
+        {
+          "name": "assets/style-BwDtN3o1.css",
+          "bodyBytes": 5997
+        },
+        {
+          "name": "assets/main-B5abu9lu.js",
+          "bodyBytes": 818977
+        },
+        {
+          "name": "assets/west-reach-dPf4Tgom.js",
+          "bodyBytes": 1180
+        },
+        {
+          "name": "assets/three.module-DZvT5Q5M.js",
+          "bodyBytes": 4066
+        },
+        {
+          "name": "assets/three.core-pwPN9rjU.js",
+          "bodyBytes": 84191
+        },
+        {
+          "name": "assets/homecoming-DfVf9dZu.js",
+          "bodyBytes": 1482
+        },
+        {
+          "name": "assets/places-C3aDVwc0.js",
+          "bodyBytes": 47467
+        },
+        {
+          "name": "assets/main-aGaqRLdm.css",
+          "bodyBytes": 6082
+        },
+        {
+          "name": "assets/destination-road-network-DVEqWnbK.js",
+          "bodyBytes": 4656
+        },
+        {
+          "name": "assets/road-paving-DRW497iP.js",
+          "bodyBytes": 1632
+        },
+        {
+          "name": "assets/_commonjsHelpers-CqkleIqs.js",
+          "bodyBytes": 126
+        },
+        {
+          "name": "assets/local-view-DzdV82sV.js",
+          "bodyBytes": 63547
+        },
+        {
+          "name": "assets/county-road-profile-DELmztdl.js",
+          "bodyBytes": 1090
+        },
+        {
+          "name": "assets/BufferGeometryUtils-7WsAXjbu.js",
+          "bodyBytes": 2048
+        },
+        {
+          "name": "assets/remote-input-CSRmbYkh.js",
+          "bodyBytes": 846
+        },
+        {
+          "name": "assets/local-skin-DqtiHQZd.js",
+          "bodyBytes": 14206
+        },
+        {
+          "name": "assets/ui/fonts/manrope-latin.woff2",
+          "bodyBytes": 23544
+        },
+        {
+          "name": "assets/ui/fonts/cormorant-garamond-latin.woff2",
+          "bodyBytes": 63020
+        },
+        {
+          "name": "assets/jolt-physics.wasm-CJw0GgDc.wasm",
+          "bodyBytes": 752693
+        },
+        {
+          "name": "assets/uploaded-car.glb",
+          "bodyBytes": 3663400
+        },
+        {
+          "name": "assets/uploaded-car-surfaces.json",
+          "bodyBytes": 2027
+        },
+        {
+          "name": "assets/anonymous-driver/model.glb",
+          "bodyBytes": 1595068
+        },
+        {
+          "name": "assets/road-pbr/overcast.hdr",
+          "bodyBytes": 1590386
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/manifest.json.gz",
+          "bodyBytes": 10218444
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/sites.json",
+          "bodyBytes": 439565
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/regions.json",
+          "bodyBytes": 100946
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/trunk.bin",
+          "bodyBytes": 214572
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-0.bin.gz",
+          "bodyBytes": 5037668
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-1.bin.gz",
+          "bodyBytes": 4586311
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-2.bin.gz",
+          "bodyBytes": 5353598
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-3.bin.gz",
+          "bodyBytes": 3151641
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-of-hills.bin.gz",
+          "bodyBytes": 23158
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-links.bin.gz",
+          "bodyBytes": 395
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-0.bin.gz",
+          "bodyBytes": 1946610
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-1.bin.gz",
+          "bodyBytes": 1931700
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-2.bin.gz",
+          "bodyBytes": 2286693
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-roads.bin.gz",
+          "bodyBytes": 106754
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-3.bin.gz",
+          "bodyBytes": 2236483
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-4.bin.gz",
+          "bodyBytes": 2249507
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-5.bin.gz",
+          "bodyBytes": 2255718
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-6.bin.gz",
+          "bodyBytes": 1845426
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-7.bin.gz",
+          "bodyBytes": 1721786
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-8.bin.gz",
+          "bodyBytes": 1220969
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-paving.bin.gz",
+          "bodyBytes": 25478
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-paving.bin.gz",
+          "bodyBytes": 2533
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-regional.bin.gz",
+          "bodyBytes": 469516
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-local.bin.gz",
+          "bodyBytes": 806393
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-preservation.bin.gz",
+          "bodyBytes": 248703
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/terrain.bin",
+          "bodyBytes": 6009804
+        },
+        {
+          "name": "assets/ez-tree-v2/grass.glb",
+          "bodyBytes": 63236
+        },
+        {
+          "name": "assets/botanical-worker-DZOYb0kN.js",
+          "bodyBytes": 45668
+        },
+        {
+          "name": "assets/crosstown/fixtures.glb",
+          "bodyBytes": 532292
+        },
+        {
+          "name": "assets/landmarks/mall.glb",
+          "bodyBytes": 474520
+        },
+        {
+          "name": "assets/landmarks/mall-far.glb",
+          "bodyBytes": 369984
+        },
+        {
+          "name": "assets/landmarks/church.glb",
+          "bodyBytes": 451812
+        },
+        {
+          "name": "assets/landmarks/church-far.glb",
+          "bodyBytes": 262368
+        },
+        {
+          "name": "assets/landmarks/apartments.glb",
+          "bodyBytes": 952944
+        },
+        {
+          "name": "assets/landmarks/apartments-far.glb",
+          "bodyBytes": 641472
+        },
+        {
+          "name": "assets/landmarks/records.glb",
+          "bodyBytes": 324900
+        },
+        {
+          "name": "assets/landmarks/records-far.glb",
+          "bodyBytes": 224956
+        },
+        {
+          "name": "assets/polyhaven-painted-bench.glb",
+          "bodyBytes": 205956
+        },
+        {
+          "name": "assets/crosstown/windfall.webp",
+          "bodyBytes": 68400
+        },
+        {
+          "name": "assets/meadow-turf.jpg",
+          "bodyBytes": 1985561
+        },
+        {
+          "name": "assets/stone.jpg",
+          "bodyBytes": 768570
+        },
+        {
+          "name": "assets/asphalt.jpg",
+          "bodyBytes": 731707
+        },
+        {
+          "name": "assets/rock-face.jpg",
+          "bodyBytes": 927082
+        },
+        {
+          "name": "assets/road-gravel.jpg",
+          "bodyBytes": 1062525
+        },
+        {
+          "name": "assets/cloud-noise.worker-b-9epmqt.js",
+          "bodyBytes": 744
+        },
+        {
+          "name": "assets/forest-floor.jpg",
+          "bodyBytes": 1206953
+        },
+        {
+          "name": "assets/mere-county-atlas.png",
+          "bodyBytes": 3430709
+        },
+        {
+          "name": "assets/upland/moss.webp",
+          "bodyBytes": 85678
+        },
+        {
+          "name": "assets/upland/moss-normal.webp",
+          "bodyBytes": 156840
+        },
+        {
+          "name": "assets/upland/fronds.webp",
+          "bodyBytes": 49960
+        },
+        {
+          "name": "assets/road-pbr/color.webp",
+          "bodyBytes": 1887544
+        },
+        {
+          "name": "assets/road-pbr/normal.webp",
+          "bodyBytes": 7544084
+        },
+        {
+          "name": "assets/road-pbr/surface.webp",
+          "bodyBytes": 3708934
+        },
+        {
+          "name": "assets/sad-hill/stone-normal.jpg",
+          "bodyBytes": 1146788
+        },
+        {
+          "name": "assets/sad-hill/stone-roughness.jpg",
+          "bodyBytes": 638904
+        },
+        {
+          "name": "assets/sad-hill/wood-color.jpg",
+          "bodyBytes": 599581
+        },
+        {
+          "name": "assets/sad-hill/wood-normal.jpg",
+          "bodyBytes": 681552
+        },
+        {
+          "name": "assets/sad-hill/wood-roughness.jpg",
+          "bodyBytes": 218802
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-color.jpg",
+          "bodyBytes": 508624
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-normal.jpg",
+          "bodyBytes": 758971
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-surface.jpg",
+          "bodyBytes": 316035
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-color.jpg",
+          "bodyBytes": 750361
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-normal.jpg",
+          "bodyBytes": 680164
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-surface.jpg",
+          "bodyBytes": 404665
+        },
+        {
+          "name": "assets/architecture-pbr/brick-color.jpg",
+          "bodyBytes": 283965
+        },
+        {
+          "name": "assets/architecture-pbr/brick-normal.jpg",
+          "bodyBytes": 339216
+        },
+        {
+          "name": "assets/architecture-pbr/brick-surface.jpg",
+          "bodyBytes": 271822
+        },
+        {
+          "name": "assets/architecture-pbr/metal-color.jpg",
+          "bodyBytes": 564932
+        },
+        {
+          "name": "assets/architecture-pbr/metal-normal.jpg",
+          "bodyBytes": 403156
+        },
+        {
+          "name": "assets/architecture-pbr/metal-surface.jpg",
+          "bodyBytes": 153031
+        },
+        {
+          "name": "assets/architecture-pbr/slate-color.jpg",
+          "bodyBytes": 515626
+        },
+        {
+          "name": "assets/architecture-pbr/slate-normal.jpg",
+          "bodyBytes": 763206
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_color.jpg",
+          "bodyBytes": 231383
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_normal.jpg",
+          "bodyBytes": 123478
+        },
+        {
+          "name": "assets/rock-face-pbr.webp",
+          "bodyBytes": 411804
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Color.jpg",
+          "bodyBytes": 831490
+        },
+        {
+          "name": "assets/architecture-pbr/slate-surface.jpg",
+          "bodyBytes": 224234
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg",
+          "bodyBytes": 397062
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Color.jpg",
+          "bodyBytes": 1454888
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2458940
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 1270807
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg",
+          "bodyBytes": 675419
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Color.jpg",
+          "bodyBytes": 1261332
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2568702
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg",
+          "bodyBytes": 656514
+        },
+        {
+          "name": "assets/ez-tree-v2/oak.png",
+          "bodyBytes": 238115
+        },
+        {
+          "name": "assets/ez-tree-v2/ash.png",
+          "bodyBytes": 181423
+        },
+        {
+          "name": "assets/ez-tree-v2/aspen.png",
+          "bodyBytes": 142116
+        },
+        {
+          "name": "assets/ez-tree-v2/pine.png",
+          "bodyBytes": 303684
+        },
+        {
+          "name": "assets/forest-impostors.png",
+          "bodyBytes": 1883093
+        },
+        {
+          "name": "assets/forest-impostor-traits.png",
+          "bodyBytes": 1561689
+        },
+        {
+          "name": "assets/crosstown/sash.webp",
+          "bodyBytes": 485748
+        },
+        {
+          "name": "assets/crosstown/shops.webp",
+          "bodyBytes": 643196
+        },
+        {
+          "name": "assets/crosstown/succession.webp",
+          "bodyBytes": 994454
+        },
+        {
+          "name": "assets/sky/belfast.webp",
+          "bodyBytes": 138404
+        },
+        {
+          "name": "assets/shrub-standins.png",
+          "bodyBytes": 1157974
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-0.ogg",
+          "bodyBytes": 10857
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-1.ogg",
+          "bodyBytes": 11075
+        },
+        {
+          "name": "assets/impacts/metal-heavy-0.ogg",
+          "bodyBytes": 13418
+        },
+        {
+          "name": "assets/impacts/metal-heavy-1.ogg",
+          "bodyBytes": 24418
+        },
+        {
+          "name": "assets/touring-engine-SnIjtH34.js",
+          "bodyBytes": 60558
+        },
+        {
+          "name": "assets/weather-synthesis-BsrpxLOf.js",
+          "bodyBytes": 3295
+        },
+        {
+          "name": "assets/road-synthesis-BLpXQRxo.js",
+          "bodyBytes": 3507
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-2.ogg",
+          "bodyBytes": 11100
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-3.ogg",
+          "bodyBytes": 11362
+        }
+      ],
+      "shots": [
+        {
+          "id": "88-2-1",
+          "position": [
+            -30501.148953571043,
+            35.60171252734307,
+            -43083.891083614035
+          ],
+          "cam": [
+            -30504.008947874634,
+            37.56872255835839,
+            -43077.94293830785
+          ],
+          "q": [
+            -0.030129306347871868,
+            -0.22211657746686078,
+            -0.006867121986830773,
+            0.9745302938077514
+          ],
+          "render": {
+            "calls": 420,
+            "frameCalls": 8,
+            "drawCalls": 420,
+            "triangles": 1399045,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 130
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1173,
+            "attributesSize": 248981912,
+            "geometries": 282,
+            "indexAttributes": 247,
+            "indexAttributesSize": 59194610,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 170,
+            "programsSize": 3930078,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 341,
+            "texturesSize": 403082822,
+            "uniformBuffers": 432,
+            "uniformBuffersSize": 213376,
+            "total": 715402798
+          }
+        },
+        {
+          "id": "88-2-27",
+          "position": [
+            -30406.260975283032,
+            32.83493123960762,
+            -43268.853536263035
+          ],
+          "cam": [
+            -30408.759898286822,
+            35.03605061585752,
+            -43262.74490435228
+          ],
+          "q": [
+            -0.04759842734507952,
+            -0.1927102940012845,
+            -0.009359371321165802,
+            0.9800558833396626
+          ],
+          "render": {
+            "calls": 213,
+            "frameCalls": 8,
+            "drawCalls": 213,
+            "triangles": 674407,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 185
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1364,
+            "attributesSize": 148975420,
+            "geometries": 301,
+            "indexAttributes": 265,
+            "indexAttributesSize": 29254374,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 166,
+            "programsSize": 3845986,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 230,
+            "texturesSize": 402635270,
+            "uniformBuffers": 449,
+            "uniformBuffersSize": 221344,
+            "total": 584932394
+          }
+        },
+        {
+          "id": "89-1-2",
+          "position": [
+            -30303.201319713946,
+            33.48307741375874,
+            -43514.69821314818
+          ],
+          "cam": [
+            -30305.716582978697,
+            35.602019195789715,
+            -43508.596291261674
+          ],
+          "q": [
+            -0.04153551417888193,
+            -0.19407612040007127,
+            -0.008224956343631679,
+            0.9800722476662106
+          ],
+          "render": {
+            "calls": 389,
+            "frameCalls": 8,
+            "drawCalls": 389,
+            "triangles": 1256833,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 240
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1396,
+            "attributesSize": 89915640,
+            "geometries": 293,
+            "indexAttributes": 257,
+            "indexAttributesSize": 19748714,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 170,
+            "programsSize": 3930078,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 171,
+            "texturesSize": 403004866,
+            "uniformBuffers": 515,
+            "uniformBuffersSize": 248496,
+            "total": 516847794
+          }
+        },
+        {
+          "id": "89-1-35",
+          "position": [
+            -30213.64668247624,
+            29.627995255463475,
+            -43763.29632105026
+          ],
+          "cam": [
+            -30217.3712226198,
+            31.22507006374253,
+            -43757.84766977503
+          ],
+          "q": [
+            -0.0027906026229985266,
+            -0.29533479998770895,
+            -0.0008626452253171086,
+            0.955389357433102
+          ],
+          "render": {
+            "calls": 558,
+            "frameCalls": 8,
+            "drawCalls": 558,
+            "triangles": 1468581,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 295
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1732,
+            "attributesSize": 238624700,
+            "geometries": 381,
+            "indexAttributes": 337,
+            "indexAttributesSize": 55014290,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 172,
+            "programsSize": 4004794,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 326,
+            "texturesSize": 414803776,
+            "uniformBuffers": 701,
+            "uniformBuffersSize": 330144,
+            "total": 712777704
+          }
+        },
+        {
+          "id": "89-2-8",
+          "position": [
+            -30133.6173360095,
+            39.122280650819405,
+            -43977.96432917014
+          ],
+          "cam": [
+            -30135.52597084744,
+            41.202093320037584,
+            -43971.64633003629
+          ],
+          "q": [
+            -0.03897682640636452,
+            -0.14604977879609965,
+            -0.005758827507318616,
+            0.9884923393849034
+          ],
+          "render": {
+            "calls": 316,
+            "frameCalls": 8,
+            "drawCalls": 316,
+            "triangles": 784346,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 350
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1840,
+            "attributesSize": 223938184,
+            "geometries": 413,
+            "indexAttributes": 367,
+            "indexAttributesSize": 51727678,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 172,
+            "programsSize": 4004794,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 309,
+            "texturesSize": 415342716,
+            "uniformBuffers": 784,
+            "uniformBuffersSize": 365424,
+            "total": 695378796
+          }
+        }
+      ],
+      "errors": [],
+      "surveyBytes": 122165712,
+      "frames": [
+        {
+          "frame": 18,
+          "elapsedMs": 10.099999999976717,
+          "simulationDt": 0.010099999999976716,
+          "physicsSteps": 0,
+          "callbackMs": 58.59999999962747,
+          "transitioning": false,
+          "position": [
+            -30133.6173360095,
+            39.122280650819405,
+            -43977.96432917014
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 0,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 19,
+          "elapsedMs": 83.40000000002328,
+          "simulationDt": 0.08340000000002329,
+          "physicsSteps": 5,
+          "callbackMs": 77.09999999962747,
+          "transitioning": false,
+          "position": [
+            -30133.61730423885,
+            39.12234806493028,
+            -43977.96434860815
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 1,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 20,
+          "elapsedMs": 23932.300000000047,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 52.09999999962747,
+          "transitioning": false,
+          "position": [
+            -30133.61727153313,
+            39.12249689541731,
+            -43977.96435163703
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 2,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 21,
+          "elapsedMs": 22632.5,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 55.29999999888241,
+          "transitioning": false,
+          "position": [
+            -30133.617253458775,
+            39.12263426775915,
+            -43977.96433043691
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 1.400000000372529,
+            "nextQueue": 3,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 22,
+          "elapsedMs": 22582.29999999993,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 40.09999999962747,
+          "transitioning": false,
+          "position": [
+            -30133.617285419165,
+            39.12271645772617,
+            -43977.964324304325
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.7000000011175871,
+            "nextQueue": 4,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 23,
+          "elapsedMs": 23032.5,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 55.399999998509884,
+          "transitioning": false,
+          "position": [
+            -30133.617299381567,
+            39.12274229599527,
+            -43977.964325022556
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 3.599999999627471,
+            "nextQueue": 5,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 24,
+          "elapsedMs": 22065.800000000047,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 48,
+          "transitioning": false,
+          "position": [
+            -30133.617270245253,
+            39.12274235323378,
+            -43977.96431552527
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 0,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 25,
+          "elapsedMs": 21849.099999999977,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 43.20000000111759,
+          "transitioning": false,
+          "position": [
+            -30133.61727342778,
+            39.12272625050482,
+            -43977.9643134609
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.599999999627471,
+            "nextQueue": 1,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 26,
+          "elapsedMs": 22149.099999999977,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 64.19999999925494,
+          "transitioning": false,
+          "position": [
+            -30133.61729793394,
+            39.12270797054819,
+            -43977.96431665194
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 2,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 27,
+          "elapsedMs": 22532.5,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 55.5,
+          "transitioning": false,
+          "position": [
+            -30133.617298428377,
+            39.122707958025174,
+            -43977.96433994584
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.3999999985098839,
+            "nextQueue": 3,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 28,
+          "elapsedMs": 25065.599999999977,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 61,
+          "transitioning": false,
+          "position": [
+            -30133.617285643675,
+            39.1227079830037,
+            -43977.96433573089
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 5,
+            "nextQueue": 4,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 29,
+          "elapsedMs": 24749,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 50.90000000037253,
+          "transitioning": false,
+          "position": [
+            -30133.61727200841,
+            39.12270800651206,
+            -43977.96433797315
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 1002,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 2.100000001490116,
+            "nextQueue": 5,
+            "pressureFrames": 1
+          },
+          "drawCalls": 408,
+          "triangles": 1297571,
+          "geometries": 413,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        }
+      ],
+      "intervals": {
+        "count": 11,
+        "p50": 22582.29999999993,
+        "p95": 25065.599999999977,
+        "p99": 25065.599999999977,
+        "max": 25065.599999999977,
+        "over50": 11
+      },
+      "callbacks": {
+        "count": 11,
+        "p50": 55.29999999888241,
+        "p95": 77.09999999962747,
+        "p99": 77.09999999962747,
+        "max": 77.09999999962747,
+        "over50": 8
+      },
+      "requests": [
+        {
+          "name": "index.html",
+          "bodyBytes": 2437
+        },
+        {
+          "name": "assets/game-C70-x6LU.js",
+          "bodyBytes": 1091
+        },
+        {
+          "name": "assets/game-CytFOFQo.css",
+          "bodyBytes": 1144
+        },
+        {
+          "name": "assets/__vite-browser-external-B5Qt9EMX.js",
+          "bodyBytes": 399
+        },
+        {
+          "name": "assets/preload-helper-BXl3LOEh.js",
+          "bodyBytes": 650
+        },
+        {
+          "name": "assets/usage-analytics-prWA2Ddq.js",
+          "bodyBytes": 1799
+        },
+        {
+          "name": "assets/style-BwDtN3o1.css",
+          "bodyBytes": 5997
+        },
+        {
+          "name": "assets/main-B5abu9lu.js",
+          "bodyBytes": 818977
+        },
+        {
+          "name": "assets/west-reach-dPf4Tgom.js",
+          "bodyBytes": 1180
+        },
+        {
+          "name": "assets/three.module-DZvT5Q5M.js",
+          "bodyBytes": 4066
+        },
+        {
+          "name": "assets/three.core-pwPN9rjU.js",
+          "bodyBytes": 84191
+        },
+        {
+          "name": "assets/homecoming-DfVf9dZu.js",
+          "bodyBytes": 1482
+        },
+        {
+          "name": "assets/places-C3aDVwc0.js",
+          "bodyBytes": 47467
+        },
+        {
+          "name": "assets/main-aGaqRLdm.css",
+          "bodyBytes": 6082
+        },
+        {
+          "name": "assets/destination-road-network-DVEqWnbK.js",
+          "bodyBytes": 4656
+        },
+        {
+          "name": "assets/road-paving-DRW497iP.js",
+          "bodyBytes": 1632
+        },
+        {
+          "name": "assets/_commonjsHelpers-CqkleIqs.js",
+          "bodyBytes": 126
+        },
+        {
+          "name": "assets/local-view-DzdV82sV.js",
+          "bodyBytes": 63547
+        },
+        {
+          "name": "assets/county-road-profile-DELmztdl.js",
+          "bodyBytes": 1090
+        },
+        {
+          "name": "assets/BufferGeometryUtils-7WsAXjbu.js",
+          "bodyBytes": 2048
+        },
+        {
+          "name": "assets/remote-input-CSRmbYkh.js",
+          "bodyBytes": 846
+        },
+        {
+          "name": "assets/local-skin-DqtiHQZd.js",
+          "bodyBytes": 14206
+        },
+        {
+          "name": "assets/ui/fonts/manrope-latin.woff2",
+          "bodyBytes": 23544
+        },
+        {
+          "name": "assets/ui/fonts/cormorant-garamond-latin.woff2",
+          "bodyBytes": 63020
+        },
+        {
+          "name": "assets/jolt-physics.wasm-CJw0GgDc.wasm",
+          "bodyBytes": 752693
+        },
+        {
+          "name": "assets/uploaded-car.glb",
+          "bodyBytes": 3663400
+        },
+        {
+          "name": "assets/uploaded-car-surfaces.json",
+          "bodyBytes": 2027
+        },
+        {
+          "name": "assets/anonymous-driver/model.glb",
+          "bodyBytes": 1595068
+        },
+        {
+          "name": "assets/road-pbr/overcast.hdr",
+          "bodyBytes": 1590386
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/manifest.json.gz",
+          "bodyBytes": 10218444
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/sites.json",
+          "bodyBytes": 439565
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/regions.json",
+          "bodyBytes": 100946
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/trunk.bin",
+          "bodyBytes": 214572
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-0.bin.gz",
+          "bodyBytes": 5037668
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-1.bin.gz",
+          "bodyBytes": 4586311
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-2.bin.gz",
+          "bodyBytes": 5353598
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-3.bin.gz",
+          "bodyBytes": 3151641
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-of-hills.bin.gz",
+          "bodyBytes": 23158
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-links.bin.gz",
+          "bodyBytes": 395
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-0.bin.gz",
+          "bodyBytes": 1946610
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-1.bin.gz",
+          "bodyBytes": 1931700
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-2.bin.gz",
+          "bodyBytes": 2286693
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-roads.bin.gz",
+          "bodyBytes": 106754
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-3.bin.gz",
+          "bodyBytes": 2236483
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-4.bin.gz",
+          "bodyBytes": 2249507
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-5.bin.gz",
+          "bodyBytes": 2255718
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-6.bin.gz",
+          "bodyBytes": 1845426
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-7.bin.gz",
+          "bodyBytes": 1721786
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-8.bin.gz",
+          "bodyBytes": 1220969
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-paving.bin.gz",
+          "bodyBytes": 25478
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-paving.bin.gz",
+          "bodyBytes": 2533
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-regional.bin.gz",
+          "bodyBytes": 469516
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-local.bin.gz",
+          "bodyBytes": 806393
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-preservation.bin.gz",
+          "bodyBytes": 248703
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/terrain.bin",
+          "bodyBytes": 6009804
+        },
+        {
+          "name": "assets/ez-tree-v2/grass.glb",
+          "bodyBytes": 63236
+        },
+        {
+          "name": "assets/botanical-worker-DZOYb0kN.js",
+          "bodyBytes": 45668
+        },
+        {
+          "name": "assets/crosstown/fixtures.glb",
+          "bodyBytes": 532292
+        },
+        {
+          "name": "assets/landmarks/mall.glb",
+          "bodyBytes": 474520
+        },
+        {
+          "name": "assets/landmarks/mall-far.glb",
+          "bodyBytes": 369984
+        },
+        {
+          "name": "assets/landmarks/church.glb",
+          "bodyBytes": 451812
+        },
+        {
+          "name": "assets/landmarks/church-far.glb",
+          "bodyBytes": 262368
+        },
+        {
+          "name": "assets/landmarks/apartments.glb",
+          "bodyBytes": 952944
+        },
+        {
+          "name": "assets/landmarks/apartments-far.glb",
+          "bodyBytes": 641472
+        },
+        {
+          "name": "assets/landmarks/records.glb",
+          "bodyBytes": 324900
+        },
+        {
+          "name": "assets/landmarks/records-far.glb",
+          "bodyBytes": 224956
+        },
+        {
+          "name": "assets/polyhaven-painted-bench.glb",
+          "bodyBytes": 205956
+        },
+        {
+          "name": "assets/crosstown/windfall.webp",
+          "bodyBytes": 68400
+        },
+        {
+          "name": "assets/meadow-turf.jpg",
+          "bodyBytes": 1985561
+        },
+        {
+          "name": "assets/stone.jpg",
+          "bodyBytes": 768570
+        },
+        {
+          "name": "assets/asphalt.jpg",
+          "bodyBytes": 731707
+        },
+        {
+          "name": "assets/rock-face.jpg",
+          "bodyBytes": 927082
+        },
+        {
+          "name": "assets/road-gravel.jpg",
+          "bodyBytes": 1062525
+        },
+        {
+          "name": "assets/cloud-noise.worker-b-9epmqt.js",
+          "bodyBytes": 744
+        },
+        {
+          "name": "assets/forest-floor.jpg",
+          "bodyBytes": 1206953
+        },
+        {
+          "name": "assets/mere-county-atlas.png",
+          "bodyBytes": 3430709
+        },
+        {
+          "name": "assets/upland/moss.webp",
+          "bodyBytes": 85678
+        },
+        {
+          "name": "assets/upland/moss-normal.webp",
+          "bodyBytes": 156840
+        },
+        {
+          "name": "assets/upland/fronds.webp",
+          "bodyBytes": 49960
+        },
+        {
+          "name": "assets/road-pbr/color.webp",
+          "bodyBytes": 1887544
+        },
+        {
+          "name": "assets/road-pbr/normal.webp",
+          "bodyBytes": 7544084
+        },
+        {
+          "name": "assets/road-pbr/surface.webp",
+          "bodyBytes": 3708934
+        },
+        {
+          "name": "assets/sad-hill/stone-normal.jpg",
+          "bodyBytes": 1146788
+        },
+        {
+          "name": "assets/sad-hill/stone-roughness.jpg",
+          "bodyBytes": 638904
+        },
+        {
+          "name": "assets/sad-hill/wood-color.jpg",
+          "bodyBytes": 599581
+        },
+        {
+          "name": "assets/sad-hill/wood-normal.jpg",
+          "bodyBytes": 681552
+        },
+        {
+          "name": "assets/sad-hill/wood-roughness.jpg",
+          "bodyBytes": 218802
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-color.jpg",
+          "bodyBytes": 508624
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-normal.jpg",
+          "bodyBytes": 758971
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-surface.jpg",
+          "bodyBytes": 316035
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-color.jpg",
+          "bodyBytes": 750361
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-normal.jpg",
+          "bodyBytes": 680164
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-surface.jpg",
+          "bodyBytes": 404665
+        },
+        {
+          "name": "assets/architecture-pbr/brick-color.jpg",
+          "bodyBytes": 283965
+        },
+        {
+          "name": "assets/architecture-pbr/brick-normal.jpg",
+          "bodyBytes": 339216
+        },
+        {
+          "name": "assets/architecture-pbr/brick-surface.jpg",
+          "bodyBytes": 271822
+        },
+        {
+          "name": "assets/architecture-pbr/metal-color.jpg",
+          "bodyBytes": 564932
+        },
+        {
+          "name": "assets/architecture-pbr/metal-normal.jpg",
+          "bodyBytes": 403156
+        },
+        {
+          "name": "assets/architecture-pbr/metal-surface.jpg",
+          "bodyBytes": 153031
+        },
+        {
+          "name": "assets/architecture-pbr/slate-color.jpg",
+          "bodyBytes": 515626
+        },
+        {
+          "name": "assets/architecture-pbr/slate-normal.jpg",
+          "bodyBytes": 763206
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_color.jpg",
+          "bodyBytes": 231383
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_normal.jpg",
+          "bodyBytes": 123478
+        },
+        {
+          "name": "assets/rock-face-pbr.webp",
+          "bodyBytes": 411804
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Color.jpg",
+          "bodyBytes": 831490
+        },
+        {
+          "name": "assets/architecture-pbr/slate-surface.jpg",
+          "bodyBytes": 224234
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg",
+          "bodyBytes": 397062
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Color.jpg",
+          "bodyBytes": 1454888
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2458940
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 1270807
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg",
+          "bodyBytes": 675419
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Color.jpg",
+          "bodyBytes": 1261332
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2568702
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg",
+          "bodyBytes": 656514
+        },
+        {
+          "name": "assets/ez-tree-v2/oak.png",
+          "bodyBytes": 238115
+        },
+        {
+          "name": "assets/ez-tree-v2/ash.png",
+          "bodyBytes": 181423
+        },
+        {
+          "name": "assets/ez-tree-v2/aspen.png",
+          "bodyBytes": 142116
+        },
+        {
+          "name": "assets/ez-tree-v2/pine.png",
+          "bodyBytes": 303684
+        },
+        {
+          "name": "assets/forest-impostors.png",
+          "bodyBytes": 1883093
+        },
+        {
+          "name": "assets/forest-impostor-traits.png",
+          "bodyBytes": 1561689
+        },
+        {
+          "name": "assets/crosstown/sash.webp",
+          "bodyBytes": 485748
+        },
+        {
+          "name": "assets/crosstown/shops.webp",
+          "bodyBytes": 643196
+        },
+        {
+          "name": "assets/crosstown/succession.webp",
+          "bodyBytes": 994454
+        },
+        {
+          "name": "assets/sky/belfast.webp",
+          "bodyBytes": 138404
+        },
+        {
+          "name": "assets/shrub-standins.png",
+          "bodyBytes": 1157974
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-0.ogg",
+          "bodyBytes": 10857
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-1.ogg",
+          "bodyBytes": 11075
+        },
+        {
+          "name": "assets/impacts/metal-heavy-0.ogg",
+          "bodyBytes": 13418
+        },
+        {
+          "name": "assets/impacts/metal-heavy-1.ogg",
+          "bodyBytes": 24418
+        },
+        {
+          "name": "assets/touring-engine-SnIjtH34.js",
+          "bodyBytes": 60558
+        },
+        {
+          "name": "assets/weather-synthesis-BsrpxLOf.js",
+          "bodyBytes": 3295
+        },
+        {
+          "name": "assets/road-synthesis-BLpXQRxo.js",
+          "bodyBytes": 3507
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-2.ogg",
+          "bodyBytes": 11100
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-3.ogg",
+          "bodyBytes": 11362
+        },
+        {
+          "name": "assets/impacts/metal-light-0.ogg",
+          "bodyBytes": 9917
+        },
+        {
+          "name": "assets/impacts/metal-light-6.ogg",
+          "bodyBytes": 5056
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-0.ogg",
+          "bodyBytes": 11037
+        },
+        {
+          "name": "assets/impacts/metal-heavy-2.ogg",
+          "bodyBytes": 13180
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-1.ogg",
+          "bodyBytes": 11230
+        },
+        {
+          "name": "assets/impacts/metal-heavy-3.ogg",
+          "bodyBytes": 4687
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-2.ogg",
+          "bodyBytes": 11379
+        },
+        {
+          "name": "assets/impacts/wood-heavy-2.ogg",
+          "bodyBytes": 5897
+        },
+        {
+          "name": "assets/impacts/rock-heavy-0.ogg",
+          "bodyBytes": 5679
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-3.ogg",
+          "bodyBytes": 11457
+        },
+        {
+          "name": "assets/car-audio/loop-road.ogg",
+          "bodyBytes": 44912
+        },
+        {
+          "name": "assets/impacts/snap-heavy-1.ogg",
+          "bodyBytes": 6595
+        },
+        {
+          "name": "assets/impacts/loop-scrape.ogg",
+          "bodyBytes": 22921
+        },
+        {
+          "name": "assets/car-audio/loop-wet-road.ogg",
+          "bodyBytes": 36613
+        },
+        {
+          "name": "assets/car-audio/loop-gravel.ogg",
+          "bodyBytes": 48444
+        },
+        {
+          "name": "assets/car-audio/loop-squeal.ogg",
+          "bodyBytes": 27893
+        },
+        {
+          "name": "assets/car-audio/tyre-brake-take.ogg",
+          "bodyBytes": 13154
+        },
+        {
+          "name": "assets/car-audio/horn-recorded.mp3",
+          "bodyBytes": 19700
+        }
+      ]
+    },
+    "after": {
+      "query": "mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1",
+      "viewport": {
+        "width": 1152,
+        "height": 648
+      },
+      "browser": "156.0.8078.79",
+      "start": {
+        "seed": "evergreen",
+        "ms": 95933.20000000112,
+        "position": [
+          -30502.770817521934,
+          35.60073389333749,
+          -43084.67160408971
+        ],
+        "game": "free",
+        "mode": "third-person",
+        "renderer": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "frame": 2,
+        "heap": 647827195
+      },
+      "coldBytes": 109927546,
+      "startup": [
+        {
+          "name": "index.html",
+          "bodyBytes": 2436
+        },
+        {
+          "name": "assets/game-CKeidU_3.js",
+          "bodyBytes": 1092
+        },
+        {
+          "name": "assets/game-CytFOFQo.css",
+          "bodyBytes": 1144
+        },
+        {
+          "name": "assets/__vite-browser-external-B5Qt9EMX.js",
+          "bodyBytes": 399
+        },
+        {
+          "name": "assets/preload-helper-BXl3LOEh.js",
+          "bodyBytes": 650
+        },
+        {
+          "name": "assets/usage-analytics-prWA2Ddq.js",
+          "bodyBytes": 1799
+        },
+        {
+          "name": "assets/style-BwDtN3o1.css",
+          "bodyBytes": 5997
+        },
+        {
+          "name": "assets/main-bDB6VbRq.js",
+          "bodyBytes": 822069
+        },
+        {
+          "name": "assets/west-reach-dPf4Tgom.js",
+          "bodyBytes": 1180
+        },
+        {
+          "name": "assets/three.module-DZvT5Q5M.js",
+          "bodyBytes": 4066
+        },
+        {
+          "name": "assets/three.core-pwPN9rjU.js",
+          "bodyBytes": 84191
+        },
+        {
+          "name": "assets/main-aGaqRLdm.css",
+          "bodyBytes": 6082
+        },
+        {
+          "name": "assets/homecoming-DfVf9dZu.js",
+          "bodyBytes": 1482
+        },
+        {
+          "name": "assets/places-Dcc2AgsA.js",
+          "bodyBytes": 47473
+        },
+        {
+          "name": "assets/destination-road-network-DVEqWnbK.js",
+          "bodyBytes": 4656
+        },
+        {
+          "name": "assets/road-paving-DRW497iP.js",
+          "bodyBytes": 1632
+        },
+        {
+          "name": "assets/_commonjsHelpers-CqkleIqs.js",
+          "bodyBytes": 126
+        },
+        {
+          "name": "assets/local-view-DzdV82sV.js",
+          "bodyBytes": 63547
+        },
+        {
+          "name": "assets/county-road-profile-DELmztdl.js",
+          "bodyBytes": 1090
+        },
+        {
+          "name": "assets/BufferGeometryUtils-7WsAXjbu.js",
+          "bodyBytes": 2048
+        },
+        {
+          "name": "assets/remote-input-CSRmbYkh.js",
+          "bodyBytes": 846
+        },
+        {
+          "name": "assets/local-skin-DqtiHQZd.js",
+          "bodyBytes": 14206
+        },
+        {
+          "name": "assets/ui/fonts/manrope-latin.woff2",
+          "bodyBytes": 23544
+        },
+        {
+          "name": "assets/ui/fonts/cormorant-garamond-latin.woff2",
+          "bodyBytes": 63020
+        },
+        {
+          "name": "assets/jolt-physics.wasm-CJw0GgDc.wasm",
+          "bodyBytes": 752693
+        },
+        {
+          "name": "assets/uploaded-car.glb",
+          "bodyBytes": 3663400
+        },
+        {
+          "name": "assets/uploaded-car-surfaces.json",
+          "bodyBytes": 2027
+        },
+        {
+          "name": "assets/anonymous-driver/model.glb",
+          "bodyBytes": 1595068
+        },
+        {
+          "name": "assets/road-pbr/overcast.hdr",
+          "bodyBytes": 1590386
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/sites.json",
+          "bodyBytes": 439565
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/manifest.json.gz",
+          "bodyBytes": 10218444
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/trunk.bin",
+          "bodyBytes": 214572
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/regions.json",
+          "bodyBytes": 100946
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-0.bin.gz",
+          "bodyBytes": 5037668
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-1.bin.gz",
+          "bodyBytes": 4586311
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-2.bin.gz",
+          "bodyBytes": 5353598
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-3.bin.gz",
+          "bodyBytes": 3151641
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-of-hills.bin.gz",
+          "bodyBytes": 23158
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-links.bin.gz",
+          "bodyBytes": 395
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-0.bin.gz",
+          "bodyBytes": 1946610
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-roads.bin.gz",
+          "bodyBytes": 106754
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-1.bin.gz",
+          "bodyBytes": 1931700
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-2.bin.gz",
+          "bodyBytes": 2286693
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-3.bin.gz",
+          "bodyBytes": 2236483
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-4.bin.gz",
+          "bodyBytes": 2249507
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-5.bin.gz",
+          "bodyBytes": 2255718
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-6.bin.gz",
+          "bodyBytes": 1845426
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-7.bin.gz",
+          "bodyBytes": 1721786
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-8.bin.gz",
+          "bodyBytes": 1220969
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-paving.bin.gz",
+          "bodyBytes": 25478
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-paving.bin.gz",
+          "bodyBytes": 2533
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-regional.bin.gz",
+          "bodyBytes": 469516
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-local.bin.gz",
+          "bodyBytes": 806393
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-preservation.bin.gz",
+          "bodyBytes": 248703
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/terrain.bin",
+          "bodyBytes": 6009804
+        },
+        {
+          "name": "assets/ez-tree-v2/grass.glb",
+          "bodyBytes": 63236
+        },
+        {
+          "name": "assets/botanical-worker-DZOYb0kN.js",
+          "bodyBytes": 45668
+        },
+        {
+          "name": "assets/landmarks/mall.glb",
+          "bodyBytes": 474520
+        },
+        {
+          "name": "assets/landmarks/mall-far.glb",
+          "bodyBytes": 369984
+        },
+        {
+          "name": "assets/landmarks/church.glb",
+          "bodyBytes": 451812
+        },
+        {
+          "name": "assets/landmarks/church-far.glb",
+          "bodyBytes": 262368
+        },
+        {
+          "name": "assets/landmarks/apartments.glb",
+          "bodyBytes": 952944
+        },
+        {
+          "name": "assets/landmarks/apartments-far.glb",
+          "bodyBytes": 641472
+        },
+        {
+          "name": "assets/landmarks/records.glb",
+          "bodyBytes": 324900
+        },
+        {
+          "name": "assets/landmarks/records-far.glb",
+          "bodyBytes": 224956
+        },
+        {
+          "name": "assets/polyhaven-painted-bench.glb",
+          "bodyBytes": 205956
+        },
+        {
+          "name": "assets/crosstown/windfall.webp",
+          "bodyBytes": 68400
+        },
+        {
+          "name": "assets/meadow-turf.jpg",
+          "bodyBytes": 1985561
+        },
+        {
+          "name": "assets/stone.jpg",
+          "bodyBytes": 768570
+        },
+        {
+          "name": "assets/asphalt.jpg",
+          "bodyBytes": 731707
+        },
+        {
+          "name": "assets/rock-face.jpg",
+          "bodyBytes": 927082
+        },
+        {
+          "name": "assets/road-gravel.jpg",
+          "bodyBytes": 1062525
+        },
+        {
+          "name": "assets/cloud-noise.worker-b-9epmqt.js",
+          "bodyBytes": 744
+        },
+        {
+          "name": "assets/forest-floor.jpg",
+          "bodyBytes": 1206953
+        },
+        {
+          "name": "assets/mere-county-atlas.png",
+          "bodyBytes": 3430709
+        },
+        {
+          "name": "assets/upland/moss.webp",
+          "bodyBytes": 85678
+        },
+        {
+          "name": "assets/upland/moss-normal.webp",
+          "bodyBytes": 156840
+        },
+        {
+          "name": "assets/upland/fronds.webp",
+          "bodyBytes": 49960
+        },
+        {
+          "name": "assets/road-pbr/drive/color.webp",
+          "bodyBytes": 422786
+        },
+        {
+          "name": "assets/road-pbr/drive/normal.webp",
+          "bodyBytes": 1271862
+        },
+        {
+          "name": "assets/road-pbr/drive/surface.webp",
+          "bodyBytes": 1160664
+        },
+        {
+          "name": "assets/sad-hill/stone-normal.jpg",
+          "bodyBytes": 1146788
+        },
+        {
+          "name": "assets/sad-hill/stone-roughness.jpg",
+          "bodyBytes": 638904
+        },
+        {
+          "name": "assets/sad-hill/wood-color.jpg",
+          "bodyBytes": 599581
+        },
+        {
+          "name": "assets/sad-hill/wood-normal.jpg",
+          "bodyBytes": 681552
+        },
+        {
+          "name": "assets/sad-hill/wood-roughness.jpg",
+          "bodyBytes": 218802
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-color.jpg",
+          "bodyBytes": 508624
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-normal.jpg",
+          "bodyBytes": 758971
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-surface.jpg",
+          "bodyBytes": 316035
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-color.jpg",
+          "bodyBytes": 750361
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-normal.jpg",
+          "bodyBytes": 680164
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-surface.jpg",
+          "bodyBytes": 404665
+        },
+        {
+          "name": "assets/architecture-pbr/brick-color.jpg",
+          "bodyBytes": 283965
+        },
+        {
+          "name": "assets/architecture-pbr/brick-normal.jpg",
+          "bodyBytes": 339216
+        },
+        {
+          "name": "assets/architecture-pbr/brick-surface.jpg",
+          "bodyBytes": 271822
+        },
+        {
+          "name": "assets/architecture-pbr/metal-color.jpg",
+          "bodyBytes": 564932
+        },
+        {
+          "name": "assets/architecture-pbr/slate-normal.jpg",
+          "bodyBytes": 763206
+        },
+        {
+          "name": "assets/architecture-pbr/slate-surface.jpg",
+          "bodyBytes": 224234
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_color.jpg",
+          "bodyBytes": 231383
+        },
+        {
+          "name": "assets/architecture-pbr/metal-normal.jpg",
+          "bodyBytes": 403156
+        },
+        {
+          "name": "assets/architecture-pbr/metal-surface.jpg",
+          "bodyBytes": 153031
+        },
+        {
+          "name": "assets/architecture-pbr/slate-color.jpg",
+          "bodyBytes": 515626
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_normal.jpg",
+          "bodyBytes": 123478
+        },
+        {
+          "name": "assets/rock-face-pbr.webp",
+          "bodyBytes": 411804
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Color.jpg",
+          "bodyBytes": 831490
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 1270807
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg",
+          "bodyBytes": 397062
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Color.jpg",
+          "bodyBytes": 1454888
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2458940
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg",
+          "bodyBytes": 675419
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Color.jpg",
+          "bodyBytes": 1261332
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2568702
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg",
+          "bodyBytes": 656514
+        },
+        {
+          "name": "assets/ez-tree-v2/oak.png",
+          "bodyBytes": 238115
+        },
+        {
+          "name": "assets/ez-tree-v2/ash.png",
+          "bodyBytes": 181423
+        },
+        {
+          "name": "assets/ez-tree-v2/aspen.png",
+          "bodyBytes": 142116
+        },
+        {
+          "name": "assets/ez-tree-v2/pine.png",
+          "bodyBytes": 303684
+        },
+        {
+          "name": "assets/forest-impostors.png",
+          "bodyBytes": 1883093
+        },
+        {
+          "name": "assets/forest-impostor-traits.png",
+          "bodyBytes": 1561689
+        },
+        {
+          "name": "assets/crosstown/succession.webp",
+          "bodyBytes": 994454
+        },
+        {
+          "name": "assets/sky/belfast.webp",
+          "bodyBytes": 138404
+        },
+        {
+          "name": "assets/shrub-standins.png",
+          "bodyBytes": 1157974
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-0.ogg",
+          "bodyBytes": 10857
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-1.ogg",
+          "bodyBytes": 11075
+        },
+        {
+          "name": "assets/impacts/metal-heavy-0.ogg",
+          "bodyBytes": 13418
+        },
+        {
+          "name": "assets/impacts/metal-heavy-1.ogg",
+          "bodyBytes": 24418
+        },
+        {
+          "name": "assets/touring-engine-SnIjtH34.js",
+          "bodyBytes": 60558
+        },
+        {
+          "name": "assets/weather-synthesis-BsrpxLOf.js",
+          "bodyBytes": 3295
+        },
+        {
+          "name": "assets/road-synthesis-BLpXQRxo.js",
+          "bodyBytes": 3507
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-2.ogg",
+          "bodyBytes": 11100
+        },
+        {
+          "name": "assets/impacts/metal-light-0.ogg",
+          "bodyBytes": 9917
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-3.ogg",
+          "bodyBytes": 11362
+        },
+        {
+          "name": "assets/impacts/metal-light-6.ogg",
+          "bodyBytes": 5056
+        }
+      ],
+      "shots": [
+        {
+          "id": "88-2-1",
+          "position": [
+            -30501.148769188905,
+            35.60170882679383,
+            -43083.89100604389
+          ],
+          "cam": [
+            -30504.008457719414,
+            37.56865485422382,
+            -43077.942713725206
+          ],
+          "q": [
+            -0.03012477558413468,
+            -0.2220915622913347,
+            -0.006865274814630059,
+            0.9745361480503016
+          ],
+          "render": {
+            "calls": 411,
+            "frameCalls": 8,
+            "drawCalls": 411,
+            "triangles": 1338273,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 130
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1191,
+            "attributesSize": 247937728,
+            "geometries": 285,
+            "indexAttributes": 250,
+            "indexAttributesSize": 59070218,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 174,
+            "programsSize": 4053563,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 344,
+            "texturesSize": 360451392,
+            "uniformBuffers": 436,
+            "uniformBuffersSize": 214960,
+            "total": 671727861
+          }
+        },
+        {
+          "id": "88-2-27",
+          "position": [
+            -30406.26086397582,
+            32.83492370198244,
+            -43268.85348648099
+          ],
+          "cam": [
+            -30408.760386999256,
+            35.036068108821475,
+            -43262.74510006105
+          ],
+          "q": [
+            -0.04759980858390273,
+            -0.19275841008695496,
+            -0.009362071118646724,
+            0.9800463280824507
+          ],
+          "render": {
+            "calls": 221,
+            "frameCalls": 8,
+            "drawCalls": 221,
+            "triangles": 650231,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 185
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1380,
+            "attributesSize": 147728188,
+            "geometries": 304,
+            "indexAttributes": 268,
+            "indexAttributesSize": 29158654,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 170,
+            "programsSize": 3969471,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 233,
+            "texturesSize": 360003840,
+            "uniformBuffers": 452,
+            "uniformBuffersSize": 222592,
+            "total": 541082745
+          }
+        },
+        {
+          "id": "89-1-2",
+          "position": [
+            -30303.20131285359,
+            33.483081222465216,
+            -43514.698208750706
+          ],
+          "cam": [
+            -30305.71652464235,
+            35.60203218828625,
+            -43508.59626564562
+          ],
+          "q": [
+            -0.04153622586776712,
+            -0.1940719807649888,
+            -0.008224915203828804,
+            0.980073037580621
+          ],
+          "render": {
+            "calls": 309,
+            "frameCalls": 8,
+            "drawCalls": 309,
+            "triangles": 805711,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 240
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1365,
+            "attributesSize": 68766556,
+            "geometries": 287,
+            "indexAttributes": 251,
+            "indexAttributesSize": 13846914,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 170,
+            "programsSize": 3969471,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 147,
+            "texturesSize": 360264572,
+            "uniformBuffers": 496,
+            "uniformBuffersSize": 240080,
+            "total": 447087593
+          }
+        },
+        {
+          "id": "89-1-35",
+          "position": [
+            -30213.64479830425,
+            29.628336300976976,
+            -43763.300268713596
+          ],
+          "cam": [
+            -30217.369043666797,
+            31.225441677200173,
+            -43757.85141594631
+          ],
+          "q": [
+            -0.00279283834583972,
+            -0.2953089542899146,
+            -0.0008632535776417061,
+            0.9553973395208047
+          ],
+          "render": {
+            "calls": 528,
+            "frameCalls": 8,
+            "drawCalls": 528,
+            "triangles": 1353471,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 295
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1694,
+            "attributesSize": 200786880,
+            "geometries": 372,
+            "indexAttributes": 328,
+            "indexAttributesSize": 45503918,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 176,
+            "programsSize": 4128279,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 287,
+            "texturesSize": 372003002,
+            "uniformBuffers": 681,
+            "uniformBuffersSize": 320784,
+            "total": 622742863
+          }
+        },
+        {
+          "id": "89-2-8",
+          "position": [
+            -30133.6173145843,
+            39.12227688620003,
+            -43977.964304938
+          ],
+          "cam": [
+            -30135.52641689413,
+            41.20219743038662,
+            -43971.64644704386
+          ],
+          "q": [
+            -0.03898464149030859,
+            -0.14608630183623236,
+            -0.005761455941604916,
+            0.9884866189125266
+          ],
+          "render": {
+            "calls": 307,
+            "frameCalls": 8,
+            "drawCalls": 307,
+            "triangles": 714344,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 350
+          },
+          "weather": 0.83,
+          "wetness": 0.94,
+          "quality": 1,
+          "scene": "balanced",
+          "memory": {
+            "attributes": 1832,
+            "attributesSize": 223022228,
+            "geometries": 416,
+            "indexAttributes": 370,
+            "indexAttributesSize": 51687258,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 176,
+            "programsSize": 4128279,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 25,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 306,
+            "texturesSize": 372687094,
+            "uniformBuffers": 773,
+            "uniformBuffersSize": 359824,
+            "total": 651884683
+          }
+        }
+      ],
+      "errors": [],
+      "surveyBytes": 110222324,
+      "frames": [
+        {
+          "frame": 18,
+          "elapsedMs": 0,
+          "simulationDt": 0,
+          "physicsSteps": 0,
+          "callbackMs": 35.70000000111759,
+          "transitioning": false,
+          "position": [
+            -30133.6173145843,
+            39.12227688620003,
+            -43977.964304938
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 5,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.599999999627471,
+            "nextQueue": 1,
+            "pressureFrames": 0
+          },
+          "drawCalls": 398,
+          "triangles": 1227568,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 19,
+          "elapsedMs": 66.59999999997672,
+          "simulationDt": 0.06659999999997672,
+          "physicsSteps": 3,
+          "callbackMs": 53.20000000111759,
+          "transitioning": false,
+          "position": [
+            -30133.617295535594,
+            39.12231117689499,
+            -43977.9643333342
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.3999999985098839,
+            "nextQueue": 2,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 20,
+          "elapsedMs": 28698.900000000023,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 48.5,
+          "transitioning": false,
+          "position": [
+            -30133.617279088237,
+            39.12245227586469,
+            -43977.96436105547
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.3999999985098839,
+            "nextQueue": 3,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 21,
+          "elapsedMs": 26282.29999999993,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 57.19999999925494,
+          "transitioning": false,
+          "position": [
+            -30133.6173003387,
+            39.122601036693304,
+            -43977.96437131921
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.6999999992549419,
+            "nextQueue": 4,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 22,
+          "elapsedMs": 29065.5,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 90.10000000149012,
+          "transitioning": false,
+          "position": [
+            -30133.617317809203,
+            39.12270403283178,
+            -43977.96437172368
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 2.400000000372529,
+            "nextQueue": 5,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 23,
+          "elapsedMs": 25648.900000000023,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 52.30000000074506,
+          "transitioning": false,
+          "position": [
+            -30133.617325258427,
+            39.12274222973881,
+            -43977.964367295426
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 8.699999999254942,
+            "nextQueue": 0,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 24,
+          "elapsedMs": 27815.699999999953,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 63.59999999962747,
+          "transitioning": false,
+          "position": [
+            -30133.617315687887,
+            39.12274224760865,
+            -43977.96436517319
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 4.800000000745058,
+            "nextQueue": 1,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 25,
+          "elapsedMs": 25865.600000000093,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 50.79999999888241,
+          "transitioning": false,
+          "position": [
+            -30133.61731900677,
+            39.12273843954883,
+            -43977.964371148744
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.7000000011175871,
+            "nextQueue": 2,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 26,
+          "elapsedMs": 25265.599999999977,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 30.299999998882413,
+          "transitioning": false,
+          "position": [
+            -30133.61728759032,
+            39.12270415776685,
+            -43977.9643502342
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.40000000037252903,
+            "nextQueue": 3,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 27,
+          "elapsedMs": 21749.099999999977,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 30.200000001117587,
+          "transitioning": false,
+          "position": [
+            -30133.617292794162,
+            39.12270415856889,
+            -43977.96432948235
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 4,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 28,
+          "elapsedMs": 25532.400000000023,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 66.79999999888241,
+          "transitioning": false,
+          "position": [
+            -30133.617269619863,
+            39.12270420683935,
+            -43977.964316612015
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 3.299999998882413,
+            "nextQueue": 5,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        },
+        {
+          "frame": 29,
+          "elapsedMs": 26682.199999999953,
+          "simulationDt": 0.1,
+          "physicsSteps": 6,
+          "callbackMs": 63.80000000074506,
+          "transitioning": false,
+          "position": [
+            -30133.61726074554,
+            39.122704227679186,
+            -43977.96430748361
+          ],
+          "speed": 0,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "treeRecords": 963,
+          "streamBudget": {
+            "budgetMs": 3,
+            "maxBudgetMs": 5,
+            "minBudgetMs": 3,
+            "recoveryMs": 16,
+            "reserveMs": 1.25,
+            "elapsedMs": 0.5,
+            "nextQueue": 0,
+            "pressureFrames": 1
+          },
+          "drawCalls": 399,
+          "triangles": 1227569,
+          "geometries": 416,
+          "recoveryCount": 0,
+          "snowBlend": 0
+        }
+      ],
+      "intervals": {
+        "count": 11,
+        "p50": 25865.600000000093,
+        "p95": 29065.5,
+        "p99": 29065.5,
+        "max": 29065.5,
+        "over50": 11
+      },
+      "callbacks": {
+        "count": 11,
+        "p50": 53.20000000111759,
+        "p95": 90.10000000149012,
+        "p99": 90.10000000149012,
+        "max": 90.10000000149012,
+        "over50": 8
+      },
+      "requests": [
+        {
+          "name": "index.html",
+          "bodyBytes": 2436
+        },
+        {
+          "name": "assets/game-CKeidU_3.js",
+          "bodyBytes": 1092
+        },
+        {
+          "name": "assets/game-CytFOFQo.css",
+          "bodyBytes": 1144
+        },
+        {
+          "name": "assets/__vite-browser-external-B5Qt9EMX.js",
+          "bodyBytes": 399
+        },
+        {
+          "name": "assets/preload-helper-BXl3LOEh.js",
+          "bodyBytes": 650
+        },
+        {
+          "name": "assets/usage-analytics-prWA2Ddq.js",
+          "bodyBytes": 1799
+        },
+        {
+          "name": "assets/style-BwDtN3o1.css",
+          "bodyBytes": 5997
+        },
+        {
+          "name": "assets/main-bDB6VbRq.js",
+          "bodyBytes": 822069
+        },
+        {
+          "name": "assets/west-reach-dPf4Tgom.js",
+          "bodyBytes": 1180
+        },
+        {
+          "name": "assets/three.module-DZvT5Q5M.js",
+          "bodyBytes": 4066
+        },
+        {
+          "name": "assets/three.core-pwPN9rjU.js",
+          "bodyBytes": 84191
+        },
+        {
+          "name": "assets/main-aGaqRLdm.css",
+          "bodyBytes": 6082
+        },
+        {
+          "name": "assets/homecoming-DfVf9dZu.js",
+          "bodyBytes": 1482
+        },
+        {
+          "name": "assets/places-Dcc2AgsA.js",
+          "bodyBytes": 47473
+        },
+        {
+          "name": "assets/destination-road-network-DVEqWnbK.js",
+          "bodyBytes": 4656
+        },
+        {
+          "name": "assets/road-paving-DRW497iP.js",
+          "bodyBytes": 1632
+        },
+        {
+          "name": "assets/_commonjsHelpers-CqkleIqs.js",
+          "bodyBytes": 126
+        },
+        {
+          "name": "assets/local-view-DzdV82sV.js",
+          "bodyBytes": 63547
+        },
+        {
+          "name": "assets/county-road-profile-DELmztdl.js",
+          "bodyBytes": 1090
+        },
+        {
+          "name": "assets/BufferGeometryUtils-7WsAXjbu.js",
+          "bodyBytes": 2048
+        },
+        {
+          "name": "assets/remote-input-CSRmbYkh.js",
+          "bodyBytes": 846
+        },
+        {
+          "name": "assets/local-skin-DqtiHQZd.js",
+          "bodyBytes": 14206
+        },
+        {
+          "name": "assets/ui/fonts/manrope-latin.woff2",
+          "bodyBytes": 23544
+        },
+        {
+          "name": "assets/ui/fonts/cormorant-garamond-latin.woff2",
+          "bodyBytes": 63020
+        },
+        {
+          "name": "assets/jolt-physics.wasm-CJw0GgDc.wasm",
+          "bodyBytes": 752693
+        },
+        {
+          "name": "assets/uploaded-car.glb",
+          "bodyBytes": 3663400
+        },
+        {
+          "name": "assets/uploaded-car-surfaces.json",
+          "bodyBytes": 2027
+        },
+        {
+          "name": "assets/anonymous-driver/model.glb",
+          "bodyBytes": 1595068
+        },
+        {
+          "name": "assets/road-pbr/overcast.hdr",
+          "bodyBytes": 1590386
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/sites.json",
+          "bodyBytes": 439565
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/manifest.json.gz",
+          "bodyBytes": 10218444
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/trunk.bin",
+          "bodyBytes": 214572
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/regions.json",
+          "bodyBytes": 100946
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-0.bin.gz",
+          "bodyBytes": 5037668
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-1.bin.gz",
+          "bodyBytes": 4586311
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-2.bin.gz",
+          "bodyBytes": 5353598
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/roads-3.bin.gz",
+          "bodyBytes": 3151641
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-of-hills.bin.gz",
+          "bodyBytes": 23158
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-links.bin.gz",
+          "bodyBytes": 395
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-0.bin.gz",
+          "bodyBytes": 1946610
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-roads.bin.gz",
+          "bodyBytes": 106754
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-1.bin.gz",
+          "bodyBytes": 1931700
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-2.bin.gz",
+          "bodyBytes": 2286693
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-3.bin.gz",
+          "bodyBytes": 2236483
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-4.bin.gz",
+          "bodyBytes": 2249507
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-5.bin.gz",
+          "bodyBytes": 2255718
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-6.bin.gz",
+          "bodyBytes": 1845426
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-7.bin.gz",
+          "bodyBytes": 1721786
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/pavement-8.bin.gz",
+          "bodyBytes": 1220969
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/crosstown-paving.bin.gz",
+          "bodyBytes": 25478
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/peninsula-paving.bin.gz",
+          "bodyBytes": 2533
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-regional.bin.gz",
+          "bodyBytes": 469516
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-local.bin.gz",
+          "bodyBytes": 806393
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/river-terrain-preservation.bin.gz",
+          "bodyBytes": 248703
+        },
+        {
+          "name": "world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3/terrain.bin",
+          "bodyBytes": 6009804
+        },
+        {
+          "name": "assets/ez-tree-v2/grass.glb",
+          "bodyBytes": 63236
+        },
+        {
+          "name": "assets/botanical-worker-DZOYb0kN.js",
+          "bodyBytes": 45668
+        },
+        {
+          "name": "assets/landmarks/mall.glb",
+          "bodyBytes": 474520
+        },
+        {
+          "name": "assets/landmarks/mall-far.glb",
+          "bodyBytes": 369984
+        },
+        {
+          "name": "assets/landmarks/church.glb",
+          "bodyBytes": 451812
+        },
+        {
+          "name": "assets/landmarks/church-far.glb",
+          "bodyBytes": 262368
+        },
+        {
+          "name": "assets/landmarks/apartments.glb",
+          "bodyBytes": 952944
+        },
+        {
+          "name": "assets/landmarks/apartments-far.glb",
+          "bodyBytes": 641472
+        },
+        {
+          "name": "assets/landmarks/records.glb",
+          "bodyBytes": 324900
+        },
+        {
+          "name": "assets/landmarks/records-far.glb",
+          "bodyBytes": 224956
+        },
+        {
+          "name": "assets/polyhaven-painted-bench.glb",
+          "bodyBytes": 205956
+        },
+        {
+          "name": "assets/crosstown/windfall.webp",
+          "bodyBytes": 68400
+        },
+        {
+          "name": "assets/meadow-turf.jpg",
+          "bodyBytes": 1985561
+        },
+        {
+          "name": "assets/stone.jpg",
+          "bodyBytes": 768570
+        },
+        {
+          "name": "assets/asphalt.jpg",
+          "bodyBytes": 731707
+        },
+        {
+          "name": "assets/rock-face.jpg",
+          "bodyBytes": 927082
+        },
+        {
+          "name": "assets/road-gravel.jpg",
+          "bodyBytes": 1062525
+        },
+        {
+          "name": "assets/cloud-noise.worker-b-9epmqt.js",
+          "bodyBytes": 744
+        },
+        {
+          "name": "assets/forest-floor.jpg",
+          "bodyBytes": 1206953
+        },
+        {
+          "name": "assets/mere-county-atlas.png",
+          "bodyBytes": 3430709
+        },
+        {
+          "name": "assets/upland/moss.webp",
+          "bodyBytes": 85678
+        },
+        {
+          "name": "assets/upland/moss-normal.webp",
+          "bodyBytes": 156840
+        },
+        {
+          "name": "assets/upland/fronds.webp",
+          "bodyBytes": 49960
+        },
+        {
+          "name": "assets/road-pbr/drive/color.webp",
+          "bodyBytes": 422786
+        },
+        {
+          "name": "assets/road-pbr/drive/normal.webp",
+          "bodyBytes": 1271862
+        },
+        {
+          "name": "assets/road-pbr/drive/surface.webp",
+          "bodyBytes": 1160664
+        },
+        {
+          "name": "assets/sad-hill/stone-normal.jpg",
+          "bodyBytes": 1146788
+        },
+        {
+          "name": "assets/sad-hill/stone-roughness.jpg",
+          "bodyBytes": 638904
+        },
+        {
+          "name": "assets/sad-hill/wood-color.jpg",
+          "bodyBytes": 599581
+        },
+        {
+          "name": "assets/sad-hill/wood-normal.jpg",
+          "bodyBytes": 681552
+        },
+        {
+          "name": "assets/sad-hill/wood-roughness.jpg",
+          "bodyBytes": 218802
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-color.jpg",
+          "bodyBytes": 508624
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-normal.jpg",
+          "bodyBytes": 758971
+        },
+        {
+          "name": "assets/architecture-pbr/concrete-surface.jpg",
+          "bodyBytes": 316035
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-color.jpg",
+          "bodyBytes": 750361
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-normal.jpg",
+          "bodyBytes": 680164
+        },
+        {
+          "name": "assets/architecture-pbr/plaster-surface.jpg",
+          "bodyBytes": 404665
+        },
+        {
+          "name": "assets/architecture-pbr/brick-color.jpg",
+          "bodyBytes": 283965
+        },
+        {
+          "name": "assets/architecture-pbr/brick-normal.jpg",
+          "bodyBytes": 339216
+        },
+        {
+          "name": "assets/architecture-pbr/brick-surface.jpg",
+          "bodyBytes": 271822
+        },
+        {
+          "name": "assets/architecture-pbr/metal-color.jpg",
+          "bodyBytes": 564932
+        },
+        {
+          "name": "assets/architecture-pbr/slate-normal.jpg",
+          "bodyBytes": 763206
+        },
+        {
+          "name": "assets/architecture-pbr/slate-surface.jpg",
+          "bodyBytes": 224234
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_color.jpg",
+          "bodyBytes": 231383
+        },
+        {
+          "name": "assets/architecture-pbr/metal-normal.jpg",
+          "bodyBytes": 403156
+        },
+        {
+          "name": "assets/architecture-pbr/metal-surface.jpg",
+          "bodyBytes": 153031
+        },
+        {
+          "name": "assets/architecture-pbr/slate-color.jpg",
+          "bodyBytes": 515626
+        },
+        {
+          "name": "assets/ez-tree-v2/dirt_normal.jpg",
+          "bodyBytes": 123478
+        },
+        {
+          "name": "assets/rock-face-pbr.webp",
+          "bodyBytes": 411804
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Color.jpg",
+          "bodyBytes": 831490
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 1270807
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg",
+          "bodyBytes": 397062
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Color.jpg",
+          "bodyBytes": 1454888
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2458940
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg",
+          "bodyBytes": 675419
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Color.jpg",
+          "bodyBytes": 1261332
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_NormalGL.jpg",
+          "bodyBytes": 2568702
+        },
+        {
+          "name": "assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg",
+          "bodyBytes": 656514
+        },
+        {
+          "name": "assets/ez-tree-v2/oak.png",
+          "bodyBytes": 238115
+        },
+        {
+          "name": "assets/ez-tree-v2/ash.png",
+          "bodyBytes": 181423
+        },
+        {
+          "name": "assets/ez-tree-v2/aspen.png",
+          "bodyBytes": 142116
+        },
+        {
+          "name": "assets/ez-tree-v2/pine.png",
+          "bodyBytes": 303684
+        },
+        {
+          "name": "assets/forest-impostors.png",
+          "bodyBytes": 1883093
+        },
+        {
+          "name": "assets/forest-impostor-traits.png",
+          "bodyBytes": 1561689
+        },
+        {
+          "name": "assets/crosstown/succession.webp",
+          "bodyBytes": 994454
+        },
+        {
+          "name": "assets/sky/belfast.webp",
+          "bodyBytes": 138404
+        },
+        {
+          "name": "assets/shrub-standins.png",
+          "bodyBytes": 1157974
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-0.ogg",
+          "bodyBytes": 10857
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-1.ogg",
+          "bodyBytes": 11075
+        },
+        {
+          "name": "assets/impacts/metal-heavy-0.ogg",
+          "bodyBytes": 13418
+        },
+        {
+          "name": "assets/impacts/metal-heavy-1.ogg",
+          "bodyBytes": 24418
+        },
+        {
+          "name": "assets/touring-engine-SnIjtH34.js",
+          "bodyBytes": 60558
+        },
+        {
+          "name": "assets/weather-synthesis-BsrpxLOf.js",
+          "bodyBytes": 3295
+        },
+        {
+          "name": "assets/road-synthesis-BLpXQRxo.js",
+          "bodyBytes": 3507
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-2.ogg",
+          "bodyBytes": 11100
+        },
+        {
+          "name": "assets/impacts/metal-light-0.ogg",
+          "bodyBytes": 9917
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-cabin-3.ogg",
+          "bodyBytes": 11362
+        },
+        {
+          "name": "assets/impacts/metal-light-6.ogg",
+          "bodyBytes": 5056
+        },
+        {
+          "name": "assets/impacts/metal-heavy-2.ogg",
+          "bodyBytes": 13180
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-0.ogg",
+          "bodyBytes": 11037
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-1.ogg",
+          "bodyBytes": 11230
+        },
+        {
+          "name": "assets/impacts/metal-heavy-3.ogg",
+          "bodyBytes": 4687
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-2.ogg",
+          "bodyBytes": 11379
+        },
+        {
+          "name": "assets/car-audio/engine-bmw-exterior-3.ogg",
+          "bodyBytes": 11457
+        },
+        {
+          "name": "assets/impacts/wood-heavy-2.ogg",
+          "bodyBytes": 5897
+        },
+        {
+          "name": "assets/impacts/rock-heavy-0.ogg",
+          "bodyBytes": 5679
+        },
+        {
+          "name": "assets/car-audio/loop-road.ogg",
+          "bodyBytes": 44912
+        },
+        {
+          "name": "assets/impacts/snap-heavy-1.ogg",
+          "bodyBytes": 6595
+        },
+        {
+          "name": "assets/impacts/loop-scrape.ogg",
+          "bodyBytes": 22921
+        },
+        {
+          "name": "assets/car-audio/loop-wet-road.ogg",
+          "bodyBytes": 36613
+        },
+        {
+          "name": "assets/car-audio/loop-gravel.ogg",
+          "bodyBytes": 48444
+        },
+        {
+          "name": "assets/car-audio/loop-squeal.ogg",
+          "bodyBytes": 27893
+        },
+        {
+          "name": "assets/car-audio/tyre-brake-take.ogg",
+          "bodyBytes": 13154
+        },
+        {
+          "name": "assets/car-audio/horn-recorded.mp3",
+          "bodyBytes": 19700
+        }
+      ]
+    }
+  },
+  "sharedHost": {
+    "before": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969185632931606,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 36.37554999999884,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "0edb42de38de57d2a226e91adfc68d6e208a2cdc0583e917b3183945fccdfc78",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 4261.877535999965,
+          "p50": 0.38066299999991315,
+          "p95": 2.993742000000566,
+          "p99": 15.936251999999513,
+          "max": 38.14177500000005,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2418.286000000003,
+          "p50": 0,
+          "p95": 3.996,
+          "p99": 4.17,
+          "max": 17.228,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098649667553543,
+        "minUp": 0.9969105248691325,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.15,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 32.26419199999873,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "e87335dde9012cd07cdd085e77c12c858e6219ce2132cd853c7e28b818476c7a",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4449,
+          "sum": 3614.1821149999705,
+          "p50": 0.3725689999992028,
+          "p95": 2.450093999999808,
+          "p99": 9.932903999997507,
+          "max": 33.054457999998704,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4449,
+          "sum": 2125.083,
+          "p50": 0,
+          "p95": 3.999,
+          "p99": 4.031,
+          "max": 19.942,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969129575160145,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 28.003538000000844,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "9a1599327c6247252ce4d763a1cc9c821059a7ad0c89a3efe8b144a3692fac97",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 6016.995134999911,
+          "p50": 0.4179779999994935,
+          "p95": 4.958458999999493,
+          "p99": 21.439526000000114,
+          "max": 61.59755200000109,
+          "over50": 3,
+          "slow": [
+            {
+              "step": 286,
+              "ms": 57.628557,
+              "cpuMs": 23.071,
+              "previousMetres": 26.830030676387548
+            },
+            {
+              "step": 298,
+              "ms": 57.8959789999999,
+              "cpuMs": 19.864,
+              "previousMetres": 26.830030676387548
+            },
+            {
+              "step": 1906,
+              "ms": 61.59755200000109,
+              "cpuMs": 49.067,
+              "previousMetres": 400.7728763346289
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2769.8220000000047,
+          "p50": 0,
+          "p95": 4.009,
+          "p99": 4.197,
+          "max": 49.067,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098669599047179,
+        "minUp": 0.9969127883157728,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 29.031361999999717,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "1d837a8da5eba751d5e09899b6f489f7fa338b37a17005bf6f68b75ea3083ff8",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2431.289306999877,
+          "p50": 0.2765140000010433,
+          "p95": 1.3465959999994084,
+          "p99": 4.356412000001001,
+          "max": 40.46560800000043,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2028.1090000000013,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.024,
+          "max": 40.023,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969152735472555,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 28.299942999999985,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "66142df4e2d91d94ec45cbec42c99ddf9ae1e29f9235c9957fc10180e2adc46f",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 3782.136450000051,
+          "p50": 0.381532999999763,
+          "p95": 1.9778779999996914,
+          "p99": 10.761827999998786,
+          "max": 40.55443000000014,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2570.7789999999973,
+          "p50": 0,
+          "p95": 3.823,
+          "p99": 4.476,
+          "max": 17.036,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098631924848975,
+        "minUp": 0.9969118178624018,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 26.35121900000013,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "57c35fa675af0a1821f0f181146369d24164e572ea965afbe183d898ba1ada4c",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2922.243723999949,
+          "p50": 0.35753700000168465,
+          "p95": 1.4972070000003441,
+          "p99": 6.049331000000166,
+          "max": 33.507041000000754,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2139.3999999999996,
+          "p50": 0,
+          "p95": 3.518,
+          "p99": 4.09,
+          "max": 15.397,
+          "over50": 0
+        }
+      }
+    ],
+    "after": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097448427192466,
+        "minUp": 0.9969174633967025,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 31.35808999999972,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "e0f745146a9228e45e620b269e332115ea8d008bdb9590e92c0784da863efaca",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 4338.546061999985,
+          "p50": 0.37937000000056287,
+          "p95": 3.8811619999996765,
+          "p99": 17.17153899999994,
+          "max": 32.79141299999992,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2382.92,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.079,
+          "max": 11.912,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098915370990351,
+        "minUp": 0.9969108952168575,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 80.40541800000028,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "bc66294886f075b66ab400ce552b5ba21320f719e910d6e6ce2cf40967eb8d64",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 3888.105348000019,
+          "p50": 0.3449880000007397,
+          "p95": 2.863164999998844,
+          "p99": 9.493365000000267,
+          "max": 95.06076099999882,
+          "over50": 3,
+          "slow": [
+            {
+              "step": 2724,
+              "ms": 59.578497000000425,
+              "cpuMs": 16.88,
+              "previousMetres": 593.4968914223523
+            },
+            {
+              "step": 2864,
+              "ms": 81.08968599999935,
+              "cpuMs": 23.222,
+              "previousMetres": 621.0431617255986
+            },
+            {
+              "step": 4401,
+              "ms": 95.06076099999882,
+              "cpuMs": 34.851,
+              "previousMetres": 982.0072270164192
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2090.175000000001,
+          "p50": 0,
+          "p95": 3.98,
+          "p99": 4.035,
+          "max": 34.851,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097289338688569,
+        "minUp": 0.9969161869470896,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.05,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 33.40875799999958,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "65bf76254cd1c3362aaa5c4a899bb26e0d7fced4a037600daeb21d45ea14e2ca",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4443,
+          "sum": 3317.8849119999795,
+          "p50": 0.40927299999930256,
+          "p95": 1.8270640000009735,
+          "p99": 5.718447999999626,
+          "max": 33.92698500000006,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4443,
+          "sum": 2832.3029999999976,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.541,
+          "max": 13.084,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11621639250565934,
+        "recoveries": 0,
+        "maxSpeed": 14.098624013725743,
+        "minUp": 0.9969135362976295,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 19.544205000000147,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "53a33422eed1dade782a60b629d19243df65470bd2ab65340637b0567657e607",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 3024.5088860000124,
+          "p50": 0.3690249999999651,
+          "p95": 1.7883760000004258,
+          "p99": 5.763817999999446,
+          "max": 28.959901000000173,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2434.5909999999994,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.22,
+          "max": 28.04,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097230350450209,
+        "minUp": 0.9969101711933932,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.05,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 27.26715999999942,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "2187e559592c9fa6eaa2306124ad555a0d5e815f4ac6165bddb4c544e9fbc7c6",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4443,
+          "sum": 3424.6319930000436,
+          "p50": 0.41338100000029954,
+          "p95": 1.676206000000093,
+          "p99": 6.343440000000555,
+          "max": 62.75805299999956,
+          "over50": 1,
+          "slow": [
+            {
+              "step": 224,
+              "ms": 62.75805299999956,
+              "cpuMs": 47.366,
+              "previousMetres": 15.075021373273586
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4443,
+          "sum": 2737.964999999997,
+          "p50": 0,
+          "p95": 4.002,
+          "p99": 4.055,
+          "max": 47.366,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098885508255687,
+        "minUp": 0.9969022436735449,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 19.94376999999986,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "d5e503e713ca9c0c4e1cdd9a66183966a90ce637c81cefe5e5ba0684beb31693",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2576.4642319998948,
+          "p50": 0.3657080000011774,
+          "p95": 1.3806190000013885,
+          "p99": 4.126607000000149,
+          "max": 36.7768759999999,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2129.124,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.013,
+          "max": 28,
+          "over50": 0
+        }
+      }
+    ]
+  },
+  "teardown": {
+    "before": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969142169479892,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 29.56772799999999,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "37c6127156dcc71610cce8aced3a807daec6350ea774457e50709042a9e7c3d7",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 3943.822743999951,
+          "p50": 0.38558499999999185,
+          "p95": 2.189726000000519,
+          "p99": 8.226238000001104,
+          "max": 115.03559399999904,
+          "over50": 3,
+          "slow": [
+            {
+              "step": 2451,
+              "ms": 70.25033600000097,
+              "cpuMs": 68.056,
+              "previousMetres": 526.2295138405219
+            },
+            {
+              "step": 2469,
+              "ms": 115.03559399999904,
+              "cpuMs": 106.929,
+              "previousMetres": 540.3991913235762
+            },
+            {
+              "step": 2496,
+              "ms": 60.92524400000002,
+              "cpuMs": 59.182,
+              "previousMetres": 540.3991913235762
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2947.0390000000007,
+          "p50": 0,
+          "p95": 4.003,
+          "p99": 4.138,
+          "max": 106.929,
+          "over50": 3
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098968396244763,
+        "minUp": 0.9969092798503458,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 8.293378999998822,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "50ea22a8b8072f792fcacdb59559a1eaf7b43cb53584e0c492fa230196b00b08",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2300.69264500003,
+          "p50": 0.33851500000128,
+          "p95": 1.3863579999997455,
+          "p99": 3.5636800000011135,
+          "max": 74.56854100000055,
+          "over50": 1,
+          "slow": [
+            {
+              "step": 1691,
+              "ms": 74.56854100000055,
+              "cpuMs": 75.987,
+              "previousMetres": 360.666355532466
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2307.0369999999994,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.043,
+          "max": 75.987,
+          "over50": 1
+        }
+      }
+    ],
+    "after": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097489599729066,
+        "minUp": 0.9969129072932453,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 51.90109100000154,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "738694990c556197cc0a88a2272fb528c55acff9eb0207dc3376694018f30b30",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 4009.5182860000605,
+          "p50": 0.38454300000012154,
+          "p95": 2.007064999999784,
+          "p99": 14.417770000000019,
+          "max": 69.93228199999976,
+          "over50": 3,
+          "slow": [
+            {
+              "step": 2368,
+              "ms": 62.480233000000226,
+              "cpuMs": 20.031,
+              "previousMetres": 512.7630870029964
+            },
+            {
+              "step": 2868,
+              "ms": 66.73154600000089,
+              "cpuMs": 37.926,
+              "previousMetres": 625.7283195837481
+            },
+            {
+              "step": 4431,
+              "ms": 69.93228199999976,
+              "cpuMs": 47.333,
+              "previousMetres": 984.0558565270562
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2803.4380000000006,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.151,
+          "max": 47.333,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098656510256024,
+        "minUp": 0.9969100858756368,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 30.474953999999343,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "c176b72b91bfb8dcdb34bb8a3f07ea10b9a98021e54c16bd22ef967bbc354ebc",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2559.3886179999554,
+          "p50": 0.35438800000156334,
+          "p95": 1.3863769999989017,
+          "p99": 4.135067000001072,
+          "max": 43.14720100000159,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2182.3720000000003,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.013,
+          "max": 43.801,
+          "over50": 0
+        }
+      }
+    ]
+  },
+  "withoutRenderer": {
+    "before": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969115638609028,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 85.40781200000038,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "9aaf028f50d5afa483adcb53f66c90431bf3f2341137ff16a00578d488b2b65d",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2387.665777999984,
+          "p50": 0.3493910000006508,
+          "p95": 1.5466969999997673,
+          "p99": 3.2402430000001914,
+          "max": 89.22693700000036,
+          "over50": 2,
+          "slow": [
+            {
+              "step": 3177,
+              "ms": 89.22693700000036,
+              "cpuMs": 85,
+              "previousMetres": 694.9634722814455
+            },
+            {
+              "step": 3186,
+              "ms": 53.39046599999983,
+              "cpuMs": 51.979,
+              "previousMetres": 708.7946446859914
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2398.9609999999952,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.006,
+          "max": 85,
+          "over50": 2
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09863472604479,
+        "minUp": 0.9969132446407415,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 12.686299999999392,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "022039d3aa00b5e6f2efbdde1d4097c02d6c2ca28ac4f6d29a7d5878848065b5",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2082.4090999999817,
+          "p50": 0.33744300000034855,
+          "p95": 0.9307580000004236,
+          "p99": 3.3563259999991715,
+          "max": 62.873680000000604,
+          "over50": 1,
+          "slow": [
+            {
+              "step": 2470,
+              "ms": 62.873680000000604,
+              "cpuMs": 63.998,
+              "previousMetres": 538.5488305896323
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2117.7799999999984,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.007,
+          "max": 63.998,
+          "over50": 1
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969154104946206,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 35.799598999999944,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "8fd93db0b5c6f9e8c5603496349b70452d8706c3c4c6db0cc172e66185df873a",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2401.190179999991,
+          "p50": 0.3521149999996851,
+          "p95": 1.5285200000007535,
+          "p99": 3.539517999999589,
+          "max": 43.94661899999983,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2377.454999999998,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.018,
+          "max": 43.991,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098634410642928,
+        "minUp": 0.9969108333225652,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 7.387566999999763,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "c417576b37874902a7531786a49a16c5584c7e3e3c7ba8d46535c1355e347705",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 1775.206432999993,
+          "p50": 0.3028409999997166,
+          "p95": 0.7345060000006924,
+          "p99": 2.758824999999888,
+          "max": 10.253096000000369,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 1793.0779999999997,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.011,
+          "max": 8.94,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969135051133411,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 9.665552000000389,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "a14c76171e780824d160c683c8a5fa998f4562420520a8c84752b781c08a5ef0",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2127.899999000006,
+          "p50": 0.34152499999981956,
+          "p95": 1.4458400000003166,
+          "p99": 2.956380000000081,
+          "max": 11.681769000000259,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2122.6219999999994,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.008,
+          "max": 14.946,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09862985531701,
+        "minUp": 0.9969126946572087,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 12.611476999999468,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "0f3b8caa76c8cd2ccb27bb3c33efc1303d3b2c323f2f2a4506da93cb683bc394",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 1979.6088869999785,
+          "p50": 0.3275530000000799,
+          "p95": 0.9559179999996559,
+          "p99": 3.3509559999993144,
+          "max": 26.011505000000398,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2002.202,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.008,
+          "max": 28.017,
+          "over50": 0
+        }
+      }
+    ],
+    "after": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097464520421216,
+        "minUp": 0.9969164262445631,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 20.791449000000284,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "ffa0c0ff87ff2747535dc5807483a53a838b9ddedb6a902e1cc346abc52e2a85",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 2660.976591000015,
+          "p50": 0.36604499999975815,
+          "p95": 1.526585999999952,
+          "p99": 3.76533500000005,
+          "max": 70.21932500000003,
+          "over50": 2,
+          "slow": [
+            {
+              "step": 2433,
+              "ms": 70.21932500000003,
+              "cpuMs": 72.037,
+              "previousMetres": 526.8120048424993
+            },
+            {
+              "step": 2434,
+              "ms": 52.06713299999956,
+              "cpuMs": 51.799,
+              "previousMetres": 526.8120048424993
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2671.845999999998,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.036,
+          "max": 72.037,
+          "over50": 2
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09864062090066,
+        "minUp": 0.996911706200518,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 153.61453500000061,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "e59a797c848f71ceb1400b487167f02fa46fe082b4658553aa25b1c0fe06754d",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2234.70519399997,
+          "p50": 0.34878000000026077,
+          "p95": 1.360157999999501,
+          "p99": 3.3344930000002933,
+          "max": 156.85898400000042,
+          "over50": 1,
+          "slow": [
+            {
+              "step": 1375,
+              "ms": 156.85898400000042,
+              "cpuMs": 153.831,
+              "previousMetres": 277.14117899714984
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2261.3859999999995,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.009,
+          "max": 153.831,
+          "over50": 1
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097166021455678,
+        "minUp": 0.9969166695647719,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 30.015866000000642,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "cd2201623ed9923da0fc30eb4df3db0e554f8537e480f8e0467da8e03305cd48",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 2673.829725000065,
+          "p50": 0.3597060000001875,
+          "p95": 1.556029999999737,
+          "p99": 3.770704000000478,
+          "max": 52.32732199999964,
+          "over50": 2,
+          "slow": [
+            {
+              "step": 313,
+              "ms": 52.32732199999964,
+              "cpuMs": 51.936,
+              "previousMetres": 40.41824727597274
+            },
+            {
+              "step": 4227,
+              "ms": 50.493908000000374,
+              "cpuMs": 51.42,
+              "previousMetres": 942.8551850104268
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2692.790000000002,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.027,
+          "max": 52.02,
+          "over50": 3
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098640868439057,
+        "minUp": 0.9969150010126773,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 10.612628000000768,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "cc33f02b381160df940947bf6b0dd32508e1d0d9f91cc45e9418ec9e14fe2b26",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2158.072229999999,
+          "p50": 0.34977099999923666,
+          "p95": 1.366277000000082,
+          "p99": 3.4455120000002353,
+          "max": 43.75027299999965,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2138.1720000000014,
+          "p50": 0,
+          "p95": 3.999,
+          "p99": 4.007,
+          "max": 35.771,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.096845294194512,
+        "minUp": 0.996910232309466,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.05,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 13.116101999999955,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "601d9c5332cb02a6b784f72bc41453bb3a3efd8fd31d55768e7bba3efdd16594",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4443,
+          "sum": 2250.259453999995,
+          "p50": 0.3487719999993715,
+          "p95": 1.5440730000000258,
+          "p99": 3.0009939999999915,
+          "max": 21.09772399999929,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4443,
+          "sum": 2233.034999999999,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.012,
+          "max": 21.449,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098634194432933,
+        "minUp": 0.9969235461570765,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 7.741684000000532,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "f88391e6e162f6ac15b7dbe385a5425c413a3c9d929ed5365a1cb27948ff4d8e",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 1909.2571829999706,
+          "p50": 0.34242300000005343,
+          "p95": 0.9390060000005178,
+          "p99": 2.9817459999994753,
+          "max": 8.569303999999647,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 1912.128999999999,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.006,
+          "max": 12.023,
+          "over50": 0
+        }
+      }
+    ]
+  },
+  "finalComparison": {
+    "before": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.996910208452451,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 10.802177999999913,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "b33646d516af390e290dc97d312e4a06f86c53ecc8b5eba86689665c98fd4be5",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2401.611327999986,
+          "p50": 0.36477500000000873,
+          "p95": 1.558328000000074,
+          "p99": 3.5023229999997056,
+          "max": 48.57233200000064,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2439.777999999993,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.007,
+          "max": 48.034,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.0986371324366,
+        "minUp": 0.9969106530083107,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 7.8134549999995215,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "e48a306ea18a770ec7870c79dd7dd502e29a98e39f92dc3fdb5e6641c83ff988",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 1951.6836880000246,
+          "p50": 0.3398560000005091,
+          "p95": 0.890002000000095,
+          "p99": 3.28353000000061,
+          "max": 8.596725000000333,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 1979.9379999999999,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.007,
+          "max": 11.998,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.9969134994835035,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 8.537844999999834,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "ed2665cead2d4aad96b04afef3dcfc03e0eda5fca10e47e2443df41142c51a47",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2639.9604499999955,
+          "p50": 0.3812920000000304,
+          "p95": 1.6268519999994169,
+          "p99": 3.658929000000171,
+          "max": 49.52019899999959,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2619.8629999999994,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.072,
+          "max": 38.032,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098636886795372,
+        "minUp": 0.996911392014619,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.15,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 13.511739999999918,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "b4d3d1fd612cc3e395f9215abc098f2c2f2b337a8d61397a89cad069eac9dc4c",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4449,
+          "sum": 2000.474992999989,
+          "p50": 0.3514549999999872,
+          "p95": 0.981434000000263,
+          "p99": 3.0309260000003633,
+          "max": 14.423675000000003,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4449,
+          "sum": 1995.4640000000002,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.008,
+          "max": 8.013,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12920472953651738,
+        "recoveries": 0,
+        "maxSpeed": 14.09718057037443,
+        "minUp": 0.996911072903535,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.08333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 9.133614000000307,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "960fa6ada4dd8ce51bca27a7db7d2af38d8fb87ce951cf8ebc2233f38e76b362",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4445,
+          "sum": 2152.045983000016,
+          "p50": 0.35272400000030757,
+          "p95": 1.4957539999995788,
+          "p99": 3.0116680000000997,
+          "max": 9.812190999999984,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4445,
+          "sum": 2176.702000000001,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.01,
+          "max": 12,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09864692901953,
+        "minUp": 0.9968801299548324,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 8.542308999999477,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "0617ff05b16dff65efbdf056eed2cd271c28a843a59d7779eb4488bc27e1b69f",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 1980.172284999997,
+          "p50": 0.35057400000005146,
+          "p95": 0.8684140000004845,
+          "p99": 3.174488999999994,
+          "max": 9.329821000000265,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2004.6609999999994,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.008,
+          "max": 11.998,
+          "over50": 0
+        }
+      }
+    ],
+    "after": [
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.096803957836002,
+        "minUp": 0.9969183774977439,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 41,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 52.648143000000346,
+          "terrainTriangles": 902,
+          "terrainSamples": 112
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "e5cb03ec4d950c5cc89c3a39e4ee4dc7cc36fc59a0a49682631a1ab8346d5a18",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 2557.4959700000086,
+          "p50": 0.36650600000029954,
+          "p95": 1.5870069999991756,
+          "p99": 3.4487249999992855,
+          "max": 72.10189500000024,
+          "over50": 2,
+          "slow": [
+            {
+              "step": 185,
+              "ms": 72.10189500000024,
+              "cpuMs": 71.992,
+              "previousMetres": 15.075021373273586
+            },
+            {
+              "step": 3637,
+              "ms": 62.042913999999655,
+              "cpuMs": 22.559,
+              "previousMetres": 804.8241218731511
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2540.317000000002,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.022,
+          "max": 71.992,
+          "over50": 1
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.098647634343783,
+        "minUp": 0.9969111643900179,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 7.8646490000000995,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "0efdb463188f19f82021b7140e60804c811539a54a6df89755c44b3d9dee517e",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2096.43539899995,
+          "p50": 0.36343200000010256,
+          "p95": 1.3550359999999273,
+          "p99": 3.392945999999938,
+          "max": 10.240434000000278,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2117.0239999999994,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.006,
+          "max": 8.004,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097236570225753,
+        "minUp": 0.99691472840612,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 9.885256000000481,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "9cb9a542335082678c19eaea9def0ffc63225b9d0e9fb3dfdf28773dd94f3076",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 2458.066253999999,
+          "p50": 0.3720729999995456,
+          "p95": 1.5339329999997062,
+          "p99": 3.581775000000107,
+          "max": 24.245288000000073,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2446.4309999999987,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.01,
+          "max": 24.009,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09863621053492,
+        "minUp": 0.996916187985333,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 6.835838999999396,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "ec8712f8dece1a5842c6dfc693a2f90551ff48df69307cf2439b4979bef7a49a",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2014.1547180000352,
+          "p50": 0.3556880000005549,
+          "p95": 1.0899399999998423,
+          "p99": 3.2641819999998916,
+          "max": 8.166944999999942,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 1996.4439999999995,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.007,
+          "max": 9.189,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater 1",
+        "length": 1002.1889692956545,
+        "completed": true,
+        "maxError": 0.12734031030396084,
+        "recoveries": 0,
+        "maxSpeed": 14.097575462231363,
+        "minUp": 0.996915275905944,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.03333333333333,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 71.90466599999945,
+          "terrainTriangles": 1142,
+          "terrainSamples": 129
+        },
+        "pathSha256": "5cc4221fffb81a41d43db5693071e579ac5fb78606d86a8430ac0c6dff47a61e",
+        "motion1HzSha256": "e346ebcd2064e98a11baa8550335672ba8c73e12f4adbad6abf1071df53ab87c",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4442,
+          "sum": 2448.210999999976,
+          "p50": 0.3715510000001814,
+          "p95": 1.5554320000001098,
+          "p99": 3.3061609999999746,
+          "max": 84.07058999999936,
+          "over50": 1,
+          "slow": [
+            {
+              "step": 2598,
+              "ms": 84.07058999999936,
+              "cpuMs": 26.961,
+              "previousMetres": 569.365506929732
+            }
+          ]
+        },
+        "threadMs": {
+          "count": 4442,
+          "sum": 2413.7810000000004,
+          "p50": 0,
+          "p95": 4.001,
+          "p99": 4.022,
+          "max": 26.961,
+          "over50": 0
+        }
+      },
+      {
+        "name": "Greywater -1",
+        "length": 1002.1889692956546,
+        "completed": true,
+        "maxError": 0.11683339526728038,
+        "recoveries": 0,
+        "maxSpeed": 14.09864521376237,
+        "minUp": 0.9969135749023005,
+        "flights": [],
+        "maxFlight": 0,
+        "finalContacts": 4,
+        "seconds": 74.16666666666667,
+        "collision": {
+          "rebuilds": 42,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 8.29277699999966,
+          "terrainTriangles": 1016,
+          "terrainSamples": 257
+        },
+        "pathSha256": "465c0f02917546ccc1094d51aea0e3b9b5c9a13b698ec41c652f0f7d33ec9974",
+        "motion1HzSha256": "c67afbd32dddec8c0ab87fc14a278b77b8c5b77586c83eb7ec9f063d52839e50",
+        "wetness": 0.8,
+        "snow": 0,
+        "stepMs": {
+          "count": 4450,
+          "sum": 2014.0640539999968,
+          "p50": 0.3415160000004107,
+          "p95": 1.2848329999997077,
+          "p99": 3.075721000000158,
+          "max": 39.09822299999996,
+          "over50": 0,
+          "slow": []
+        },
+        "threadMs": {
+          "count": 4450,
+          "sum": 2033.933999999999,
+          "p50": 0,
+          "p95": 4,
+          "p99": 4.007,
+          "max": 40.067,
+          "over50": 0
+        }
+      }
+    ]
+  }
+}

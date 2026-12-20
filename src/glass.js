@@ -15,7 +15,7 @@ export function createWeatherGlass({renderer,camera}={}) {
   const uniforms={
     glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
-    glassMemory:{value:new THREE.Vector4(0,0,0,0)},
+    glassExterior:{value:0},glassMemory:{value:new THREE.Vector4(0,0,0,0)},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
     glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassSweep:{value:swept}
   };
@@ -56,6 +56,7 @@ export function createWeatherGlass({renderer,camera}={}) {
       if(single){drive.once();return 'Single wipe'}
       return drive.cycle();
     },
+    setExterior(enabled){uniforms.glassExterior.value=enabled?1:0;},
     get sweep(){return drive.angle;},
     setWiperMode(mode){
       // Changing modes drops a queued single wipe. A moving blade still

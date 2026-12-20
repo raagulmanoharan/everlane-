@@ -93,7 +93,7 @@ function tailLenses(cabin){
 }
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
-export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false}={}) {
+export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false,greywater=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
@@ -208,6 +208,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // Keep the shader light count stable: toggling visibility recompiles
       // every lit material on the first switch to the exterior view.
       driver.setViewMode(viewMode);
+      if(greywater)glazing.setExterior(viewMode==='third-person');
       mirrors.setMode(viewMode);for(const mesh of bodyMeshes){mesh.castShadow=viewMode==='third-person';mesh.receiveShadow=viewMode==='third-person';}
     },
     targets(){cabin.updateMatrixWorld(true);return Object.fromEntries([['radio',radioScreen.mesh],['power',radioScreen.mesh],['microphone',caretaker.microphone],['logbook',caretaker.logbook]].map(([name,m])=>{const p=m.getWorldPosition(new THREE.Vector3()).project(camera);return[name,[p.x,p.y]];}));},

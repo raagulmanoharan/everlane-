@@ -1,3 +1,4 @@
+import {greywaterBed} from './greywater.js';
 import Alea from 'alea';
 
 // Store centreline samples only. The near renderer and EZ Tree reserve both
@@ -36,6 +37,8 @@ export function* roadWoods(world,cx,cz,trees){
   if(!index)return;
   const p=county.points, ox=cx*64, oz=cz*64;
   const roots=[];
+  const coastal=greywaterBed(county,cx,cz);
+  if(coastal)roots.push(...coastal.trees);
   // Broken banks of tall veterans, shorter understory, and a deep third
   // layer drawn only by the resident multi-view reserve.
   for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){

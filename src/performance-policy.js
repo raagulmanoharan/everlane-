@@ -24,13 +24,16 @@ export function presentationPixelRatio(width,height,dpr=1){
 /** Active-frame feedback, independent of GPU brand/OS. Short streaming hitches
  * do not lower the scene tier. Persistent CPU, GPU or mixed load can do so;
  * pixels alone cannot remove draw submission or vertex work. */
-export function createSceneBudget({initialTier=1,targetMs=18}={}){
+export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false}={}){
  if(!(Number.isFinite(targetMs)&&targetMs>0))throw Error('Invalid frame target');
  if(!Number.isInteger(initialTier)||!SCENE_TIERS[initialTier])throw Error('Invalid scene tier');
  let tier=initialTier,clock=0,warm=0,slow=0,fast=0,settleUntil=0,retryUntil=0,probe=null;
+ // Greywater pilot. Try one pixel step before sacrificing the silhouette.
+ // CPU-bound, already capped and extremely slow frames retain the old path.
+ let trial=false,holdUntil=0;
  const samples=[],sorted=[],state={tier,name:SCENE_TIERS[tier].name,changes:0,reason:'initial',medianMs:targetMs,atFloor:tier===SCENE_TIERS.length-1};
  function change(next,reason,delay=3000){tier=next;state.tier=tier;state.name=SCENE_TIERS[tier].name;state.reason=reason;state.changes++;state.atFloor=tier===SCENE_TIERS.length-1;slow=fast=0;settleUntil=clock+delay;}
- return {update(ms,{cpuMs=0,gpuBackpressure=false,ratio=1,baseRatio=1}={}){
+ return {update(ms,{cpuMs=0,gpuBackpressure=false,ratio=1,baseRatio=1,minRatio=baseRatio}={}){
   if(!Number.isFinite(ms)||ms<=0)return;
   if(ms>1000&&!gpuBackpressure){this.reset();return;}
   const elapsed=Math.min(ms,250);clock+=elapsed;warm+=elapsed;samples.push(Math.min(ms,250));if(samples.length>9)samples.shift();
@@ -39,7 +42,14 @@ export function createSceneBudget({initialTier=1,targetMs=18}={}){
   // over ten seconds to unlock resolution changes. Only shorten the dwell
   // after a full window of severe pressure. A lone upload cannot trigger it.
   const severe=!probe&&clock>=retryUntil&&samples.length===9&&state.medianMs>targetMs*2.45;
+  const canTry=pixelsFirst&&!severe&&!probe&&tier===1&&minRatio<baseRatio&&Number.isFinite(cpuMs)&&cpuMs<targetMs;
+  if(canTry&&trial&&ratio<baseRatio*.97)holdUntil=clock+1700;
+  trial=canTry&&ratio>=baseRatio*.97;
   if(warm<(severe?950:1500)||clock<settleUntil)return;
+  if(canTry&&(trial||clock<holdUntil)&&state.medianMs>targetMs*1.15){
+    // A stalled or failed pixel probe must never freeze scene adaptation.
+    if(warm<4000||clock<holdUntil){slow=fast=0;return;}
+  }
   if(probe&&clock>probe.until)probe=null;
   if(state.medianMs>targetMs*1.15){slow+=elapsed;fast=0;}
   else if(state.medianMs<targetMs*.97&&cpuMs<targetMs*.65&&ratio>=baseRatio*.97){fast+=elapsed;slow=0;}
@@ -48,6 +58,6 @@ export function createSceneBudget({initialTier=1,targetMs=18}={}){
    const next=probe?probe.tier:tier+1,failed=!!probe;probe=null;if(failed)retryUntil=clock+60000;
    change(next,failed?'failed-detail-probe':'sustained-frame-cost',severe?1170:3000);
   }else if(fast>=15000&&tier>0&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
- },reset(){samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
- get pixelReductionReady(){return state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};
+ },reset(){trial=false;holdUntil=0;samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
+ get pixelReductionReady(){return trial||state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};
 }
