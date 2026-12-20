@@ -1,3 +1,4 @@
+import {simplifyTwigs} from './branch-rings.js';
 import {Tree} from './vendor/ez-tree/tree.js';
 import {canopyExposure} from './canopy-exposure.js';
 
@@ -81,8 +82,9 @@ export function generateBotanical(options,detail='full',{webgpu=false}={}){
  // Both levels use the same seeded skeleton and normalization. Returning them
  // together avoids regenerating the complete crown for the lower-detail mesh.
  // Sub-metre shrubs keep every close leaf. Simplify the hidden twig skeleton,
- // and use compensated leaf sprays at distance. Full-sized trees are unchanged.
+ // and use compensated leaf sprays at distance. Trees retain near crowns.
  const result=detail==='understory'?{full:packLevel(full,geometry.branches),far:packLevel(geometry)}:detail==='both'?{full:packLevel(full),far:packLevel(geometry)}:packLevel(geometry);
+ if(detail==='both'||detail==='full')simplifyTwigs(detail==='both'?result.full.bark:result.bark,tree.skeleton.branches,unit);
  for(const g of new Set([...Object.values(full),...Object.values(geometry)]))g.dispose();
  for(const mesh of [tree.branchesMesh,tree.leavesMesh]){mesh.geometry.dispose();mesh.material.dispose();}
  return result;

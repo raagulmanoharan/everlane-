@@ -33,7 +33,10 @@ export function createCoachworkProbe(renderer){
     const offset=positionWorld.sub(live(center,'vec3'));
     const toWall=vec3(11,15,11).sub(sign(ray).mul(offset)).div(abs(ray).max(.001));
     const r=normalize(ray.mul(min(toWall.x,min(toWall.y,toWall.z)).max(3)).add(offset.mul(.74)));
-    const light=cubeTexture(target.texture,r).level(0).rgb;
+    // Preserve the dark treeline against the reflected overcast sky. The
+    // lift is proportional to radiance so a black night stays black.
+    const capture=cubeTexture(target.texture,r).level(0).rgb;
+    const light=capture.mul(smoothstep(.045,.42,capture.g).mul(.52).add(.96));
     const weight=live(strength).mul(smoothstep(-.06,.13,r.y));
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);
     return {light,weight,edge};

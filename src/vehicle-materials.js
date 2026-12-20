@@ -58,7 +58,7 @@ export function createVehicleFinish(source,coachwork){
    let diffuse=mix(bruised,steel,chips);
    if(coachwork){
      const {light,weight,edge}=coachwork.sample(coatNormal);
-     const f=weight.mul(coat).mul(edge.mul(.68).add(.132));
+     const f=weight.mul(coat).mul(mix(wetNode.mul(.125).add(.145),.89,edge));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.
      diffuse=diffuse.mul(float(1).sub(f));

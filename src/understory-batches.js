@@ -1,3 +1,4 @@
+import {installPlantVisibility} from './render/plant-visibility.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import * as THREE from 'three';
 import {markDirtyPrefix} from './render/upload-ranges.js';
@@ -29,6 +30,7 @@ export function createUnderstoryBatches(scene){
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
+     if(!stage.high)installPlantVisibility(mesh);
      pool={mesh,count:0,high:stage.high};pools.set(key,pool);
     }
     stagePools.push(pool);

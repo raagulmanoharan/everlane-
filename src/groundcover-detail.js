@@ -1,3 +1,4 @@
+import {installPlantVisibility} from './render/plant-visibility.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import * as THREE from 'three';
@@ -68,6 +69,7 @@ export function createGroundcoverDetail(scene){
    mesh.layers.set(NATIVE_TREE_LAYER);
    mesh.name='Ground cover individual blades '+variant;mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;
    mesh.setColorAt(0,color);mesh.instanceColor.setUsage(THREE.StaticDrawUsage);
+   installPlantVisibility(mesh);
    mesh.boundingSphere=new THREE.Sphere();scene.add(mesh);pools.push({mesh,count:0,triangles:geometry.index.count/3,stageMatrices:new Float32Array(GROUND_DETAIL.capacity*16),stageColors:new Float32Array(GROUND_DETAIL.capacity*3)});
   }
   worldRef=world;

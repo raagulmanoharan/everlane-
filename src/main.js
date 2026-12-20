@@ -142,7 +142,7 @@ try {
   pmrem.dispose();syncSky(environment.state);
   function refreshSkyLighting(state){
     scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.42-state.weatherAmount*.19)+(state.storm?.flash||0)*.10:.085+state.daylight*(.51-state.cloudCover*.10-state.weatherAmount*.08);
-    scene.environmentIntensity*=1+.85*(state.hillLight||0);
+    scene.environmentIntensity*=(1+.85*(state.hillLight||0))*(1+1.05*(state.skyBounce||0));
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   foliageShadowView(environment.sun.shadow.camera);

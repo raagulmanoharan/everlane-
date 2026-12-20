@@ -66,6 +66,7 @@ export class Environment {
     this._wind = .32;
     this._sunStrength = .2;
     this._daylight = 1;
+    this._skyBounce = 0;
     // The dust field consumes only these live values synchronously. Keep the
     // public diagnostic/weather snapshot independent and fresh for callers.
     this._dustWeather={wetness:0,gustFront:null,wind:0,daylight:1,snowBlend:0,rainIntensity:0};
@@ -142,6 +143,7 @@ export class Environment {
       sunStrength: this._sunStrength,
       hillLight:this.hillLight||0,
       daylight: this._daylight,
+      skyBounce:this._skyBounce,
       fogDensity: this.scene.fog.density,
       hillMist:this.hillMist,
       rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
@@ -265,8 +267,20 @@ export class Environment {
     const light=this.hillLight=(1-THREE.MathUtils.smoothstep(radius,600,1430))*daylight;
     const opening=light*clearing;
     this.scene.fog.color.lerp(this._sunDay,.28*opening);
-    this.ambient.intensity+=light*.29+this._rainIntensity*.18*daylight;
-    this.sun.intensity*=(1+.53*opening)*(1-.89*this._rainIntensity);
+    // A thick cloud deck turns the sun into a broad source. Preserve the
+    // direction of the key and let the open sky light wet, upward-facing
+    // surfaces. As in Strada's LightRig, diffuse energy survives a squall.
+    // Use weather, not rain particles (which stop under bridges).
+    // Let the existing HDR lighting carry light rain. Compensate for
+    // extinction only once the direct source is substantially attenuated.
+    const denseRain=THREE.MathUtils.smoothstep(this._weather,.50,.80);
+    const deck=denseRain*THREE.MathUtils.smoothstep(this._weather,.28,.84)*this._cloudCover;
+    this._skyBounce=deck*daylight*(1-.72*this._snowBlend)*(1-.62*light)*(1-.52*this._townFog);
+    this.ambient.intensity+=light*.29+this._rainIntensity*.18*daylight+.74*this._skyBounce;
+    this.scene.fog.color.multiplyScalar(1+.49*this._skyBounce);
+    // Keep a weak directional component where the low sun is visible
+    // through the overcast. Do not multiply the direct sun in clear air.
+    this.sun.intensity*=(1+.53*opening)*(1-(.89-.14*this._skyBounce)*this._rainIntensity);
     const east=Math.cos(angle);
     this.sun.position.set(this._anchor.x+east*(151+172*light),this._anchor.y+elevation*(86+40*light),this._anchor.z-295+221*light);
     this.sun.target.position.copy(this._anchor);

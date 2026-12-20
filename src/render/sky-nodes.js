@@ -24,9 +24,9 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   // Match the long path through suspended water where the rain curtain
   // meets the sky. The reflected horizon uses the same angular falloff.
   const squall=smoothstep(.47,.94,weather).mul(smoothstep(.3,.77,mist));
-  const veil=mix(vec3(.014,.021,.035),vec3(.34,.405,.46),daylight);
+  const veil=mix(vec3(.014,.021,.035),vec3(.51,.595,.66),daylight);
   const horizon=mix(fogColor,veil,squall).add(vec3(.41,.19,.074).mul(breakLight).mul(glow));
-  const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.003).add(.001).add(squall.mul(.036)))));
+  const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.003).add(.001).add(squall.mul(mix(.036,.014,daylight))))));
   col.assign(mix(horizon,col,visibility));
   const flashSpread=pow(max(dot(d,normalize(lightningDirection)),0),5);
   col.addAssign(vec3(.48,.56,.72).mul(lightning).mul(flashSpread.mul(.9).add(.12)).mul(opacity.mul(.65).add(.35)).mul(smoothstep(-.04,.18,d.y)));

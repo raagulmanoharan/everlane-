@@ -65,7 +65,7 @@ class GlassLighting extends PhysicalLightingModel {
     });
     if(this.coachwork)If(live(u.glassExterior).greaterThan(.5),()=>{
       const {light,weight,edge}=this.coachwork.sample(s.get('normal'));
-      const f=weight.mul(edge.mul(.57).add(.19));
+      const f=weight.mul(mix(.235,.80,edge));
       // Wet glass has already composited its background. On a dry day
       // preserve normal alpha blending and avoid a framebuffer copy.
       const alpha=diffuseColor.a;

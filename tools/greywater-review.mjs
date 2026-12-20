@@ -3,6 +3,8 @@
 // Run node tools/greywater-review.mjs artifacts/greywater-wet --surfaces
 // to hold at the rock cut, the bend and a rightward cockpit view.
 // Use --sea instead to survey the shoreline and check for fog stripes.
+// Use --workload to measure the camera, shadows and other draws separately.
+// --cut-only stops after the first station during lighting trials.
 // Use --lamps for the same position under the automatic headlamps in rain and fog.
 import {serve,stats} from './narrative/bench-browser.mjs';
 import {build} from 'vite';
@@ -18,9 +20,12 @@ mkdirSync(output,{recursive:true});
 const windowOnly=process.argv.includes('--bank-window');
 const sea=process.argv.includes('--sea');
 const lamps=process.argv.includes('--lamps');
-const surfaces=lamps||windowOnly||sea||process.argv.includes('--surfaces');
-const stations=lamps?[['night',1,59],['night',1,59,true],['mist',1,59],['rain',1,59]]:sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
+// --workload attributes the final settled frame to its actual WebGPU draws.
+const workload=process.argv.includes('--workload');
+const surfaces=workload||lamps||windowOnly||sea||process.argv.includes('--surfaces');
+const stations=workload?[['89-1',2,56],['89-1',35,56],['88-2',1,59],['89-1',3,56,true]]:lamps?[['night',1,59],['night',1,59,true],['mist',1,59],['rain',1,59]]:sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
+if(process.argv.includes('--cut-only'))stations.splice(1);
 const review={name:'surface-review',enforce:'pre',transform(src,id){
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
@@ -61,10 +66,21 @@ const review={name:'surface-review',enforce:'pre',transform(src,id){
     settleRoadView:async(side)=>{
       if(!side)for(let j=0;j<7;j++)cockpit.coachwork.update(.4,position,true,false);
       await post.settleReflections();
-      post.resetMotion();window.__everwild.settleFilm();
+      post.resetMotion();
+      const breakdown={},backend=renderer.backend,draw=backend.draw;
+      if(${workload})backend.draw=function(item,info){
+        const before=info.render.triangles,calls=info.render.drawCalls;
+        const result=draw.call(this,item,info);
+        const key=[item.context.renderTarget?.texture?.name||'screen',item.object.name||item.object.type,item.material.name||item.material.type].join(' / ');
+        const total=breakdown[key]??={triangles:0,draws:0};
+        total.triangles+=info.render.triangles-before;
+        total.draws+=info.render.drawCalls-calls;
+        return result;
+      };
+      try{window.__everwild.settleFilm();}finally{if(${workload})backend.draw=draw;}
       await renderer.backend.device.queue.onSubmittedWorkDone();
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      return post.reflections.state;
+      return ${workload}?{...post.reflections.state,breakdown}:post.reflections.state;
     },
 `+anchor);
 }};
@@ -143,7 +159,7 @@ try{
       assert.equal(frame.reflections.geometryPasses,0);
       assert.equal(frame.reflections.mask?.pending,false);
     }
-    if(sea)frame.profile=await page.evaluate(()=>__everwild.seaProfile());
+    if(sea||(workload&&id==='89-1-2'))frame.profile=await page.evaluate(()=>__everwild.seaProfile());
     await page.screenshot({path:output+'/'+id+'.jpg',type:'jpeg',quality:94});
     shots.push({id,...frame});save();
     console.log(id,frame.position,frame.render);
@@ -158,9 +174,9 @@ try{
     console.log('Stationary',run.intervals,run.callbacks,errors);
     assert(run.frames.every(f=>Math.abs(f.speed)<.1));
   }
-  if(sea)run.seaBands=seaBands(shots.find(s=>s.id==='89-1-2').profile);
+  if(sea||workload)run.seaBands=seaBands(shots.find(s=>s.id==='89-1-2').profile);
   run.requests=requests;save();
-  if(sea){
+  if(sea||workload){
     console.log('Open water',run.seaBands);
     assert(run.seaBands.optics.peak<.003,'bright scan lines over the Greywater sea');
   }
