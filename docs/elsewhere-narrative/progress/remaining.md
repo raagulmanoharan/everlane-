@@ -1,10 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `75e5ca4bb69e9f829b39b382c58b63fd89c83e46` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `e57879a05aa61f2dc9464ee4cb942a87881acd2d` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Eighteen of 96 items closed with evidence. The latest West Reach check closed RIDE11, RIDE12 and QA10. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
+**Review status** Nineteen of 99 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 and ART07 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -33,7 +33,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [00 Shared foundations](#00-shared-foundations) | Preparation | 9 | ARC01, ARC02, ARC03, ARC04, VO01, PERF01, AUD01, MODE01, SAVE01 |
 | [01 Almost white](#01-almost-white) | Story | 8 | OP02, OP01, PERF03, MAP01, MAP02, MAP03, MAP04, MAP05 |
 | [02 A memory of the sea](#02-a-memory-of-the-sea) | Story | 4 | SEA01, VO03, SEA02, MEM01 |
-| [03 The photographer](#03-the-photographer) | Story | 9 | ARC05, RIDE01, RIDE11, RIDE12, VO02, RIDE02, RIDE03, RIDE04, PATH01 |
+| [03 The photographer](#03-the-photographer) | Story | 10 | ARC05, RIDE01, RIDE11, RIDE12, RIDE13, VO02, RIDE02, RIDE03, RIDE04, PATH01 |
 | [04 Familiar voices](#04-familiar-voices) | Story | 4 | VO08, AIR01, ENV03, MEM02 |
 | [05 The fisherman](#05-the-fisherman) | Story | 3 | RIDE05, VO04, SITE01 |
 | [06 The schoolteacher](#06-the-schoolteacher) | Story | 5 | RIDE10, VO05, RIDE07, ENV07, SITE02 |
@@ -44,8 +44,8 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [11 Losing the island](#11-losing-the-island) | Story | 6 | ARC08, ARC07, END01, VO10, END02, FADE01 |
 | [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
 | [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
-| [14 Cast and sound](#14-cast-and-sound) | Review | 6 | ART01, ART02, ART03, ART04, VO11, UX01 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 10 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05 |
+| [14 Cast and sound](#14-cast-and-sound) | Review | 7 | ART01, ART02, ART03, ART04, ART06, VO11, UX01 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 11 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07 |
 | [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
@@ -417,13 +417,13 @@ P1 · Verify · §V3.03,V3.04,V3.07,V3.10 · Narrative systems · Needs MAP03 ·
 
 **Start** Try passing, pulling over and leaving mid-request. Finish the VO02 review, then drive with him and return to the turnout alone. Start the shared cast checks here.
 
-**Chapter check** The player keeps control through the ride. A watched passenger stays visible until a safe exit. An unseen departure leaves one shutter click and an empty seat. A later visit catches the same light.
+**Chapter check** The player retains control on approach and through the ride. Only the voluntary window request and boarding are directed. A watched passenger stays visible until a safe exit. An unseen departure leaves one shutter click and an empty seat. A later visit catches the same light.
 
 **Cues** B03, B05, B07, B08a, B08b, B09a, B09b, B10, B11
 
 **Related** ARC03, ART01, ART02, ART03, ART04, VO11
 
-**Check result** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
+**Check result** RIDE13 passed a stop and pass at The Narrows, including driver input during boarding and return to the saved view. [Pickup evidence](photographer/README.md#a-voluntary-pickup-at-the-narrows). ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
 
 ### ARC05 · Resume the request at the window
 
@@ -440,8 +440,8 @@ P1 · Closed · §05,06 · Cabin · Needs – · Story continuity
 
 P1 · Verify · §02,05 · Cabin · Needs ARC05 · Five passengers
 
-- **Evidence** B01–04 have an off-road bay, approach, one wave and a voluntary two-second stop below 3 km/h within about 7.7 m. The continuous Jolt trip used a time advance and sensor substitutes.
-- **To close** Drive normally to the first offer. Check preparation beyond sight, actual braking distance, safe left side, door clearance, wrong side, pass, cooldown, stop and departure mid-entry. No blocking, auto-alignment, forced angle or braking.
+- **Evidence** B01–04 have an off-road bay, approach, a distance-dependent hail and a voluntary two-second stop below 3 km/h within about 7.7 m. The continuous Jolt trip used a time advance and sensor substitutes.
+- **To close** Drive normally to the first offer. Check preparation beyond sight, actual braking distance, safe left side, door clearance, wrong side, pass, cooldown, stop and a safe interruption. The player chooses whether to stop. Only the photographer takes a brief camera and parking hold after acceptance (RIDE13).
 - **Inspect** turnouts.js:6–31, passenger-encounter.js:284–398, tests/narrative-trip.mjs:63–121
 
 ### RIDE11 · Preserve the first safe offer after the coastal memory
@@ -467,6 +467,18 @@ P1 · Closed · §05,12 · Integration · Needs RIDE11 · Five passengers
 - **Closure** 75e5ca4 · West Reach loaded the shared rehearsal in Elsewhere with a 200 response for the GLB at The Narrows. Both Jolt outcomes, pass and stop, and storage isolation passed. The live test moved with W held, without creating Elsewhere save keys. A separate fresh normal profile entered the opening and accepted Skip. See photographer/README.md for images and the URL parameters.
 - **Files** src/main.js, src/game-ui.js, modes.js, index.js, director.js, tests/v3-modes.mjs, tests/narrative-trip.mjs
 - **Cost** The rehearsal preloads the existing 1,842,532-byte GLB. Ordinary journeys still load it on demand. Playback frame timing needs hardware.
+
+### RIDE13 · Direct the photographer pickup after a voluntary stop
+
+P1 · Closed · §05,06 · Cabin · Needs ARC05 · Five passengers
+
+- **Evidence** The existing encounter drives the question, door and boarding. The host now holds the brake and controls the camera only after a voluntary safe stop.
+- **To close** Verify a pass, a voluntary stop, pause, interrupted request and the handoff to the same driving view on buckle. Keep the ride interactive and other riders unchanged.
+- **Inspect** src/main.js, src/narrative/boarding-shot.js, tests/photographer-cut.mjs, tests/narrative-trip.mjs, photographer/README.md
+- **Closure** e57879a · Two continuous Jolt pickups held station through all four angles and accepted analog driving after buckle. A pass retained control without speech. The camera unit tests covered a held question, abort and restoration to both driving views. The existing ARC05 interruption suite passed. Phone input and real-time review stay in UX01 and ART06.
+- **Files** src/narrative/boarding-shot.js, src/main.js, src/narrative/index.js, src/narrative/story.css
+- **Checks** The 952.7 m preview test starts the sequence at 20.90 s and hands back control at 37.72 s. The ride completes all nine cues and one shutter. The preview pass bypasses all cuts.
+- **Cost** Reuses the existing camera, player car and passenger rig. The pickup and car changes together added 1,822 compressed desktop bytes.
 
 ### VO02 · Direct the existing 20 performances
 
@@ -1068,7 +1080,7 @@ P1 · Verify · §V3.07,V3.11,V3.13 · Lead integration · Needs FADE02, SEA03, 
 
 **Related** VO02, VO03, VO04, VO05, VO06, VO07, VO08, VO09, VO10
 
-**Check result** Five model hashes and 20 voice files match. The remaining 75 cues use captions. Review passengers and mix levels on supported devices.
+**Check result** ART06 passed a second approach signal, held stop, fitted shoulder motion, belt and roof on the rig. Six [pickup frames](photographer/README.md#a-voluntary-pickup-at-the-narrows) show the framing. Five model hashes and 20 voice files match. The remaining 75 cues use captions. Review passengers and mix levels on supported devices.
 
 ### ART01 · Differentiate the five adults
 
@@ -1102,6 +1114,16 @@ P1 · Verify · §10,11,12 · Character · Needs ART01, ART02 · Blender and cab
 - **To close** Rebuild from the recorded source. Check units, pivots, normals, invisible mesh, materials, clips, prop parenting, deformation and lightweight collision guards. Report 12–25k near, 4–8k medium, 1–2k far, mostly 1K maps, bytes, decode, VRAM and reuse or document each exception.
 - **Inspect** cast.json, characters.md, tools/narrative/characters, character.js
 
+### ART06 · Make the photographer hail clearly and show the cold
+
+P1 · Verify · §05 · Cabin · Needs ART02 · Five passengers
+
+- **Evidence** e57879a adds two uneven arm sweeps and a second appeal when closing. He flinches at the belt and shivers intermittently, easing as he warms up.
+- **To close** Review a purposeful signal, restless waiting, hand contacts and shivers after entry from inside and outside the sedan.
+- **Inspect** src/passenger-performance.js, src/narrative/passenger-encounter.js
+- **Checks** tests/narrative-passenger.mjs measures six peaks over 9 mm at the fitted right clavicle in 1.7 s. The wave clears the face. Belt, foot and head tests pass. Check motion continuity at real driving frame rates.
+- **Cost** No added assets. Whole actor update in Node under load measured 0.161 ms median, 0.217 ms p95, 22.929 ms maximum. This excludes rendering.
+
 ### VO11 · Review the live mix and foley
 
 P1 · Verify · §03,05,08,10 · Audio · Needs VO02 · Voice and sound
@@ -1132,7 +1154,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Check result** ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1232,6 +1254,16 @@ P2 · Verify · §12 · Rendering · Needs PERF02 · Performance and release
 - **Inspect** docs/performance/greywater/README.md, src/greywater.js, src/performance-policy.js, photographer/Narrows-approach.jpg
 - **Checks** A stepped Narrows capture during this pass also shows horizontal bands at sea. Check the shared water rendering outside the Greywater profile.
 
+### ART07 · Reflect the moving landscape in the weathered sedan
+
+P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
+
+- **Evidence** e57879a uses the atlas, wet lacquer, intact-panel mask and a shared sky and forest capture for exterior paint and glazing in both modes.
+- **To close** Compare wet and dry panels, moving reflections, glass readability and chase frame cost in both experiences.
+- **Inspect** src/vehicle-materials.js, src/render/glass-nodes.js, src/render/coachwork.js, tests/coachwork.mjs, photographer/README.md
+- **Checks** Chromium WebGPU in rain at The Narrows and dry glass on the forest circuit. The dry sample copied no framebuffer. Cabin, relocation, high-speed throttle and exception recovery tests passed. Check real GPU cost and seams in motion.
+- **Cost** 432 KiB half-float colour plus depth and backend overhead. Up to one 96 px face per rendered frame, with reduced rates, parked throttling and no capture from the cockpit. All JS including lazy chunks +2,498 gzip bytes across all three changes.
+
 ## 16 The full journey
 
 **Stage** Review
@@ -1242,7 +1274,7 @@ P2 · Verify · §12 · Rendering · Needs PERF02 · Performance and release
 
 **Related** RIDE06, END05
 
-**Check result** The reader covers 17 chapters, 96 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Check result** The reader covers 17 chapters, 99 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 ### QA02 · Test flag isolation and production boundaries
 

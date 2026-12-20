@@ -1,6 +1,54 @@
 # West Reach road and photographer check
 
-Game revision `75e5ca4`, compared with `ec82d84`. Preview only. The current chapter statuses are in [the register](../remaining.md).
+Preview only. The current chapter statuses are in [the register](../remaining.md).
+
+## A voluntary pickup at The Narrows
+
+At game revision `e57879a` the photographer is the one exception to the original uninterrupted boarding direction. Drive past and the player keeps full control. Choose to stop on his side within 7.7 m for two seconds, with the car settled and the door clear. The scene starts only when the existing passenger system accepts the stop. He asks “Wouldn’t mind a lift, if you’re heading that way.” The camera follows the real walk, question, door and buckle. The HUD steps out of the way and the brakes hold the car while Jolt continues to carry the passenger's weight. The previous camera and driving controls return on the ride phase. Escape still pauses. No saved progression is required on the dedicated preview.
+
+| Earlier chase view | A second appeal as the car slows |
+|---|---|
+| [![Before](Narrows-approach.jpg)](Narrows-approach.jpg) | [![Wet enamel and raised hand](hail.jpg)](hail.jpg) |
+
+| 22.7 s · Walk | 27.7 s · Request |
+|---|---|
+| [![The approach](approach.jpg)](approach.jpg) | [![At the window](request.jpg)](request.jpg) |
+| 32 s · Boarding | 36.6 s · Buckle |
+| [![Open door](door.jpg)](door.jpg) | [![Belt](buckle.jpg)](buckle.jpg) |
+
+[![The previous driving view at 38.5 s](return.jpg)](return.jpg)
+
+These are local 1024 × 576 Chromium WebGPU stills from an instrumented game build. The scripted Jolt driver sampled the route at 60 Hz, preloaded the surroundings and warmed the reflection faces at the photographed stations. The host chose the shots automatically. The captures preceded final shoulder amplitude, control helper and projection tracking adjustments. They establish framing, with no claim about continuous motion, natural human driving or real GPU speed.
+
+[![Free Drive on the forest circuit](canopy.jpg)](canopy.jpg)
+
+The dry Free Drive sample shows the canopy reflected in the rear glazing and boot at an oblique angle. Straight from behind, the rear glass reads much darker under dense cover. Check visibility in motion before increasing reflectivity across all weather. The renderer reported zero refraction copies for the dry panes and no new probe faces on switching to the cockpit.
+
+### Preview and reproduction
+
+West Reach deployment `dpl_GKPpGKz8j9AvoSFSCh16jqQuzGh7` runs `e57879a`. A new Chromium profile on the protected branch alias returned HTTP 200 for the game and the photographer. It entered the rainy drive at The Narrows in third person. Holding W advanced the car 0.32 m between samples. No journey save keys appeared in local storage. The six pickup frames above were sampled locally. The production deployment remained `dpl_8TSeENG8g7DjpxqqNDzHiyzNDWfY`.
+
+```sh
+node tools/run-checks.mjs narrative
+node tools/run-checks.mjs exploration
+node tests/narrative-trip.mjs --preview
+node tests/narrative-trip.mjs --preview --pass
+node tests/coachwork.mjs
+node tests/weather-glass-lifecycle.mjs
+```
+
+### What was checked
+
+- `tests/narrative-trip.mjs --preview` follows the 150 m approach. The stop is voluntary. Walk at 20.90 s, window request at 25.23 s, entry at 29.55 s, control at 37.72 s. With simulated accelerator, steering and horn inputs during the cut, brakes held at a marker about 1 m before the stop station. All four angles appeared once in order. His weight reached 71 kg and the simulation drove on to an unseen exit. The sound harness verifies cue timing. It does not rate the voice performance.
+- `--preview --pass` left the camera untouched with no speech or load. The longer default run covered 1,293.1 m with no collisions or recovery. The focused cut test also checks interruption, same-view restoration and other riders. Review actual phone handover, accessibility and long visits at the remaining bays.
+- The repeated appeal requires another 14 m of approach, a delay longer than the previous gesture and a moving car. The performer draws up his shoulders, shifts his weight and shivers in short bursts, tapering to rest over the first minute. The prop-fitted right shoulder moved 9 mm through six peaks during the first 1.7 s seated. The real rig test checked door, roof and belt clearances. Motion still needs a real-time review.
+- The lacquer uses the sedan's atlas, wear field, dents and wet normal. The exterior windows and body sample one car-height 96 × 96 × 6 half-float sky and canopy capture. The canopy uses the existing forest buffers. This excludes local buildings, passing traffic, people, asphalt and the car itself. The [Strada renderer and motor](https://github.com/Leonxlnx/Strada/tree/49c6e860c5370dbeac152e8b1a59f57cb88c219a/src) informed the staggered cube capture and local box projection. [MIT notice](../../../../public/assets/STRADA-LICENSE.txt).
+- One face at most per submitted frame, no updates in the cockpit or under cover. The first six warm the probe. Normal and reduced rates wait at least 36 and 105 ms respectively after warmup. A stationary sweep can wait three seconds. The colour storage is 432 KiB before depth and backend overhead. Check seam visibility and real hardware pacing when moving fast between canopy and open sky.
+- Matched `tools/narrative/bench-build.mjs` builds of `223fe66` and `e57879a` using Vite 7.3.7 and gzip level 6 measured 1,069,173 → 1,070,995 bytes for desktop startup code and 1,302,345 → 1,304,843 bytes for all JS chunks. Both exclude the reviews from runtime. Same assets. The scripted actor-only Node test under shared CPU load measured 0.161 ms median and 0.217 ms p95 with a 22.929 ms maximum. GPU frame times are unverified.
+
+## Earlier coastal checks
+
+Game revision `75e5ca4`, compared with `ec82d84`.
 
 ### Finding the photographer
 

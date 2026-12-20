@@ -1,6 +1,6 @@
 # Elsewhere · Open work by chapter
 
-**78 open** · 18 closed · 17 chapters. Game `75e5ca4`. Story spoilers follow. Players can go anywhere.
+**80 open** · 19 closed · 17 chapters. Game `e57879a`. Story spoilers follow. Players can go anywhere.
 
 **Open P0 checks** [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
 
@@ -24,8 +24,8 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [11 Losing the island](#chapter-11) | 6 | ARC08 · Protect silence and attention |
 | [12 Turning the key](#chapter-12) | 5 | ARC09 · Protect personal history across sessions |
 | [13 The final window](#chapter-13) | 3 | SEA03 · Recognise the final coast |
-| [14 Cast and sound](#chapter-14) | 6 | ART01 · Differentiate the five adults |
-| [15 Driving and performance](#chapter-15) | 8 | PERF02 · Isolate long physics and rendering frames |
+| [14 Cast and sound](#chapter-14) | 7 | ART01 · Differentiate the five adults |
+| [15 Driving and performance](#chapter-15) | 9 | PERF02 · Isolate long physics and rendering frames |
 | [16 The full journey](#chapter-16) | 6 | QA02 · Test flag isolation and production boundaries |
 
 ## Chapter 00
@@ -71,7 +71,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[The photographer](remaining.md#03-the-photographer)** · Try passing, pulling over and leaving mid-request. Finish the VO02 review, then drive with him and return to the turnout alone. Start the shared cast checks here.
 
-**Evidence so far** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
+**Evidence so far** RIDE13 passed a stop and pass at The Narrows, including driver input during boarding and return to the saved view. [Pickup evidence](photographer/README.md#a-voluntary-pickup-at-the-narrows). ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -216,7 +216,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[Cast and sound](remaining.md#14-cast-and-sound)** · Work on each rider during their chapter. Compare all five together and listen to every recording batch against the same engine and weather mix.
 
-**Evidence so far** Five model hashes and 20 voice files match. The remaining 75 cues use captions. Review passengers and mix levels on supported devices.
+**Evidence so far** ART06 passed a second approach signal, held stop, fitted shoulder motion, belt and roof on the rig. Six [pickup frames](photographer/README.md#a-voluntary-pickup-at-the-narrows) show the framing. Five model hashes and 20 voice files match. The remaining 75 cues use captions. Review passengers and mix levels on supported devices.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -224,6 +224,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [ART02](remaining.md#art02--finish-gestures-posture-and-exits) · Finish gestures, posture and exits | P1 | Partial | Character | – | – |
 | [ART03](remaining.md#art03--fit-load-and-release-all-five-safely) · Fit, load and release all five safely | P1 | Verify | Cabin | – | ART02 |
 | [ART04](remaining.md#art04--validate-exported-assets-on-the-target-renderer) · Validate exported assets on the target renderer | P1 | Verify | Character | – | ART01, ART02 |
+| [ART06](remaining.md#art06--make-the-photographer-hail-clearly-and-show-the-cold) · Make the photographer hail clearly and show the cold | P1 | Verify | Cabin | – | ART02 |
 | [VO11](remaining.md#vo11--review-the-live-mix-and-foley) · Review the live mix and foley | P1 | Verify | Audio | – | VO02 |
 | [UX01](remaining.md#ux01--compare-map-studies-and-in-car-cues) · Compare map studies and in-car cues | P1 | Verify | Map and navigation | G | MAP04, FADE02 |
 
@@ -231,7 +232,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[Driving and performance](remaining.md#15-driving-and-performance)** · Use the Chapter 00 baseline and the two passing pool cases. Isolate slow frames and compare the same routes and weather in both modes.
 
-**Evidence so far** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Evidence so far** ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -243,12 +244,13 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [QA07](remaining.md#qa07--protect-driving-while-changing-map-knowledge) · Protect driving while changing map knowledge | P1 | Verify | Performance and QA | G | SAVE01, MAP04, QA03 |
 | [QA11](remaining.md#qa11--measure-coverage-of-vegetation-checks-across-the-county) · Measure coverage of vegetation checks across the county | P1 | Partial | QA | – | QA10 |
 | [ART05](remaining.md#art05--check-greywater-before-extending-the-graphics-trial) · Check Greywater before extending the graphics trial | P2 | Verify | Rendering | – | PERF02 |
+| [ART07](remaining.md#art07--reflect-the-moving-landscape-in-the-weathered-sedan) · Reflect the moving landscape in the weathered sedan | P1 | Verify | Rendering | – | ART05 |
 
 ## Chapter 16
 
 **[The full journey](remaining.md#16-the-full-journey)** · Exercise independent flags and real controls, then give unbriefed players a fresh save. Keep their first interpretations separate from the production notes.
 
-**Evidence so far** The reader covers 17 chapters, 96 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Evidence so far** The reader covers 17 chapters, 99 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -305,5 +307,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs 49b02d10c9e5d0752b0922cc6ca1bff054dd4fff5d40e1551fa24c0b32018931 -->
-<!-- reader outputs 474cd9ac3f660a86a59665859fd669b266ba985adb0daa0a16227e18eaa475e7 -->
+<!-- reader inputs 0b09b674a136defed21be9b8662dd827cab6f4fa7bb5ba4d1a9040294abe66a6 -->
+<!-- reader outputs d1c0aaf34e31d755844cbc9461f27abb85b6ea0a2edb5c5c6119cc6064711cc1 -->
