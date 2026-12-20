@@ -65,7 +65,7 @@ export function createVehicleFinish(source,coachwork){
    // Water holds on upward facing skins and drains off the returns.
    // Let the sky turn the roof without brightening the vertical panels.
    const held=smoothstep(.64,.96,normalLocal.y).mul(film);
-   const coat=intact.mul(film.mul(.23).add(.12).add(held.mul(.115)))
+   const coat=intact.mul(film.mul(.23).add(.12).add(held.mul(.33)))
      .mul(float(1).sub(oxidation.mul(.31)));
    // Pressed roof and boot skins have a slight crown across their width.
    // Bend the lacquer reflection in panel space without deforming the car.
@@ -105,7 +105,7 @@ export function createVehicleFinish(source,coachwork){
      const {light,weight,edge}=coachwork.sample(coatNormal,true);
      // A weak, broad local reflection on aged paint. The physical BRDF
      // already supplies the sky lobe. Reserve sharp glints for the glass.
-     const f=weight.mul(coat).mul(mix(film.mul(.13).add(.34).add(held.mul(.105)),.89,edge))
+     const f=weight.mul(coat).mul(mix(film.mul(.13).add(.34).add(held.mul(.27)),.89,edge))
        .mul(float(1).sub(joint.mul(.95))).add(trim.mul(weight).mul(.046));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.
