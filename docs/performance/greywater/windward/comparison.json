@@ -1,0 +1,879 @@
+{
+  "base": "ee9e00e",
+  "revision": "27f3e2f",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "renderer": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true
+  },
+  "browser": "156.0.8078.79",
+  "seed": "evergreen",
+  "query": "mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1",
+  "scope": "Three settled exterior samples. Cockpit excluded. Loading and residency are asynchronous. No hardware FPS timing.",
+  "before": {
+    "observedStartMs": 164028,
+    "observedColdBytes": 99544724,
+    "surveyBytes": 99641118,
+    "seaBands": {
+      "height": 540,
+      "volumeHeight": 115,
+      "scene": {
+        "peak": 0.004334350000000042,
+        "rms": 0.000998935602070191
+      },
+      "optics": {
+        "peak": 0.0007828000000000002,
+        "rms": 0.00020059552067946807
+      }
+    },
+    "views": [
+      {
+        "id": "89-1-2",
+        "file": "before-89-1-2.jpg",
+        "view": "third-person",
+        "position": [
+          -30303.20132628694,
+          33.483081208327725,
+          -43514.69822281426
+        ],
+        "cam": [
+          -30305.716705468913,
+          35.60198206668355,
+          -43508.59634871109
+        ],
+        "q": [
+          -0.041532419310873224,
+          -0.19408545488200918,
+          -0.008224753454727233,
+          0.9800705320435047
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.8300102479958908,
+        "wetness": 0.9400221958934974,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 339,
+        "triangles": 762965,
+        "memory": {
+          "bytes": 425538773,
+          "textures": 151,
+          "textureBytes": 344578404,
+          "renderTargets": 26,
+          "attributeBytes": 76621552
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 287,
+            "triangles": 649476,
+            "trees": 115050
+          },
+          "ShadowMap": {
+            "draws": 31,
+            "triangles": 113468,
+            "trees": 18964
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 8,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.152,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00695,
+              0.3813,
+              0.38558
+            ],
+            [
+              0.13264,
+              0.17495,
+              0.29806
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00836,
+              0.3813,
+              0.38155
+            ],
+            [
+              0.15212,
+              0.38155,
+              0.39368
+            ]
+          ]
+        }
+      },
+      {
+        "id": "89-1-35",
+        "file": "before-89-1-35.jpg",
+        "view": "third-person",
+        "position": [
+          -30213.64476249907,
+          29.628332323141805,
+          -43763.30024132434
+        ],
+        "cam": [
+          -30217.36880837349,
+          31.225453299749628,
+          -43757.85125221394
+        ],
+        "q": [
+          -0.002793983249039427,
+          -0.2952914643971647,
+          -0.0008635514312816535,
+          0.9554027417747488
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.8300102479958908,
+        "wetness": 0.9400221958934974,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 601,
+        "triangles": 1529253,
+        "memory": {
+          "bytes": 587649632,
+          "textures": 279,
+          "textureBytes": 356268450,
+          "renderTargets": 26,
+          "attributeBytes": 226792896
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 503,
+            "triangles": 1100954,
+            "trees": 547562
+          },
+          "ShadowMap": {
+            "draws": 77,
+            "triangles": 428278,
+            "trees": 330098
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 14,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.152,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00667,
+              0.33344,
+              0.38273
+            ],
+            [
+              0.13243,
+              0.17495,
+              0.29806
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00835,
+              0.38103,
+              0.38155
+            ],
+            [
+              0.01502,
+              0.38155,
+              0.39155
+            ]
+          ]
+        }
+      },
+      {
+        "id": "88-2-1",
+        "file": "before-88-2-1.jpg",
+        "view": "third-person",
+        "position": [
+          -30501.148850096193,
+          35.601705292703045,
+          -43083.89106163821
+        ],
+        "cam": [
+          -30504.008982469786,
+          37.56855512825992,
+          -43077.94298272099
+        ],
+        "q": [
+          -0.030117444869746653,
+          -0.22212797105876114,
+          -0.0068647862075224,
+          0.9745280799947023
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.8300102479958908,
+        "wetness": 0.9400221958934974,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 604,
+        "triangles": 2192083,
+        "memory": {
+          "bytes": 676470308,
+          "textures": 348,
+          "textureBytes": 356546658,
+          "renderTargets": 26,
+          "attributeBytes": 315304052
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 396,
+            "triangles": 1052404,
+            "trees": 491298
+          },
+          "ShadowMap": {
+            "draws": 187,
+            "triangles": 1139658,
+            "trees": 1054868
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 20,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.01167,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00539,
+              0.17228,
+              0.3821
+            ],
+            [
+              0.1313,
+              0.17495,
+              0.29806
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00677,
+              0.37656,
+              0.38155
+            ],
+            [
+              0.01481,
+              0.38155,
+              0.39406
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "after": {
+    "observedStartMs": 175327,
+    "observedColdBytes": 99546277,
+    "surveyBytes": 99642671,
+    "seaBands": {
+      "height": 540,
+      "volumeHeight": 115,
+      "scene": {
+        "peak": 0.004011700000000007,
+        "rms": 0.000976789928157531
+      },
+      "optics": {
+        "peak": 0.0007476499999999886,
+        "rms": 0.00022216189873603233
+      }
+    },
+    "views": [
+      {
+        "id": "89-1-2",
+        "file": "after-89-1-2.jpg",
+        "view": "third-person",
+        "position": [
+          -30303.20134062526,
+          33.48308139106464,
+          -43514.69819633251
+        ],
+        "cam": [
+          -30305.7167478355,
+          35.60217392860755,
+          -43508.59633378353
+        ],
+        "q": [
+          -0.04154653026363074,
+          -0.19408758720591873,
+          -0.008227647038585818,
+          0.9800694874037486
+        ],
+        "cameraDeltaMetres": 0.0001970501404870831,
+        "aimDeltaDeg": 0.001672918605670045,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 338,
+        "triangles": 742648,
+        "memory": {
+          "bytes": 422327237,
+          "textures": 148,
+          "textureBytes": 344566308,
+          "renderTargets": 26,
+          "attributeBytes": 73408240
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 286,
+            "triangles": 628771,
+            "trees": 106534
+          },
+          "ShadowMap": {
+            "draws": 31,
+            "triangles": 113856,
+            "trees": 19352
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 8,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.152,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.0068,
+              0.38155,
+              0.38558
+            ],
+            [
+              0.13266,
+              0.17496,
+              0.29809
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00829,
+              0.38125,
+              0.38155
+            ],
+            [
+              0.15572,
+              0.38155,
+              0.39408
+            ]
+          ]
+        }
+      },
+      {
+        "id": "89-1-35",
+        "file": "after-89-1-35.jpg",
+        "view": "third-person",
+        "position": [
+          -30213.648684910004,
+          29.627913785643308,
+          -43763.29633246882
+        ],
+        "cam": [
+          -30217.372380411714,
+          31.225107581090086,
+          -43757.847103916945
+        ],
+        "q": [
+          -0.002799281436491298,
+          -0.29526074371606437,
+          -0.0008650903788741585,
+          0.9554122193390202
+        ],
+        "cameraDeltaMetres": 0.005485193383565873,
+        "aimDeltaDeg": 0.0037379050294869226,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 601,
+        "triangles": 1481950,
+        "memory": {
+          "bytes": 575300032,
+          "textures": 270,
+          "textureBytes": 356232162,
+          "renderTargets": 26,
+          "attributeBytes": 214467008
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 503,
+            "triangles": 1063053,
+            "trees": 518802
+          },
+          "ShadowMap": {
+            "draws": 77,
+            "triangles": 418876,
+            "trees": 320696
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 14,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.152,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.0066,
+              0.32939,
+              0.38273
+            ],
+            [
+              0.13254,
+              0.17496,
+              0.29809
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00879,
+              0.38101,
+              0.38155
+            ],
+            [
+              0.01621,
+              0.38155,
+              0.39168
+            ]
+          ]
+        }
+      },
+      {
+        "id": "88-2-1",
+        "file": "after-88-2-1.jpg",
+        "view": "third-person",
+        "position": [
+          -30501.148641084852,
+          35.601712765167505,
+          -43083.89095354193
+        ],
+        "cam": [
+          -30504.008453185736,
+          37.568606389759545,
+          -43077.942720632265
+        ],
+        "q": [
+          -0.03012085021566527,
+          -0.22210171203226675,
+          -0.006864709362332484,
+          0.9745339602394532
+        ],
+        "cameraDeltaMetres": 0.0005928404903487489,
+        "aimDeltaDeg": 0.003108191292356073,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 605,
+        "triangles": 2131663,
+        "memory": {
+          "bytes": 677632516,
+          "textures": 351,
+          "textureBytes": 356558754,
+          "renderTargets": 26,
+          "attributeBytes": 316439668
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 397,
+            "triangles": 1025170,
+            "trees": 477420
+          },
+          "ShadowMap": {
+            "draws": 187,
+            "triangles": 1106472,
+            "trees": 1021682
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        },
+        "probe": {
+          "submitted": 20,
+          "strength": 1,
+          "side": 96,
+          "luminance": [
+            [
+              0.01115,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.0053,
+              0.17456,
+              0.3821
+            ],
+            [
+              0.13072,
+              0.17496,
+              0.29809
+            ],
+            [
+              0.38155,
+              0.38155,
+              0.38155
+            ],
+            [
+              0.00689,
+              0.3762,
+              0.38155
+            ],
+            [
+              0.01506,
+              0.38155,
+              0.39335
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

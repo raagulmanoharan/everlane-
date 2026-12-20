@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-const [a,b,out,base,revision]=process.argv.slice(2);
-assert(revision,'Usage: node tools/greywater-compare.mjs BEFORE AFTER OUTPUT BASE_REV NEW_REV');
+const [a,b,out,base,revision,subset]=process.argv.slice(2);
+assert(!subset||subset==='--exteriors-only','Unknown view selection');
+assert(revision,'Usage: node tools/greywater-compare.mjs BEFORE AFTER OUTPUT BASE_REV NEW_REV [--exteriors-only]');
 const load=path=>JSON.parse(readFileSync(join(path,'results.json'),'utf8'));
 const prior=load(a),next=load(b);
 const distance=(v,w)=>Math.hypot(...v.map((x,i)=>x-w[i]));
@@ -18,7 +19,11 @@ function measure(run,label){
   assert.equal(run.start.seed,prior.start.seed);
   assert.deepEqual(run.shots.map(s=>s.id),keys);
   assert(run.seaBands.optics.peak<.003,'Check wet sea strip');
-  const views=run.shots.map((s,i)=>{
+  // A diagnostic of the chase camera is useful even when the cabin
+  // framing differs. Keep the complete run mandatory and the default strict.
+  const selection=subset?run.shots.slice(0,3):run.shots;
+  const views=selection.map((s,i)=>{
+    if(subset)assert.equal(s.view,'third-person');
     const ref=prior.shots[i],{id,cam,q,position,weather,wetness,quality,scene,view,memory:m}=s;
     for(const key of ['view','quality','scene'])assert.equal(s[key],ref[key],id+' '+key);
     const cameraDeltaMetres=distance(cam,ref.cam);
@@ -52,7 +57,8 @@ function measure(run,label){
 }
 const before=measure(prior,'before'),after=measure(next,'after');
 const data={base,revision,viewport:prior.viewport,renderer:prior.start.renderer,browser:prior.browser,
-  seed:prior.start.seed,query:prior.query,scope:'Four settled samples. Loading and residency are asynchronous. No hardware FPS timing.',before,after};
+  seed:prior.start.seed,query:prior.query,scope:(subset?'Three settled exterior samples. Cockpit excluded.':'Four settled samples.')+
+    ' Loading and residency are asynchronous. No hardware FPS timing.',before,after};
 mkdirSync(out,{recursive:true});
 for(const [path,run] of [[a,before],[b,after]]){
   for(const v of run.views)copyFileSync(join(path,v.id+'.jpg'),join(out,v.file));
