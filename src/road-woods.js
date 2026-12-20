@@ -87,6 +87,6 @@ export function* roadWoods(world,cx,cz,trees){
     if(yield* world.buildSignTreeExcludes(x,z,height))continue;
     const tall=height>17;
     trees.push({...t,x:x-ox,z:z-oz,y:y-.18,scale:height/11,passTree:true,forest:.94,
-      canopySpread:tall?1.32:1.09,preset:t.pine?(tall?'Pine Large':'Pine Medium'):(tall?'Ash Large':'Oak Medium')});
+      canopySpread:t.canopySpread??(tall?1.32:1.09),preset:t.preset??(t.pine?(tall?'Pine Large':'Pine Medium'):(tall?'Ash Large':'Oak Medium'))});
   }
 }

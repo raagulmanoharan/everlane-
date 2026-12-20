@@ -1,5 +1,6 @@
 // Native TSL version of the existing bounded volumeBlur pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, max, float, int, div, clamp, select, abs, add, exp, Loop} from 'three/tsl';
+import {sub, vec4, Fn, vec2, max, float, int, div, clamp, select, Loop} from 'three/tsl';
+import {fogDepthWeight} from './fog-depth.js';
 import {stageBindings} from './stage.js';
 export function volumeBlurStage(uniforms){
  const {vUv,tFog,tDepth,size,near,far}=stageBindings(uniforms,{"tFog":"sampler2D","tDepth":"sampler2D","size":"vec2","near":"float","far":"float"});
@@ -26,7 +27,7 @@ export function volumeBlurStage(uniforms){
 
 				const uv = (clamp( frameUV.add( vec2( float( x ), float( y ) ).div( size ) ), div( .5, size ), sub( 1., div( .5, size ) ) )).toVar();
 				const spatial = (select( x.equal( 0 ), 2., 1. ).mul( select( y.equal( 0 ), 2., 1. ) )).toVar();
-				const w = (spatial.mul( exp( abs( viewDepth( uv ).sub( z ) ).negate().div( add( .1, z.mul( .04 ) ) ) ) )).toVar();
+				const w = (spatial.mul( fogDepthWeight( z, viewDepth( uv ), .1, .04 ) )).toVar();
 				sum.addAssign( tFog.sample( uv ).level(0).mul( w ) );
 				total.addAssign( w );
 

@@ -66,10 +66,26 @@ export function indexGreywater(roads,p){
       const stand=high+.2*Math.sin(.052*s);
       for(let row=0;row<5;row++){
         if(random()>(row===0?.29:.94)*stand)continue;
-        const [wx,wz]=point(row===0?10.9+random():22+row*5.4+random()*6,(random()-.5)*8);
-        const height=row===0?6.5+random()*6:9+random()*14;
-        put(tile(wx),tile(wz),'trees',{wx,wz,height,rotation:random()*6.283,pine:random()<.78,
-          vergeTree:!row,coverOnly:row>0,id:'greywater:'+id+':'+i+':'+row});
+        // Keep the verge and the random stream that places the rocks intact.
+        // Inland, stagger the reserve in groups across the windward ridge.
+        const depth=random(),along=random(),size=random(),rotation=random()*6.283,species=random();
+        const offset=Math.sin(s*.067+row)*2.8;
+        const [wx,wz]=point(row?21+row*5.4+depth*9+offset:10.9+depth,(along-.5)*(row?14:8));
+        const tree={wx,wz,height:6.5+size*6,rotation,pine:species<.78,
+          vergeTree:!row,coverOnly:row>0,id:'greywater:'+id+':'+i+':'+row};
+        if(row){
+          // Exposed groups have shorter, broader pines. In sheltered folds
+          // mix in deciduous crowns and taller veterans from the same atlas.
+          const lee=smooth(-.85,.78,Math.sin(.043*s+row*.6)+.44*Math.cos(.137*s));
+          const pine=.88-.38*lee;
+          const kind=species<pine?'Pine':species<pine+(1-pine)*.45?'Ash':species<.91?'Oak':'Aspen';
+          tree.pine=kind==='Pine';
+          tree.height=6.6+lee*5.4+size*(10.8+2.2*lee);
+          const age=tree.height<11?'Small':tree.height<17?'Medium':'Large';
+          tree.preset=kind+' '+age;
+          tree.canopySpread=.96+.32*along+.19*(1-lee);
+        }
+        put(tile(wx),tile(wz),'trees',tree);
       }
       const left=high<.35;
       if(left&&(s<330||s>860||random()>.38)||!left&&random()>high+.08)continue;

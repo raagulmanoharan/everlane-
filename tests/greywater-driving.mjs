@@ -1,5 +1,7 @@
 // Production Touring Jolt. Run separately from browser workload measurement.
 import assert from 'node:assert/strict';
+import {Group,Matrix4,Vector3} from 'three';
+import {createBankDetails} from '../src/bank-details.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {routePoints} from '../tools/world/drive-path.mjs';
 import {createCountyDriver} from '../tools/world/drive-vehicle.mjs';
@@ -38,7 +40,9 @@ for(const [id,start] of offsets){
  }
 }
 assert.equal(tiles.size,county.greywater.size);
-let rocks=0,ferns=0,trees=0,minClear=Infinity;
+let rocks=0,ferns=0,trees=0,minClear=Infinity,maxSpan=0;
+const forms=new Set(),crowns=new Map(),matrix=new Matrix4(),vertex=new Vector3();
+const banks=createBankDetails({county,mossMap:null,mossNormals:null,fernMap:null});
 for(const key of tiles){
  const [cx,cz]=key.split(',').map(Number);
  const physical=finishBuild(buildSurfaceDetails(world,cx,cz,true));
@@ -51,7 +55,28 @@ for(const key of tiles){
  const details=surfaceDetailsAt(world,cx,cz);
  assert.equal(details.rocks,physical.rocks);
  assert(Array.isArray(details.ferns));
- for(const r of details.rocks.filter(r=>r.outcrop)){
+ const outcrops=details.rocks.filter(r=>r.outcrop);
+ const group=new Group();
+ banks.populate(group,outcrops,[],cx,cz);
+ assert.equal(group.children.length,outcrops.length?1:0,'one instanced draw per occupied bank');
+ const mesh=group.userData.outcrops;
+ for(const [index,r] of outcrops.entries()){
+   mesh.getMatrixAt(index,matrix);
+   const pos=mesh.geometry.attributes.position;
+   assert(matrix.determinant()>0);
+   const size=vertex.setFromMatrixScale(matrix);
+   forms.add(Math.round(20*size.x/size.z));
+   let low=Infinity,high=-Infinity;
+   for(let j=0;j<pos.count;j++){
+     vertex.fromBufferAttribute(pos,j).applyMatrix4(matrix);
+     const span=Math.hypot(vertex.x+cx*64-r.x,vertex.z+cz*64-r.z)/r.radius;
+     maxSpan=Math.max(maxSpan,span);
+     assert(span<=1.42,'projected vertex outside the surveyed setback');
+     low=Math.min(low,vertex.y);
+     high=Math.max(high,vertex.y);
+   }
+   const ground=world.groundHeightAt(r.x,r.z);
+   assert(low<ground&&ground<high,'stone must straddle its contact elevation');
    const clearance=world.roadClearance(r.x,r.z,r.radius*2)-r.radius*1.42;
    assert(clearance>=2);
    minClear=Math.min(minClear,clearance);
@@ -63,10 +88,14 @@ for(const key of tiles){
  }
  for(const t of world.treesAt(cx,cz).filter(t=>String(t.id).startsWith('greywater:'))){
    assert(world.roadClearance(t.wx,t.wz,t.height)>=5.4);
+   if(t.coverOnly)crowns.set(t.preset,(crowns.get(t.preset)||0)+1);
    trees++;
  }
 }
-console.log({length,count,rocks,ferns,trees,minClear});
+banks.dispose();
+console.log({length,count,rocks,ferns,trees,minClear,maxSpan,aspectBins:forms.size,crowns:Object.fromEntries(crowns)});
+assert(forms.size>=6,'outcrops collapsed to one section');
+assert(crowns.size>=8,'upper bank lost its mixed crown and age classes');
 assert(rocks>30&&ferns>20&&trees>25);
 const drive=createCountyDriver(world);
 for(const direction of [1,-1]){

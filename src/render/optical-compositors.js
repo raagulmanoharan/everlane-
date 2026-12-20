@@ -1,5 +1,7 @@
 // Shared optical operations. Factories are called at each stage's original
 // declaration position, retaining separate uniform bindings and Fn creation order.
+import {VOLUME_FOG_BUDGET,FOG_FALLOFF} from '../volume-medium.js';
+import {fogDepthWeight} from './fog-depth.js';
 import {sub,vec4,Fn,vec2,If,float,floor,fract,select,abs,add,exp,Loop,max,smoothstep,min,clamp,mix,dot,mul,pow,length,normalize,div} from 'three/tsl';
 
 export function createNativeClip(){
@@ -93,7 +95,7 @@ export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,
 
 		const hit = (volumeInverseProjection.mul( nativeClip( uv, tDepth.sample( uv ).level(0).r ) )).toVar();
 		const delta = (volumeCameraWorld.mul( vec4( hit.xyz.div( hit.w ), 0. ) ).xyz).toVar();
-		const distance = (length( delta )).toVar(), span = (mul( 310., sub( 1., exp( distance.negate().div( 310. ) ) ) )).toVar();
+		const distance = (length( delta )).toVar(), span = (mul( FOG_FALLOFF, sub( 1., exp( distance.negate().div( FOG_FALLOFF ) ) ) )).toVar();
 		const h0 = (max( volumeEye.y.sub( volumeGround ), 0. ).div( 52. )).toVar();
 		const h1 = (max( volumeEye.y.add( delta.y.mul( span ).div( max( distance, .001 ) ) ).sub( volumeGround ), 0. ).div( 52. )).toVar();
 		const d = (h1.sub( h0 )).toVar(), integral = (select( abs( d ).lessThan( .001 ), exp( h0.add(h1).mul(-.5) ), exp( h0.negate() ).sub( exp( h1.negate() ) ).div( abs(d).max(.001).mul(d.lessThan(0).select(-1,1)) ) )).toVar();
@@ -110,7 +112,7 @@ export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,
 		// own ray in the same cloud bank, without sampling a second noise field.
 		// Quadratic intervals preserve near visibility even against a distant sky.
 		If( volumeHill.z.greaterThan( 0. ), () => {
-			const end = min( distance, 900. ).toVar();
+			const end = min( distance, VOLUME_FOG_BUDGET.range ).toVar();
 			const rise = delta.y.div( max( distance, .001 ) ).toVar();
 			const coverage = float( 0. ).toVar();
 			Loop( 5, ( { i } ) => {
@@ -158,7 +160,7 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 				const w = (select( x.equal( 0 ), sub( 1., f.x ), f.x ).mul( select( y.equal( 0 ), sub( 1., f.y ), f.y ) )).toVar();
 				const tap = tVolume.sample( q ).level(0).toVar();
 				adjacent.addAssign( tap.mul( w ) );
-				w.mulAssign( exp( abs( sampleZ.sub( z ) ).negate().div( add( .08, z.mul( .025 ) ) ) ) );
+				w.mulAssign( fogDepthWeight( z, sampleZ, .08, .025 ) );
 				sum.addAssign( tap.mul( w ) );
 				total.addAssign( w );
 

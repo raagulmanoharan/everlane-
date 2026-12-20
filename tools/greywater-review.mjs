@@ -2,6 +2,7 @@
 // SwiftShader are useful for workload comparisons. This is not a GPU FPS test.
 // Run node tools/greywater-review.mjs artifacts/greywater-wet --surfaces
 // to hold at the rock cut, the bend and a rightward cockpit view.
+// Use --sea instead to survey the shoreline and check for fog stripes.
 import {serve,stats} from './narrative/bench-browser.mjs';
 import {build} from 'vite';
 import {createRequire} from 'node:module';
@@ -14,14 +15,35 @@ mkdirSync(output,{recursive:true});
 // Only instrument the in-memory comparison build. A frozen simulation cannot
 // finish a time-sliced wet road mask or refresh the car probe by itself.
 const windowOnly=process.argv.includes('--bank-window');
-const surfaces=windowOnly||process.argv.includes('--surfaces');
-const stations=windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
+const sea=process.argv.includes('--sea');
+const surfaces=windowOnly||sea||process.argv.includes('--surfaces');
+const stations=sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
 const review={name:'surface-review',enforce:'pre',transform(src,id){
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
   assert(src.includes(anchor),'Missing QA capture API');
-  return src.replace(anchor,`    lookAtBank:()=>{
+  return src.replace(anchor,`    seaProfile:async()=>{
+      // Compare the same horizontal strip on the HDR water and optical
+      // buffers. Use a median so a passing drop cannot dominate a row.
+      const read=async target=>{
+        const w=target.width,h=target.height;
+        const x=Math.round(.036*w), y=Math.round(.39*h);
+        const cols=Math.round(.17*w),rows=Math.round(.12*h);
+        const pixels=await renderer.readRenderTargetPixelsAsync(target,x,y,cols,rows);
+        const value=i=>THREE.DataUtils.fromHalfFloat(pixels[i]);
+        return Array.from({length:rows},(_,j)=>{
+          const line=Array.from({length:cols},(_,i)=>{
+            const k=(j*cols+i)*4;
+            return .2126*value(k)+.7152*value(k+1)+.0722*value(k+2);
+          }).sort((a,b)=>a-b);
+          return +line[cols>>1].toFixed(7);
+        });
+      };
+      return {scene:await read(post.targets.scene),optics:await read(post.targets.optics),
+        volumeHeight:post.volume.filtered.height,height:post.targets.scene.height};
+    },
+    lookAtBank:()=>{
       toggleCamera('cockpit');lookYaw=-.85;lookPitch=.043;cameras.reset();render(0);
     },
     settleRoadView:async(side)=>{
@@ -39,6 +61,20 @@ const files=new Map(result.output.map(o=>{
   const bytes=Buffer.from(o.type==='chunk'?o.code:o.source);
   return [o.fileName,{bytes,gzip:/\.(js|css|html|json)$/.test(o.fileName)?gzipSync(bytes):null}];
 }));
+// At the rock cut only, rows 231–260 cross open sea below the horizon.
+// A thin bright stripe stands out from its two neighbours even as the
+// whole bay gets darker. Measure linear HDR before tone mapping or JPEG.
+function seaBands({scene,optics,height,volumeHeight}){
+  assert.equal(height,540,'recheck the open-water strip after changing the viewport');
+  const start=231-Math.round(.39*height);
+  const residuals=rows=>{
+    const delta=rows.slice(start,start+30).map((v,i)=>
+      v-.5*(rows[start+i-1]+rows[start+i+1]));
+    assert.equal(delta.length,30);
+    return {peak:Math.max(...delta.map(Math.abs)),rms:Math.sqrt(delta.reduce((s,r)=>s+r*r,0)/delta.length)};
+  };
+  return {height,volumeHeight,scene:residuals(scene),optics:residuals(optics)};
+}
 const requests=[],errors=[],shots=[];
 const server=serve(files,item=>requests.push(item));
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
@@ -92,6 +128,7 @@ try{
       assert.equal(frame.reflections.geometryPasses,0);
       assert.equal(frame.reflections.mask?.pending,false);
     }
+    if(sea)frame.profile=await page.evaluate(()=>__everwild.seaProfile());
     await page.screenshot({path:output+'/'+id+'.jpg',type:'jpeg',quality:94});
     shots.push({id,...frame});save();
     console.log(id,frame.position,frame.render);
@@ -106,6 +143,11 @@ try{
     console.log('Stationary',run.intervals,run.callbacks,errors);
     assert(run.frames.every(f=>Math.abs(f.speed)<.1));
   }
+  if(sea)run.seaBands=seaBands(shots.find(s=>s.id==='89-1-2').profile);
   run.requests=requests;save();
+  if(sea){
+    console.log('Open water',run.seaBands);
+    assert(run.seaBands.optics.peak<.003,'bright scan lines over the Greywater sea');
+  }
   assert.deepEqual(errors,[]);
 }finally{await browser?.close();server.close();}

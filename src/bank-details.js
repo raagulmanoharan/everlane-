@@ -80,7 +80,7 @@ export function createBankDetails(world){
   // Thin the cutout tips with distance, before the batch can be retired.
   silhouetteFade(leaf,68,112);
   const transform=new THREE.Object3D(),tint=new THREE.Color();
-  function batch(group,list,geometry,material,ox,oz){
+  function batch(group,list,geometry,material,ox,oz,coastal=false){
     if(!list.length)return;
     const mesh=new THREE.InstancedMesh(geometry,material,list.length);
     const plant=material===leaf;
@@ -88,8 +88,24 @@ export function createBankDetails(world){
     for(let i=0;i<list.length;i++){
       const {x,y,z,radius,rotation}=list[i];
       transform.position.set(x-ox,y,z-oz);
-      transform.rotation.set(plant?0:.24*Math.sin(rotation*5),rotation,0,'YXZ');
-      transform.scale.set(radius,radius*(plant?1:1.1+.33*Math.cos(rotation*2)),radius);
+      if(coastal){
+        // Adjacent blocks share the bedding angle. Individual stones split
+        // across it at different widths, and some lie on a fractured side.
+        // Rigid rotations and positive scales preserve the single batch,
+        // scan normals, centre of contact and the 1.42r clearance envelope.
+        const bed=.13*Math.sin(.031*x+.018*z);
+        const face=Math.sin(x*2.03+z*1.37),split=Math.cos(z*.72-x*.94);
+        const slab=geometry===rocks[1];
+        const tipped=split<-.45;
+        const pitch=bed+.075*face+(tipped?Math.PI/2:0);
+        const height=slab?1.64+.23*face:1.07+.21*face;
+        transform.rotation.set(pitch,rotation+.31*split,.09*split,'YXZ');
+        transform.scale.set(radius*(.90+.12*split),
+          radius*(tipped?.94:height),radius*(tipped?1+.12*face:.90-.11*split));
+      }else{
+        transform.rotation.set(plant?0:.24*Math.sin(rotation*5),rotation,0,'YXZ');
+        transform.scale.set(radius,radius*(plant?1:1.1+.33*Math.cos(rotation*2)),radius);
+      }
       transform.updateMatrix();
       mesh.setMatrixAt(i,transform.matrix);
       const shade=.82+.17*Math.sin(rotation*3);
@@ -101,7 +117,7 @@ export function createBankDetails(world){
     group.add(mesh);
   }
   return {populate(group,outcrops,ferns,cx,cz){
-    batch(group,outcrops,rocks[(cx^cz)&1],stone,cx*64,cz*64);
+    batch(group,outcrops,rocks[(cx^cz)&1],stone,cx*64,cz*64,!!greywaterBed(world.county,cx,cz));
     batch(group,ferns,frond,leaf,cx*64,cz*64);
   },dispose(){for(const item of [...rocks,frond,stone,leaf])item.dispose();}};
 }
