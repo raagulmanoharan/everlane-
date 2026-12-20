@@ -1,10 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `92355790bd730e6fac185f28f5193aa969833c90` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `aea77dac656a47540d6a8f81f44ac8281d1c10a1` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Nineteen of 101 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART09 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
+**Review status** Nineteen of 102 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART10 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -45,7 +45,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
 | [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
 | [14 Cast and sound](#14-cast-and-sound) | Review | 7 | ART01, ART02, ART03, ART04, ART06, VO11, UX01 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 13 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 14 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09, ART10 |
 | [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
@@ -1154,7 +1154,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Check result** ART10 now has [headlamp and fog measurements](../../performance/greywater/headlamps/README.md) at aea77da. A native WebGPU test covers glare, blocked views and light continuity across receding pavement. All 21 related Node checks passed. The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1285,6 +1285,16 @@ P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
 - **Checks** Two bank meshes share one material. The streaming test verifies the same texture bindings and shader key through dry, wet and snowy states. Both 1,002 m simulated drives passed with zero recoveries. The 303 transformed outcrops crossed ground level, with at least 2.37 m of road clearance after allowing for their full envelopes.
 - **Cost** Three colour and three packed scan reads on the outcrops. No new texture files, per-frame callbacks, geometry or collider changes.
 
+### ART10 · Give the dipped beams reach in fog
+
+P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
+
+- **Evidence** [The West Reach beam study](../../performance/greywater/headlamps/README.md) compares night, mist and daytime rain. The 0.704 m emitters now dip 1.2% with a broad horizontal spread and a soft cutoff that follows body pitch and roll. The shared fog filter at aea77da retains the light between samples on receding pavement.
+- **To close** Review the moving cutoff and sign legibility over crests and through bends in both cameras. Time the shader on a physical GPU.
+- **Inspect** src/headlamps.js, src/render/low-beam.js, src/render/volume-stage.js, src/render/optical-compositors.js, tests/headlamps.mjs, tests/headlamp-render.mjs, tools/greywater-review.mjs
+- **Checks** Four matched frames retained their draw counts and render targets. The West Reach preview launched in Free Drive at night with the lamps at full power. The level-road axis reaches 58.67 m. The WebGPU test retained all 72 rows of scattered light with no foreground leakage. One bulb contributed half the light. Both broken or ignition off remove the beams. Normal weather and grading are unchanged. The open-water banding check at the first rock cut held at 0.00094645 after optics.
+- **Cost** Two existing lights and 24 fog steps. No extra illumination pass or shadow map. The four-tap depth filter adds arithmetic and reuses the same depth samples. The JavaScript build grew by 450 gzip bytes.
+
 ## 16 The full journey
 
 **Stage** Review
@@ -1295,7 +1305,7 @@ P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
 
 **Related** RIDE06, END05
 
-**Check result** The reader covers 17 chapters, 101 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Check result** The reader covers 17 chapters, 102 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 ### QA02 · Test flag isolation and production boundaries
 

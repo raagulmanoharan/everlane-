@@ -1,0 +1,486 @@
+{
+  "before": {
+    "browser": "156.0.8078.79",
+    "viewport": {
+      "width": 800,
+      "height": 450
+    },
+    "adapter": "swiftshader",
+    "profile": {
+      "range": 155,
+      "coneAngle": 0.6,
+      "penumbra": 0.94,
+      "spillAngle": 1.22,
+      "spillWeight": 0.045,
+      "peakIntensity": 1750,
+      "lensIntensity": 24,
+      "aimDrop": 0.025,
+      "extraShadowMaps": 0
+    },
+    "volume": {
+      "enabled": true,
+      "technique": "Three.js native WebGPU volume lighting",
+      "horizontalVisibility": {
+        "metric": "player-centred XZ",
+        "anchor": [
+          -30501.148769188905,
+          -43083.89100604389
+        ],
+        "share": 0.084,
+        "profile": "continuous exponential; no near/far cutoff"
+      },
+      "resolution": [
+        170,
+        97
+      ],
+      "steps": 24,
+      "lightCapacity": 6,
+      "activeLights": 4,
+      "range": 900,
+      "nearClearRadius": 0,
+      "noiseBytes": 524288,
+      "sharedNoise": true,
+      "bytes": 263840,
+      "geometryPasses": 0,
+      "extraShadowMaps": 0,
+      "depthClipped": true,
+      "denoise": "bilateral 3x3",
+      "draws": 2
+    },
+    "views": [
+      {
+        "file": "before-night-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "night",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 411,
+        "triangles": 1339179,
+        "total": 648172350,
+        "textures": 346,
+        "texturesSize": 335874096,
+        "renderTargets": 26,
+        "level": 1
+      },
+      {
+        "file": "before-night-cockpit.jpg",
+        "view": "cockpit",
+        "cam": [
+          -30500.730948187516,
+          36.88211385715773,
+          -43083.8363666207
+        ],
+        "q": [
+          -0.11228001811365271,
+          -0.22070678066346086,
+          -0.025683154683494958,
+          0.9685154051779828
+        ],
+        "sky": "night",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 718,
+        "triangles": 3305501,
+        "total": 651023467,
+        "textures": 350,
+        "texturesSize": 337023024,
+        "renderTargets": 28,
+        "level": 1
+      },
+      {
+        "file": "before-mist-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "mist",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 411,
+        "triangles": 1341573,
+        "total": 650819085,
+        "textures": 350,
+        "texturesSize": 337023024,
+        "renderTargets": 28,
+        "level": 1
+      },
+      {
+        "file": "before-rain-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "rain",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 410,
+        "triangles": 1340293,
+        "total": 650819085,
+        "textures": 350,
+        "texturesSize": 337023024,
+        "renderTargets": 28,
+        "level": 0.364
+      }
+    ],
+    "fogTest": [
+      {
+        "y": 1.32,
+        "minimum": 0.0088653564453125,
+        "edgeLeak": 0,
+        "rows": 44,
+        "lit": {
+          "total": 14.432371735572815,
+          "max": 0.015993118286132812,
+          "count": 1553,
+          "trans": 0
+        },
+        "single": {
+          "total": 7.21898490190506,
+          "max": 0.015916824340820312,
+          "count": 802,
+          "trans": 0
+        },
+        "broken": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "repeat": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "occluded": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "low": 0.1298828125,
+        "high": 0.12548828125,
+        "shoulder": 0.126708984375
+      },
+      {
+        "y": 2,
+        "minimum": 0.047271728515625,
+        "edgeLeak": 0,
+        "rows": 28,
+        "lit": {
+          "total": 3.9796395301818848,
+          "max": 0.016367673873901367,
+          "count": 433,
+          "trans": 0
+        },
+        "single": {
+          "total": 1.9901201725006104,
+          "max": 0.015665769577026367,
+          "count": 185,
+          "trans": 0
+        },
+        "broken": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "repeat": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "occluded": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "low": 0.1298828125,
+        "high": 0.125244140625,
+        "shoulder": 0.126708984375
+      }
+    ]
+  },
+  "after": {
+    "browser": "156.0.8078.79",
+    "viewport": {
+      "width": 800,
+      "height": 450
+    },
+    "adapter": "swiftshader",
+    "profile": {
+      "range": 155,
+      "coneAngle": 0.6,
+      "penumbra": 0.94,
+      "spillAngle": 1.22,
+      "spillWeight": 0.045,
+      "reflectorIntensity": 1750,
+      "peakIntensity": 15000,
+      "lensIntensity": 24,
+      "aimDrop": 0.012,
+      "throwAngle": 0.214,
+      "lowerEdge": -0.095,
+      "cutoffStart": 0.003,
+      "cutoffEnd": 0.055,
+      "strayFraction": 0.008,
+      "extraShadowMaps": 0
+    },
+    "volume": {
+      "enabled": true,
+      "technique": "Three.js native WebGPU volume lighting",
+      "horizontalVisibility": {
+        "metric": "player-centred XZ",
+        "anchor": [
+          -30501.148769188905,
+          -43083.89100604389
+        ],
+        "share": 0.084,
+        "profile": "continuous exponential; no near/far cutoff"
+      },
+      "resolution": [
+        170,
+        97
+      ],
+      "steps": 24,
+      "lightCapacity": 6,
+      "activeLights": 4,
+      "range": 900,
+      "nearClearRadius": 0,
+      "noiseBytes": 524288,
+      "sharedNoise": true,
+      "bytes": 263840,
+      "geometryPasses": 0,
+      "extraShadowMaps": 0,
+      "depthClipped": true,
+      "denoise": "bilateral 3x3",
+      "draws": 2
+    },
+    "views": [
+      {
+        "file": "after-night-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "night",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 411,
+        "triangles": 1339179,
+        "total": 648028145,
+        "textures": 343,
+        "texturesSize": 335862000,
+        "renderTargets": 26,
+        "level": 1
+      },
+      {
+        "file": "after-night-cockpit.jpg",
+        "view": "cockpit",
+        "cam": [
+          -30500.730948187516,
+          36.88211385715773,
+          -43083.8363666207
+        ],
+        "q": [
+          -0.11228001811365271,
+          -0.22070678066346086,
+          -0.025683154683494958,
+          0.9685154051779828
+        ],
+        "sky": "night",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 718,
+        "triangles": 3305501,
+        "total": 650883005,
+        "textures": 347,
+        "texturesSize": 337010928,
+        "renderTargets": 28,
+        "level": 1
+      },
+      {
+        "file": "after-mist-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "mist",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 411,
+        "triangles": 1341573,
+        "total": 650676338,
+        "textures": 347,
+        "texturesSize": 337010928,
+        "renderTargets": 28,
+        "level": 1
+      },
+      {
+        "file": "after-rain-chase.jpg",
+        "view": "third-person",
+        "cam": [
+          -30504.008457719414,
+          37.56865485422382,
+          -43077.942713725206
+        ],
+        "q": [
+          -0.03012477558413468,
+          -0.2220915622913347,
+          -0.006865274814630059,
+          0.9745361480503016
+        ],
+        "sky": "rain",
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "drawCalls": 410,
+        "triangles": 1337899,
+        "total": 650676338,
+        "textures": 347,
+        "texturesSize": 337010928,
+        "renderTargets": 28,
+        "level": 0.364
+      }
+    ],
+    "fogTest": [
+      {
+        "y": 1.32,
+        "minimum": 1,
+        "edgeLeak": 0,
+        "rows": 44,
+        "lit": {
+          "total": 39.32892966270447,
+          "max": 0.17789030075073242,
+          "count": 1186,
+          "trans": 0
+        },
+        "single": {
+          "total": 19.668701946735382,
+          "max": 0.11506986618041992,
+          "count": 826,
+          "trans": 0
+        },
+        "broken": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "repeat": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "occluded": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "low": 1.095703125,
+        "high": 0.005924224853515625,
+        "shoulder": 0.869140625
+      },
+      {
+        "y": 2,
+        "minimum": 1,
+        "edgeLeak": 0,
+        "rows": 28,
+        "lit": {
+          "total": 14.196052074432373,
+          "max": 0.14783239364624023,
+          "count": 426,
+          "trans": 0
+        },
+        "single": {
+          "total": 7.097666025161743,
+          "max": 0.10712623596191406,
+          "count": 312,
+          "trans": 0
+        },
+        "broken": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "repeat": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "occluded": {
+          "total": 0,
+          "max": 0,
+          "count": 0,
+          "trans": 0
+        },
+        "low": 1.080078125,
+        "high": 0.005718231201171875,
+        "shoulder": 0.8603515625
+      }
+    ]
+  }
+}

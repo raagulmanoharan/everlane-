@@ -4,6 +4,8 @@
 
 This pilot follows 1,002.19 m of the existing Greywater Coast road across parts 88-2, 89-1 and 89-2. The link drops the driver about 8 m into the stretch. Follow the road toward the low peak. The inland bank rises three times, opening out at the bay and the last junction. The route, road widths, junctions, handling configuration and eligibility for the photographer are unchanged. The link is a Free Drive bookmark, so narrative events are inactive there.
 
+See the [headlamp reach and fog study](headlamps/README.md) for the night drive from the start of this road.
+
 See the [later wet road and rock comparison](surfaces/README.md) for the shared asphalt, the cliff material and the cockpit view. The measurements below refer to the original coastal trial.
 
 ## The same road in the rain
