@@ -2,9 +2,9 @@
 
 Internal production notes with spoilers. Game revision `d99a1fa96ac34b491e245d1d5b16203554111aae` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
-**Shared foundations** Five of the six original items passed their checks. The [Chapter 00 report](chapter-00.md) records the four continuity repairs, voice loading and the remaining device measurements. Chapters organise production only. Players can decline every lift and keep driving.
+**Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Twelve items closed with evidence. All 39 V3 exercises now have a scope and remaining check. Continuous drives, human review and device timing remain open.
+**Review status** Fifteen of 91 items closed with evidence. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -74,9 +74,9 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 
 | Case | Scope | Evidence | Result and remaining check |
 |---|---|---|---|
-| Discovery01 | Browser | v3-checks.json | A fresh profile started New Journey and skipped into driving. Cancelling another start preserved the save. |
+| Discovery01 | Browser | tests/v3-legacy-browser.mjs | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. |
 | Discovery02 | Browser | map-studies/README.md | The first bend shows the car, local relief and nearby roads. Check legibility with an unfamiliar player. |
-| Discovery03 | Browser | tests/v3-map-menu.mjs | The fresh map and Places exposed no distant targets. Known labels appeared as knowledge changed. |
+| Discovery03 | Browser | tests/v3-map-menu.mjs | The West Reach preview showed the car and zero destinations on a fresh journey. Known labels appeared as knowledge changed in the map test. |
 | Discovery04 | Simulated | tests/v3-knowledge.mjs | Traversal strengthens local intervals. Entering a long road does not reveal its far end. |
 | Discovery05 | Simulated | tests/v3-knowledge.mjs | Only connected branches extend from a junction. Recovery and long jumps do not join isolated samples. |
 | Discovery06 | Simulated | tests/v3-knowledge.mjs | Reversing along the sampled road preserves the travelled section. |
@@ -94,15 +94,15 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 | Navigation04 | Browser | tests/v3-map-menu.mjs | Checked marker text, Places and hidden controls through selection, cancellation and mode changes. Check paired controller use. |
 | Navigation05 | Simulated | tests/v3-map.mjs | Map and minimap use the same clipped geography and suppress unknown segments. Check both on a real drive. |
 | Navigation06 | Simulated | tests/v3-navigation.mjs | Eighteen destinations across 164,122 sampled positions produced 126 anonymous nudges without losing the route or arriving early. |
-| Persistence01 | Simulated | tests/v3-modes.mjs | All twelve approaches and trunk positions restored on the intended surface facing the saved direction. |
-| Persistence02 | Browser | v3-checks.json | Free Drive opened the full list of 18 places without advancing the narrative. |
-| Persistence03 | Simulated | tests/v3-modes.mjs | Free Drive attempted checkpoints across 25,772 atlas roads with story keys unchanged. A continuous county drive is outstanding. |
-| Persistence04 | Browser | v3-checks.json | Continue returned to the original coastal lane and direction with the story directory still empty. |
-| Persistence05 | Browser | tools/narrative/journey-menu.mjs | A populated legacy fixture kept story, geography and settings through a mode round trip. |
-| Persistence06 | Browser | tests/v3-browser-history.mjs | A 284.62 km history from 6b0b622 survived a same-origin source upgrade with all 1,685 personal intervals and place levels intact. |
+| Persistence01 | Simulated | tests/v3-mode-drive.mjs | Both 1.11 km drives reloaded their own safe lane. Manual recovery settled 4.2 mm from the last safe pose. The separate mode suite covers reversed approaches and the trunk. |
+| Persistence02 | Browser | tests/v3-live-journey.mjs | The full game switched from 9 known places to all 18. The empty profile in v3-checks.json also exposed 18. No opening replay or loss of stored radio settings. |
+| Persistence03 | Simulated | tests/v3-mode-drive.mjs | Checked 959,377 atlas stations, 10,936 approach stations and 17,881 trunk samples. All 26 protected records survived 35,909 Free Drive saves. Continuous car simulation covered a separate 1.11 km. |
+| Persistence04 | Browser | tests/v3-live-journey.mjs | Continue restored the coastal lane, direction and nine known destinations. The separate Free Drive position persisted. |
+| Persistence05 | Browser | tests/v3-live-journey.mjs | The 284.62 km discovery fixture kept its story, positions, remembered geography and dialogue across the switch. Free Drive left the narrative records byte-identical. |
+| Persistence06 | Browser | tests/v3-legacy-browser.mjs | The original cad16b4 writer retained its opening, dialogue, first window and settings through a same-origin upgrade. The separate v3-browser-history test retained all 1,685 intervals from 6b0b622. |
 | Persistence07 | Browser | tests/v3-browser-history.mjs | At supplied decline 0.45 the three hints and the attenuated source ranges survived reload. Test a naturally reached decline. |
 | Persistence08 | Browser | tests/v3-browser-history.mjs | After supplied reversal, three hints faded out and a new Keeper Pier visit survived another reload. |
-| Persistence09 | Browser | tests/v3-browser-history.mjs | Interrupted commits and quota tests preserved the old save. Two Chromium tabs confirmed that even a change to one partition blocks an older writer. |
+| Persistence09 | Browser | tests/v3-browser-history.mjs | Interrupted commits, quota failure and a stale single-road writer preserved the journey. The legacy browser test also rejected a failed slot change and a retired checkpoint. |
 | Performance01 | Measured | v3.md | Timed cold map opens and heap on identical atlas data. Separate map cost from WebGPU boot. |
 | Performance02 | Measured | map-studies/README.md | The initial 120 reopens reused the paths and painted once each. Follow-up waits are in the report. |
 | Performance03 | Partial | map-studies/README.md | The chart is locked. Wheel and drag checks cover unwanted movement. Zoom and pan timings do not apply. |
@@ -140,11 +140,11 @@ The probes describe the baseline failure modes. When fixing one, add a passing a
 
 **Stage** Preparation
 
-**Start** Review the legacy and new save cases first. Finish PERF01 on hardware in parallel. The Chapter 00 report includes the baseline, run commands and reasons to reject a comparison.
+**Start** Run PERF01 on a physical WebGPU desktop and a phone. Use chapter-00.md for the pinned builds, interleaved runs and rejection criteria. Device availability does not block Chapter 01.
 
 **Chapter check** A brief stop, a final-window reload, a failed actor download and a fisherman detour all preserve the next opportunity. Additional speech loads on demand and the baseline can be repeated. Starting Free Drive, cancelling a reset or recovering from a fault must leave the entire story intact.
 
-**Check result** 8edac3b · Five of six original checks closed. At e7dc0be, a WebGPU return journey and cross-version browser migration also passed. Extended mode isolation and hardware runs remain open. See chapter-00.md and v3.md.
+**Check result** c3acbe2 · Eight of nine closed. The four continuity fixes and on-demand speech retain their original evidence. Matched driving, a populated WebGPU mode switch and two generations of browser migration passed. Only PERF01 remains open. See chapter-00.md and chapter-00.json.
 
 ### ARC01 · Recover a stopped R05
 
@@ -206,14 +206,15 @@ P1 · Closed · §08,10 · Audio · Needs – · Voice and sound
 P1 · Partial · §11,12 · Performance · Needs – · Performance and release
 
 - **Evidence** Matched normal launches, route controls, phase traces and a phone handoff check are implemented. The local renderer is SwiftShader. The emulated phone shows the desktop link. Physical device tests remain outstanding.
-- **To close** Add a normal launch and matched route inputs. Run baseline and release interleaved on the same computer and phone, identical seed, quality, weather and camera. Segment ordinary, introduction, loading, arrival, seated, exit, transitions and reconstruction. Record median, P95, P99 and slow frames without reducing quality.
+- **To close** Run baseline and release interleaved on the same computer and phone, identical seed, quality, weather and camera. Segment ordinary, introduction, loading, arrival, seated, exit, transitions and reconstruction. Record median, P95, P99 and slow frames without reducing quality.
 - **Inspect** tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs, chapter-00.md
 - **Files** src/main.js, index.js, tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs
 - **Cost** Phase labels only on the existing QA trace. No new app assets. Real device frame times unmeasured.
+- **Checks** c3acbe2 · Both pinned archives prepared. Twelve harness tests passed. The emulated phone showed the desktop link. The same-build route ran on SwiftShader. Short traces and software rendering cannot satisfy the device requirement. See chapter-00.md.
 
 ### AUD01 · Baseline the shared county and agree ownership
 
-P1 · Verify · §V3.01,V3.12,V3.15,V3.16,V3.19 · Lead integration · Needs – · V3 exploration
+P1 · Closed · §V3.01,V3.12,V3.15,V3.16,V3.19 · Lead integration · Needs – · V3 exploration
 
 - **Phase** A
 - **Evidence** The prior map exposed the full county. Survey records combined seeds. Story saves held a bounded road summary, without precise map coverage.
@@ -222,10 +223,11 @@ P1 · Verify · §V3.01,V3.12,V3.15,V3.16,V3.19 · Lead integration · Needs –
 - **Inspect** v3.md, chapter-00.md, src/main.js, tools/narrative/bench-v3.mjs
 - **Cost** Separate static bytes, browser launch, map CPU, heap and GPU frame time.
 - **Checks** Legacy revision cad16b4 frozen. Browser and atlas measurements in v3.md. PERF01 remains the physical device gate.
+- **Closure** c3acbe2 · tests/v3-mode-drive.mjs and tools/narrative/bench-pairs.mjs compare the same road and controls in both modes. All 5,262 fixed steps matched over 1,110.97 m including camera, steering and suspension. See chapter-00.json for inputs, CPU costs and limits. Tests add no runtime transfers.
 
 ### MODE01 · Choose Elsewhere or Free Drive without losing a save
 
-P0 · Verify · §V3.01,V3.02,V3.06,V3.13,V3.14 · Lead integration · Needs AUD01 · V3 exploration
+P0 · Closed · §V3.01,V3.02,V3.06,V3.13,V3.14 · Lead integration · Needs AUD01 · V3 exploration
 
 - **Phase** B
 - **Evidence** The first-launch flag and explicit road links predated modes. Loading a menu could invoke pause callbacks.
@@ -233,12 +235,13 @@ P0 · Verify · §V3.01,V3.02,V3.06,V3.13,V3.14 · Lead integration · Needs AUD
 - **To close** Start either mode, drive all Free Drive roads and return. No story timer, layer, position, dialogue or weather control should cross the boundary. Require confirmation before a restart.
 - **Inspect** modes.js, flags.js, src/main.js, src/game-ui.js, tests/v3-modes.mjs, tools/narrative/journey-menu.mjs
 - **Cost** Switching modes reloads the application. Keep one resident county and measure re-entry.
-- **Checks** Eleven mode checks, four browser layouts and the full WebGPU switch passed. Places showed 0, 18 and 0. The coastal lane and story keys survived. All 25,772 road midpoint writes were tested separately. A continuous county drive with a populated journey remains open.
+- **Checks** Eleven mode checks, four browser layouts and the full WebGPU switch passed. Places showed 0, 18 and 0. The coastal lane and story keys survived. All 25,772 road midpoint writes were tested separately. The populated profile and all-station coverage follow below.
+- **Closure** c3acbe2 · tests/v3-live-journey.mjs returned to the original lane and nine places after all 18 appeared in Free Drive. tests/v3-mode-drive.mjs verified independent checkpoints, recovery and 35,909 Free Drive writes across every atlas road, trunk and engineered approach. The station survey is separate from the 1.11 km physics run. See chapter-00.md for re-entry, CPU and device limits. No new runtime bytes.
 - **Cases** Discovery01 Persistence02 Persistence03 Persistence04 Persistence05
 
 ### SAVE01 · Migrate the old journey and preserve addressable roads
 
-P0 · Verify · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Needs MODE01 · V3 exploration
+P0 · Closed · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Needs MODE01 · V3 exploration
 
 - **Phase** B
 - **Evidence** Story v1 already owns conversations, variants, decline and restart. A seen intro and the old Free Drive survey cannot prove a story road was driven.
@@ -246,7 +249,8 @@ P0 · Verify · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Nee
 - **To close** Restore a v1 save, test cancelled and failed resets and a stale tab. Remove a road in a fixture, preserve compatible ranges and verify checkpoints on the real atlas.
 - **Inspect** modes.js, knowledge.js, director.js, return.js, tests/v3-modes.mjs, tests/v3-save-history.mjs, tests/v3-browser-history.mjs
 - **Cost** Two staged partitions and a header used 28,144 of 440,508 bytes in the stress fixture. At most 32 active partitions and 32 alternate payload keys.
-- **Checks** At d99a1fa a stale tab could no longer overwrite the current tab on a single continuing road. A 284.62 km browser save from 6b0b622 kept all 1,685 intervals and visit levels. Restart, interruption, stale-tab, forward and reverse, quota, shortened and removed road tests passed. Keep open through MODE01 and device migration.
+- **Checks** At d99a1fa a stale tab could no longer overwrite the current tab on a single continuing road. A 284.62 km browser save from 6b0b622 kept all 1,685 intervals and visit levels. Restart, interruption, stale-tab, forward and reverse, quota, shortened and removed road tests passed.
+- **Closure** c3acbe2 · tests/v3-legacy-browser.mjs loaded a 1,018-byte v1 story written by cad16b4 in Chromium. Dialogue, the window, opening and preferences survived. The old survey granted no physical visits. Cancelled, failed and confirmed resets retained the old slot. Both modes restored their own lanes and rejected an obsolete checkpoint. See chapter-00.json. No runtime or transfer changes.
 - **Cases** Persistence01 Persistence06 Persistence09
 
 ## 01 Almost white

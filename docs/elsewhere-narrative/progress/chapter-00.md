@@ -1,8 +1,70 @@
 # Chapter 00 · Shared foundations
 
-The West Reach game changes are in `8edac3b309088e45a9306d38974417b3c713933d`. The test harness updates are in `2c6637e` and `2a09d4c`. The comparison point is the previous preview at `e6a87fff3e09bde0341c6aa28c1200c076442714`. This is an internal test report with story spoilers.
+## V3 verification
 
-**Five of six items closed.** All four continuity defects have regression tests. Voice loading now works across the script. PERF01 remains open until physical device measurements are available. The [chapter register](remaining.md#00-shared-foundations) owns task status. Compare the [original failures](probes.json) and [current evidence](chapter-00.json).
+**Eight of nine items passed.** PERF01 still needs a physical WebGPU computer and a real phone. [The chapter register](remaining.md#00-shared-foundations) owns status. This report records what ran against the game at `d99a1fa`. Commit `c3acbe2` adds verification tools and tests. The game bundle, handling, quality settings and save format did not change during this check.
+
+The [review data](chapter-00.json) under `v3Review` includes the exact route input and trajectory hashes, seed, settings, timing distributions, upgrade results and the browser round trip. All 12 exploration scripts, 4 exploration browser scripts and 15 narrative scripts passed. The separate settings check and full game round trip passed. The narrative suite includes the 12 checks for the performance tools.
+
+| Work | Test and outcome | Scope |
+|---|---|---|
+| AUD01 | Replayed identical input on Old Crosstown Hill through 16 connected sections and five junctions. The car travelled 1,110.97 m in 87.7 seconds. Position, orientation, speed, cockpit camera, suspension, steering and wheel contacts matched at all 5,262 steps. Only Elsewhere issued the R01 dialogue cues. | Touring Jolt at 60 Hz, fixed terrain job schedule, rain, identical starting lane and a fresh world cache per mode. No impacts or automatic recovery. A manual recovery settled 4.2 mm from the safe pose in each mode. The dialogue check observes cue requests. |
+| MODE01 | Loaded a journey with nine visited places, an earlier photographer ride, R01, two distinct lane saves and stored audio preferences. Drove using W, opened Places, cancelled New Journey, drove in Free Drive, then chose Continue. Places showed 9, 18 and 9. Free Drive left the recorded narrative keys byte-identical. The return restored the coastal lane, direction, prior dialogue and audio preferences. Neither switch replayed the opening. | Local release build, normal menu, Chromium WebGPU on SwiftShader. The 284.62 km prior history came from 92,734 sampled positions. The test supplied the earlier conversations. A separate [fresh journey](v3.md#integration-review) covered 0, 18 and 0 places. |
+| MODE01 | Drove both modes on the matched route and tested a fresh Free Drive start. A separate checkpoint sweep made 35,909 Free Drive writes. It changed none of the 26 protected records. Both lanes restored independently. | The sweep fed the real save scheduler 959,377 stations on 25,772 roads, 10,936 stations on 48 engineered approaches to twelve sites and 17,881 trunk samples. Only the paired route used continuous vehicle simulation. |
+| SAVE01 | The original West Reach code at `cad16b4` wrote a v1 story after 6.29 km of sampled coastal travel. The same origin upgraded to V3. The opening flag, R01, W01–W02, stop, sound setting and survey survived. The survey stayed in Free Drive. The story initially knew one hint and no physical visits. | Tested a retired road, safe lane restoration, a cancelled reset, an injected quota failure and a confirmed fresh slot. The original records survived. The separate upgrade from `6b0b622` retained 1,685 intervals and checked stale writers in two tabs. |
+
+### West Reach preview
+
+Vercel served commit `c3acbe2` as a preview at [the West Reach alias](https://everwild-exploration-git-feat-32348e-raagulmanoharans-projects.vercel.app/). A temporary access link, kept outside Git, established a session in a clean cookie jar. The page, bootstrap and main game module all returned HTTP 200. The server build was checked by deployment ID, source revision and the mode and save code in the served module. Its output filenames differed from local builds. See the deployed module hash in [the review data](chapter-00.json).
+
+Two clean Chromium launches reached the West Reach menu, opening and coastal drive. On the second launch the visible Skip control and subsequent driving state both reported frame 3. After Escape, W moved the car 0.368 m in the short input check. Opening the map showed the driver marker and selecting Places returned zero destinations. No same-origin HTTP errors or page exceptions were reported. This test restricted network requests to the preview host. The populated mode switch ran on the local release build. Production stayed on its previous deployment.
+
+### Measurements and limits
+
+The [earlier audit](v3.md) records map costs, save boundaries and bundle changes. This pass added no game assets or runtime transfers. The following times are CPU milliseconds from one replay after other rendering tests stopped. The update includes the mode-specific work inside the simulation step. The complete step includes physics and scheduled terrain work.
+
+| Measurement | Median | P95 | P99 | Maximum | Over 50 ms |
+|---|---:|---:|---:|---:|---:|
+| Elsewhere update | 0.0118 | 0.0967 | 0.2559 | 36.16 | 0 |
+| Free Drive update | 0.0006 | 0.0011 | 0.0021 | 0.67 | 0 |
+| Elsewhere complete step | 0.3199 | 2.7271 | 10.5030 | 100.45 | 4 |
+| Free Drive complete step | 0.2815 | 1.5201 | 9.0758 | 153.83 | 2 |
+
+The four and two slow steps deserve follow-up in PERF02. Repeating under concurrent software rendering increased those counts to 38 and 20 without changing the trajectory. The fixed job schedule controls terrain seam timing for the comparison. It cannot establish player frame rates.
+
+One cold, five-frame WebGPU input check on the rainy Keeper route matched the two modes at 480 × 270. It transferred 122,404,905 bytes for Free Drive and 122,442,340 for Elsewhere through readiness, a difference of 37,435 bytes. JS heap at that point was 355.7 MB and 352.9 MB. All ten intervals exceeded 50 ms on the software adapter. In the separate three-entry browser journey, entering took 93.4, 96.9 and 173.6 seconds under varying CPU contention. These observations show why this environment cannot establish a performance delta. No physical GPU memory or frame timing was measured.
+
+The emulated 390 × 844 phone delivered the desktop link and no game renderer. HTTP response bodies totalled 764,277 bytes for the original `e6a87ff` launch and 764,276 for the candidate. Warm visits used 2,439 bytes each. This checks the mobile entry flow only.
+
+### Reproduce the V3 checks
+
+Run these at the repository root with the dependencies installed, Playwright and Chromium available and Git history including `cad16b4` and `6b0b622`. The last script needs space under `TMPDIR` for a disposable build. It uses a fresh local browser profile. The game receives ordinary keyboard and menu input without a QA parameter.
+
+```sh
+node tools/run-checks.mjs exploration
+node tools/run-checks.mjs exploration-browser
+node tools/run-checks.mjs narrative
+node tests/v3-live-journey.mjs
+```
+
+The regression suites include the [paired drive](../../../tests/v3-mode-drive.mjs), [pre-V3 upgrade](../../../tests/v3-legacy-browser.mjs) and [two-tab and long-history checks](../../../tests/v3-browser-history.mjs). The [full browser round trip](../../../tests/v3-live-journey.mjs) runs separately because it renders the game three times. Raw reports go to `artifacts/ch00`. Only the review data belongs in Git.
+
+### Physical device acceptance
+
+Use the commands in [Remaining PERF01 checks](#remaining-perf01-checks) for the frozen game and the candidate, plus the following for a separate same-build comparison between modes. The comparison deliberately uses the same source tree on both sides.
+
+```sh
+BENCH_HARDWARE=1 BENCH_COMPARE_MODES=1 BENCH_SCENARIO=route BENCH_PAIRS=3 BENCH_FRAMES=240 \
+  node tools/narrative/bench-pairs.mjs device-modes . .
+```
+
+Inspect the selected adapter and recorded modes, every cold and warm pair, keyboard dispatch and end positions. The baseline check permits changes to `test:` scripts only in the package manifest. The runtime manifest, lifecycle scripts, lockfile and public assets still have to match. Software adapters, a switch of device, missing visits, a short drive or an insufficient phase sample cannot establish hardware performance. For a transition shorter than 100 frames, retain the individual frame times and maxima and repeat the transition. Do not present an isolated maximum as a meaningful P99. The separate phone test measures the desktop handoff. It cannot measure driving FPS.
+
+## Original Chapter 00 baseline
+
+The original West Reach game changes are in `8edac3b309088e45a9306d38974417b3c713933d`. The test harness updates are in `2c6637e` and `2a09d4c`. The comparison point is the previous preview at `e6a87fff3e09bde0341c6aa28c1200c076442714`. This is an internal test report with story spoilers.
+
+**Five of the six original items closed at that revision.** All four continuity defects have regression tests. Voice loading now works across the script. PERF01 remains open until physical device measurements are available. The [chapter register](remaining.md#00-shared-foundations) owns task status. Compare the [original failures](probes.json) and [current evidence](chapter-00.json).
 
 ## What changed and how to check it
 

@@ -1570,5 +1570,620 @@
         "requests": []
       }
     }
+  },
+  "v3Review": {
+    "game": "d99a1fa96ac34b491e245d1d5b16203554111aae",
+    "checks": "c3acbe22e592b78d9c5c2e8da428f66e38be8f6f",
+    "preview": {
+      "alias": "everwild-exploration-git-feat-32348e-raagulmanoharans-projects.vercel.app",
+      "deployment": "dpl_DKAzkf5mAoCojTNRNUcSupifrceL",
+      "revision": "c3acbe22e592b78d9c5c2e8da428f66e38be8f6f",
+      "verified": "Fresh cookie jar, no prior login. Same-host redirect then HTTP 200 for HTML, entry and game module. V3 save keys and mode labels found. Fresh Chromium profile reached the menu, opening and Elsewhere control on the preview. Populated mode tests ran locally.",
+      "freshLaunch": {
+        "profile": "Chromium, SwiftShader, 720 x 405, no prior save, preview host only",
+        "menu": ["New Journey", "Free Drive", "Settings", "Phone controller"],
+        "skipVisibleFrame": 3,
+        "playingFrameAfterEscape": 3,
+        "mode": "elsewhere",
+        "throttleMovementM": 0.3679834557800177,
+        "driverVisibleBeforePlaces": true,
+        "destinations": 0,
+        "httpOrPageErrors": []
+      },
+      "entry": "assets/game-DmKELKD_.js",
+      "module": "assets/main-vWXuFOqJ.js",
+      "moduleSha256": "6c2a9d4c4b2d6079680a6393a6d0939f0412fb89d2790c7e8c35fa794ae53c40"
+    },
+    "scope": "V3 follow-up. The earlier sections refer to the original baseline. No physical hardware, phone or human playthrough claim.",
+    "suites": {
+      "exploration": [
+        "v3-modes",
+        "v3-knowledge",
+        "v3-save-history",
+        "v3-map",
+        "v3-navigation",
+        "v3-world",
+        "v3-approaches",
+        "v3-approach-court",
+        "v3-presentation",
+        "v3-narrative",
+        "v3-journey",
+        "v3-mode-drive"
+      ],
+      "exploration-browser": [
+        "v3-map-menu",
+        "v3-browser-history",
+        "v3-presentation-browser",
+        "v3-legacy-browser"
+      ],
+      "narrative": [
+        "narrative-session",
+        "narrative-continuity",
+        "narrative-opening",
+        "narrative-key",
+        "narrative-sound",
+        "narrative-places",
+        "narrative-approach",
+        "narrative-driving",
+        "narrative-passenger",
+        "narrative-director",
+        "narrative-foundations",
+        "narrative-ride-retry",
+        "narrative-variants",
+        "narrative-trip",
+        "narrative-perf-harness"
+      ]
+    },
+    "sameOriginUpgrade": {
+      "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+      "browser": "156.0.8078.79",
+      "originKept": true,
+      "original": {
+        "cues": [
+          "R01a",
+          "R01b",
+          "R01c",
+          "W01",
+          "W02"
+        ],
+        "events": [
+          "window"
+        ],
+        "sites": [
+          "blue_hour_lido"
+        ],
+        "seconds": 852.6265011748663,
+        "metres": 6289.698758811465,
+        "phase": "familiarity",
+        "keys": [
+          "elsewhere.main-session.v1",
+          "everwild-night-survey-v1",
+          "elsewhere.recollection.v1",
+          "everwild.interface.v1"
+        ],
+        "storyBytes": 1018
+      },
+      "resumed": {
+        "physicalVisits": 0,
+        "recalledHints": 1,
+        "storyIntact": true,
+        "storyRoad": "cross-0-1",
+        "freeRoad": "cross-4-1/part-2-1",
+        "grounded": true,
+        "retiredRoadRejected": true,
+        "settings": 37
+      },
+      "reset": {
+        "cancelled": true,
+        "rejectedSlotWrite": true,
+        "confirmedNewSlot": "1",
+        "originalPreserved": true
+      },
+      "limits": "Chromium, original modules, survey poses and menu callbacks. No renderer, Jolt, sound, hardware or real disk pressure."
+    },
+    "fullBrowser": {
+      "software": true,
+      "viewport": {
+        "width": 480,
+        "height": 270
+      },
+      "complete": true,
+      "errors": [],
+      "visits": [
+        {
+          "mode": "elsewhere",
+          "action": "start",
+          "elapsedMs": 93353,
+          "entry": {
+            "mode": "elsewhere",
+            "frames": 3,
+            "position": [
+              -24388.553437492712,
+              144.34324043178339,
+              -44258.90612829565
+            ],
+            "speed": 0.3224044848431765,
+            "seed": "evergreen",
+            "weather": 0.29925858966978836,
+            "wetness": 0.8599904910286019,
+            "quality": 1,
+            "settings": {
+              "sound": 46,
+              "radio": 34
+            },
+            "preferred": "elsewhere"
+          },
+          "input": {
+            "mode": "elsewhere",
+            "frames": 8,
+            "position": [
+              -24388.91948851992,
+              144.3293989044524,
+              -44258.803986800536
+            ],
+            "speed": 6.600557317481331,
+            "seed": "evergreen",
+            "weather": 0.29558609312554274,
+            "wetness": 0.859943040091537,
+            "quality": 1,
+            "settings": {
+              "sound": 46,
+              "radio": 34
+            },
+            "preferred": "elsewhere"
+          },
+          "places": 9
+        },
+        {
+          "mode": "free",
+          "action": "free",
+          "elapsedMs": 96923,
+          "entry": {
+            "mode": "free",
+            "frames": 3,
+            "position": [
+              11477.932127955684,
+              83.31422180339149,
+              -36302.80361465228
+            ],
+            "speed": 0,
+            "seed": "evergreen",
+            "weather": 0.2991928602892701,
+            "wetness": 0.8600632305277965,
+            "quality": 1,
+            "settings": {
+              "sound": 46,
+              "radio": 34
+            },
+            "preferred": "free"
+          },
+          "input": {
+            "mode": "free",
+            "frames": 8,
+            "position": [
+              11477.965707563215,
+              83.30601573559254,
+              -36303.16346139301
+            ],
+            "speed": 6.106310362053199,
+            "seed": "evergreen",
+            "weather": 0.29548451871191883,
+            "wetness": 0.8603477840630844,
+            "quality": 1,
+            "settings": {
+              "sound": 46,
+              "radio": 34
+            },
+            "preferred": "free"
+          },
+          "places": 18
+        },
+        {
+          "mode": "elsewhere",
+          "action": "drive",
+          "elapsedMs": 173638,
+          "entry": {
+            "mode": "elsewhere",
+            "frames": 3,
+            "position": [
+              -24396.40569052512,
+              143.9934443236223,
+              -44256.92928024203
+            ],
+            "speed": 0.37925761681661796,
+            "seed": "evergreen",
+            "weather": 0.2992002437093641,
+            "wetness": 0.8599897500899857,
+            "quality": 1,
+            "settings": {
+              "sound": 46,
+              "radio": 34
+            },
+            "preferred": "elsewhere"
+          },
+          "places": 9
+        }
+      ],
+      "browser": "156.0.8078.79",
+      "history": {
+        "updates": 92734,
+        "metres": 284620.9502208489,
+        "bytes": 86078,
+        "story": {
+          "road": "coast-feeder-88",
+          "index": 775,
+          "direction": -1
+        },
+        "free": {
+          "road": "belt-8-3",
+          "index": 389,
+          "direction": 1
+        }
+      },
+      "stage": "Returned",
+      "unchanged": true
+    },
+    "drive": {
+      "command": "node tests/v3-mode-drive.mjs",
+      "scope": "CPU Touring Jolt, real atlas, cockpit camera transforms, control replay, story host, knowledge, in-memory storage. No renderer, audio output, browser UI or device FPS.",
+      "timing": "Fixed 60 Hz steps and 10 µs terrain job yield clock. CPU times measured with wall clock and include scheduled work bursts. Compare mode update independently.",
+      "surveyScope": "Separate station-by-station Free Drive checkpoint inputs, including an explicit pause on each link. No claim of a continuous drive across every road.",
+      "seed": -379914100,
+      "weather": {
+        "weather": "rain",
+        "wetness": 0.8,
+        "daylight": 0.6,
+        "rainIntensity": 0.45,
+        "mist": 0.4
+      },
+      "tune": "touring",
+      "lane": {
+        "x": -8347.7104,
+        "z": -21375.1559,
+        "y": 35.8955,
+        "yaw": -1.4934,
+        "id": "continue",
+        "roadId": "mere-city:east:8/part-9-2",
+        "index": 14,
+        "direction": 1
+      },
+      "hz": 60,
+      "settleFrames": 120,
+      "junctions": 5,
+      "inputHash": "daa077993fce15c7f196fa7806a95bcbc9fb589f059fcba4aeef64fe4e15f118",
+      "exactPoseParity": true,
+      "storyRun": {
+        "mode": "elsewhere",
+        "steps": 5262,
+        "seconds": 87.7,
+        "distance": 1110.9736,
+        "sectionsDriven": 16,
+        "maxLaneErrorM": 0.1402,
+        "maxSpeedMps": 14.0812,
+        "minContacts": 4,
+        "contacts": 4,
+        "cues": [
+          "R01a",
+          "R01b",
+          "R01c"
+        ],
+        "finalLane": {
+          "x": -7242.3996,
+          "z": -21423.6559,
+          "y": 35.8955,
+          "yaw": -1.5297,
+          "id": "continue",
+          "roadId": "mere-city:east:8/part-13-2",
+          "index": 36,
+          "direction": 1
+        },
+        "recoveries": 0,
+        "manualRecoveryAfterDrive": {
+          "displacementM": 0.0042,
+          "settled": [
+            -7239.7383,
+            36.804,
+            -21423.8789
+          ]
+        },
+        "emergencyBuilds": 0,
+        "trajectory": "1ee54c9acdcd99afc107ce5502a6d6061ba99f4fc1b5c7c295a581031d198294",
+        "cpuStepMs": {
+          "count": 5262,
+          "p50": 0.3199,
+          "p95": 2.7271,
+          "p99": 10.503,
+          "max": 100.4542,
+          "over50": 4
+        },
+        "modeUpdateMs": {
+          "count": 5262,
+          "p50": 0.0118,
+          "p95": 0.0967,
+          "p99": 0.2559,
+          "max": 36.1575,
+          "over50": 0
+        }
+      },
+      "freeRun": {
+        "mode": "free",
+        "steps": 5262,
+        "seconds": 87.7,
+        "distance": 1110.9736,
+        "sectionsDriven": 16,
+        "maxLaneErrorM": 0.1402,
+        "maxSpeedMps": 14.0812,
+        "minContacts": 4,
+        "contacts": 4,
+        "cues": [],
+        "finalLane": {
+          "x": -7242.3996,
+          "z": -21423.6559,
+          "y": 35.8955,
+          "yaw": -1.5297,
+          "id": "continue",
+          "roadId": "mere-city:east:8/part-13-2",
+          "index": 36,
+          "direction": 1
+        },
+        "recoveries": 0,
+        "manualRecoveryAfterDrive": {
+          "displacementM": 0.0042,
+          "settled": [
+            -7239.7383,
+            36.804,
+            -21423.8789
+          ]
+        },
+        "emergencyBuilds": 0,
+        "trajectory": "1ee54c9acdcd99afc107ce5502a6d6061ba99f4fc1b5c7c295a581031d198294",
+        "cpuStepMs": {
+          "count": 5262,
+          "p50": 0.2815,
+          "p95": 1.5201,
+          "p99": 9.0758,
+          "max": 153.8301,
+          "over50": 2
+        },
+        "modeUpdateMs": {
+          "count": 5262,
+          "p50": 0.0006,
+          "p95": 0.0011,
+          "p99": 0.0021,
+          "max": 0.6676,
+          "over50": 0
+        }
+      },
+      "narrative": {
+        "initialSeconds": 528,
+        "elapsed": 615.7,
+        "distance": 1111.7051,
+        "visited": "crosstown",
+        "recalled": "keeper_pier",
+        "R01": true,
+        "window": true
+      },
+      "survey": {
+        "atlasRoads": 25772,
+        "atlasSamples": 959377,
+        "approachRoads": 48,
+        "approachSamples": 10936,
+        "sites": 12,
+        "trunkSamples": 17881,
+        "writes": 35909,
+        "end": {
+          "id": "continue",
+          "roadId": "trunk",
+          "index": 1636,
+          "direction": 1,
+          "x": -239.2651,
+          "y": 71.5677,
+          "z": 1636,
+          "yaw": 2.9711
+        }
+      },
+      "forbiddenWrites": [],
+      "protectedRecords": 26,
+      "protectedBytes": 14583,
+      "identicalAfterSweep": true,
+      "storyAndFreeLanesRestored": true
+    },
+    "extraRunWithConcurrentSoftwareRendering": {
+      "storyRun": {
+        "cpuStepMs": {
+          "count": 5262,
+          "p50": 0.4209,
+          "p95": 11.6526,
+          "p99": 42.1134,
+          "max": 447.7854,
+          "over50": 38
+        },
+        "modeUpdateMs": {
+          "count": 5262,
+          "p50": 0.0179,
+          "p95": 0.2248,
+          "p99": 2.5483,
+          "max": 102.0956,
+          "over50": 2
+        }
+      },
+      "freeRun": {
+        "cpuStepMs": {
+          "count": 5262,
+          "p50": 0.3913,
+          "p95": 9.8097,
+          "p99": 34.7108,
+          "max": 578.6872,
+          "over50": 20
+        },
+        "modeUpdateMs": {
+          "count": 5262,
+          "p50": 0.0008,
+          "p95": 0.0035,
+          "p99": 0.0051,
+          "max": 10.3543,
+          "over50": 0
+        }
+      }
+    },
+    "shortSoftwareDiagnostics": {
+      "phone": {
+        "protocol": {
+          "browser": "156.0.8078.79",
+          "software": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "dpr": 2,
+          "profile": "emulated-phone",
+          "scenario": "launch",
+          "gameMode": "elsewhere",
+          "query": "",
+          "gaze": null,
+          "instructions": [],
+          "frames": 4,
+          "skip": false,
+          "visits": [
+            "cold",
+            "warm"
+          ]
+        },
+        "compareModes": false,
+        "completed": true,
+        "diagnosticOnly": true,
+        "hardwareEvidence": false,
+        "visitsComplete": true,
+        "phaseP99Resolved": false,
+        "samples": {
+          "cold": {
+            "mismatches": [],
+            "baseline": {
+              "readyMs": 913.1000000005588,
+              "bodyBytes": 764277,
+              "throughInputBytes": 764277,
+              "heapBytes": [
+                null,
+                null
+              ]
+            },
+            "candidate": {
+              "readyMs": 549.5,
+              "bodyBytes": 764276,
+              "throughInputBytes": 764276,
+              "heapBytes": [
+                null,
+                null
+              ]
+            }
+          },
+          "warm": {
+            "mismatches": [],
+            "baseline": {
+              "readyMs": 581.2999999998137,
+              "bodyBytes": 2439,
+              "throughInputBytes": 2439,
+              "heapBytes": [
+                null,
+                null
+              ]
+            },
+            "candidate": {
+              "readyMs": 489,
+              "bodyBytes": 2439,
+              "throughInputBytes": 2439,
+              "heapBytes": [
+                null,
+                null
+              ]
+            }
+          }
+        }
+      },
+      "modes": {
+        "protocol": {
+          "browser": "156.0.8078.79",
+          "software": true,
+          "viewport": {
+            "width": 480,
+            "height": 270
+          },
+          "dpr": 1,
+          "profile": "desktop",
+          "scenario": "route",
+          "gameMode": {
+            "baseline": "free",
+            "candidate": "elsewhere"
+          },
+          "query": "qa=1&route=keeper&weather=rain&stream-trace=1",
+          "gaze": null,
+          "instructions": [
+            [
+              0,
+              "w"
+            ]
+          ],
+          "frames": 5,
+          "skip": false,
+          "visits": [
+            "cold"
+          ]
+        },
+        "compareModes": true,
+        "completed": true,
+        "diagnosticOnly": true,
+        "hardwareEvidence": false,
+        "visitsComplete": false,
+        "phaseP99Resolved": false,
+        "samples": {
+          "cold": {
+            "mismatches": [],
+            "baseline": {
+              "gameMode": "free",
+              "readyMs": 115284.5,
+              "bodyBytes": 122404905,
+              "throughInputBytes": 122737118,
+              "intervalMs": {
+                "count": 5,
+                "p50": 10516.199999999983,
+                "p95": 11599.600000000006,
+                "p99": 11599.600000000006,
+                "max": 11599.600000000006,
+                "over50": 5
+              },
+              "metres": 0.14120418268626464,
+              "heapBytes": [
+                355718550,
+                360261159
+              ],
+              "physicsSteps": 30
+            },
+            "candidate": {
+              "gameMode": "elsewhere",
+              "readyMs": 167073.2000000002,
+              "bodyBytes": 122442340,
+              "throughInputBytes": 122737118,
+              "intervalMs": {
+                "count": 5,
+                "p50": 19565.899999999994,
+                "p95": 28758.199999999808,
+                "p99": 28758.199999999808,
+                "max": 28758.199999999808,
+                "over50": 5
+              },
+              "metres": 0.14900005942976008,
+              "heapBytes": [
+                352905340,
+                354928445
+              ],
+              "physicsSteps": 30
+            }
+          }
+        }
+      }
+    },
+    "pending": [
+      "PERF01"
+    ]
   }
 }

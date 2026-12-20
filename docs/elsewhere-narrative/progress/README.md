@@ -6,7 +6,11 @@ Use `remaining.md` for all status changes. Run `python3 tools/narrative/tracker.
 
 ## V3 integration
 
-[Start with the open chapters](OPEN.md). Check the three P0 items at the top first. The [39 acceptance cases](OPEN.md#acceptance-cases) distinguish browser results, simulated inputs, measured costs and remaining gaps. Each Work ID leads to its original observation, owner and acceptance criteria. [The integration review](v3.md#integration-review) compares the map, startup, saves and driving tests with previous revisions. Chapter results and case notes belong in the same register as the task status.
+[Start with the open chapters](OPEN.md). MAP04 is the remaining P0 item. The [39 acceptance cases](OPEN.md#acceptance-cases) distinguish browser results, simulated inputs, measured costs and remaining gaps. Each Work ID leads to its original observation, owner and acceptance criteria. [The integration review](v3.md#integration-review) compares the map, startup, saves and driving tests with previous revisions. Chapter results and case notes belong in the same register as the task status.
+
+## Chapter 00 review
+
+Eight of nine items passed. [Read the V3 verification](chapter-00.md#v3-verification) for the paired drive, browser round trip, upgrade and device limits. The remaining item is PERF01. The [device commands](chapter-00.md#physical-device-acceptance) keep desktop, phone and mode comparisons separate.
 
 ## Chapter 00 baseline
 

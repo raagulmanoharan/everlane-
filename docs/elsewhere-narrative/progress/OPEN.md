@@ -1,8 +1,8 @@
 # Elsewhere · Open work by chapter
 
-**79 open** · 12 closed · 17 chapters. Game `d99a1fa`. Story spoilers follow. Players can go anywhere.
+**76 open** · 15 closed · 17 chapters. Game `d99a1fa`. Story spoilers follow. Players can go anywhere.
 
-**Open P0 checks** [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) Choose Elsewhere or Free Drive without losing a save · [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) Migrate the old journey and preserve addressable roads · [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
+**Open P0 checks** [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
 
 [Work register](remaining.md) · [V3 brief](../Elsewhere-Implementation-Plan-V3.md) · [Acceptance cases](#acceptance-cases) · [Evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -10,7 +10,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 | Chapter | Open | Next open item |
 |---|---:|---|
-| [00 Shared foundations](#chapter-00) | 4 | PERF01 · Measure the actual game on hardware |
+| [00 Shared foundations](#chapter-00) | 1 | PERF01 · Measure the actual game on hardware |
 | [01 Almost white](#chapter-01) | 8 | OP02 · Refine A01–A08 at normal exposure |
 | [02 A memory of the sea](#chapter-02) | 3 | VO03 · Record the two window lines |
 | [03 The photographer](#chapter-03) | 6 | RIDE01 · Meet the photographer without a prompt |
@@ -30,16 +30,13 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 ## Chapter 00
 
-**[Shared foundations](remaining.md#00-shared-foundations)** · Review the legacy and new save cases first. Finish PERF01 on hardware in parallel. The Chapter 00 report includes the baseline, run commands and reasons to reject a comparison.
+**[Shared foundations](remaining.md#00-shared-foundations)** · Run PERF01 on a physical WebGPU desktop and a phone. Use chapter-00.md for the pinned builds, interleaved runs and rejection criteria. Device availability does not block Chapter 01.
 
-**Evidence so far** 8edac3b · Five of six original checks closed. At e7dc0be, a WebGPU return journey and cross-version browser migration also passed. Extended mode isolation and hardware runs remain open. See chapter-00.md and v3.md.
+**Evidence so far** c3acbe2 · Eight of nine closed. The four continuity fixes and on-demand speech retain their original evidence. Matched driving, a populated WebGPU mode switch and two generations of browser migration passed. Only PERF01 remains open. See chapter-00.md and chapter-00.json.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
 | [PERF01](remaining.md#perf01--measure-the-actual-game-on-hardware) · Measure the actual game on hardware | P1 | Partial | Performance | – | – |
-| [AUD01](remaining.md#aud01--baseline-the-shared-county-and-agree-ownership) · Baseline the shared county and agree ownership | P1 | Verify | Lead integration | A | – |
-| [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) · Choose Elsewhere or Free Drive without losing a save | P0 | Verify | Lead integration | B | AUD01 |
-| [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) · Migrate the old journey and preserve addressable roads | P0 | Verify | Memory and persistence | B | MODE01 |
 
 ## Chapter 01
 
@@ -266,9 +263,9 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 
 | Case | Exercise | Work | Evidence | Result and remaining check |
 |---|---|---|---|---|
-| Discovery01 | Start a new narrative journey. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](v3-checks.json) | A fresh profile started New Journey and skipped into driving. Cancelling another start preserved the save. |
+| Discovery01 | Start a new narrative journey. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-legacy-browser.mjs) | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. |
 | Discovery02 | Open the map immediately. | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) | [Browser](map-studies/README.md) | The first bend shows the car, local relief and nearby roads. Check legibility with an unfamiliar player. |
-| Discovery03 | Verify that distant destinations remain hidden. | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) | [Browser](../../../tests/v3-map-menu.mjs) | The fresh map and Places exposed no distant targets. Known labels appeared as knowledge changed. |
+| Discovery03 | Verify that distant destinations remain hidden. | [MAP01](remaining.md#map01--let-the-first-bend-reveal-only-its-surroundings) | [Browser](../../../tests/v3-map-menu.mjs) | The West Reach preview showed the car and zero destinations on a fresh journey. Known labels appeared as knowledge changed in the map test. |
 | Discovery04 | Drive down a previously unknown road. | [MAP02](remaining.md#map02--learn-roads-at-speed-without-seeing-through-hills) | [Simulated](../../../tests/v3-knowledge.mjs) | Traversal strengthens local intervals. Entering a long road does not reveal its far end. |
 | Discovery05 | Discover a junction. | [MAP02](remaining.md#map02--learn-roads-at-speed-without-seeing-through-hills) | [Simulated](../../../tests/v3-knowledge.mjs) | Only connected branches extend from a junction. Recovery and long jumps do not join isolated samples. |
 | Discovery06 | Reverse along the same road. | [MAP02](remaining.md#map02--learn-roads-at-speed-without-seeing-through-hills) | [Simulated](../../../tests/v3-knowledge.mjs) | Reversing along the sampled road preserves the travelled section. |
@@ -286,15 +283,15 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Navigation04 | Verify no undiscovered landmark information leaks. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Browser](../../../tests/v3-map-menu.mjs) | Checked marker text, Places and hidden controls through selection, cancellation and mode changes. Check paired controller use. |
 | Navigation05 | Check the minimap against the main map. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Simulated](../../../tests/v3-map.mjs) | Map and minimap use the same clipped geography and suppress unknown segments. Check both on a real drive. |
 | Navigation06 | Verify navigation remains usable when the known network is incomplete. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Simulated](../../../tests/v3-navigation.mjs) | Eighteen destinations across 164,122 sampled positions produced 126 anonymous nudges without losing the route or arriving early. |
-| Persistence01 | Save and resume. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Simulated](../../../tests/v3-modes.mjs) | All twelve approaches and trunk positions restored on the intended surface facing the saved direction. |
-| Persistence02 | Switch to Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](v3-checks.json) | Free Drive opened the full list of 18 places without advancing the narrative. |
-| Persistence03 | Explore the entire map in Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Simulated](../../../tests/v3-modes.mjs) | Free Drive attempted checkpoints across 25,772 atlas roads with story keys unchanged. A continuous county drive is outstanding. |
-| Persistence04 | Return to Elsewhere. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](v3-checks.json) | Continue returned to the original coastal lane and direction with the story directory still empty. |
-| Persistence05 | Verify narrative discoveries remain unchanged. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tools/narrative/journey-menu.mjs) | A populated legacy fixture kept story, geography and settings through a mode round trip. |
-| Persistence06 | Resume an older save. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Browser](../../../tests/v3-browser-history.mjs) | A 284.62 km history from 6b0b622 survived a same-origin source upgrade with all 1,685 personal intervals and place levels intact. |
+| Persistence01 | Save and resume. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Simulated](../../../tests/v3-mode-drive.mjs) | Both 1.11 km drives reloaded their own safe lane. Manual recovery settled 4.2 mm from the last safe pose. The separate mode suite covers reversed approaches and the trunk. |
+| Persistence02 | Switch to Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | The full game switched from 9 known places to all 18. The empty profile in v3-checks.json also exposed 18. No opening replay or loss of stored radio settings. |
+| Persistence03 | Explore the entire map in Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Simulated](../../../tests/v3-mode-drive.mjs) | Checked 959,377 atlas stations, 10,936 approach stations and 17,881 trunk samples. All 26 protected records survived 35,909 Free Drive saves. Continuous car simulation covered a separate 1.11 km. |
+| Persistence04 | Return to Elsewhere. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | Continue restored the coastal lane, direction and nine known destinations. The separate Free Drive position persisted. |
+| Persistence05 | Verify narrative discoveries remain unchanged. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | The 284.62 km discovery fixture kept its story, positions, remembered geography and dialogue across the switch. Free Drive left the narrative records byte-identical. |
+| Persistence06 | Resume an older save. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Browser](../../../tests/v3-legacy-browser.mjs) | The original cad16b4 writer retained its opening, dialogue, first window and settings through a same-origin upgrade. The separate v3-browser-history test retained all 1,685 intervals from 6b0b622. |
 | Persistence07 | Resume during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Browser](../../../tests/v3-browser-history.mjs) | At supplied decline 0.45 the three hints and the attenuated source ranges survived reload. Test a naturally reached decline. |
 | Persistence08 | Resume after reconstruction. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Browser](../../../tests/v3-browser-history.mjs) | After supplied reversal, three hints faded out and a new Keeper Pier visit survived another reload. |
-| Persistence09 | Verify no permanent loss of exploration history. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Browser](../../../tests/v3-browser-history.mjs) | Interrupted commits and quota tests preserved the old save. Two Chromium tabs confirmed that even a change to one partition blocks an older writer. |
+| Persistence09 | Verify no permanent loss of exploration history. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Browser](../../../tests/v3-browser-history.mjs) | Interrupted commits, quota failure and a stale single-road writer preserved the journey. The legacy browser test also rejected a failed slot change and a retired checkpoint. |
 | Performance01 | Initial map opening. | [PERF06](remaining.md#perf06--measure-exploration-against-the-original-map) | [Measured](v3.md) | Timed cold map opens and heap on identical atlas data. Separate map cost from WebGPU boot. |
 | Performance02 | Repeated map opening. | [PERF06](remaining.md#perf06--measure-exploration-against-the-original-map) | [Measured](map-studies/README.md) | The initial 120 reopens reused the paths and painted once each. Follow-up waits are in the report. |
 | Performance03 | Rapid zooming and panning. | [PERF06](remaining.md#perf06--measure-exploration-against-the-original-map) | [Partial](map-studies/README.md) | The chart is locked. Wheel and drag checks cover unwanted movement. Zoom and pan timings do not apply. |
@@ -306,5 +303,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs ec11ffbb69ec6cd2f59707c0baf96c521948cd6153c86358739a953e2c27bd3d -->
-<!-- reader outputs 8d7e54582974fdb8771823a95bbc8952fcacb5b5a6b3388df00133fdabd02aab -->
+<!-- reader inputs d4a985dc1cfb67ecdde154e6dc259851626e089abce4e45f3c666e5247a35ba0 -->
+<!-- reader outputs 79315a5372775acfdcd763b1e6eb2b97787933dab75117b8f3b3832c1bc74782 -->
