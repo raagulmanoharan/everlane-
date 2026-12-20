@@ -135,7 +135,7 @@ def read_cues(work, brief):
 
 
 
-def read_v3(work):
+def read_v3(work, body):
     reference = (DOC / "Elsewhere-Implementation-Plan-V3.md").read_text(encoding="utf8")
     parts = dict(re.findall(r"(?m)^## (\d\d)\. (.+)$", reference))
     if list(parts) != [f"{i:02}" for i in range(1,20)]:
@@ -160,18 +160,39 @@ def read_v3(work):
             owners[case] = row["id"]
     if len(matrix) != 39 or set(matrix) != set(owners):
         raise ValueError(f"V3 acceptance matrix changed {set(matrix)^set(owners)}")
-    print(f"V3 coverage · {len(parts)} sections · {len(matrix)} assigned acceptance cases")
-    return {"V3."+k:title.capitalize() for k,title in parts.items()}, [
-        [case,text,owners[case]] for case,text in matrix.items()]
+    results = {}
+    for case, scope, proof, result in re.findall(
+            r"(?m)^\| ((?:Discovery|Navigation|Persistence|Performance)\d\d) \| ([^|\n]+) \| ([^|\n]+) \| ([^|\n]+) \|$", body):
+        if case in results or scope not in {"Browser","Simulated","Measured","Partial","Pending","Unavailable"}:
+            raise ValueError(f"Invalid or duplicate V3 evidence for {case}")
+        if not ((REPORT/proof).is_file() or (ROOT/proof).is_file()):
+            raise ValueError(f"Missing evidence reference for {case}: {proof}")
+        results[case] = (scope, proof, result)
+    if results.keys() != matrix.keys():
+        raise ValueError(f"V3 evidence mismatch {matrix.keys() ^ results.keys()}")
+    cases = [[case,text,owners[case],*results[case]] for case,text in matrix.items()]
+    for row in work.values():
+        row["results"] = [case for case in cases if case[2] == row["id"]]
+    print(f"V3 coverage · {len(parts)} sections · {len(matrix)} assigned cases", dict(Counter(r[3] for r in cases)))
+    return {"V3."+k:title.capitalize() for k,title in parts.items()}, cases
 
 
-def open_view(work, chapters, cases):
+def work_link(row):
+    title = row["id"]+" · "+row["title"]
+    slug = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+    return f"[{row['id']}](remaining.md#{slug})"
+
+
+def open_view(work, chapters, cases, revision):
     """Build the open list and acceptance index from the register, without a second status store."""
     counts = Counter(r["state"] for r in work.values())
+    risks = [work_link(r) + " " + r["title"] for r in work.values()
+             if r["priority"] == "P0" and r["state"] != "Closed"]
     lines = [
         "# Elsewhere · Open work by chapter", "",
         f"**{len(work) - counts['Closed']} open** · {counts['Closed']} closed · {len(chapters)} chapters. "
-        "Story spoilers follow. Chapters organise development. Players can go anywhere.", "",
+        f"Game `{revision}`. Story spoilers follow. Players can go anywhere.", "",
+        "**Open P0 checks** " + " · ".join(risks) if risks else "No P0 checks remain.", "",
         "[Work register](remaining.md) · [V3 brief](../Elsewhere-Implementation-Plan-V3.md) · "
         "[Acceptance cases](#acceptance-cases) · [Evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)", "",
         "Edit the register and run `python3 tools/narrative/tracker.py --sync`. "
@@ -186,17 +207,19 @@ def open_view(work, chapters, cases):
         slug = topic.lower().replace(" ","-")
         groups += ["", "## Chapter "+c["code"], "",
                    f"**[{c['name']}](remaining.md#{slug})** · "+c["start"], "",
+                   "**Evidence so far** "+(c["result"] or "No chapter result recorded."), "",
                    "| Work | Priority | Status | Responsibility | Phase | Needs |", "|---|---|---|---|---|---|"]
         for r in items:
-            groups.append(f"| {r['id']} · {r['title']} | {r['priority']} | {r['state']} | "
+            groups.append(f"| {work_link(r)} · {r['title']} | {r['priority']} | {r['state']} | "
                           f"{r['owner']} | {r['phase'] or '–'} | {r['dependencies']} |")
     lines.extend(groups)
     lines += ["","## Acceptance cases", "",
-              "These are assignments from V3 §17. Each link leads to the chapter with the owner, "
-              "evidence, outstanding checks and acceptance criteria. Assignment alone does not establish a pass.", "",
-              "| Case | Exercise | Work |", "|---|---|---|"]
-    for case, text, key in cases:
-        lines.append(f"| {case} | {text} | [{key}](#chapter-{work[key]['chapter']}) |")
+              "Each V3 §17 case links to its owning task and evidence. Scope describes what was exercised. "
+              "The task stays open until its own acceptance criteria are met.", "",
+              "| Case | Exercise | Work | Evidence | Result and remaining check |", "|---|---|---|---|---|"]
+    for case, text, key, scope, proof, result in cases:
+        path = proof if (REPORT/proof).is_file() else "../../../"+proof
+        lines.append(f"| {case} | {text} | {work_link(work[key])} | [{scope}]({path}) | {result} |")
     return "\n".join(lines)+"\n"
 
 
@@ -209,7 +232,7 @@ def main():
     sections = dict(re.findall(r"(?m)^(\d\d)    (.+)$", brief))
     body = (REPORT/"remaining.md").read_text(encoding="utf8")
     work, chapters = read_work(body)
-    extended,cases = read_v3(work)
+    extended,cases = read_v3(work, body)
     sections.update(extended)
     covered = {n for w in work.values() for n in w["sections"]}
     if not sections or set(sections) != covered:
@@ -227,17 +250,24 @@ def main():
     states = Counter(c["status"] for c in cues)
     print(len(work), "tasks across", len(sections), "sections", dict(Counter(w["state"] for w in work.values())))
     print(len(cues), "quotes match", dict(states), sum(c["size"] for c in cues), "verified audio bytes")
-    summary = open_view(work, chapters, cases)
+    revision = re.search(r"Game revision `([0-9a-f]{7,40})`", body).group(1)[:7]
+    summary = open_view(work, chapters, cases, revision)
     index = REPORT/"OPEN.md"
     fingerprint = hashlib.sha256()
     for path in (Path(__file__),Path(__file__).with_name("tracker.html"),REPORT/"remaining.md",
-                 DOC/"Elsewhere-Implementation-Plan-V3.md",ROOT/"src/narrative/lines.js",
+                 REPORT/"cast.json",REPORT/"performance.json",REPORT/"captures/handoff.jpg",DOC/"Opening-V3.ass",
+                 DOC/"Elsewhere-Main-Session.txt",DOC/"Elsewhere-Implementation-Plan-V3.md",ROOT/"src/narrative/lines.js",
                  ROOT/"tools/narrative/voice/checksums.json"):
         fingerprint.update(path.read_bytes())
     summary += "\n<!-- reader inputs " + fingerprint.hexdigest() + " -->\n"
     readers = (REPORT/"Elsewhere-Chapters.html", REPORT/"Elsewhere-Chapters.xlsx")
+    def stamped():
+        digest = hashlib.sha256()
+        for reader in readers:
+            digest.update(reader.read_bytes())
+        return summary + "<!-- reader outputs " + digest.hexdigest() + " -->\n"
     if not args.sync and (not all(x.exists() for x in readers) or
-                          not index.exists() or index.read_text(encoding="utf8") != summary):
+                          not index.exists() or index.read_text(encoding="utf8") != stamped()):
         raise ValueError("Refresh the open list with python3 tools/narrative/tracker.py --sync")
     for output in ([REPORT] if args.sync else []) + ([args.export] if args.export else []):
         out = output.resolve()
@@ -245,7 +275,6 @@ def main():
             raise ValueError("Keep the review outside the game")
         out.mkdir(parents=True, exist_ok=True)
         rows = list(work.values())
-        revision = re.search(r"Game revision `([0-9a-f]{7,40})`", body).group(1)[:7]
         status = re.search(r"(?m)^\*\*Review status\*\* (.+)$", body).group(1)
         export_book(out, rows, cues, sections, cast, chapters, revision, status, cases)
         # Local section links travel with the document. Evidence stays in the repository.
@@ -253,9 +282,7 @@ def main():
             label, ref = match.groups()
             return f"{label} (`{(REPORT/ref).resolve().relative_to(ROOT)}`)"
         standalone = re.sub(r"\[([^\]\n]+)\]\((?!#)([^)\n]+)\)", repo_reference, body)
-        if out == REPORT:
-            index.write_text(summary,encoding="utf8")
-        else:
+        if out != REPORT:
             (out/"Elsewhere-Chapters.md").write_text(standalone, encoding="utf8")
         template = Path(__file__).with_name("tracker.html").read_text(encoding="utf8")
         image = base64.b64encode((REPORT/"captures/handoff.jpg").read_bytes()).decode("ascii")
@@ -265,6 +292,8 @@ def main():
         data = json.dumps(dict(rows=rows, cues=cues, sections=sections, chapters=chapters),
                           ensure_ascii=False).replace("<", "\\u003c")
         (out/"Elsewhere-Chapters.html").write_text(template.replace("/*DATA*/", data), encoding="utf8")
+    if args.sync:
+        index.write_text(stamped(), encoding="utf8")
 
 
 # Workbook generation is optional. The register checks above need only Python and Node.
@@ -356,8 +385,11 @@ def export_book(out, rows, cues, sections, cast, chapters, revision, status, cas
           [[n, title, "   ".join(r["id"] for r in rows if n in r["sections"])]
            for n, title in sections.items()], [15, 50, 74])
 
-    table(matrix, "V3    /    Acceptance cases", "Case ownership is separate from verification. See Work for evidence.",
-          ["Case","Exercise","Work ID"], cases, [25,76,22])
+    work_rows = {r["id"]: i for i, r in enumerate(rows, 4)}
+    table(matrix, "V3    /    Acceptance cases", "Open a Work ID for the full criteria. Scope records what was exercised. An item can require further review.",
+          ["Case","Exercise","Work ID","Scope","Evidence","Result and remaining check"], cases, [24,45,14,19,39,68])
+    for index, (_, _, key, *_) in enumerate(cases, 3):
+        matrix.write_url(index, 2, f"internal:Work!A{work_rows[key]}", link, key)
     asset_rows = []
     for file, rec in cast["outputs"].items():
         surf = [rec["surfaces"][lod] for lod in ("near", "medium", "far")]
@@ -437,7 +469,6 @@ def export_book(out, rows, cues, sections, cast, chapters, revision, status, cas
         summary.merge_range(f"A{i}:G{i}", text, sub)
         summary.set_row(i-1, 35)
     # Only Work has editable task states. The plan points to those same rows.
-    work_rows = {r["id"]: i for i, r in enumerate(rows, 4)}
     voice_rows = {c["id"]: i for i, c in enumerate(cues, 4)}
     by_id = {r["id"]: r for r in rows}
     plan_rows = [[labels[c["code"]], "", "", "", "", "", c["start"], c["check"],

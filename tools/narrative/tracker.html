@@ -203,7 +203,8 @@ function work(r){
  links(deps,'Requires')+'<p></p>'+
  (r.phase?'<b>Phase '+esc(r.phase)+'</b><p>'+esc(r.change)+'</p>':'')+
  (r.checks?'<b>Test evidence</b><p>'+esc(r.checks)+'</p>':'')+
- (r.cases.length?'<b>Acceptance cases</b><p>'+esc(r.cases.join(', '))+'</p>':'')+
+ (r.results.length?'<b>Acceptance cases</b>'+r.results.map(([id,text,,scope,proof,result])=>
+   '<p data-case="'+esc(id)+'"><strong>'+esc(id)+' · '+esc(scope)+'</strong> '+esc(text)+'<br>'+esc(result)+'<br><small>'+esc(proof)+'</small></p>').join(''):'')+
  '<b>Evidence</b><p>'+esc(r.evidence)+
  '</p><b>Acceptance check</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<b>Verified</b><p>'+esc(r.closure)+'</p>':'')+
  (r.files?'<b>Changed files</b><p>'+esc(r.files)+'</p>':'')+(r.cost?'<b>Cost</b><p>'+esc(r.cost)+'</p>':'')+

@@ -571,5 +571,1302 @@
       },
       "checkedQaAndReferenceExclusions": true
     }
+  },
+  "integrationReview": {
+    "gameRevision": "d99a1fa96ac34b491e245d1d5b16203554111aae",
+    "scope": "Local checks. The WebGPU launch snapshot precedes the save correction. Conditions in v3.md.",
+    "suites": {
+      "exploration": {
+        "total": 11,
+        "passed": [
+          "v3-modes",
+          "v3-knowledge",
+          "v3-save-history",
+          "v3-map",
+          "v3-navigation",
+          "v3-world",
+          "v3-approaches",
+          "v3-approach-court",
+          "v3-presentation",
+          "v3-narrative",
+          "v3-journey"
+        ]
+      },
+      "exploration-browser": {
+        "total": 3,
+        "passed": [
+          "v3-map-menu",
+          "v3-browser-history",
+          "v3-presentation-browser"
+        ]
+      },
+      "narrative": {
+        "total": 15,
+        "passed": [
+          "narrative-session",
+          "narrative-continuity",
+          "narrative-opening",
+          "narrative-key",
+          "narrative-sound",
+          "narrative-places",
+          "narrative-approach",
+          "narrative-driving",
+          "narrative-passenger",
+          "narrative-director",
+          "narrative-foundations",
+          "narrative-ride-retry",
+          "narrative-variants",
+          "narrative-trip",
+          "narrative-perf-harness"
+        ]
+      },
+      "encounter": {
+        "total": 26,
+        "passed": [
+          "homecoming",
+          "homecoming-fit",
+          "west-reach-driving",
+          "west-reach-cameras",
+          "june-asset",
+          "june-behaviour",
+          "june-boarding",
+          "june-journey",
+          "june-voice-bank",
+          "june-voice",
+          "second-bell",
+          "local-skin",
+          "vehicle-fit",
+          "driver-asset",
+          "driver-pose-cache",
+          "occupant-posture",
+          "vehicle-controls",
+          "camera-transitions",
+          "photography",
+          "phone-controller",
+          "weather-glass-lifecycle",
+          "precipitation-transitions",
+          "storm-budget",
+          "mobile-weather",
+          "passing-showers",
+          "pre-rain-dust"
+        ]
+      }
+    },
+    "release": {
+      "files": 1015,
+      "entry": "assets/game-gAGI_W1I.js",
+      "entrySha256": "281d644e6c3cf508a3f2e498ee48065361be7c15349cd888d5aef429b203f058",
+      "people": 5,
+      "recordings": 20,
+      "identicalToPublic": true,
+      "referenceAndTrackerExclusions": true,
+      "bytes": 442931556
+    },
+    "build": {
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "sourceSha256": "2d7fd43c6ca8e1b368ec47b71f39c63358731244a8916fb628125ba77e708625",
+      "compression": "gzip-6 per file",
+      "emitted": {
+        "files": 49,
+        "bytes": 6965467,
+        "gzipBytes": 2317919
+      },
+      "js": {
+        "files": 40,
+        "bytes": 4345658,
+        "gzipBytes": 1298260
+      },
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3616392,
+        "gzipBytes": 1065089
+      },
+      "checkedQaAndReferenceExclusions": true
+    },
+    "launchSnapshot": {
+      "software": true,
+      "browser": "156.0.8078.79",
+      "viewport": {
+        "width": 480,
+        "height": 270
+      },
+      "dpr": 1,
+      "frames": 4,
+      "sourceSha256": "338ec392dfa6d971824b2db3ebf93a78d6afc8c3eb9b051e212f9c4f99797cb4",
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3615982,
+        "gzipBytes": 1064905
+      },
+      "launch": {
+        "home": 95912.5,
+        "drive": 96416.6,
+        "intro": 96664,
+        "control": 96769.8,
+        "skip": 96765.5,
+        "deliberateMs": 101.5,
+        "controlExcludingStoryAndMenuMs": 96164.2,
+        "callbackGapsMs": {
+          "loading": {
+            "count": 3352,
+            "p50": 16.7,
+            "p95": 83.1,
+            "p99": 182.1,
+            "max": 9091.4,
+            "over50": 243
+          },
+          "introduction": {
+            "count": 1,
+            "p50": 72.1,
+            "p95": 72.1,
+            "p99": 72.1,
+            "max": 72.1,
+            "over50": 1
+          },
+          "ordinary": {
+            "count": 5,
+            "p50": 1706.5,
+            "p95": 23800.9,
+            "p99": 23800.9,
+            "max": 23800.9,
+            "over50": 4
+          }
+        }
+      },
+      "homeBytes": 121906595,
+      "bodyBytes": 122379900,
+      "journey": {
+        "start": 0,
+        "free": 18,
+        "returned": 0,
+        "road": "coast-feeder-88",
+        "direction": -1,
+        "position": [
+          -24388.5534,
+          144.3432,
+          -44258.9061
+        ],
+        "storyUnchangedInFreeDrive": true
+      },
+      "errors": [],
+      "readyHeapBytes": 553359063,
+      "driveHeapBytes": 559463341
+    },
+    "browserHistory": {
+      "revision": "6b0b62272e708f07cec32f8762ce760df8b2686f",
+      "metres": 284620.9502,
+      "updates": 92734,
+      "junctionLegs": 77,
+      "entries": 33,
+      "bytes": 85678,
+      "journeyMs": 2741,
+      "saveMs": 0.1,
+      "tabs": {
+        "sameHeader": true,
+        "rejectedStaleTab": true
+      },
+      "original": {
+        "roads": 1434,
+        "visibleRoads": 1436,
+        "ranges": 1685,
+        "driven": 253886,
+        "preview": 68920,
+        "visited": 9,
+        "hints": 3
+      },
+      "restored": {
+        "roads": 1434,
+        "visibleRoads": 1436,
+        "ranges": 1685,
+        "driven": 253886,
+        "preview": 68920,
+        "visited": 9,
+        "hints": 3
+      },
+      "rebuilt": {
+        "roads": 1436,
+        "visibleRoads": 1436,
+        "ranges": 1687,
+        "driven": 254002,
+        "preview": 68976,
+        "visited": 10,
+        "hints": 0
+      },
+      "oldReadMs": 13.5,
+      "restoredReadMs": 14.3,
+      "rebuiltSaveMs": 1.5,
+      "rebuiltReadMs": 17.2,
+      "settledMs": 564.2
+    },
+    "visibility": {
+      "webgpu": true,
+      "obscured": 0,
+      "mirrorOnly": 0,
+      "outsideView": 0,
+      "visible": 1,
+      "restored": true
+    },
+    "saveFixture": {
+      "fixtureRoads": 8194,
+      "bytes": 440508,
+      "changedBytes": 28144,
+      "loadMs": "50.04",
+      "saveMs": "4.57"
+    },
+    "routing": {
+      "destinations": 18,
+      "samples": 164122,
+      "metres": 901125.4328,
+      "nudges": 126
+    },
+    "plannerMs": {
+      "setup": 27.5514,
+      "pin": 0.5778,
+      "firstSearch": 13.1461,
+      "cached": 0.0121,
+      "priorSetup": 23.6708,
+      "retryAfterCancel": 25.8628
+    },
+    "departureCourt": [
+      {
+        "name": "Departure Court -1/1.925",
+        "length": 192.1138,
+        "completed": true,
+        "maxError": 0.0316,
+        "recoveries": 0,
+        "maxSpeed": 13.9837,
+        "maxFlight": 0,
+        "finalContacts": 4
+      },
+      {
+        "name": "Departure Court -1/5.775",
+        "length": 192.1207,
+        "completed": true,
+        "maxError": 0.0318,
+        "recoveries": 0,
+        "maxSpeed": 13.9838,
+        "maxFlight": 0,
+        "finalContacts": 4
+      },
+      {
+        "name": "Departure Court -1/8.15",
+        "length": 192.1249,
+        "completed": true,
+        "maxError": 0.1546,
+        "recoveries": 0,
+        "maxSpeed": 13.9841,
+        "maxFlight": 0,
+        "finalContacts": 4
+      },
+      {
+        "name": "Departure Court 1/1.925",
+        "length": 192.1069,
+        "completed": true,
+        "maxError": 0.0479,
+        "recoveries": 0,
+        "maxSpeed": 13.9837,
+        "maxFlight": 0,
+        "finalContacts": 4
+      },
+      {
+        "name": "Departure Court 1/5.775",
+        "length": 192.1,
+        "completed": true,
+        "maxError": 0.0401,
+        "recoveries": 0,
+        "maxSpeed": 13.9837,
+        "maxFlight": 0,
+        "finalContacts": 4
+      },
+      {
+        "name": "Departure Court 1/8.15",
+        "length": 192.0958,
+        "completed": true,
+        "maxError": 0.1232,
+        "recoveries": 0,
+        "maxSpeed": 13.9,
+        "maxFlight": 0,
+        "finalContacts": 4
+      }
+    ],
+    "coast": {
+      "approaches": 10,
+      "directions": 13,
+      "sampleSpeedsMps": [
+        4,
+        8,
+        12,
+        18,
+        23,
+        32
+      ],
+      "opened": 39,
+      "deferred": 39
+    },
+    "urban": [
+      {
+        "revisions": {
+          "before": "6b0b62272e708f07cec32f8762ce760df8b2686f",
+          "after": "e7dc0be67935bd9e771a65664dd608764e5a47d4"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "runs": [
+          {
+            "name": "before",
+            "discoveryMs": 28,
+            "minimapMs": 70,
+            "combinedMs": 98,
+            "paints": 1454,
+            "maxMs": 3.5
+          },
+          {
+            "name": "after",
+            "discoveryMs": 96.8,
+            "minimapMs": 169,
+            "combinedMs": 265.8,
+            "paints": 1454,
+            "maxMs": 33.2
+          },
+          {
+            "name": "after",
+            "discoveryMs": 21.2,
+            "minimapMs": 73.9,
+            "combinedMs": 95.1,
+            "paints": 1454,
+            "maxMs": 3.7
+          },
+          {
+            "name": "before",
+            "discoveryMs": 26.7,
+            "minimapMs": 67.7,
+            "combinedMs": 94.4,
+            "paints": 1454,
+            "maxMs": 2.2
+          },
+          {
+            "name": "before",
+            "discoveryMs": 29.3,
+            "minimapMs": 68.6,
+            "combinedMs": 97.9,
+            "paints": 1454,
+            "maxMs": 4.5
+          },
+          {
+            "name": "after",
+            "discoveryMs": 30.6,
+            "minimapMs": 89.4,
+            "combinedMs": 120,
+            "paints": 1454,
+            "maxMs": 7.8
+          }
+        ],
+        "notes": [
+          "Central Crosstown from 0 to 1000 m, eastbound centreline at 15 m/s. 4000 updates per pass after the spawn sample.",
+          "The 50 m before each connected junction is a subset of the full pass. Density uses the 340 m atlas segment query at each centre. Edge IDs include junction turns.",
+          "Fresh discovery, localStorage and minimap per pass. Three alternating pairs reuse one page per revision. Includes periodic saves and canvas submission.",
+          "A fixed 60 Hz simulation clock drives discovery and minimap throttling. Yield every 100 updates. Timings use the actual browser clock, subject to quantisation and host load.",
+          "Headless Chromium at DPR 1. No routing, physics, GPU world, frame pacing, device, FPS or long-session claims. Uses the same installed public atlas for both source archives."
+        ],
+        "browser": "156.0.8078.79",
+        "route": {
+          "seed": -379914100,
+          "sections": 16,
+          "crossings": [
+            {
+              "id": "mere-city:block:10:8",
+              "street": "Alder Avenue",
+              "m": 112.34,
+              "arms": 4,
+              "edges340m": 75,
+              "segments340m": 2040
+            },
+            {
+              "id": "mere-city:block:11:8",
+              "street": "Foundry Street",
+              "m": 372.452,
+              "arms": 4,
+              "edges340m": 74,
+              "segments340m": 2057
+            },
+            {
+              "id": "mere-city:block:12:8",
+              "street": "Reservoir Road",
+              "m": 632.708,
+              "arms": 4,
+              "edges340m": 77,
+              "segments340m": 2081
+            },
+            {
+              "id": "mere-city:block:13:8",
+              "street": "Pump Street",
+              "m": 869.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2141
+            },
+            {
+              "id": "mere-city:block:13:8-east",
+              "street": "Pump Street",
+              "m": 919.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2113
+            }
+          ],
+          "streets": 4
+        },
+        "history": {
+          "drivenM": 999.295,
+          "drivenEdges": 16,
+          "previewEdges": 40,
+          "drivenSections": 16,
+          "visited": true
+        },
+        "before": {
+          "medianPassMs": 97.9,
+          "all": {
+            "discoveryMs": 84,
+            "minimapMs": 206.3,
+            "combinedMs": 290.3,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.3,
+              "max": 4.5,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 3.7,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 21.1,
+            "minimapMs": 51.8,
+            "combinedMs": 72.9,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.3,
+              "max": 3.7,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 3.7,
+              "over50": 0
+            }
+          }
+        },
+        "after": {
+          "medianPassMs": 120,
+          "all": {
+            "discoveryMs": 148.6,
+            "minimapMs": 332.3,
+            "combinedMs": 480.9,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 33.2,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.6,
+              "max": 19.2,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 65.2,
+            "minimapMs": 123.1,
+            "combinedMs": 188.3,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.5,
+              "max": 33.2,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 1.6,
+              "max": 19.2,
+              "over50": 0
+            }
+          }
+        }
+      },
+      {
+        "revisions": {
+          "before": "6b0b62272e708f07cec32f8762ce760df8b2686f",
+          "after": "e7dc0be67935bd9e771a65664dd608764e5a47d4"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "runs": [
+          {
+            "name": "before",
+            "discoveryMs": 36.5,
+            "minimapMs": 87.5,
+            "combinedMs": 124,
+            "paints": 1454,
+            "maxMs": 4.6
+          },
+          {
+            "name": "after",
+            "discoveryMs": 35.4,
+            "minimapMs": 87.7,
+            "combinedMs": 123.1,
+            "paints": 1454,
+            "maxMs": 4.3
+          },
+          {
+            "name": "after",
+            "discoveryMs": 21.4,
+            "minimapMs": 64.2,
+            "combinedMs": 85.6,
+            "paints": 1454,
+            "maxMs": 2.1
+          },
+          {
+            "name": "before",
+            "discoveryMs": 18.6,
+            "minimapMs": 71.7,
+            "combinedMs": 90.3,
+            "paints": 1454,
+            "maxMs": 2.3
+          },
+          {
+            "name": "before",
+            "discoveryMs": 37.3,
+            "minimapMs": 76.7,
+            "combinedMs": 114,
+            "paints": 1454,
+            "maxMs": 7.9
+          },
+          {
+            "name": "after",
+            "discoveryMs": 44.5,
+            "minimapMs": 91.9,
+            "combinedMs": 136.4,
+            "paints": 1454,
+            "maxMs": 6.3
+          }
+        ],
+        "notes": [
+          "Central Crosstown from 0 to 1000 m, eastbound centreline at 15 m/s. 4000 updates per pass after the spawn sample.",
+          "The 50 m before each connected junction is a subset of the full pass. Density uses the 340 m atlas segment query at each centre. Edge IDs include junction turns.",
+          "Fresh discovery, localStorage and minimap per pass. Three alternating pairs reuse one page per revision. Includes periodic saves and canvas submission.",
+          "A fixed 60 Hz simulation clock drives discovery and minimap throttling. Yield every 100 updates. Timings use the actual browser clock, subject to quantisation and host load.",
+          "Headless Chromium at DPR 1. No routing, physics, GPU world, frame pacing, device, FPS or long-session claims. Uses the same installed public atlas for both source archives."
+        ],
+        "browser": "156.0.8078.79",
+        "route": {
+          "seed": -379914100,
+          "sections": 16,
+          "crossings": [
+            {
+              "id": "mere-city:block:10:8",
+              "street": "Alder Avenue",
+              "m": 112.34,
+              "arms": 4,
+              "edges340m": 75,
+              "segments340m": 2040
+            },
+            {
+              "id": "mere-city:block:11:8",
+              "street": "Foundry Street",
+              "m": 372.452,
+              "arms": 4,
+              "edges340m": 74,
+              "segments340m": 2057
+            },
+            {
+              "id": "mere-city:block:12:8",
+              "street": "Reservoir Road",
+              "m": 632.708,
+              "arms": 4,
+              "edges340m": 77,
+              "segments340m": 2081
+            },
+            {
+              "id": "mere-city:block:13:8",
+              "street": "Pump Street",
+              "m": 869.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2141
+            },
+            {
+              "id": "mere-city:block:13:8-east",
+              "street": "Pump Street",
+              "m": 919.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2113
+            }
+          ],
+          "streets": 4
+        },
+        "history": {
+          "drivenM": 999.295,
+          "drivenEdges": 16,
+          "previewEdges": 40,
+          "drivenSections": 16,
+          "visited": true
+        },
+        "before": {
+          "medianPassMs": 114,
+          "all": {
+            "discoveryMs": 92.4,
+            "minimapMs": 235.9,
+            "combinedMs": 328.3,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.3,
+              "max": 7.9,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.6,
+              "max": 4.6,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 28.5,
+            "minimapMs": 57.9,
+            "combinedMs": 86.4,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 5.6,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.7,
+              "max": 3.2,
+              "over50": 0
+            }
+          }
+        },
+        "after": {
+          "medianPassMs": 123.1,
+          "all": {
+            "discoveryMs": 101.3,
+            "minimapMs": 243.8,
+            "combinedMs": 345.1,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 6.3,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 6.3,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 26.7,
+            "minimapMs": 61,
+            "combinedMs": 87.7,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 4.8,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.5,
+              "max": 4.8,
+              "over50": 0
+            }
+          }
+        }
+      },
+      {
+        "revisions": {
+          "before": "6b0b62272e708f07cec32f8762ce760df8b2686f",
+          "after": "d99a1fa96ac34b491e245d1d5b16203554111aae"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "runs": [
+          {
+            "name": "before",
+            "discoveryMs": 38.8,
+            "minimapMs": 121.7,
+            "combinedMs": 160.5,
+            "paints": 1454,
+            "maxMs": 7.4
+          },
+          {
+            "name": "after",
+            "discoveryMs": 58.7,
+            "minimapMs": 165.6,
+            "combinedMs": 224.3,
+            "paints": 1454,
+            "maxMs": 12.6
+          },
+          {
+            "name": "after",
+            "discoveryMs": 33.8,
+            "minimapMs": 116.2,
+            "combinedMs": 150,
+            "paints": 1454,
+            "maxMs": 6
+          },
+          {
+            "name": "before",
+            "discoveryMs": 36.3,
+            "minimapMs": 100.6,
+            "combinedMs": 136.9,
+            "paints": 1454,
+            "maxMs": 6.8
+          },
+          {
+            "name": "before",
+            "discoveryMs": 30.8,
+            "minimapMs": 71.4,
+            "combinedMs": 102.2,
+            "paints": 1454,
+            "maxMs": 4
+          },
+          {
+            "name": "after",
+            "discoveryMs": 30.1,
+            "minimapMs": 78,
+            "combinedMs": 108.1,
+            "paints": 1454,
+            "maxMs": 8.4
+          }
+        ],
+        "notes": [
+          "Central Crosstown from 0 to 1000 m, eastbound centreline at 15 m/s. 4000 updates per pass after the spawn sample.",
+          "The 50 m before each connected junction is a subset of the full pass. Density uses the 340 m atlas segment query at each centre. Edge IDs include junction turns.",
+          "Fresh discovery, localStorage and minimap per pass. Three alternating pairs reuse one page per revision. Includes periodic saves and canvas submission.",
+          "A fixed 60 Hz simulation clock drives discovery and minimap throttling. Yield every 100 updates. Timings use the actual browser clock, subject to quantisation and host load.",
+          "Headless Chromium at DPR 1. No routing, physics, GPU world, frame pacing, device, FPS or long-session claims. Uses the same installed public atlas for both source archives."
+        ],
+        "browser": "156.0.8078.79",
+        "route": {
+          "seed": -379914100,
+          "sections": 16,
+          "crossings": [
+            {
+              "id": "mere-city:block:10:8",
+              "street": "Alder Avenue",
+              "m": 112.34,
+              "arms": 4,
+              "edges340m": 75,
+              "segments340m": 2040
+            },
+            {
+              "id": "mere-city:block:11:8",
+              "street": "Foundry Street",
+              "m": 372.452,
+              "arms": 4,
+              "edges340m": 74,
+              "segments340m": 2057
+            },
+            {
+              "id": "mere-city:block:12:8",
+              "street": "Reservoir Road",
+              "m": 632.708,
+              "arms": 4,
+              "edges340m": 77,
+              "segments340m": 2081
+            },
+            {
+              "id": "mere-city:block:13:8",
+              "street": "Pump Street",
+              "m": 869.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2141
+            },
+            {
+              "id": "mere-city:block:13:8-east",
+              "street": "Pump Street",
+              "m": 919.624,
+              "arms": 3,
+              "edges340m": 81,
+              "segments340m": 2113
+            }
+          ],
+          "streets": 4
+        },
+        "history": {
+          "drivenM": 999.295,
+          "drivenEdges": 16,
+          "previewEdges": 40,
+          "drivenSections": 16,
+          "visited": true
+        },
+        "before": {
+          "medianPassMs": 136.9,
+          "all": {
+            "discoveryMs": 105.9,
+            "minimapMs": 293.7,
+            "combinedMs": 399.6,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 7.4,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.7,
+              "max": 7.3,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 31.6,
+            "minimapMs": 83,
+            "combinedMs": 114.6,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 7.4,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 1.6,
+              "max": 7.3,
+              "over50": 0
+            }
+          }
+        },
+        "after": {
+          "medianPassMs": 150,
+          "all": {
+            "discoveryMs": 122.6,
+            "minimapMs": 359.8,
+            "combinedMs": 482.4,
+            "updates": {
+              "count": 12000,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.4,
+              "max": 12.6,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 4362,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 1.4,
+              "max": 12.5,
+              "over50": 0
+            }
+          },
+          "approaching": {
+            "discoveryMs": 40.9,
+            "minimapMs": 99.2,
+            "combinedMs": 140.1,
+            "updates": {
+              "count": 3000,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.5,
+              "max": 8.7,
+              "over50": 0
+            },
+            "paintMs": {
+              "count": 1092,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 2.2,
+              "max": 8.4,
+              "over50": 0
+            }
+          }
+        }
+      }
+    ],
+    "maps": [
+      {
+        "label": "v3-map-handoff",
+        "source": "e7dc0be67935bd9e771a65664dd608764e5a47d4",
+        "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+        "candidateSha256": "742b74f5510e3214ab02497bb484956ac86c6924294bc54e0e458f786f9f5918",
+        "browser": "156.0.8078.79",
+        "frames": 120,
+        "completed": true,
+        "matchesWorkingTree": true,
+        "modes": {
+          "baseline": {
+            "runs": 1,
+            "startupMs": 91,
+            "firstSettledMs": 799.8,
+            "firstThreadMs": 410.706,
+            "firstHeapDelta": 2413204,
+            "repeatHeapDelta": 79136,
+            "medianReopenMs": 307,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 36,
+            "over50ms": 0
+          },
+          "free": {
+            "runs": 1,
+            "startupMs": 34.1,
+            "firstSettledMs": 329.3,
+            "firstThreadMs": 286.755,
+            "firstHeapDelta": 2420772,
+            "repeatHeapDelta": 95876,
+            "medianReopenMs": 98.8,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 48.4,
+            "over50ms": 0
+          },
+          "local": {
+            "runs": 1,
+            "startupMs": 18.2,
+            "firstSettledMs": 863.7,
+            "firstThreadMs": 699.775,
+            "firstHeapDelta": 548744,
+            "repeatHeapDelta": 177228,
+            "medianReopenMs": 64.6,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 33.2,
+            "over50ms": 0
+          },
+          "partial": {
+            "runs": 1,
+            "startupMs": 28.9,
+            "firstSettledMs": 230.5,
+            "firstThreadMs": 194.687,
+            "firstHeapDelta": 560288,
+            "repeatHeapDelta": 177728,
+            "medianReopenMs": 65.1,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 35.8,
+            "over50ms": 0
+          },
+          "extensive": {
+            "runs": 1,
+            "startupMs": 48.6,
+            "firstSettledMs": 903.3,
+            "firstThreadMs": 869.502,
+            "firstHeapDelta": 788908,
+            "repeatHeapDelta": 154212,
+            "medianReopenMs": 80.3,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 20.3,
+            "over50ms": 0
+          },
+          "deteriorating": {
+            "runs": 1,
+            "startupMs": 54.6,
+            "firstSettledMs": 302.5,
+            "firstThreadMs": 258.597,
+            "firstHeapDelta": 760196,
+            "repeatHeapDelta": 179796,
+            "medianReopenMs": 79,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 17.9,
+            "over50ms": 0
+          },
+          "reconstructed": {
+            "runs": 1,
+            "startupMs": 28.1,
+            "firstSettledMs": 330.1,
+            "firstThreadMs": 284.173,
+            "firstHeapDelta": 743016,
+            "repeatHeapDelta": 180156,
+            "medianReopenMs": 87.6,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 11,
+            "over50ms": 0
+          }
+        }
+      },
+      {
+        "label": "v3-map-repeat",
+        "source": "e7dc0be67935bd9e771a65664dd608764e5a47d4",
+        "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+        "candidateSha256": "742b74f5510e3214ab02497bb484956ac86c6924294bc54e0e458f786f9f5918",
+        "browser": "156.0.8078.79",
+        "frames": 120,
+        "completed": true,
+        "matchesWorkingTree": false,
+        "note": "Frozen inputs match the first run. The worktree changed during this run as the single-road save fix was added.",
+        "modes": {
+          "baseline": {
+            "runs": 3,
+            "startupMs": 47.8,
+            "firstSettledMs": 510.2,
+            "firstThreadMs": 497.162,
+            "firstHeapDelta": 2411376,
+            "repeatHeapDelta": 78296,
+            "medianReopenMs": 111.9,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 28.3,
+            "over50ms": 0
+          },
+          "free": {
+            "runs": 3,
+            "startupMs": 40.5,
+            "firstSettledMs": 450.4,
+            "firstThreadMs": 415.162,
+            "firstHeapDelta": 2422956,
+            "repeatHeapDelta": 99408,
+            "medianReopenMs": 111.5,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 57.5,
+            "over50ms": 1
+          },
+          "local": {
+            "runs": 3,
+            "startupMs": 19.6,
+            "firstSettledMs": 249.8,
+            "firstThreadMs": 196.897,
+            "firstHeapDelta": 543044,
+            "repeatHeapDelta": 177284,
+            "medianReopenMs": 65.3,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 18.6,
+            "over50ms": 0
+          },
+          "partial": {
+            "runs": 1,
+            "startupMs": 35.4,
+            "firstSettledMs": 235.2,
+            "firstThreadMs": 191.02,
+            "firstHeapDelta": 563128,
+            "repeatHeapDelta": 176428,
+            "medianReopenMs": 64.9,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 8.8,
+            "over50ms": 0
+          },
+          "extensive": {
+            "runs": 3,
+            "startupMs": 31,
+            "firstSettledMs": 369.7,
+            "firstThreadMs": 273.412,
+            "firstHeapDelta": 759968,
+            "repeatHeapDelta": 179876,
+            "medianReopenMs": 77.8,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 18.8,
+            "over50ms": 0
+          },
+          "deteriorating": {
+            "runs": 1,
+            "startupMs": 34.7,
+            "firstSettledMs": 306.2,
+            "firstThreadMs": 260.75,
+            "firstHeapDelta": 764832,
+            "repeatHeapDelta": 175036,
+            "medianReopenMs": 81.4,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 23.5,
+            "over50ms": 0
+          },
+          "reconstructed": {
+            "runs": 1,
+            "startupMs": 33.2,
+            "firstSettledMs": 450.2,
+            "firstThreadMs": 408.245,
+            "firstHeapDelta": 757500,
+            "repeatHeapDelta": 175316,
+            "medianReopenMs": 80.9,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 12.3,
+            "over50ms": 0
+          }
+        }
+      },
+      {
+        "label": "v3-final-map",
+        "source": "d99a1fa96ac34b491e245d1d5b16203554111aae",
+        "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+        "candidateSha256": "73c5c9f4ffb32faa9fab7a6024ef6139c3e4a4325838c6be817218422da2763a",
+        "browser": "156.0.8078.79",
+        "frames": 120,
+        "completed": true,
+        "matchesWorkingTree": true,
+        "modes": {
+          "baseline": {
+            "runs": 1,
+            "startupMs": 37.8,
+            "firstSettledMs": 719.1,
+            "firstThreadMs": 673.5,
+            "firstHeapDelta": 2414924,
+            "repeatHeapDelta": 74572,
+            "medianReopenMs": 98.8,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 20.7,
+            "over50ms": 0,
+            "cityP95Ms": 0.5,
+            "fastP95Ms": 0.2
+          },
+          "free": {
+            "runs": 1,
+            "startupMs": 31.7,
+            "firstSettledMs": 350.8,
+            "firstThreadMs": 345.178,
+            "firstHeapDelta": 2422144,
+            "repeatHeapDelta": 99384,
+            "medianReopenMs": 96.2,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 12.6,
+            "over50ms": 0,
+            "cityP95Ms": 0.7,
+            "fastP95Ms": 0.3
+          },
+          "local": {
+            "runs": 1,
+            "startupMs": 20.8,
+            "firstSettledMs": 256.7,
+            "firstThreadMs": 200.903,
+            "firstHeapDelta": 550164,
+            "repeatHeapDelta": 177228,
+            "medianReopenMs": 65.3,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 12.1,
+            "over50ms": 0,
+            "cityP95Ms": 0.7,
+            "fastP95Ms": 0.8
+          },
+          "partial": {
+            "runs": 1,
+            "startupMs": 53.9,
+            "firstSettledMs": 226,
+            "firstThreadMs": 170.738,
+            "firstHeapDelta": 551184,
+            "repeatHeapDelta": 177644,
+            "medianReopenMs": 59.1,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 10.1,
+            "over50ms": 0,
+            "cityP95Ms": 1,
+            "fastP95Ms": 0.7
+          },
+          "extensive": {
+            "runs": 1,
+            "startupMs": 26.1,
+            "firstSettledMs": 321.2,
+            "firstThreadMs": 280.159,
+            "firstHeapDelta": 770628,
+            "repeatHeapDelta": 179876,
+            "medianReopenMs": 81.4,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 7.6,
+            "over50ms": 0,
+            "cityP95Ms": 0.7,
+            "fastP95Ms": 0.5
+          },
+          "deteriorating": {
+            "runs": 1,
+            "startupMs": 28.2,
+            "firstSettledMs": 278.7,
+            "firstThreadMs": 242.302,
+            "firstHeapDelta": 757104,
+            "repeatHeapDelta": 183072,
+            "medianReopenMs": 77.5,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 37,
+            "over50ms": 0,
+            "cityP95Ms": 1.3,
+            "fastP95Ms": 0.8
+          },
+          "reconstructed": {
+            "runs": 1,
+            "startupMs": 29.9,
+            "firstSettledMs": 351.9,
+            "firstThreadMs": 318.242,
+            "firstHeapDelta": 749400,
+            "repeatHeapDelta": 174252,
+            "medianReopenMs": 81.1,
+            "idlePaints": 0,
+            "idlePaths": 0,
+            "maxMovingMs": 17,
+            "over50ms": 0,
+            "cityP95Ms": 1.3,
+            "fastP95Ms": 0.7
+          }
+        }
+      }
+    ]
   }
 }

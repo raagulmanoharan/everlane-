@@ -2,7 +2,11 @@
 
 **[Current open work by chapter](OPEN.md)** · [V3 plan](../Elsewhere-Implementation-Plan-V3.md) · [Evidence and limitations](v3.md) · [Map review](map-studies/README.md) · [Download workbook](Elsewhere-Chapters.xlsx) · [Offline HTML reader](Elsewhere-Chapters.html)
 
-Use `remaining.md` for all status changes. Run `python3 tools/narrative/tracker.py --sync` from the repository root after an edit. It checks the two briefs, acceptance assignments, cue ownership, prerequisite order and asset hashes. Commit the regenerated `OPEN.md`, workbook and offline HTML with the source. The reader runs locally after download. The original chapter evidence below remains historical.
+Use `remaining.md` for all status changes. Run `python3 tools/narrative/tracker.py --sync` from the repository root after an edit. It checks both briefs, case assignments and evidence paths, cue ownership, prerequisite order and asset hashes. Run `python3 tools/narrative/tracker.py` without arguments to catch a missing or stale export. Commit the regenerated `OPEN.md`, workbook and offline HTML with the source. The reader runs locally after download. The original chapter evidence below remains historical.
+
+## V3 integration
+
+[Start with the open chapters](OPEN.md). Check the three P0 items at the top first. The [39 acceptance cases](OPEN.md#acceptance-cases) distinguish browser results, simulated inputs, measured costs and remaining gaps. Each Work ID leads to its original observation, owner and acceptance criteria. [The integration review](v3.md#integration-review) compares the map, startup, saves and driving tests with previous revisions. Chapter results and case notes belong in the same register as the task status.
 
 ## Chapter 00 baseline
 

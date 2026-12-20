@@ -21,11 +21,12 @@ const open=r=>r.state!=='Closed';
   const ch=async code=>width>960?click('#chapterside button[data-ch="'+code+'"]'):select('chapterMobile',code);
   await checkSize();
   assert.equal(await page.locator('#chapterside button').count(),chapters.length);
-  const seen=[],heard=[];
+  const seen=[],heard=[],cases=[];
   for(let i=0;i<chapters.length;i++){
    const code=('0'+i).slice(-2); await ch(code);
    let keys=await page.locator('#chapterBody details').evaluateAll(l=>l.map(n=>n.dataset.row));
    seen.push(...keys);
+   cases.push(...await page.locator('#chapterBody [data-case]').evaluateAll(l=>l.map(n=>n.dataset.case)));
    await click('#toggleChapter');await checkSize();
    assert.equal(await page.locator('#chapterBody details[open]').count(),keys.length);
    await click('#toggleChapter');
@@ -40,6 +41,8 @@ const open=r=>r.state!=='Closed';
     await click('#note button');
    }
   }
+  assert.equal(new Set(cases).size,39);
+  assert.deepEqual(cases.sort(),rows.flatMap(r=>r.cases).sort());
   assert.deepEqual(seen.sort(),Object.keys(base).sort());
   assert.deepEqual(heard.sort(),quotes.map(o=>o.id).sort());
   await ch('12');await click('[data-lines]');await click('#list summary');
