@@ -30,7 +30,7 @@ assert.equal(tail().length,2);
 const normal=tail()[0].intensity;
 position.x+=3;lighting.update(.04,position,{daylight:0},turn,true);
 assert(tail()[0].intensity>normal);
-assert(tail()[0].position.distanceTo(new THREE.Vector3(-.64,.718,2.52).applyQuaternion(turn).add(position))<.001);
+assert(tail()[0].position.distanceTo(new THREE.Vector3(-.64,.718,2.47).applyQuaternion(turn).add(position))<.001);
 lighting.update(0,position,{daylight:1},turn,true);assert.equal(tail().length,0);
 group.userData.localLights=Array.from({length:4},(_,i)=>({id:'sign'+i,x:10+i,y:12,z:-20}));
 lighting.update(0,position,{daylight:0},turn);

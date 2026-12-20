@@ -65,12 +65,20 @@ function tailLenses(cabin){
   const running=new MeshStandardNodeMaterial({name:'Twin red reflectors',color:0x6c130c,emissive:0xff9384,emissiveMap:map,emissiveIntensity:0,roughness:.24});
   const reverse=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.31});
   const pair=(name,material,x,w,h)=>{
-    const halves=[-x,x].map(cx=>new THREE.PlaneGeometry(w,h).translate(cx,.736,2.47));
+    // The cluster leans out towards the top and tapers back at the wing.
+    // Keep the emitters ~3 mm above the donor lens, including at its edges.
+    const halves=[-x,x].map(cx=>{
+      const face=new THREE.PlaneGeometry(w,h).translate(cx,.736,0);
+      const p=face.attributes.position;
+      for(let i=0;i<p.count;i++)p.setZ(i,2.4038+.06*(p.getY(i)-.736)-.018*(Math.abs(p.getX(i))-.64));
+      face.computeVertexNormals();
+      return face;
+    });
     const lens=new THREE.Mesh(mergeGeometries(halves),material);
     lens.name=name;cabin.add(lens);
     halves.forEach(g=>g.dispose());
   };
-  pair('Rear running lenses',running,.64,.326,.115);
+  pair('Rear running lenses',running,.64,.314,.113);
   pair('Reverse lenses',reverse,.4,.084,.068);
   // Fit the plate to the recess above the bumper, preserving the source trim.
   const plate=document.createElement('canvas');

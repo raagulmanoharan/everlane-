@@ -92,13 +92,13 @@
 
 .opening-active .story-voice {
   z-index: 201;
-  bottom: max(7.3%, env(safe-area-inset-bottom));
+  bottom: max(5.7%, env(safe-area-inset-bottom));
   max-width: min(47ch, 76%);
   padding: 0;
   background: none;
   color: #ffe28a;
   font: 540 clamp(14px, 1.22vw, 24px)/1.34 var(--font-ui);
-  text-shadow: 0 1px 2px #0d1013, 0 1px 6px #090c10dc;
+  text-shadow: 0 0 2px #090c10, 0 1px 2px #0d1013, 0 1px 6px #090c10;
 }
 
 .opening-active .story-voice small { display: none }

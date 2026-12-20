@@ -479,7 +479,7 @@ try {
   renderer.domElement.addEventListener('pointerup',e=>{if(!paused&&!photography.galleryOpen&&cameras.mode==='cockpit'&&drag&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8){const portrait=innerWidth<innerHeight,x=portrait?e.clientY:e.clientX,y=portrait?innerWidth-e.clientX:e.clientY;const ndc=new THREE.Vector2(x/viewport().width*2-1,1-y/viewport().height*2);if(!photography.click(ndc))cockpit.click(ndc);}drag=null;});
   renderer.domElement.addEventListener('dblclick',()=>{if(paused||story?.pickup)return;if(photography.active){void photography.capture();return;}lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:.025;});
   for(const ev of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>{drag=null;});
-  let previous=performance.now(),interviewFrame=previous,accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
+  let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   function setPaused(value){if(story?.locked)return;if(value)ui.open('pause');else ui.resume();}
@@ -536,7 +536,7 @@ try {
           openingPending=false;
           if(ui.active)return;
           paused=false;rollingStart=false;engineOff=false;engineTime=-1;
-          padHeld=pressed();resetInputTiming();interviewFrame=previous;film.start({replay});
+          padHeld=pressed();resetInputTiming();film.start({replay});
         });
         return;
       }
@@ -726,12 +726,8 @@ try {
       padHeld=down;
     }
     if(film?.active){
-      if(film.held){interviewFrame=previous=now;return;}
-      // A busy GPU can skip submissions while the audio thread keeps playing.
-      // Advance dialogue on each browser tick. The next submitted frame takes
-      // the current lens pose, without advancing simulation or queueing frames.
-      film.advance((now-interviewFrame)/1000);
-      interviewFrame=now;
+      if(film.held){previous=now;return;}
+      film.tick();
     }
     if(!renderer.userData.runtime.frameQueue.available())return;
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();

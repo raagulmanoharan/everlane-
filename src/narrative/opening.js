@@ -41,7 +41,7 @@ export function createOpening({
   let cue = openingCue(0), active = false, replay = false, disposed = false;
   let preferred, priorWipers, started, sweeping, returning, previousAngle;
   let held = false, blurred = false, discardDelta = false;
-  let still;
+  let still, previousTick, wake;
 
   function hold() {
     const next = document.hidden || blurred;
@@ -61,6 +61,7 @@ export function createOpening({
   function start({replay: again = false} = {}) {
     if (disposed || active) return false;
     active = true;
+    previousTick = performance.now();
     replay = again;
     started = sweeping = returning = blurred = held = discardDelta = false;
     previousAngle = 0;
@@ -92,6 +93,8 @@ export function createOpening({
   function end(skipped) {
     if (!active) return;
     active = false;
+    if (wake !== undefined) window.clearInterval(wake);
+    wake = undefined;
     document.removeEventListener('visibilitychange', hold);
     window.removeEventListener('blur', blur);
     window.removeEventListener('focus', focus);
@@ -122,6 +125,26 @@ export function createOpening({
     title.hidden = cue.title === 0;
     if (!title.hidden) title.style.opacity = String(cue.title);
     glass.recollect(cue.rain);
+  }
+
+  // A blocked compositor can withhold animation callbacks for seconds while
+  // Web Audio continues. Only live playback needs this fallback. Both clocks
+  // sample the same timestamp and the timer never submits a frame.
+  function tick() {
+    if (!active || held) return;
+    if (wake === undefined) wake = window.setInterval(() => {
+      if (performance.now() - previousTick >= 32) tick();
+    }, 40);
+    const now = performance.now();
+    let dt = Math.min((now - previousTick) / 1000, .24);
+    previousTick = now;
+    // If even the main thread froze, breathe between phrases instead of
+    // cutting off the next word or jumping forward several metres at once.
+    if (dt >= .045) {
+      const next = OPENING_LINES.find(line => line.start > cue.time);
+      if (next && cue.time + dt - next.start >= .045) dt = next.start - cue.time;
+    }
+    advance(dt);
   }
 
   function advance(dt) {
@@ -176,7 +199,7 @@ export function createOpening({
   }
 
   return {
-    prepare, start, skip, stop: skip, advance,
+    prepare, start, skip, stop: skip, advance, tick,
     frame(camera, car) {
       if (active && !still) lens(camera, car, cue.time, replay);
     },

@@ -160,6 +160,45 @@ test('muted opening uses one real stroke including the wiping mask, crank, held 
   }
 });
 
+test('a stalled renderer cannot swallow the interview or leave a live timer after skip', t => {
+  const f = fixture();
+  try {
+    let now = 0, callback;
+    t.mock.method(performance, 'now', () => now);
+    window.setInterval = (fn, ms) => {
+      assert.equal(ms, 40);
+      assert.equal(callback, undefined);
+      callback = fn;
+      return 1;
+    };
+    window.clearInterval = handle => { assert.equal(handle, 1); callback = undefined; };
+    f.film.start();
+    f.film.tick();
+    // No animation frames. Also block the JS thread across one whole line.
+    for (let n = 1; n <= 850 && f.film.active; ++n) {
+      now += n === 51 ? 8700 : 40;
+      callback();
+      if (n === 75) {
+        window.dispatchEvent(new Event('blur'));
+        const held = f.film.time;
+        now += 60000;
+        callback();
+        assert.equal(f.film.time, held);
+        window.dispatchEvent(new Event('focus'));
+      }
+    }
+    assert.deepEqual(f.phrases, OPENING_LINES.map(line => line.id));
+    assert(f.offsets.every(offset => offset === 0));
+    assert.equal(callback, undefined);
+    assert.deepEqual(f.finishes, [{replay: false, skipped: false}]);
+    f.film.start({replay: true});
+    f.film.tick();
+    assert(callback);
+    f.film.skip();
+    assert.equal(callback, undefined);
+  } finally { f.close(); }
+});
+
 test('the readiness gate primes only the first take, then a single next take follows the picture', () => {
   const f = fixture();
   try {

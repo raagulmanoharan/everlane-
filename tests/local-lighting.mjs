@@ -51,7 +51,7 @@ assert.equal(rear().length,2);
 assert(lights.every(l=>!l.isSpotLight||l.intensity===0));
 const running=rear()[0].intensity;
 assert(running>0&&running<1.65);
-assert.equal(rear()[0].position.z,position.z+2.52);
+assert.equal(rear()[0].position.z,position.z+2.47);
 lighting.update(0,position,rain,rotation,true,4,.36);
 assert.equal(rear().length,1,'the left rear emitter is broken');
 assert(rear()[0].position.x>position.x&&rear()[0].intensity>running);

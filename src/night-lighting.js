@@ -143,9 +143,9 @@ export function createNightLighting(scene,world){
       const rear=vehicleRotation&&tailPower>0&&!emitters[2]&&!emitters[3];
       spill.forEach((l,i)=>{const s=emitters[i];
         if(rear&&i>=2){
-          // Keep the source just outside the lens face at 2.47 m. A high
+          // Keep the source just outside the lens face at 2.40 m. A high
           // bulb offset throws a visible patch onto the boot above it.
-          l.position.set(i===2?-.64:.64,.718,2.52).applyQuaternion(vehicleRotation).add(position);
+          l.position.set(i===2?-.64:.64,.718,2.47).applyQuaternion(vehicleRotation).add(position);
           l.color.setHex(0xff1206);l.distance=3.9;l.intensity=(broken&(1<<i))?0:tailPower;return;
         }
         l.distance=24;
