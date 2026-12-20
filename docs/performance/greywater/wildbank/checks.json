@@ -1,0 +1,667 @@
+{
+  "revision": "ee9e00e",
+  "driver": "node tests/greywater-driving.mjs",
+  "drives": [
+    {
+      "name": "Greywater 1",
+      "length": 1002.1889692956545,
+      "completed": true,
+      "maxError": 0.12734031030396084,
+      "recoveries": 0,
+      "maxSpeed": 14.097241446452992,
+      "minUp": 0.9969162698760803,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "seconds": 74.03333333333333,
+      "collision": {
+        "rebuilds": 42,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 24.84397799999715,
+        "terrainTriangles": 1142,
+        "terrainSamples": 129
+      }
+    },
+    {
+      "name": "Greywater -1",
+      "length": 1002.1889692956546,
+      "completed": true,
+      "maxError": 0.117432963097885,
+      "recoveries": 0,
+      "maxSpeed": 14.098636425566053,
+      "minUp": 0.9969112628679218,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "seconds": 74.16666666666667,
+      "collision": {
+        "rebuilds": 42,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 25.889358000000357,
+        "terrainTriangles": 1016,
+        "terrainSamples": 257
+      }
+    }
+  ],
+  "verge": {
+    "mode": "story",
+    "tiles": 14,
+    "plants": 19463,
+    "near": 3963,
+    "roots": 0,
+    "still": 0,
+    "swept": 0,
+    "worst": 0,
+    "accents": 2288,
+    "risks": 73,
+    "fitted": 99,
+    "afterFit": 0,
+    "roads": 15,
+    "misses": {},
+    "examples": []
+  },
+  "freeCorridor": {
+    "mode": "free",
+    "tiles": 201,
+    "plants": 291084,
+    "near": 57560,
+    "roots": 0,
+    "still": 0,
+    "swept": 0,
+    "worst": 0,
+    "accents": 32980,
+    "risks": 771,
+    "fitted": 878,
+    "afterFit": 0,
+    "roads": 55,
+    "misses": {},
+    "examples": []
+  },
+  "countySample": {
+    "mode": "story",
+    "tiles": 439,
+    "plants": 534720,
+    "near": 133640,
+    "roots": 0,
+    "still": 0,
+    "swept": 0,
+    "worst": 0,
+    "accents": 58205,
+    "risks": 2047,
+    "fitted": 2745,
+    "afterFit": 0,
+    "roads": 851,
+    "misses": {},
+    "examples": []
+  },
+  "syntheticEdges": {
+    "kept": 465766,
+    "skipped": 45072,
+    "maxEdge": 177,
+    "roots": 630,
+    "frames": 760,
+    "edgeP50Ms": 0.005628999999998996,
+    "edgeP95Ms": 0.018117000000017924
+  },
+  "focused": [
+    "adaptive-foliage",
+    "botanical-batches",
+    "botanical-cancellation",
+    "botanical-diversity",
+    "botanical-grounding",
+    "botanical-paired",
+    "botanical-upload-layout",
+    "branch-rings",
+    "camera-transitions",
+    "campus-red-fill",
+    "cloud-cache",
+    "cloud-volume",
+    "coachwork",
+    "coast-verge",
+    "county-grass-patches",
+    "county-material-lighting",
+    "crash-damage",
+    "drive-starts",
+    "driving-cameras",
+    "environment-weather-input",
+    "fog-streaming-cover",
+    "forest-reserve",
+    "forest-stream-progress",
+    "gloomy-weather",
+    "grass-blade-profile",
+    "grass-cover",
+    "greywater-driving",
+    "greywater-policy",
+    "groundcover-clearance-reuse",
+    "groundcover-colonies",
+    "groundcover-detail",
+    "groundcover-height",
+    "headlamps",
+    "light-dust",
+    "light-fixture-cache",
+    "local-lighting",
+    "material-relief",
+    "mirror-shadow-reuse",
+    "mirrors",
+    "mobile-weather",
+    "mood-weather",
+    "night-scene",
+    "pavement-clearance-reuse",
+    "pavement-growth-clearance",
+    "performance-policy",
+    "persistent-wet-weather",
+    "plant-visibility",
+    "practical-lighting",
+    "rain-lighting",
+    "render-budget",
+    "road-grit-materials",
+    "road-material-junctions",
+    "rock-shapes",
+    "stream-publication-budget",
+    "stream-work-budget",
+    "surface-details-streaming",
+    "tree-detail-policy",
+    "tree-draw-edges",
+    "tree-fidelity",
+    "tree-groves",
+    "tree-page-residency",
+    "tree-upload-queue",
+    "tyre-contact-surfaces",
+    "tyre-spray",
+    "understory-batches",
+    "vegetation-upload-ranges",
+    "vegetation-viewer-anchor",
+    "volume-light-selection",
+    "volumetric-fog",
+    "water-material",
+    "weather-glass-lifecycle",
+    "wet-reflections",
+    "xz-fog"
+  ],
+  "finalFocused": [
+    "jolt-mesh-upload",
+    "collision-staging",
+    "collision-heights",
+    "physics-regression",
+    "pavement-physics",
+    "road-contact-physics",
+    "greywater-driving",
+    "local-lighting",
+    "practical-lighting",
+    "light-fixture-cache",
+    "coachwork",
+    "headlamps",
+    "wet-reflections",
+    "tyre-contact-surfaces",
+    "crash-damage",
+    "volume-light-selection",
+    "vegetation-viewer-anchor",
+    "adaptive-foliage",
+    "tree-draw-edges",
+    "weather-glass-lifecycle",
+    "drive-starts"
+  ],
+  "rechecked": [
+    "physics-regression",
+    "practical-lighting"
+  ],
+  "joltUpload": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "scope": "Reused Jolt lists, upload only. Excludes mesh creation, publication, collision solving and rendering.",
+    "sizes": [
+      {
+        "vertices": 289,
+        "triangles": 512,
+        "repeats": 64,
+        "pairs": 31,
+        "perField": {
+          "medianWallMs": 0.11312882812500025,
+          "p95WallMs": 0.42812999999999946
+        },
+        "packed": {
+          "medianWallMs": 0.004007203125000025,
+          "p95WallMs": 0.014334750000000174
+        }
+      },
+      {
+        "vertices": 1089,
+        "triangles": 2048,
+        "repeats": 16,
+        "pairs": 31,
+        "perField": {
+          "medianWallMs": 0.27218031249999797,
+          "p95WallMs": 1.0436097500000017
+        },
+        "packed": {
+          "medianWallMs": 0.013187750000000165,
+          "p95WallMs": 0.02302612500000123
+        }
+      },
+      {
+        "vertices": 4225,
+        "triangles": 8192,
+        "repeats": 4,
+        "pairs": 31,
+        "perField": {
+          "medianWallMs": 1.4099365000000148,
+          "p95WallMs": 6.509869250000008
+        },
+        "packed": {
+          "medianWallMs": 0.05503450000000498,
+          "p95WallMs": 0.2743880000000445
+        }
+      }
+    ]
+  },
+  "physics": {
+    "passed": [
+      "stationary accelerator",
+      "speed limit",
+      "brake without reverse",
+      "left/right steering",
+      "1.2km procedural route",
+      "collision streaming",
+      "reset across tiles"
+    ],
+    "distance": 1200.5882568359375,
+    "simulationSeconds": 68.91666666666667,
+    "maxLaneError": 0.32676856146788236,
+    "maxTilt": 0.010819996816038466,
+    "maxSpeedKmh": 65.95886534846105,
+    "minGroundClearance": 1.1324553447317633,
+    "brakingFinalKmh": 0
+  },
+  "priorUploadOnSamePad": {
+    "passed": [
+      "stationary accelerator",
+      "speed limit",
+      "brake without reverse",
+      "left/right steering",
+      "1.2km procedural route",
+      "collision streaming",
+      "reset across tiles"
+    ],
+    "distance": 1200.5870361328125,
+    "simulationSeconds": 68.91666666666667,
+    "maxLaneError": 0.3370133883242259,
+    "maxTilt": 0.010469936425304494,
+    "maxSpeedKmh": 65.95759473664758,
+    "minGroundClearance": 1.133181071722202,
+    "brakingFinalKmh": 0
+  },
+  "mixedSurfaceComparison": {
+    "old": [
+      {
+        "initial": -33.73207426217324,
+        "shift": -11.990821838378906,
+        "braking": [
+          -31.022,
+          -28.122,
+          -25.299,
+          -22.542,
+          -19.828,
+          -17.162,
+          -14.528,
+          -11.906,
+          -9.342,
+          -6.762,
+          -4.193,
+          -1.872,
+          0.046,
+          0,
+          0,
+          0
+        ],
+        "end": -14.910369873046875,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.866335184802224,
+        "shift": -9.33710765838623,
+        "braking": [
+          -30.85,
+          -27.775,
+          -24.85,
+          -21.988,
+          -19.109,
+          -16.116,
+          -12.979,
+          -9.613,
+          -6.214,
+          -2.743,
+          0.052,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -7.494251251220703,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.93855146998615,
+        "shift": -8.006591796875,
+        "braking": [
+          -30.523,
+          -26.893,
+          -23.081,
+          -18.891,
+          -14.785,
+          -10.694,
+          -6.561,
+          -2.655,
+          -0.392,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -0.6776012182235718,
+        "emergencies": 1
+      },
+      {
+        "initial": -34.020182562089175,
+        "shift": -5.297977924346924,
+        "braking": [
+          -30.066,
+          -25.832,
+          -21.702,
+          -17.603,
+          -13.494,
+          -9.399,
+          -5.245,
+          -1.861,
+          -0.16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -5.784540176391602,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.72688545945267,
+        "shift": -12.12551498413086,
+        "braking": [
+          -31.017,
+          -28.118,
+          -25.295,
+          -22.539,
+          -19.824,
+          -17.159,
+          -14.524,
+          -11.902,
+          -9.338,
+          -6.758,
+          -4.189,
+          -1.869,
+          0.047,
+          0,
+          0,
+          0
+        ],
+        "end": -14.70517635345459,
+        "emergencies": 1
+      }
+    ],
+    "new": [
+      {
+        "initial": -33.9456614617351,
+        "shift": -7.856718063354492,
+        "braking": [
+          -30.457,
+          -26.798,
+          -22.884,
+          -18.73,
+          -14.625,
+          -10.534,
+          -6.398,
+          -2.568,
+          -0.353,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -1.2537660598754883,
+        "emergencies": 1
+      },
+      {
+        "initial": -34.00703630614714,
+        "shift": -7.335615634918213,
+        "braking": [
+          -30.317,
+          -26.383,
+          -22.435,
+          -18.328,
+          -14.221,
+          -10.129,
+          -5.986,
+          -2.303,
+          -0.291,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -4.214840412139893,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.917112596920255,
+        "shift": -8.380101203918457,
+        "braking": [
+          -30.509,
+          -26.879,
+          -23.302,
+          -19.147,
+          -15.037,
+          -10.947,
+          -6.818,
+          -2.819,
+          -0.441,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -0.4140867590904236,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.92039268057476,
+        "shift": -8.363740921020508,
+        "braking": [
+          -30.512,
+          -26.883,
+          -23.332,
+          -19.192,
+          -15.08,
+          -10.991,
+          -6.863,
+          -2.866,
+          -0.458,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "end": -0.4558558464050293,
+        "emergencies": 1
+      },
+      {
+        "initial": -33.75280253639401,
+        "shift": -11.53237247467041,
+        "braking": [
+          -31.035,
+          -28.136,
+          -25.312,
+          -22.555,
+          -19.84,
+          -17.175,
+          -14.54,
+          -11.917,
+          -9.354,
+          -6.773,
+          -4.204,
+          -1.883,
+          0.039,
+          0,
+          0,
+          0
+        ],
+        "end": -14.014698028564453,
+        "emergencies": 1
+      }
+    ]
+  },
+  "narrative": [
+    "narrative-session",
+    "narrative-continuity",
+    "narrative-opening",
+    "narrative-key",
+    "narrative-sound",
+    "narrative-places",
+    "narrative-approach",
+    "narrative-driving",
+    "narrative-passenger",
+    "photographer-cut",
+    "coachwork",
+    "narrative-director",
+    "narrative-foundations",
+    "narrative-ride-retry",
+    "narrative-variants",
+    "narrative-trip",
+    "narrative-perf-harness"
+  ],
+  "exploration": [
+    "v3-modes",
+    "v3-knowledge",
+    "v3-save-history",
+    "v3-map",
+    "v3-navigation",
+    "v3-world",
+    "v3-approaches",
+    "v3-approach-court",
+    "v3-presentation",
+    "v3-narrative",
+    "v3-journey",
+    "v3-mode-drive"
+  ],
+  "priorBuild": {
+    "js": {
+      "files": 40,
+      "bytes": 4366755,
+      "gzipBytes": 1308149
+    },
+    "desktop": {
+      "files": 22,
+      "bytes": 3634916,
+      "gzipBytes": 1073673
+    }
+  },
+  "thirdBuild": {
+    "js": {
+      "files": 40,
+      "bytes": 4371685,
+      "gzipBytes": 1310214
+    },
+    "desktop": {
+      "files": 22,
+      "bytes": 3639846,
+      "gzipBytes": 1075738
+    }
+  },
+  "revisedBuild": {
+    "js": {
+      "files": 40,
+      "bytes": 4372872,
+      "gzipBytes": 1310779
+    },
+    "desktop": {
+      "files": 22,
+      "bytes": 3641033,
+      "gzipBytes": 1076302
+    }
+  },
+  "checkpoints": {
+    "final": {
+      "triangles": 4655464,
+      "draws": 1742,
+      "main": 3809579,
+      "mainTrees": 1488038,
+      "mainFern": 144965,
+      "mainGrass": 431964,
+      "mainHeath": 0
+    },
+    "marl": {
+      "triangles": 4601365,
+      "draws": 1756,
+      "main": 3776220,
+      "mainTrees": 1488038,
+      "mainFern": 42360,
+      "mainGrass": 438992,
+      "mainHeath": 0
+    },
+    "shore": {
+      "triangles": 4483020,
+      "draws": 1745,
+      "main": 3660873,
+      "mainTrees": 1488038,
+      "mainFern": 42360,
+      "mainGrass": 381720,
+      "mainHeath": 0
+    },
+    "bank": {
+      "triangles": 4243666,
+      "draws": 1685,
+      "main": 3507437,
+      "mainTrees": 1311832,
+      "mainFern": 42360,
+      "mainGrass": 381720,
+      "mainHeath": 2952
+    },
+    "glaze": {
+      "triangles": 4257022,
+      "draws": 1685,
+      "main": 3520793,
+      "mainTrees": 1311832,
+      "mainFern": 42360,
+      "mainGrass": 381720,
+      "mainHeath": 2952
+    },
+    "reeds": {
+      "triangles": 4231477,
+      "draws": 1685,
+      "main": 3495248,
+      "mainTrees": 1311832,
+      "mainFern": 42360,
+      "mainGrass": 381720,
+      "mainHeath": 2952
+    }
+  },
+  "note": "The full 21-check group passed together after the two fixture corrections. The mixed-surface observations were collected on the original fixture with and without the packed uploader.",
+  "buildSha256": "dc57c28fff569623fb54aff3f1f1a5b9a58dad0d35d84b216540e583e3a4899b"
+}

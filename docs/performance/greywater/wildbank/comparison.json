@@ -1,0 +1,612 @@
+{
+  "base": "f142659",
+  "previousDelivery": "393f664",
+  "revision": "ee9e00e",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "renderer": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true
+  },
+  "browser": "156.0.8078.79",
+  "seed": "evergreen",
+  "query": "mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1",
+  "scope": "One settled frame per view at fixed scale. Software rasterizer. Loading and residency are asynchronous. No GPU FPS timing.",
+  "before": {
+    "observedStartMs": 97030,
+    "observedColdBytes": 109896554,
+    "surveyBytes": 109992948,
+    "seaBands": {
+      "height": 540,
+      "volumeHeight": 115,
+      "scene": {
+        "peak": 0.004011700000000007,
+        "rms": 0.000976789928157531
+      },
+      "optics": {
+        "peak": 0.0007347499999999785,
+        "rms": 0.00022156431741144248
+      }
+    },
+    "views": [
+      {
+        "id": "89-1-2",
+        "file": "before-89-1-2.jpg",
+        "view": "third-person",
+        "position": [
+          -30303.20134062526,
+          33.48308139106464,
+          -43514.69819633251
+        ],
+        "cam": [
+          -30305.7167478355,
+          35.60217392860755,
+          -43508.59633378353
+        ],
+        "q": [
+          -0.04154653026363074,
+          -0.19408758720591873,
+          -0.008227647038585818,
+          0.9800694874037486
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 308,
+        "triangles": 717966,
+        "memory": {
+          "bytes": 426799879,
+          "textures": 152,
+          "textureBytes": 345976156,
+          "renderTargets": 26,
+          "attributeBytes": 76560150
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 301,
+            "triangles": 717959,
+            "trees": 141454,
+            "blades": 50052,
+            "tufts": 108248,
+            "bank": 37525
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "89-1-35",
+        "file": "before-89-1-35.jpg",
+        "view": "third-person",
+        "position": [
+          -30213.648684910004,
+          29.627913785643308,
+          -43763.29633246882
+        ],
+        "cam": [
+          -30217.372380411714,
+          31.225107581090086,
+          -43757.847103916945
+        ],
+        "q": [
+          -0.002799281436491298,
+          -0.29526074371606437,
+          -0.0008650903788741585,
+          0.9554122193390202
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 633,
+        "triangles": 1730629,
+        "memory": {
+          "bytes": 590770158,
+          "textures": 283,
+          "textureBytes": 357678298,
+          "renderTargets": 26,
+          "attributeBytes": 228576722
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 521,
+            "triangles": 1217900,
+            "trees": 623016,
+            "blades": 33435,
+            "tufts": 107788,
+            "bank": 46610
+          },
+          "ShadowMap": {
+            "draws": 91,
+            "triangles": 512708,
+            "trees": 416016
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "88-2-1",
+        "file": "before-88-2-1.jpg",
+        "view": "third-person",
+        "position": [
+          -30501.148641084852,
+          35.601712765167505,
+          -43083.89095354193
+        ],
+        "cam": [
+          -30504.008453185736,
+          37.568606389759545,
+          -43077.942720632265
+        ],
+        "q": [
+          -0.03012085021566527,
+          -0.22210171203226675,
+          -0.006864709362332484,
+          0.9745339602394532
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 410,
+        "triangles": 1119123,
+        "memory": {
+          "bytes": 678708818,
+          "textures": 352,
+          "textureBytes": 357956506,
+          "renderTargets": 26,
+          "attributeBytes": 316207782
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 403,
+            "triangles": 1119116,
+            "trees": 549250,
+            "blades": 56349,
+            "tufts": 97788,
+            "bank": 23305
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "89-1-3",
+        "file": "before-89-1-3.jpg",
+        "view": "cockpit",
+        "position": [
+          -30300.16927857062,
+          33.400754885869695,
+          -43522.066117212504
+        ],
+        "cam": [
+          -30299.69351323758,
+          34.676257639993764,
+          -43522.08929696281
+        ],
+        "q": [
+          0.012830443147463951,
+          -0.5810440637215704,
+          0.012719266205521301,
+          0.8136715529067956
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 391,
+        "triangles": 1087746,
+        "memory": {
+          "bytes": 452252075,
+          "textures": 162,
+          "textureBytes": 357594010,
+          "renderTargets": 27,
+          "attributeBytes": 90035682
+        },
+        "passes": {
+          "rightMirror": {
+            "draws": 65,
+            "triangles": 250611,
+            "bank": 45820
+          },
+          "MainSceneHDR": {
+            "draws": 301,
+            "triangles": 754604,
+            "tufts": 118140,
+            "bank": 37525,
+            "trees": 174318,
+            "blades": 32325
+          },
+          "ShadowMap": {
+            "draws": 18,
+            "triangles": 82524,
+            "trees": 18964
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "observedStartMs": 109856,
+    "observedColdBytes": 99544586,
+    "surveyBytes": 99640980,
+    "seaBands": {
+      "height": 540,
+      "volumeHeight": 115,
+      "scene": {
+        "peak": 0.004011700000000007,
+        "rms": 0.000976789928157531
+      },
+      "optics": {
+        "peak": 0.0007476499999999886,
+        "rms": 0.00022216189873603233
+      }
+    },
+    "views": [
+      {
+        "id": "89-1-2",
+        "file": "after-89-1-2.jpg",
+        "view": "third-person",
+        "position": [
+          -30303.20134062526,
+          33.48308139106464,
+          -43514.69819633251
+        ],
+        "cam": [
+          -30305.7167478355,
+          35.60217392860755,
+          -43508.59633378353
+        ],
+        "q": [
+          -0.04154653026363074,
+          -0.19408758720591873,
+          -0.008227647038585818,
+          0.9800694874037486
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 294,
+        "triangles": 637294,
+        "memory": {
+          "bytes": 425014485,
+          "textures": 151,
+          "textureBytes": 344578404,
+          "renderTargets": 26,
+          "attributeBytes": 76097264
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 287,
+            "triangles": 637287,
+            "trees": 115050,
+            "heath": 720,
+            "blades": 37647,
+            "tufts": 91088,
+            "bank": 11120
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "89-1-35",
+        "file": "after-89-1-35.jpg",
+        "view": "third-person",
+        "position": [
+          -30213.648684910004,
+          29.627913785643308,
+          -43763.29633246882
+        ],
+        "cam": [
+          -30217.372380411714,
+          31.225107581090086,
+          -43757.847103916945
+        ],
+        "q": [
+          -0.002799281436491298,
+          -0.29526074371606437,
+          -0.0008650903788741585,
+          0.9554122193390202
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 601,
+        "triangles": 1520112,
+        "memory": {
+          "bytes": 590908000,
+          "textures": 285,
+          "textureBytes": 356292642,
+          "renderTargets": 26,
+          "attributeBytes": 230025664
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 503,
+            "triangles": 1091813,
+            "trees": 547562,
+            "blades": 33630,
+            "heath": 924,
+            "bank": 13440,
+            "tufts": 83872
+          },
+          "ShadowMap": {
+            "draws": 77,
+            "triangles": 428278,
+            "trees": 330098
+          },
+          "screen": {
+            "draws": 8,
+            "triangles": 8
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.bright": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h0": {
+            "draws": 2,
+            "triangles": 2
+          },
+          "UnrealBloomPass.v0": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v1": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v2": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v3": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.h4": {
+            "draws": 1,
+            "triangles": 1
+          },
+          "UnrealBloomPass.v4": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "88-2-1",
+        "file": "after-88-2-1.jpg",
+        "view": "third-person",
+        "position": [
+          -30501.148641084852,
+          35.601712765167505,
+          -43083.89095354193
+        ],
+        "cam": [
+          -30504.008453185736,
+          37.568606389759545,
+          -43077.942720632265
+        ],
+        "q": [
+          -0.03012085021566527,
+          -0.22210171203226675,
+          -0.006864709362332484,
+          0.9745339602394532
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 403,
+        "triangles": 1039055,
+        "memory": {
+          "bytes": 677980420,
+          "textures": 354,
+          "textureBytes": 356570850,
+          "renderTargets": 26,
+          "attributeBytes": 316788852
+        },
+        "passes": {
+          "MainSceneHDR": {
+            "draws": 396,
+            "triangles": 1039048,
+            "trees": 491298,
+            "heath": 528,
+            "blades": 43206,
+            "tufts": 97796,
+            "bank": 6680
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      },
+      {
+        "id": "89-1-3",
+        "file": "after-89-1-3.jpg",
+        "view": "cockpit",
+        "position": [
+          -30300.16927857062,
+          33.400754885869695,
+          -43522.066117212504
+        ],
+        "cam": [
+          -30299.69351323758,
+          34.676257639993764,
+          -43522.08929696281
+        ],
+        "q": [
+          0.012830443147463951,
+          -0.5810440637215704,
+          0.012719266205521301,
+          0.8136715529067956
+        ],
+        "cameraDeltaMetres": 0,
+        "aimDeltaDeg": 0,
+        "weather": 0.83,
+        "wetness": 0.94,
+        "quality": 1,
+        "scene": "balanced",
+        "draws": 387,
+        "triangles": 1035016,
+        "memory": {
+          "bytes": 451522052,
+          "textures": 161,
+          "textureBytes": 356196258,
+          "renderTargets": 27,
+          "attributeBytes": 90626376
+        },
+        "passes": {
+          "rightMirror": {
+            "draws": 69,
+            "triangles": 224153,
+            "bank": 12840
+          },
+          "MainSceneHDR": {
+            "draws": 293,
+            "triangles": 727100,
+            "tufts": 108964,
+            "bank": 11120,
+            "trees": 157922,
+            "blades": 39984,
+            "heath": 780
+          },
+          "ShadowMap": {
+            "draws": 18,
+            "triangles": 83756,
+            "trees": 18964
+          },
+          "screen": {
+            "draws": 6,
+            "triangles": 6
+          },
+          "Motion and optical composition": {
+            "draws": 1,
+            "triangles": 1
+          }
+        }
+      }
+    ]
+  }
+}

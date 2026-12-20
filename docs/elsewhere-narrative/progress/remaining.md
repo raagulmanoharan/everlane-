@@ -1,10 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `393f6644893c00561d14f82fadd3428041bdc87e` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `ee9e00e9c4d5792ea31ea7b223b6cb19b0b0d7ea` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Nineteen of 104 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART11 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
+**Review status** Nineteen of 106 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART12 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -45,7 +45,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
 | [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
 | [14 Cast and sound](#14-cast-and-sound) | Review | 7 | ART01, ART02, ART03, ART04, ART06, VO11, UX01 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 16 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09, ART10, ART11, PERF07 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 18 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09, ART10, ART11, ART12, PERF07, PERF08 |
 | [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
@@ -1154,7 +1154,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** The [West Reach preview](../../performance/greywater/passage/preview.json) at 393f664 loaded the eight compact files and accepted acceleration. PERF07 saves 10,354,919 bytes. The county test passed 30,121 surface samples. ART11 has [four matched views and pass counts](../../performance/greywater/passage/README.md) at f142659. Total geometry fell by 13.3% across those frames. All 45 focused tests, 17 narrative checks and 12 exploration checks passed. Hardware timing remains open. ART10 now has [headlamp and fog measurements](../../performance/greywater/headlamps/README.md) at aea77da. A native WebGPU test covers glare, blocked views and light continuity across receding pavement. All 21 related Node checks passed. The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Check result** [ART12](../../performance/greywater/wildbank/README.md) covers five visual iterations at ee9e00e and thirteen independent blind reviews. A fresh [preview test](../../performance/greywater/wildbank/preview.json) loaded Greywater, started in lane and accelerated with W. PERF08 reduced the cost of copying the same collision data into Jolt. The final build passed 21 focused checks including two corrected test cases, 17 narrative checks and 12 exploration checks. Sustained hardware frame times remain open. The [West Reach preview](../../performance/greywater/passage/preview.json) at 393f664 loaded the eight compact files and accepted acceleration. PERF07 saves 10,354,919 bytes. The county test passed 30,121 surface samples. ART11 has [four matched views and pass counts](../../performance/greywater/passage/README.md) at f142659. Total geometry fell by 13.3% across those frames. All 45 focused tests, 17 narrative checks and 12 exploration checks passed. Hardware timing remains open. ART10 now has [headlamp and fog measurements](../../performance/greywater/headlamps/README.md) at aea77da. A native WebGPU test covers glare, blocked views and light continuity across receding pavement. All 21 related Node checks passed. The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1305,6 +1305,16 @@ P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
 - **Checks** 45 focused tests, 17 narrative checks and 12 exploration checks passed. The two 1,002 m Touring Jolt drives needed no recovery. The tree sample retained 41,188 leaf placements. The camera guard excluded no tested visible root. The lighter rain case failed its first check and passed after narrowing the gain.
 - **Cost** Four 960 × 540 frames fell from 5,370,194 to 4,655,464 submitted triangles. Main-camera work fell 12.6% by triangle count. Draws totalled 1,740 then 1,742. Render target counts matched. The production build grew by 1,333 gzip bytes of JavaScript. The adapter was SwiftShader. Hardware frame time and real-world startup remain open.
 
+### ART12 · Ground the roadside and sedan in the same weather
+
+P1 · Verify · §12 · Rendering · Needs ART11 · Performance and release
+
+- **Evidence** [Greywater visual review](../../performance/greywater/wildbank/README.md) and [blind comparisons](../../performance/greywater/wildbank/blind.md). Replace isolated ferns with colonies and scree, thicken the sheltered bank, soften the shoulder silhouette, vary the wet road and tie the sedan to the sky. The shared detail renderer rejects fully faded tree and grass geometry. A filtered paint reflection and two available rear lights connect the car to wet asphalt without a new pass.
+- **To close** Review the new growth under wind in both modes, on both sides of the car and on steep and reversing turns. Hold the same target GPU, resolution, weather and drive speed for a timed comparison against the previous West Reach build and Strada. Check glass and boot reflections moving between forest and open coast. Inspect wheel contact, bark transitions, atmospheric depth, remaining bare slopes and large rain streaks before acceptance. Review excessive transparency in the rear glass on straight roads, the seam under the big rock, flat clump bases on the hillside, smooth puddle edges and the twin red patches at the upper bend.
+- **Inspect** src/coastal-verge.js, src/greywater.js, src/vegetation.js, src/render/road-surface.js, src/render/glass-nodes.js, src/vehicle-materials.js, src/render/coachwork.js, src/night-lighting.js, tests/greywater-driving.mjs, tests/tree-draw-edges.mjs, tests/coast-verge.mjs
+- **Checks** Both 1,002 m drives passed, with four wheels in contact at completion and no recoveries. 1,228 crowns and 572 stones cleared the road by at least 1.67 m. The 14-tile story check, 201-tile Free Drive corridor and 439-tile county sample all passed with zero swept plant overlaps. The last sample covered 851 roads. The synthetic 760-frame transition check found no premature culls.
+- **Cost** Across four matching views the total fell from 4,655,464 to 4,231,477 triangles (9.1%) and from 1,742 to 1,685 draws. Compressed desktop JavaScript grew by 2,629 bytes including PERF08. The tree check skipped 45,072 candidate representations out of 510,838 in isolation. GPU time and the real-world frame rate remain open.
+
 ### PERF07 · Deliver the same roads and terrain with fewer bytes
 
 P1 · Verify · §12 · Performance · Needs PERF01 · Performance and release
@@ -1314,6 +1324,16 @@ P1 · Verify · §12 · Performance · Needs PERF01 · Performance and release
 - **Inspect** vite.config.js, tools/world/county-delivery.mjs, src/county-atlas.js, src/county-float-codec.js, tests/county-delivery.mjs, tools/benchmark-county-delivery.mjs
 - **Checks** The released data passed the loader test with eight identical binary round trips, mixed compressed and host-decoded responses, the published road digest and a missing-file rejection. The browser build emitted the eight matching assets. The live preview loaded them once. The full county test covered 25,772 roads and 488 bridge-deck samples.
 - **Cost** 24,269,329 → 13,914,410 bytes on the eight changed requests. JavaScript grew by another 260 gzip bytes. Decoding yields every 131,072 floats. At 40 Mbps and 30 ms latency, median browser transfer and decode for these files took 3.060 s, down from 5.184 s. This excludes the rest of startup. The static host retains the original URLs and an extra 13.91 MB of compressed assets.
+
+### PERF08 · Reduce collision preparation time on long drives
+
+P1 · Verify · §12 · Performance · Needs PERF02 · Performance and release
+
+- **Evidence** [Collision streaming](../../performance/greywater/wildbank/README.md#collision-streaming) at ee9e00e. Transfer coordinates, indices and material tags in batches using the installed Jolt module. Validate the layout and keep the portable field setters. Timings cover uploads into sized arrays.
+- **To close** Profile mesh construction, publication and frame intervals through dense junctions and both directions of Greywater on real devices. Confirm handling and tyre surfaces under sustained motion, cancelled work, rapid reversal and braking with two wheels on the verge. Investigate drift after prolonged full throttle without steering.
+- **Inspect** src/jolt-mesh-upload.js, src/vehicle-jolt.js, src/physics.js, tests/jolt-mesh-upload.mjs, tests/collision-staging.mjs, tests/physics-regression.mjs, tools/benchmark-jolt-upload.mjs
+- **Checks** Read back every XYZ coordinate, index and contact tag from a 4,050-triangle grid. Covered two layouts falling back to the setters, no tags, cancellation, activation and removal. The revised paved stop test checks four asphalt contacts and zero longitudinal speed after 6 s on both upload paths. Both 1,002 m simulations finished without emergency builds.
+- **Cost** Over 31 paired samples, median upload time for 2,048 triangles fell from 0.272 to 0.013 ms. This excludes shape creation. Some collision updates exceeded a frame budget during simultaneous software rendering.
 
 ## 16 The full journey
 
@@ -1325,7 +1345,7 @@ P1 · Verify · §12 · Performance · Needs PERF01 · Performance and release
 
 **Related** RIDE06, END05
 
-**Check result** The reader covers 17 chapters, 104 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Check result** The reader covers 17 chapters, 106 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 ### QA02 · Test flag isolation and production boundaries
 

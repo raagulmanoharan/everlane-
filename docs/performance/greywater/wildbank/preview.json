@@ -1,0 +1,78 @@
+{
+  "revision": "ee9e00e",
+  "deployment": "dpl_Bw7s9eTCn6tR2DjSZZDmKjyYSvwk",
+  "documentStatus": 200,
+  "query": "mode=free&entry=drive&route=greywater&weather=rain&view=chase",
+  "start": {
+    "mode": "free",
+    "position": [
+      -30502.77081847901,
+      35.60106195837389,
+      -43084.67165585188
+    ],
+    "speed": 0,
+    "frame": 3,
+    "camera": "third-person",
+    "weather": 0.8303041609973326,
+    "lamps": 0.3642162394179079,
+    "daylight": 1
+  },
+  "afterW": {
+    "mode": "free",
+    "position": [
+      -30502.685459321507,
+      35.60350296094574,
+      -43084.85064944266
+    ],
+    "speed": 3.956771704394213,
+    "frame": 11,
+    "camera": "third-person",
+    "weather": 0.8324850173394391,
+    "lamps": 0.3657979810900304,
+    "daylight": 1
+  },
+  "transfers": [
+    {
+      "path": "/world/transfer/c93bc0e814e44ca9d6d4a2a8.df32.gz",
+      "bytes": 346,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/267614040b13adf10907905e.df32.gz",
+      "bytes": 2588919,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/d5b87d5fa94f8eb122b419d1.df32.gz",
+      "bytes": 9948,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/71813892e5ed5bf2bc7176eb.df32.gz",
+      "bytes": 2164583,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/680a919add5a885bebbb7951.df32.gz",
+      "bytes": 3597121,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/11764d37c1ec9b2e3375b007.df32.gz",
+      "bytes": 2226437,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/b2835a4ea8cf5dadf4144c76.df32.gz",
+      "bytes": 59114,
+      "cache": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/world/transfer/219c7a71e074e06c67b3d6a9.df32.gz",
+      "bytes": 3267942,
+      "cache": "public, max-age=31536000, immutable"
+    }
+  ],
+  "bytes": 13914410,
+  "requestErrors": 0
+}
