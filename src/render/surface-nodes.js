@@ -172,20 +172,24 @@ export function applyRelief(material,kind,wetness){
   });
 }
 
-export const pooledWater=Fn(([p,wetness,snow])=>{
+// A second, finer cut into the waterline. Fade it before subpixel
+// changes can sparkle. The road already reads this grain for tar cracks.
+export const roadGrain=Fn(([p])=>noise2(p.mul(13.9)).sub(.5));
+export const pooledWater=Fn(([p,wetness,snow,grain,dist])=>{
   const q=p.add(vec2(noise2(p.mul(.19)),noise2(p.mul(.17).add(19))).mul(1.3));
   // Broad connected basins with smaller irregular rims, shared by asphalt,
   // markings and SSR. No second independently tuned reflection puddle field.
   // Deform the waterline with the short-scale field instead of stamping
   // isolated bright spots on top of the larger basins.
-  const rim=noise2(q.mul(3.7).add(7)).sub(.5);
-  const depression=noise2(q.mul(vec2(.21,.15))).mul(.53)
-    .add(noise2(q.mul(.72).add(31)).mul(.47)).add(rim.mul(.225));
+  const close=float(1).sub(smoothstep(5.,14.,dist));
+  const rim=noise2(q.mul(3.7).add(7)).sub(.5).mul(.155).add(grain.mul(.185).mul(close));
+  const depression=noise2(q.mul(vec2(.21,.15))).mul(.61)
+    .add(noise2(q.mul(.54).add(31)).mul(.39)).add(rim);
   const fill=smoothstep(.30,.95,wetness);
   const grid=WATER_GRID;
   const sample=p.sub(vec2(grid.x,grid.z)).div(vec2(grid.width,grid.height*.5));
   const retention=texture(drainageMap,sample).level(0).r.sub(128/255).mul(.56);
-  return smoothstep(float(.765).sub(fill.mul(.22)),float(.875).sub(fill.mul(.246)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
+  return smoothstep(float(.765).sub(fill.mul(.211)),float(.875).sub(fill.mul(.252)).sub(close.mul(.038)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));

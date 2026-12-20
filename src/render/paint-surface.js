@@ -1,6 +1,6 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn,vec2,max,min,length,mix,smoothstep,add,sub,mul,dFdx,dFdy,struct,positionWorld,positionView} from 'three/tsl';
-import {live, pooledWater, reliefNormal} from './surface-nodes.js';
+import {live, pooledWater, roadGrain, reliefNormal} from './surface-nodes.js';
 import {markingCoverage} from './road-marking-nodes.js';
 import {geometryAttribute, ecologyNoise} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
@@ -35,7 +35,7 @@ export function paintSurface(u,baseColor,baseNormal,baseRoughness){
         const edge=vStripeSpan.y.greaterThan(0).select(sub(1.,smoothstep(.002,.028,paintEdge)),0.);
         const paintMissing=max(wearMask,chipMask).mul(.73).add(edge.mul(.27)).mul(paintAA).toVar();
 
-		const paintWater = (pooledWater( vSurfaceWorld.xz, surfaceWetness, surfaceSnow )).toVar();
+		const paintWater = (pooledWater( vSurfaceWorld.xz, surfaceWetness, surfaceSnow, roadGrain(vSurfaceWorld.xz), length(vViewPosition) )).toVar();
 		diffuseColor.rgb.mulAssign( add( .47, mul( .29, paintPatch ) ).mul( add( .84, mul( .16, wear ) ) ).mul( sub( 1., paintMissing.mul( .45 ) ) ) );
 		diffuseColor.rgb.mulAssign( sub( 1., surfaceWetness.mul( .08 ) ).sub( paintWater.mul( .12 ) ) );
 		roughnessFactor.assign( mix( .82, .16, paintWater ).mul( sub( 1., surfaceSnow ) ).add( surfaceSnow.mul( .95 ) ) );

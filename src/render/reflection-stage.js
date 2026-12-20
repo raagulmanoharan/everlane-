@@ -1,6 +1,6 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
-import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,int,Break,Continue} from 'three/tsl';
-import {noise2 as wetNoise,pooledWater} from './surface-nodes.js';
+import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,length,int,Break,Continue} from 'three/tsl';
+import {noise2 as wetNoise,pooledWater,roadGrain} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
  const {vUv,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
@@ -136,7 +136,7 @@ export function reflectionStage(uniforms){
 
 		} );
 
-		const water = (pooledWater( world.xz, wetness, snow )).toVar();
+		const water = (pooledWater( world.xz, wetness, snow, roadGrain(world.xz), length(p) )).toVar();
 
         const film=smoothstep(.30,.95,wetness).mul(sub(1.,snow)).toVar();
         If(film.lessThan(.22).and(water.lessThan(.025)),()=>{return result;});

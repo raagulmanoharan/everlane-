@@ -13,16 +13,19 @@ const output=process.argv[2]||'artifacts/greywater';
 mkdirSync(output,{recursive:true});
 // Only instrument the in-memory comparison build. A frozen simulation cannot
 // finish a time-sliced wet road mask or refresh the car probe by itself.
-const surfaces=process.argv.includes('--surfaces');
-const stations=surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
+const windowOnly=process.argv.includes('--bank-window');
+const surfaces=windowOnly||process.argv.includes('--surfaces');
+const stations=windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
 const review={name:'surface-review',enforce:'pre',transform(src,id){
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
   assert(src.includes(anchor),'Missing QA capture API');
-  return src.replace(anchor,`    settleRoadView:async(side)=>{
-      if(side){toggleCamera('cockpit');lookYaw=-.65;lookPitch=.043;cameras.reset();syncPose(0);}
-      for(let j=0;j<7;j++)cockpit.coachwork.update(.4,position,true,false);
+  return src.replace(anchor,`    lookAtBank:()=>{
+      toggleCamera('cockpit');lookYaw=-.85;lookPitch=.043;cameras.reset();render(0);
+    },
+    settleRoadView:async(side)=>{
+      if(!side)for(let j=0;j<7;j++)cockpit.coachwork.update(.4,position,true,false);
       await post.settleReflections();
       post.resetMotion();window.__everwild.settleFilm();
       await renderer.backend.device.queue.onSubmittedWorkDone();
@@ -75,14 +78,16 @@ try{
     const id=part+'-'+i;
     const frame=await page.evaluate(async({part,i,n,side,surfaces})=>{
       __everwild.relocateCounty('greywater-coast/part-'+part,i/n);
+      if(side)__everwild.lookAtBank();
       await __everwild.botanyReady();
       const reflections=surfaces?await __everwild.settleRoadView(side):undefined;
       if(!surfaces)__everwild.settleFilm();
       const s=__everwild.snapshot(),camera=__everwild.captureState();
-      return {reflections,position:s.position,cam:camera.position,q:camera.quaternion,render:s.render,weather:s.weather.weatherAmount,
+      return {reflections,view:s.camera.mode,position:s.position,cam:camera.position,q:camera.quaternion,render:s.render,weather:s.weather.weatherAmount,
         wetness:s.weather.wetness,quality:s.quality.ratio,scene:s.sceneQuality.name,memory:s.memory};
     },{part,i,n,side,surfaces});
     if(surfaces){
+      assert.equal(frame.view,side?'cockpit':'third-person');
       assert.equal(frame.reflections.enabled,true);
       assert.equal(frame.reflections.geometryPasses,0);
       assert.equal(frame.reflections.mask?.pending,false);
