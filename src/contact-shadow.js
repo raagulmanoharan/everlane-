@@ -11,9 +11,9 @@ export function createContactShadow(scene,world){
   const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   material.uniforms=uniforms;
   material.colorNode=Fn(()=>{
-    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.82,1.95));
+    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.83,2.16));
     const bodyDistance=length(max(edge,0)).add(min(max(edge.x,edge.y),0));
-    const alpha=float(1).sub(smoothstep(-.08,.40,bodyDistance)).mul(live(uniforms.strength)).mul(.82).toVar();
+    const alpha=float(1).sub(smoothstep(-.12,.37,bodyDistance)).mul(live(uniforms.strength)).mul(1.06).toVar();
     for(let i=0;i<4;i++){
       const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.27,.40));
       alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.54).mul(tyre.z));

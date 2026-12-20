@@ -25,7 +25,7 @@ export function createUnderstoryBatches(scene){
      // is shader-only; DynamicDrawUsage would re-upload even unchanged roots
      // on every WebGPU shadow/mirror/main pass, ignoring that version gate.
      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;
-     mesh.receiveShadow=true;mesh.castShadow=stage.high;
+     mesh.receiveShadow=true;mesh.castShadow=stage.high===true;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
@@ -80,7 +80,9 @@ export function createUnderstoryBatches(scene){
     visitedRoots++;
     const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>141*141)continue;
     for(let si=0;si<r.stages.length;si++){
-     const stage=r.stages[si];if(stage.high?d2>39*39:d2<21*21)continue;
+     const stage=r.stages[si];
+     // A null tier is a single form shared across both distances.
+     if(stage.high!==null&&(stage.high?d2>39*39:d2<21*21))continue;
      for(let pi=0;pi<stage.pools.length;pi++){
       const pool=stage.pools[pi];if(pool.count===UNDERSTORY_POOL_CAPACITY){dropped++;continue;}
       pool.mesh.setMatrixAt(pool.count++,r.matrices[i]);
@@ -91,7 +93,7 @@ export function createUnderstoryBatches(scene){
    }
   }
   for(const p of pools.values()){
-   const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high&&!!p.count;
+   const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high===true&&!!p.count;
    if(p.count){
     markDirtyPrefix(m.instanceMatrix,p.count*16);
     if(p.dynamic)m.computeBoundingSphere();

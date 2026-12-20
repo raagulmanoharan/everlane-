@@ -1,6 +1,7 @@
 // Production Touring Jolt. Run separately from browser workload measurement.
 import assert from 'node:assert/strict';
 import {Group,Matrix4,Vector3} from 'three';
+import {coastalVerge} from '../src/coastal-verge.js';
 import {createBankDetails} from '../src/bank-details.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {routePoints} from '../tools/world/drive-path.mjs';
@@ -40,7 +41,7 @@ for(const [id,start] of offsets){
  }
 }
 assert.equal(tiles.size,county.greywater.size);
-let rocks=0,ferns=0,trees=0,minClear=Infinity,maxSpan=0;
+let colonies=0,shards=0,minimumVergeClearance=Infinity,rocks=0,ferns=0,trees=0,minClear=Infinity,maxSpan=0;
 const forms=new Set(),crowns=new Map(),matrix=new Matrix4(),vertex=new Vector3();
 const banks=createBankDetails({county,mossMap:null,mossNormals:null,fernMap:null});
 for(const key of tiles){
@@ -82,6 +83,22 @@ for(const key of tiles){
    minClear=Math.min(minClear,clearance);
    rocks++;
  }
+ if(details.ferns.length){
+   const terrain=world.terrainGeometry(cx*64,cz*64,64,16);
+   const source=JSON.stringify(details),chips=[];
+   const plants=finishBuild(coastalVerge(terrain,cx*64,cz*64,details.ferns,chips));
+   assert.equal(JSON.stringify(details),source,'decorations must not enter collision cache');
+   assert.deepEqual(plants,finishBuild(coastalVerge(terrain,cx*64,cz*64,details.ferns,[])));
+   colonies+=plants.length;shards+=chips.length;
+   for(const group of [chips,plants])for(const p of group){
+     const gap=world.roadClearance(p.x,p.z)-p.radius*(group===chips?1:1.12);
+     minimumVergeClearance=Math.min(minimumVergeClearance,gap);
+     assert(gap>.30,'verge extends across road');
+     const buried=world.groundHeightAt(p.x,p.z)-p.y;
+     assert(buried>0&&buried<.09,'verge root must meet rendered surface');
+   }
+   terrain.dispose();
+ }
  for(const f of details.ferns){
    assert(world.roadClearance(f.x,f.z)>=2.5);
    ferns++;
@@ -93,7 +110,8 @@ for(const key of tiles){
  }
 }
 banks.dispose();
-console.log({length,count,rocks,ferns,trees,minClear,maxSpan,aspectBins:forms.size,crowns:Object.fromEntries(crowns)});
+assert(colonies>ferns*2&&shards>0);
+console.log({length,count,rocks,ferns,colonies,shards,minimumVergeClearance,trees,minClear,maxSpan,aspectBins:forms.size,crowns:Object.fromEntries(crowns)});
 assert(forms.size>=6,'outcrops collapsed to one section');
 assert(crowns.size>=8,'upper bank lost its mixed crown and age classes');
 assert(rocks>30&&ferns>20&&trees>25);

@@ -213,6 +213,12 @@ export function bankVisible(mesh,origin,eye,range){
  const dx=origin.x+sphere.center.x-eye.x,dz=origin.z+sphere.center.z-eye.z;
  return dx*dx+dz*dz<(range+sphere.radius)**2;
 }
+export function grassPatchDistanceSq(bounds,dx,dz){
+  const x=Math.max(0,dx+bounds.minX,-dx-bounds.maxX);
+  const z=Math.max(0,dz+bounds.minZ,-dz-bounds.maxZ);
+  return x*x+z*z;
+}
+
 export function updateWorld(world,position,{recovery=false,viewer=position,orientation}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   const immediate=!!world.preloading&&!world.cooperativePreload;
@@ -303,11 +309,12 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
       const dx=chunk.group.position.x-viewer.x,dz=chunk.group.position.z-viewer.z;
       grass.visible=dx*dx+dz*dz<GRASS_CULL*GRASS_CULL;
       if(grass.visible&&grass.isGroup)for(const patch of grass.children){
-        const {center,radius}=patch.boundingSphere;
-        const d2=(dx+center.x)**2+(dz+center.z)**2;
-        patch.visible=d2<(grassEnd+radius)**2;
+        // A whole patch can drop the companion ribbons only when every
+        // root has finished collapsing them in configureGrassNodes.
+        const d2=grassPatchDistanceSq(patch.userData.rootBounds,dx,dz);
+        patch.visible=d2<=grassEnd*grassEnd;
         if(patch.visible&&world.grass.farGeometry){
-          patch.geometry=d2>(tuft.end+radius)**2?world.grass.farGeometry:world.grass.geometry;
+          patch.geometry=d2>tuft.end*tuft.end?world.grass.farGeometry:world.grass.geometry;
         }
       }
     }

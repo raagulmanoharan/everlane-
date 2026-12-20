@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {configureBankStone} from './render/bank-stone.js';
 import {silhouetteFade} from './render/detail-nodes.js';
+import {createFernGeometry} from './fern-geometry.js';
 import scans from './bank-scans.json' with {type:'json'};
 import Alea from 'alea';
 import {nearestJourney} from './authored-journeys.js';
@@ -77,13 +78,17 @@ export function createBankDetails(world){
   if(world.rockTexture&&world.rockWeatheringTexture&&world.surfaceUniforms)configureBankStone(stone,world);
   const leaf=new MeshStandardNodeMaterial({map:world.fernMap,color:0xc8cea7,
     vertexColors:true,alphaTest:.41,side:THREE.DoubleSide,roughness:.79});
+  // Share the understory atlas and its lifetime. The coastal form uses
+  // five curved ribbons per crown, in one draw for the whole colony.
+  const bracken=createFernGeometry(74,false);
+  let colony;
   // Thin the cutout tips with distance, before the batch can be retired.
   silhouetteFade(leaf,68,112);
   const transform=new THREE.Object3D(),tint=new THREE.Color();
   function batch(group,list,geometry,material,ox,oz,coastal=false){
     if(!list.length)return;
     const mesh=new THREE.InstancedMesh(geometry,material,list.length);
-    const plant=material===leaf;
+    const plant=material===leaf||material===colony;
     mesh.name=plant?'Bank ferns':'Mossy outcrops';
     for(let i=0;i<list.length;i++){
       const {x,y,z,radius,rotation}=list[i];
@@ -109,15 +114,25 @@ export function createBankDetails(world){
       transform.updateMatrix();
       mesh.setMatrixAt(i,transform.matrix);
       const shade=.82+.17*Math.sin(rotation*3);
-      mesh.setColorAt(i,tint.setRGB(shade,shade,shade*.95));
+      if(material===colony){
+        const spent=.5+.5*Math.cos(x*1.76-z*.95);
+        mesh.setColorAt(i,tint.setRGB(shade*(1.12+spent*.49),shade*(1.17-spent*.35),shade*.90));
+      }else mesh.setColorAt(i,tint.setRGB(shade,shade,shade*.95));
     }
     mesh.computeBoundingSphere();
     mesh.receiveShadow=true;
     group.userData[plant?'bankFerns':'outcrops']=mesh;
     group.add(mesh);
   }
-  return {populate(group,outcrops,ferns,cx,cz){
+  return {populate(group,outcrops,ferns,cx,cz,useColony=false){
     batch(group,outcrops,rocks[(cx^cz)&1],stone,cx*64,cz*64,!!greywaterBed(world.county,cx,cz));
-    batch(group,ferns,frond,leaf,cx*64,cz*64);
-  },dispose(){for(const item of [...rocks,frond,stone,leaf])item.dispose();}};
+    if(useColony&&ferns.length&&world.undergrowth?.fernMap){
+      if(!colony){
+        colony=new MeshStandardNodeMaterial({map:world.undergrowth.fernMap,color:0xffffff,
+          vertexColors:true,alphaTest:.35,side:THREE.DoubleSide,roughness:.82});
+        silhouetteFade(colony,68,112);
+      }
+      batch(group,ferns,bracken,colony,cx*64,cz*64);
+    }else batch(group,ferns,frond,leaf,cx*64,cz*64);
+  },dispose(){for(const item of [...rocks,frond,stone,leaf,bracken,colony])item?.dispose();}};
 }

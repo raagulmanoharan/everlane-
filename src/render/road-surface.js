@@ -161,10 +161,13 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		diffuseColor.rgb.mulAssign( road );
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
         // An old porous surface has a much broader dry lobe than a wet rut.
-        const dampRoughness=roadData.g.mul(.19).add(.224).sub(polish.mul(.053));
+        // Marbling persists after the fine aggregate mips out. Large patches
+        // that drain faster scatter the sky across a much wider lobe.
+        const drained=smoothstep(.31,.69,drift.mul(.56).add(irregular.mul(.21)).add(age.mul(.23))).toVar();
+        const dampRoughness=roadData.g.mul(.17).add(.223).add(drained.mul(.143)).sub(polish.mul(.049));
         roughnessFactor.assign(mix(roughnessFactor,dampRoughness,wet));
         roughnessFactor.mulAssign(sub(1.,repair.mul(.22)));
-        roughnessFactor.assign(mix(roughnessFactor,roadData.g.mul(.105).add(.105),roadWater));
+        roughnessFactor.assign(mix(roughnessFactor,roadData.g.mul(.109).add(.132).add(drained.mul(.075)),roadWater));
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .95, slush ) );
@@ -184,14 +187,14 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// farther ahead. Restrained weathering gives the middle ground relief
 		// without enlarging the stones or adding displacement to the driving surface.
 
-		const weatheredRelief = (wetNoise( p.mul( 1.3 ) ).mul( .010 ).add( wetNoise( p.mul( 3.9 ).add( 41. ) ).mul( .0045 ) ).sub( repairEdge.mul( .004 ) ).sub( brokenSurface.mul( .006 ) ).mul( sub( 1., roadWater.mul( .88 ) ) ).mul( sub( 1., slush.mul( .52 ) ) ).mul( sub( 1., smoothstep( 45., 120., length( vViewPosition ) ) ) )).toVar();
+		const weatheredRelief = (wetNoise( p.mul( 1.3 ) ).mul( .014 ).add(drift.mul(.019)).add( wetNoise( p.mul( 3.9 ).add( 41. ) ).mul( .0045 ) ).sub( repairEdge.mul( .004 ) ).sub( brokenSurface.mul( .006 ) ).mul( sub( 1., roadWater.mul( .88 ) ) ).mul( sub( 1., slush.mul( .52 ) ) ).mul( sub( 1., smoothstep( 45., 120., length( vViewPosition ) ) ) )).toVar();
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), weatheredRelief.add( rippleHeight ).add( wetNoise( p.mul( 18. ) ).sub( .5 ).mul( .009 ).mul( worn ).mul( sub( 1., smoothstep( 10., 35., length( vViewPosition ) ) ) ) ) ) );
 
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
-		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul(.53).add(film.mul(.25)).add(polish.mul(.11)) ) ) );
+		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul(.45).add(film.mul(.16)).add(polish.mul(.08)) ) ) );
 		material.get('clearcoat').assign( mix(film.mul(.18),wet.mul(.46),roadWater).mul(sub(1.,debris.mul(.64))) );
-		material.get('clearcoatRoughness').assign( mix(roadData.g.mul(.10).add(.17),roadData.g.mul(.05).add(.061),roadWater).sub(polish.mul(.026)).clamp(.085,.50) );
+		material.get('clearcoatRoughness').assign( mix(roadData.g.mul(.11).add(.20),roadData.g.mul(.074).add(.079),roadWater).add(drained.mul(.105)).sub(polish.mul(.024)).clamp(.085,.50) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 

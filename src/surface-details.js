@@ -1,4 +1,5 @@
 import {greywaterBed,greywaterFerns,shadeGreywaterSoil} from './greywater.js';
+import {coastalVerge} from './coastal-verge.js';
 import {createBankDetails,buildBankDetails} from './bank-details.js';
 import {smallStone,puddleEdge} from './render/detail-nodes.js';
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
@@ -68,6 +69,7 @@ export function* buildRocksNear(world,z,radius=96,x=world.roadCenter(z),footprin
 }
 export function createSurfaceDetails(world){
  const geometries=Array.from({length:4},(_,i)=>createRockShape(i));
+ const gravel=Array.from({length:4},(_,i)=>createRockShape(i,0));
  const banks=createBankDetails(world);
  const rock=new MeshStandardNodeMaterial({map:world.rockTexture,bumpMap:world.rockTexture,bumpScale:.025,color:0x8b9083,roughness:.94});
  smallStone(rock,world.surfaceUniforms);
@@ -76,9 +78,21 @@ export function createSurfaceDetails(world){
  const matrix=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
  return{populate(group,cx,cz){return finishBuild(this.build(group,cx,cz));},*build(group,cx,cz,terrain){const {rocks:all,puddles,ferns}=yield* buildSurfaceDetails(world,cx,cz),ox=cx*64,oz=cz*64;
  const outcrops=all.filter(r=>r.outcrop),rocks=outcrops.length?all.filter(r=>!r.outcrop):all;
- if(terrain&&outcrops.length&&greywaterBed(world.county,cx,cz))shadeGreywaterSoil(terrain,outcrops,ox,oz);
- banks.populate(group,outcrops,ferns,cx,cz);
- if(rocks.length){const mesh=new THREE.InstancedMesh(geometries[Math.floor(random(cx*197+cz,world.seed+503)*4)],rock,rocks.length);rocks.forEach((r,i)=>{q.setFromAxisAngle(up,r.rotation);matrix.compose(new THREE.Vector3(r.x-ox,r.y+r.radius*.14,r.z-oz),q,new THREE.Vector3(r.radius,r.radius,r.radius*.85));mesh.setMatrixAt(i,matrix);const tone=.78+random(Math.floor(r.x*7),Math.floor(r.z*11)+world.seed)*.28;mesh.setColorAt(i,new THREE.Color().setRGB(tone,tone*(.94+.06*random(i,cx)),tone*.91));});mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh);}
+ const bank=terrain&&outcrops.length&&greywaterBed(world.county,cx,cz);
+ if(bank){
+   const shade=outcrops.slice();
+   for(const tree of group.userData.trees||[])shade.push({x:tree.wx,z:tree.wz,y:tree.y,rotation:tree.rotation||0,radius:1.8+Math.min(1.6,tree.scale||1)});
+   shadeGreywaterSoil(terrain,shade,ox,oz);
+ }
+ const crowns=bank?yield* coastalVerge(terrain,ox,oz,ferns,rocks):ferns;
+ banks.populate(group,outcrops,crowns,cx,cz,!!bank);
+ if(bank&&ferns.length&&world.undergrowth?.buildHeath)yield* world.undergrowth.buildHeath(group,ferns);
+ if(rocks.length){
+   // A tile containing only loose shale can use the base icosahedron.
+   // Keep the original shape when the tile also has large physical stones.
+   const shapes=bank&&rocks.every(r=>r.radius<=.40)?gravel:geometries;
+   const mesh=new THREE.InstancedMesh(shapes[Math.floor(random(cx*197+cz,world.seed+503)*4)],rock,rocks.length);
+   rocks.forEach((r,i)=>{q.setFromAxisAngle(up,r.rotation);matrix.compose(new THREE.Vector3(r.x-ox,r.y+r.radius*.14,r.z-oz),q,new THREE.Vector3(r.radius,r.radius,r.radius*.85));mesh.setMatrixAt(i,matrix);const tone=.78+random(Math.floor(r.x*7),Math.floor(r.z*11)+world.seed)*.28;mesh.setColorAt(i,new THREE.Color().setRGB(tone,tone*(.94+.06*random(i,cx)),tone*.91));});mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh);}
  for(const r of puddles){const pos=[r.x-ox,r.y+.008,r.z-oz],uv=[.5,.5],idx=[],N=20;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,rad=r.radius*(.90+.10*Math.sin(a*3.+r.rotation));const x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad*.6;pos.push(x-ox,world.groundHeightAt(x,z)+.008,z-oz);uv.push(.5+Math.cos(a)*.5,.5+Math.sin(a)*.5);if(i<N)idx.push(0,i+2,i+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const mesh=new THREE.Mesh(g,water);group.add(mesh);group.userData.ownedGeometries.push(g);}
- group.userData.surfaceDetails={rocks:all.length,ferns:ferns.length,puddles:puddles.length};},dispose(){banks.dispose();geometries.forEach(g=>g.dispose());rock.dispose();water.dispose();}};
+ group.userData.surfaceDetails={rocks:all.length,ferns:ferns.length,puddles:puddles.length};},dispose(){banks.dispose();geometries.forEach(g=>g.dispose());gravel.forEach(g=>g.dispose());rock.dispose();water.dispose();}};
 }

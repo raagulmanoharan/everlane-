@@ -189,7 +189,7 @@ export const pooledWater=Fn(([p,wetness,snow,grain,dist])=>{
   const grid=WATER_GRID;
   const sample=p.sub(vec2(grid.x,grid.z)).div(vec2(grid.width,grid.height*.5));
   const retention=texture(drainageMap,sample).level(0).r.sub(128/255).mul(.56);
-  return smoothstep(float(.765).sub(fill.mul(.211)),float(.875).sub(fill.mul(.252)).sub(close.mul(.038)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
+  return smoothstep(float(.75).sub(fill.mul(.226)),float(.89).sub(fill.mul(.239)).sub(close.mul(.018)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));

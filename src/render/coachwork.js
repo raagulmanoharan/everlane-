@@ -36,8 +36,8 @@ export function createCoachworkProbe(renderer){
     // Preserve the dark treeline against the reflected overcast sky. The
     // lift is proportional to radiance so a black night stays black.
     const capture=cubeTexture(target.texture,r).level(0).rgb;
-    const light=capture.mul(smoothstep(.045,.42,capture.g).mul(.52).add(.96));
-    const weight=live(strength).mul(smoothstep(-.06,.13,r.y));
+    const light=capture.mul(smoothstep(.037,.33,capture.g).mul(.96).add(.82));
+    const weight=live(strength).mul(smoothstep(-.035,.225,r.y));
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);
     return {light,weight,edge};
   }

@@ -75,3 +75,23 @@ for(const entry of atlas.entries){
  assert(source.foliage.index.length/card.index.count>30,'stand-ins must materially reduce geometry');card.dispose();
 }
 console.log('Understory: shared bounded draws, staged publication, same-frame release, travel reuse and intact close leaves passed.');
+
+// The low heath keeps one 3-angle form through the near/far overlap. It
+// must never double up, vanish beside the camera, or enter the shadow map.
+{
+ const field=new THREE.Scene(),heath=createUnderstoryBatches(field),bank=new THREE.Group();
+ const card=createShrubStandin(atlas.entries[4]);
+ const prototype={kind:'heath',variant:4,stages:[{high:null,parts:[{geometry:card,material}]}]};
+ const roots=[0,19,22,38,40,105,141,155].map(x=>({x,z:0}));
+ const transforms=roots.map(p=>new THREE.Matrix4().makeTranslation(p.x,0,p.z));
+ field.add(bank);heath.add(bank,prototype,roots,transforms,{staticTransforms:true});
+ for(const x of [0,27,84,131,-26,8]){
+   heath.update(new THREE.Vector3(x,0,0));
+   const draws=field.children.filter(o=>o.isInstancedMesh);
+   assert.equal(draws.length,1);assert.equal(draws[0].castShadow,false);
+   assert.equal(draws[0].count,roots.filter(r=>Math.abs(r.x-x)<=141).length);
+ }
+ heath.release(bank);heath.update(new THREE.Vector3());
+ assert.equal(heath.state.activeInstances,0);
+ heath.dispose();card.dispose();
+}

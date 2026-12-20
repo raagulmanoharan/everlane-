@@ -1,5 +1,5 @@
 import {MeshPhysicalNodeMaterial,PhysicalLightingModel,DataTexture,RGBAFormat,UnsignedByteType} from 'three/webgpu';
-import {vec2,vec3,vec4,float,attribute,positionView,diffuseColor,screenUV,dFdx,dFdy,sin,abs,smoothstep,mix,If} from 'three/tsl';
+import {vec2,vec3,vec4,float,attribute,positionView,modelViewMatrix,normalize,diffuseColor,screenUV,dFdx,dFdy,sin,abs,smoothstep,mix,If} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 import {sourceColor,sourceNormal,sourceRoughness,sourceReference} from './material-inputs.js';
 import {glassSurfaceGraph} from './glass-surface.js';
@@ -64,8 +64,13 @@ class GlassLighting extends PhysicalLightingModel {
       diffuseColor.a.assign(1);
     });
     if(this.coachwork)If(live(u.glassExterior).greaterThan(.5),()=>{
-      const {light,weight,edge}=this.coachwork.sample(s.get('normal'));
-      const f=weight.mul(mix(.235,.80,edge));
+      // The laminated rear screen bows across the C-pillars. Only the
+      // exterior probe sees this curvature, never the driver's sightline.
+      const pane=attribute('glassPosition','vec3');
+      const rear=smoothstep(.64,1.1,pane.z).mul(float(1).sub(smoothstep(.59,.83,abs(pane.x))));
+      const bow=vec4(pane.x.mul(.202),pane.y.sub(1.21).mul(.19),0,0).mul(rear);
+      const {light,weight,edge}=this.coachwork.sample(normalize(s.get('normal').add(modelViewMatrix.mul(bow).xyz)));
+      const f=weight.mul(mix(rear.mul(.17).add(.32),.91,edge));
       // Wet glass has already composited its background. On a dry day
       // preserve normal alpha blending and avoid a framebuffer copy.
       const alpha=diffuseColor.a;

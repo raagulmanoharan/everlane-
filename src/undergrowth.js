@@ -87,18 +87,24 @@ export function* buildStreetPlants(world,group,points,plants,batches){
 }
 
 export function createUndergrowth(vegetation){
- let streetBush,street;
- const prototypes=[],batches=createUnderstoryBatches(vegetation.scene),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
+ let streetBush,street,fernMap;
+ const heath=[],prototypes=[],batches=createUnderstoryBatches(vegetation.scene),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
  const ready=vegetation.ready.then(async()=>{
   const standinMap=await (vegetation.textureLoader||new THREE.TextureLoader()).loadAsync('/assets/shrub-standins.png');standinMap.colorSpace=THREE.SRGBColorSpace;standinMap.anisotropy=4;ownedTextures.push(standinMap);
   const standinMaterial=new BotanicalMaterial({map:standinMap,alphaTest:.38,forceSinglePass:true,side:THREE.DoubleSide,roughness:.9});
   vegetation.shader(standinMaterial,{leaves:true,high:false,plant:true,plantHeight:10});
   ownedMaterials.push(standinMaterial);
+  // A pair of low coastal shrubs shares the resident three-angle atlas.
+  // These are below the verge trees, outside the drivable shoulder.
+  const saltBush=new BotanicalMaterial({map:standinMap,alphaTest:.33,side:THREE.DoubleSide,roughness:.91});
+  vegetation.shader(saltBush,{leaves:true,high:null,plant:true,plantHeight:10});
+  ownedMaterials.push(saltBush);
   for(let variant=0;variant<6;variant++){
    const options=variation(BUSH_PRESETS[Math.floor(variant/2)],5713+variant*137),stages=[],pair=await vegetation.generator.generate(options,'understory',-20);
    const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(pair.full[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(pair.full,leaves,true,true)});}stages.push({high:true,parts});
    const card=createShrubStandin(shrubAtlas.entries[variant]);ownedGeometries.push(card);stages.push({high:false,parts:[{geometry:card,material:standinMaterial}]});
    prototypes.push({kind:'shrub',variant,stages});
+   if(variant===1||variant===4)heath.push({kind:'heath',variant,stages:[{high:null,parts:[{geometry:card,material:saltBush}]}]});
    if(variant===2){
     const streetForm=await vegetation.generator.generate(streetBushOptions(),'understory',-20);
     const parts=['bark','foliage'].map((key,index)=>{
@@ -114,7 +120,7 @@ export function createUndergrowth(vegetation){
    if(!fern&&!high)configureGrassStandinLighting(m);
    ownedMaterials.push(m);return m;
   }
-  const fernMap=createFernAtlas();ownedTextures.push(fernMap);
+  fernMap=createFernAtlas();ownedTextures.push(fernMap);
   for(let variant=0;variant<3;variant++){
    const stages=[true,false].map(high=>{const geometry=createFernGeometry(73+variant*19,high);ownedGeometries.push(geometry);return {high,parts:[{geometry,material:plantMaterial({high,fern:true,map:fernMap})}]};});
    prototypes.push({kind:'fern',variant,stages});
@@ -151,6 +157,25 @@ export function createUndergrowth(vegetation){
    yield;batches.add(group,prototype,placed,matrices,{staticTransforms:true});
   }planted+=accepted;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+accepted;
  }
+ function* buildHeath(group,roots){
+  const buckets=heath.map(()=>({points:[],matrices:[]}));
+  const turn=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+  const origin=new THREE.Vector3(),scale=new THREE.Vector3();
+  for(const {x,y,z,rotation} of roots){
+   yield;
+   const patch=Math.sin(.47*x+.316*z)+.57*Math.sin(.68*z-.21*x);
+   if(patch<-.57)continue;
+   const i=Number(Math.sin(.27*x+.21*z)>.14);
+   const {points,matrices}=buckets[i],size=.68+.30*Math.sin(3*x-z)+.16*patch;
+   // Every selected root has 2.5 m clearance. Even the widest crown
+   // stays inside 1.5 m in still air. Bury the base in the slope.
+   origin.set(x,y-.075,z);
+   turn.setFromAxisAngle(up,rotation);
+   scale.set(size*.123,size*(.10+.04*Math.cos(z)),size*.123);
+   points.push({x,z});matrices.push(new THREE.Matrix4().compose(origin,turn,scale));
+  }
+  for(const [i,{points,matrices}] of buckets.entries())if(points.length)batches.add(group,heath[i],points,matrices,{staticTransforms:true});
+ }
  function* build(world,group,ox,oz){
   groundDetail.add(world,group);
   const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[],group.userData.grass?.userData.badlandsEcology);
@@ -170,5 +195,5 @@ export function createUndergrowth(vegetation){
   }
   yield* buildStreetPlants(world,group,points,street,batches);
  }
- return {ready,build,buildStreet,buildGarden:buildPlants,footprintFor(world,p,ox,oz){const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed);return nativePlantFootprint(prototypes.find(q=>q.kind===kind&&q.variant===variant),p,world.groundNormalAt(p.x,p.z));},populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position,weather,{deferDetail=false,deadline=Infinity}={}){viewer.copy(position);batches.update(viewer);if(!deferDetail)groundDetail.update(viewer,deadline);},advanceDetail(position,deadline=Infinity){groundDetail.update(position,deadline);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
+ return {ready,buildHeath,get fernMap(){return fernMap;},build,buildStreet,buildGarden:buildPlants,footprintFor(world,p,ox,oz){const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed);return nativePlantFootprint(prototypes.find(q=>q.kind===kind&&q.variant===variant),p,world.groundNormalAt(p.x,p.z));},populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position,weather,{deferDetail=false,deadline=Infinity}={}){viewer.copy(position);batches.update(viewer);if(!deferDetail)groundDetail.update(viewer,deadline);},advanceDetail(position,deadline=Infinity){groundDetail.update(position,deadline);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
 }

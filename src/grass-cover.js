@@ -68,7 +68,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     if(i%8===0)yield;
     // Jittered cells preserve organic placement without random large empty holes.
     const ix=i%grid,iz=Math.floor(i/grid),sx=cx*grid+ix,sz=cz*grid+iz;
-    const x=(ix+.31+hash(sx,sz,seed+411)*.38)*step-size/2,z=(iz+.31+hash(sx,sz,seed+427)*.38)*step-size/2;
+    const jitter=split?.82:.38;
+    const x=(ix+.5+(hash(sx,sz,seed+411)-.5)*jitter)*step-size/2,z=(iz+.5+(hash(sx,sz,seed+427)-.5)*jitter)*step-size/2;
     const wx=ox+x,wz=oz+z,d=Math.abs(wx-world.roadCenter(wz));
     const shoulderDistance=world.county?world.roadClearance(wx,wz):d-world.roadHalfWidth(wz);
     if(shoulderDistance<.25||(!world.county&&d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
@@ -108,6 +109,12 @@ export function* buildGrassCover(world,geometry,cx,cz){
     scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth);
     // Roots remain dense on soil. Only the broad clump contracts at a paved
     // edge; formerly its 2m cards projected from a root merely .15m away.
+    // Keep the road exclusion intact, but let narrow verges grow low
+    // spreading tufts instead of stretching the same tuft into a pillar.
+    if(split&&footprint.clearance<2.8){
+      const shelter=THREE.MathUtils.smoothstep(footprint.clearance,.70,2.8);
+      scale.y*=THREE.MathUtils.lerp(.36+.25*variation,1,shelter);
+    }
     if(footprint.clearance<Infinity)fitGrassClumpToPavement(scale,surface.normal,footprint.clearance,.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
     const patchData=patches[split?Number(ix>=grid/2)+2*Number(iz>=grid/2):0];
@@ -127,6 +134,10 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const sphere=mesh.boundingSphere ||= new THREE.Sphere();
     sphere.center.set((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2);
     sphere.radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2+4;
+    // The wind-expanded sphere remains the frustum bound. Only roots
+    // determine shader distance, even on a cliff. Allow for world float32
+    // rounding at the county limits and refresh on every pool checkout.
+    if(split)mesh.userData.rootBounds={minX:minX-.025,maxX:maxX+.025,minZ:minZ-.025,maxZ:maxZ+.025};
     for(const attribute of [mesh.instanceMatrix,mesh.instanceColor]){
       attribute.clearUpdateRanges();
       attribute.addUpdateRange(0,mesh.count*attribute.itemSize);

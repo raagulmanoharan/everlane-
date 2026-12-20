@@ -35,12 +35,14 @@ export function vergeSurface(u,baseColor,baseNormal,baseRoughness){
 		const shoulderNoise = (surfaceNoise( p.mul( .83 ).add( 17. ) )).toVar();
 		const gritBand = (sub( 1., smoothstep( add( 8.00, ragged ), add( 8.70, ragged ).add( shoulderNoise.mul( .35 ) ), edge ) )).toVar(), earthBand = (sub( 1., smoothstep( add( 8.6, ragged ), add( 9.9, ragged ).add( shoulderNoise.mul( .5 ) ), edge ) ).mul( add( .5, shoulderNoise.mul( .45 ) ) )).toVar();
 		const ground = (mix( mix( grass, soil, earthBand ), grit, gritBand )).toVar();
-		ground.mulAssign( sub( 1., surfaceWetness.mul( .28 ) ) );
+		const pockets=smoothstep(.26,.69,shoulderNoise.mul(.74).add(ragged.mul(.61)));
+        const wash=mix(vec3(.61,.55,.49),vec3(1.17,1.13,.97),pockets);
+        ground.mulAssign( wash.mul(sub( 1., surfaceWetness.mul( .28 ) )) );
 		ground.assign( mix( ground, vec3( .84, .87, .86 ), surfaceSnow.mul( smoothstep( 8.25, 9.65, edge ) ).mul( .92 ) ) );
 		diffuseColor.rgb.mulAssign( ground );
 		roughnessFactor.assign( clamp( sub( .92, surfaceWetness.mul( earthBand ).mul( .22 ) ).add( shoulderNoise.sub( .5 ).mul( .12 ) ), .62, 1. ) );
 		const shoulderFootprint = (max( length( dFdx( p ) ), length( dFdy( p ) ) )).toVar();
-		const shoulderRelief = (surfaceNoise( p.mul( 14. ) ).sub( .5 ).mul( .009 ).mul( sub( 1., smoothstep( .03, .16, shoulderFootprint ) ) ).add( surfaceNoise( p.mul( 3.1 ) ).sub( .5 ).mul( .024 ) )).toVar();
+		const shoulderRelief = (surfaceNoise( p.mul( 14. ) ).sub( .5 ).mul( .009 ).mul( sub( 1., smoothstep( .03, .16, shoulderFootprint ) ) ).add( surfaceNoise( p.mul( 3.1 ) ).sub( .5 ).mul( .036 ) ).add(ragged.mul(.026))).toVar();
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), shoulderRelief ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );

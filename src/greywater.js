@@ -50,7 +50,7 @@ const tile=x=>Math.floor((x+32)/64);
 // are in county metres, so an LOD change never reseeds a patch.
 export function indexGreywater(roads,p){
   const {offsets}=greywaterChart(roads);
-  const tiles=new Map();
+  const tiles=new Map(),coppice=[];
   function put(x,z,field,value){
     const key=greywaterTileKey(x,z);
     if(!tiles.has(key))tiles.set(key,{trees:[],rocks:[]});
@@ -87,6 +87,20 @@ export function indexGreywater(roads,p){
         }
         put(tile(wx),tile(wz),'trees',tree);
       }
+      // Small wind-pruned colonies on sheltered benches between the
+      // roadside trunks and high canopy. Use the resident four-view atlas
+      // and a separate seed, keeping every established veteran and stone.
+      if(high>.27&&Math.sin(s*.082)+.52*Math.sin(.22*s)>.08){
+        const lee=Alea('Greywater coppice',id,i);
+        const depth=16.5+lee()*7;
+        for(let j=0;j<4;j++){
+          const [wx,wz]=point(depth+(lee()-.5)*6,(lee()-.5)*15);
+          const pine=lee()<.38;
+          coppice.push({wx,wz,height:3.6+lee()*5.8,rotation:lee()*6.283,pine,
+            coverOnly:true,coppice:true,preset:pine?'Pine Small':lee()<.55?'Oak Small':'Ash Small',
+            canopySpread:1.18+lee()*.48,id:'greywater:'+id+':'+i+':coppice:'+j});
+        }
+      }
       const left=high<.35;
       if(left&&(s<330||s>860||random()>.38)||!left&&random()>high+.08)continue;
       const along=(random()-.5)*6,depth=left?-10.5-random()*3:12.4+random()*4.6;
@@ -100,6 +114,7 @@ export function indexGreywater(roads,p){
       }
     }
   }
+  for(const tree of coppice)tiles.get(greywaterTileKey(tile(tree.wx),tile(tree.wz)))?.trees.push(tree);
   return tiles;
 }
 

@@ -101,7 +101,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const moss = (smoothstep( .48, .72, surfaceNoise( p.mul( .065 ).add( vSurfaceWorld.y.mul( .018 ) ) ) ).mul( .32 )).toVar();
 		rock.assign( mix( rock, grass.mul( vec3( .70, .78, .61 ) ), moss.mul(smoothstep(.32,.85,terrainNormal.y)) ) );
 		ground.assign( mix( ground, rock, max( 0., vFieldMask.negate() ).mul( add( .28, exposedEarth.mul( .38 ) ) ) ) );
-		const exposed = (smoothstep( .10, .36, slope.add( surfaceNoise( p.mul( .08 ) ).mul( .10 ) ) )).toVar();
+		const exposed = (smoothstep( .067, .229, slope.add( surfaceNoise( p.mul( .08 ) ).sub(.4).mul( .147 ) ).add(mappedRockHeight.sub(.5).mul(.15)) )).toVar();
 		const mountainRock = (regionalMountain.mul( smoothstep( 9., 35., dist ) ).mul( add( .45, surfaceNoise( p.mul( .037 ) ).mul( .42 ) ) )).toVar();
 		const uplandRock = (smoothstep( 200., 700., dist ).mul( smoothstep( .035, .25, slope ) )).toVar();
 		const rockCoverage = (min( .98, max( uplandRock, exposed.mul( .95 ).add( mountainRock ) ) )).toVar();
@@ -109,7 +109,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const badlands = (mix( soil.mul( vec3( 1.05, .94, .80 ) ), rock.mul( vec3( 1.16, 1.04, .87 ) ), add( .48, exposedEarth.mul( .35 ) ) )).toVar();
 		ground.assign( mix( ground, badlands, vAridity.mul( .95 ) ) );
 		const mottling = (surfaceNoise( p.add( soilWarp ).mul( .045 ) ).mul( .68 ).add( surfaceNoise( p.mul( .42 ) ).mul( .32 ) )).toVar();
-		ground.mulAssign( mix( .94, 1.04, smoothstep( .22, .78, mottling ) ) );
+		ground.mulAssign( mix( .72, 1.23, smoothstep( .22, .78, mottling ) ) );
 		const weatheredStrata = (sin( vSurfaceWorld.y.mul( .64 ).add( surfaceNoise( cliffUV.mul( .07 ) ).mul( 7. ) ) ).mul( .5 ).add( .5 )).toVar();
 		const drainage = smoothstep(.35,.64,mottling.add(seams.mul(.15)));
         const stain = mix(vec3(.51,.59,.57),vec3(1.18,1.12,1.06),drainage);
@@ -172,7 +172,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
           const soilNormal=projectedNormal(terrainSample(u.uGroundSoilNormal.value,p.mul(.5)),vSurfaceWorld,vSurfaceNormal,.65);
           normal.assign(normalize(mix(normal,soilNormal,sub(1.,rockCoverage).mul(sub(1.,snowMask)))));
         }
-		const groundRelief = (surfaceNoise( vSurfaceWorld.xz.mul( 3.1 ) ).mul( .34 ).add( surfaceNoise( vSurfaceWorld.xz.mul( .73 ) ).mul( .66 ) ).mul( add( .018, mul( .085, slope ) ) )).toVar();
+		const groundRelief = (surfaceNoise( vSurfaceWorld.xz.mul( 3.1 ) ).mul( .34 ).add( surfaceNoise( vSurfaceWorld.xz.mul( .73 ) ).mul( .66 ) ).mul( add( .028, mul( .112, slope ) ) )).toVar();
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), groundRelief.mul( sub( 1., snowMask.mul( .7 ) ) ) ) );
 		const snowRockRelief = (sub( 1., snowMask.mul( sub( 1., snowTreatment.mul( .38 ) ) ) )).toVar();
 		normal.assign( normalize( mix( normal, mat3( viewMatrix ).mul( mappedRockNormal ), rockCoverage.mul( snowRockRelief ).mul( .85 ) ) ) );

@@ -1,6 +1,6 @@
 import {MeshPhysicalNodeMaterial} from './render/materials.js';
 
-import {Fn,vec2,vec3,float,fract,floor,sin,dot,abs,max,select,step,smoothstep,mix,normalize,positionLocal,normalLocal,normalViewGeometry} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,fract,floor,sin,dot,abs,max,select,step,smoothstep,mix,normalize,positionLocal,normalLocal,normalViewGeometry,modelViewMatrix} from 'three/tsl';
 import {live,footprint,reliefNormal,surfaceLayer,noise2} from './render/surface-nodes.js';
 const paintHash=Fn(([p])=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)));
 import * as THREE from 'three';
@@ -39,7 +39,13 @@ export function createVehicleFinish(source,coachwork){
    const exterior=max(body,smoothstep(1.25,1.36,positionLocal.y));
    const paint=mask.mul(exterior);
    const enamel=mix(vec3(1.12,1.105,1.055),vec3(1.16,1.105,.975),oxidation);
-   const base=s.color.mul(mix(vec3(1),enamel,paint)).mul(float(1).sub(mask.mul(dirt.mul(.35).add(oxidation.mul(.12)))));
+   // Rain carries deposits down the rear return and away from the
+   // boot seal. Avoid colouring the glass, brightwork or number plate.
+   const rear=smoothstep(1.32,1.98,positionLocal.z).mul(paint);
+   const trail=smoothstep(.36,.75,noise2(positionLocal.xy.mul(vec2(26,2.6)).add(patina.mul(.49))));
+   const runoffFilm=rear.mul(trail).mul(float(1).sub(panelNormal.y.mul(.76))).mul(smoothstep(.55,.91,positionLocal.y));
+   const ageing=vec3(1).sub(vec3(.22,.286,.36).mul(runoffFilm));
+   const base=s.color.mul(mix(vec3(1),enamel,paint)).mul(ageing).mul(float(1).sub(mask.mul(dirt.mul(.35).add(oxidation.mul(.12)))));
    // A single per-vertex wear field on the impacted shell. The gear lever,
    // wipers and steering wheel use this finish too and stay untouched.
    const wear=geometryAttribute('impactWear','float',float(0));
@@ -54,11 +60,18 @@ export function createVehicleFinish(source,coachwork){
    // over the dirtier lower panels and resolve rain on the thin top coat.
    const intact=paint.mul(float(1).sub(chips)).mul(float(1).sub(sillDirt.mul(.77)));
    const coat=intact.mul(wetNode.mul(.33).add(.61)).mul(float(1).sub(oxidation.mul(.14)));
-   const coatNormal=normalize(mix(wetNormal,normalViewGeometry,.64));
+   // Pressed roof and boot skins have a slight crown across their width.
+   // Bend the lacquer reflection in panel space without deforming the car.
+   const crown=smoothstep(.66,.97,normalLocal.y).mul(intact);
+   const curvature=vec3(positionLocal.x.mul(.222),0,positionLocal.z.mul(.026)).mul(crown);
+   // Long, shallow irregularities in pressed metal break up a broad
+   // reflection. Patina is locked to the same metres as the paint.
+   const crownUV=curvature.add(vec3(patina.sub(.5),0,oxidation.sub(.5)).mul(crown.mul(.055)));
+   const coatNormal=normalize(mix(wetNormal,normalViewGeometry,.43).add(modelViewMatrix.mul(vec4(crownUV,0)).xyz));
    let diffuse=mix(bruised,steel,chips);
    if(coachwork){
      const {light,weight,edge}=coachwork.sample(coatNormal);
-     const f=weight.mul(coat).mul(mix(wetNode.mul(.125).add(.145),.89,edge));
+     const f=weight.mul(coat).mul(mix(wetNode.mul(.354).add(.182),.94,edge));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.
      diffuse=diffuse.mul(float(1).sub(f));

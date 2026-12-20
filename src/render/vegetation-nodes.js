@@ -112,6 +112,17 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       pressPlant(p,frame,root,u);
     }else{
       botanicalTreeWind(local,frame,leaves,time,wind,p);
+      if(!leaves){
+        // Sink the bottom of the bole into sloping ground. Work in the
+        // ten-metre tree frame so lean, wind, branch joints and crown LODs
+        // stay attached. The extra spread is limited to the first 11 cm.
+        const rootWeight=float(1).sub(smoothstep(.01,.88,local.y));
+        const r=length(local.xz);
+        const flute=sin(local.x.mul(16).add(local.z.mul(23)).add(root.z.mul(.11)));
+        const foot=rootWeight.mul(float(1).sub(smoothstep(.49,.82,r)));
+        p.xz.addAssign(local.xz.mul(foot.mul(flute.mul(.12).add(.36)).mul(high?.23:.12).div(max(.22,r))));
+        p.y.subAssign(foot.mul(r.mul(.72).add(.06)));
+      }
     }
     normalLocal.assign(transformedNormal(instance,bentNormal));worldNormal.assign(transformedNormal(frame,bentNormal));snowNormal.assign(transformedNormal(frame,rawSnow));
     distance.assign(length(root.xz.sub(anchor.xz)));seed.assign(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)));
@@ -148,9 +159,9 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       const side=sin(local.x.mul(14).add(local.z.mul(9)).add(seed.mul(28)));
       const moss=smoothstep(.24,.72,side.mul(.39).add(pores.mul(1.9)).add(seed.mul(.35)))
         .mul(float(1).sub(smoothstep(.03,seed.mul(1.6).add(.52),local.y.add(pores.mul(1.1)))));
-      const umber=mix(vec3(.47,.34,.25),vec3(.36,.31,.275),seed);
-      color=color.mul(mix(umber,vec3(.27,.38,.122),moss))
-        .mul(mix(.57,1,opening)).mul(float(1).sub(wet.mul(.32)));
+      const umber=mix(vec3(.71,.52,.34),vec3(.53,.48,.391),seed);
+      color=color.mul(mix(umber,vec3(.41,.53,.19),moss))
+        .mul(mix(.76,1,opening)).mul(float(1).sub(wet.mul(.18)));
     }
     color=color.mul(float(1).sub(wet.mul(leaves?.18:.20).mul(float(1).sub(snow))));
     if(leaves){

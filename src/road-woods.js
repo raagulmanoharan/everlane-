@@ -38,7 +38,7 @@ export function* roadWoods(world,cx,cz,trees){
   const p=county.points, ox=cx*64, oz=cz*64;
   const roots=[];
   const coastal=greywaterBed(county,cx,cz);
-  if(coastal)roots.push(...coastal.trees);
+  if(coastal)for(const t of coastal.trees)if(!t.coppice)roots.push(t);
   // Broken banks of tall veterans, shorter understory, and a deep third
   // layer drawn only by the resident multi-view reserve.
   for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){
@@ -77,6 +77,8 @@ export function* roadWoods(world,cx,cz,trees){
       }
     }
   }
+  // Existing native and reserve crowns have first claim on their sites.
+  if(coastal)for(const t of coastal.trees)if(t.coppice)roots.push(t);
   for(const t of roots){
     yield;
     const {wx:x,wz:z,height}=t;

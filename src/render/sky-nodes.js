@@ -28,6 +28,12 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   const horizon=mix(fogColor,veil,squall).add(vec3(.41,.19,.074).mul(breakLight).mul(glow));
   const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.003).add(.001).add(squall.mul(mix(.036,.014,daylight))))));
   col.assign(mix(horizon,col,visibility));
+  // Forward scatter through thinner folds of the rain cloud. The same
+  // moving cloud field lights the horizon, its reflection and the car.
+  const gap=mix(field.r,detail,hasPlate).mul(field.g.mul(.75).add(.93));
+  const spread=smoothstep(.12,.51,gap).mul(3.85).add(.38);
+  const silver=squall.mul(daylight).mul(halo).mul(spread);
+  col.addAssign(vec3(1.38,1.23,1.07).mul(silver).mul(visibility.mul(.86).add(.14)));
   const flashSpread=pow(max(dot(d,normalize(lightningDirection)),0),5);
   col.addAssign(vec3(.48,.56,.72).mul(lightning).mul(flashSpread.mul(.9).add(.12)).mul(opacity.mul(.65).add(.35)).mul(smoothstep(-.04,.18,d.y)));
   return col;

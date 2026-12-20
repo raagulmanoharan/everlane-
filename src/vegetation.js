@@ -16,6 +16,7 @@ export class Vegetation{
  constructor(scene,{seed=0,pageResidency=TREE_PAGE_RESIDENCY,textureLoader}={}){
   this.textureLoader=textureLoader;
   this.pageResidency=pageResidency;
+  this.drawEdges=new Set();
   this.sweeps=Array.from({length:SWEEP_GROUPS},()=>new Set());
   this.nextSweep=0;this.nextGroup=0;
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
@@ -125,15 +126,33 @@ export class Vegetation{
    this.batches.setSuccessor?.(record.far,record.farBorn,replacement);
    this.batches.setSuccessor?.(record.farBark,record.farBorn,replacement);
   }
-  this.batches.visible(record.fullBark,full);
-  this.batches.visible(record.farBark,far);
-  this.batches.visible(record.full,full);
-  this.batches.visible(record.far,far);
+  // The five metre sleeve protects staggered worker requests and the
+  // impostor handoff. Only revisit roots in that sleeve for actual draws.
+  // Others cannot reach a cutoff before their next half-metre sweep.
+  if(this.drawEdges){
+   const edge=record.full&&Math.abs(d-this.highEnd)<=5||
+     record.far&&(Math.abs(d-this.highStart)<=5||Math.abs(d-this.fadeEnd)<=5);
+   if(edge)this.drawEdges.add(record);else this.drawEdges.delete(record);
+   this.drawAt(record,d,now);
+  }else this.setDraws(record,full,far);
   const flags=(full&&record.full?1:0)+(far&&record.far?2:0);
   if(record.flags!==flags){
    this.impostors?.setReady(record.plan.id,flags,record.fullBorn,record.farBorn);
    record.flags=flags;
   }
+ }
+ setDraws(record,full,far){
+  this.batches.visible(record.fullBark,full);
+  this.batches.visible(record.farBark,far);
+  this.batches.visible(record.full,full);
+  this.batches.visible(record.far,far);
+ }
+ drawAt(record,d,now){
+  // Match the shader's root distance, with room for float32 coordinates
+  // and timestamp rounding. Keep the lower mesh through the entire reveal.
+  const full=d<this.highEnd+.12;
+  const far=d<this.fadeEnd+.12&&(d>this.highStart-.12||!record.full||now-(record.fullBorn??-1e6)<.67);
+  this.setDraws(record,full,far);
  }
  flushUploads(budget=1.5,limit=1){
   const start=performance.now();let completed=0,newPageBytes=0;
@@ -189,7 +208,7 @@ export class Vegetation{
   if(this.error)throw this.error;
  }
  async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
- release(record){for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}record.flags=0;this.impostors?.setReady(record.plan.id,0);}
+ release(record){this.drawEdges?.delete(record);for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}record.flags=0;this.impostors?.setReady(record.plan.id,0);}
  setVehicle(position,orientation){
   this.uniforms.vegVehicle.value.copy(position);
   if(orientation)setVehicleRight(this.uniforms.vegRight.value,orientation);
@@ -207,7 +226,13 @@ export class Vegetation{
   this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-winterLeafLoss*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=snowBlend*.92;
   const detailChanged=this.updateDetailRange();
   this.refreshDistanceBands(detailChanged);
+  this.refreshDrawEdges();
   if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
+ }
+ refreshDrawEdges(){
+  if(!this.drawEdges?.size)return;
+  const now=this.uniforms.vegRevealTime.value;
+  for(const r of this.drawEdges)this.drawAt(r,Math.hypot(r.t.wx-this.anchor.x,r.t.wz-this.anchor.z),now);
  }
  // Replace the 3 m all-tree pass with staggered half-metre steps.
  // Round up on fast travel. Cuts and quality changes refresh everything.

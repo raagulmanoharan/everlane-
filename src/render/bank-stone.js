@@ -1,4 +1,4 @@
-import {float,vec2,vec3,positionWorld,normalWorldGeometry,cameraViewMatrix,mix,normalize,smoothstep,dot} from 'three/tsl';
+import {float,vec2,vec3,positionGeometry,positionWorld,normalWorldGeometry,cameraViewMatrix,mix,normalize,smoothstep,dot} from 'three/tsl';
 import {rockProjector,wetStoneRoughness} from './terrain-sampling.js';
 import {live,surfaceLayer,reliefNormal,noise2} from './surface-nodes.js';
 
@@ -19,7 +19,9 @@ export function configureBankStone(material,world){
     const luma=dot(color,vec3(.2126,.7152,.0722));
     const face=mix(vec3(luma),color,.28)
       .mul(mix(vec3(.43,.48,.52),vec3(2.2,2.12,2.02),raised))
-      .mul(float(1).sub(wet.mul(runoff.mul(.30).add(.09))));
+      .mul(float(1).sub(wet.mul(runoff.mul(.33).add(.08))))
+      // Bare facets bypass the moss texture and its baked root shade.
+      .mul(mix(.46,1.08,smoothstep(-.18,.46,positionGeometry.y)));
     const stone=normalize(n.add(slope.sub(dot(slope,n).mul(n)).mul(1.36))).transformDirection(cameraViewMatrix);
     const normal=reliefNormal(stone,data.b.mul(.087));
     const frost=snow.mul(shelf);
