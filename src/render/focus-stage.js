@@ -1,9 +1,10 @@
 // Native TSL version of the existing bounded focus pass. WebGPU depth is 0..1.
 import {sub,vec4,Fn,vec2,If,float,floor,fract,select,abs,add,exp,Loop,max,smoothstep,min,clamp,mix,dot,mul,vec3,sqrt,length,pow,normalize,div,step} from 'three/tsl';
+import {dippedBeam,reflectorCos} from './low-beam.js';
 import {stageBindings} from './stage.js';
 import {createNativeClip,createSoftOcclusion,createWetReflection,createThinSurfaceFog,createVolumeComposite} from './optical-compositors.js';
 export function focusStage(uniforms){
- const {vUv,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamCosines,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamCosines":"vec2","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
+ const {vUv,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamUp,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamUp":"vec3","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
 
 	const nativeClip = createNativeClip();
 
@@ -71,7 +72,7 @@ export function focusStage(uniforms){
 
 		} );
 
-		const c2 = (beamCosines.x.mul( beamCosines.x )).toVar();
+		const c2 = (float( reflectorCos * reflectorCos )).toVar();
 		const a = (rd.mul( rd ).sub( c2 )).toVar(), b = (mul( 2., od.mul( rd ).sub( c2.mul( dot( offset, ray ) ) ) )).toVar(), c = (od.mul( od ).sub( c2.mul( dot( offset, offset ) ) )).toVar();
 
 		If( abs( a ).lessThan( .000001 ), () => {
@@ -150,7 +151,7 @@ export function focusStage(uniforms){
 
 			const t = (mix( interval.x, interval.y, float( i ).add( .5 ).mul( .5 ) )).toVar();
 			const q = (offset.add( ray.mul( t ) )).toVar();
-			const distance = (max( length( q ), .001 )).toVar(), cone = (smoothstep( beamCosines.x, beamCosines.y, dot( q, axis ).div( distance ) )).toVar();
+			const distance = (max( length( q ), .001 )).toVar(), cone = (dippedBeam( dot( q, axis ).div( distance ), dot( q, beamUp ).div( distance ) )).toVar();
 			const attenuation = (pow( sub( 1., pow( clamp( distance.div( beamRange ), 0., 1. ), 4. ) ), 2. ).div( add( 1., distance.mul( distance ).mul( .012 ) ) )).toVar();
 			sum.addAssign( cone.mul( attenuation ).mul( aerosolDensity( eye.add( ray.mul( t ) ) ) ) );
 
@@ -322,7 +323,7 @@ export function focusStage(uniforms){
 			const viewRay = (normalize( hit.xyz.sub( eye ) )).toVar();
 			const span = (min( length( hit.xyz.sub( eye ) ), beamRange )).toVar();
 			const glow = (headlampCone( viewRay, span, beamOrigin.element( 0 ), beamDirection.element( 0 ) ).add( headlampCone( viewRay, span, beamOrigin.element( 1 ), beamDirection.element( 1 ) ) )).toVar();
-			color.addAssign( vec3( 1., .78, .48 ).mul( glow ).mul( .0012 ).mul( beamStrength ) );
+			color.addAssign( vec3( 1., .78, .48 ).mul( glow ).mul( .005 ).mul( beamStrength ) );
 
 		} );
 

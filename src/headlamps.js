@@ -1,21 +1,23 @@
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {SpotLight,SpotLightNode} from 'three/webgpu';
-import {smoothstep,mix,texture,materialReference,uv} from 'three/tsl';
+import {renderGroup,uniform,texture,materialReference,uv} from 'three/tsl';
 import * as THREE from 'three';
 
-// Keep the visible fog beam concentrated. Real sealed-beam optics also send a
-// small amount of light into a broad near-road skirt; a single cone has none.
-export const HEADLAMP_PROFILE=Object.freeze({range:155,coneAngle:.60,penumbra:.94,spillAngle:1.22,spillWeight:.045,peakIntensity:1750,lensIntensity:24,aimDrop:.025,extraShadowMaps:0});
-// Physical inverse-square falloff is now native, with a dedicated light node.
-const coreCos=Math.cos(HEADLAMP_PROFILE.coneAngle),corePenumbraCos=Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)),spillCos=Math.cos(HEADLAMP_PROFILE.spillAngle);
-export function headlampAngularResponse(angleCos){
-  const core=THREE.MathUtils.smoothstep(angleCos,coreCos,corePenumbraCos),skirt=THREE.MathUtils.smoothstep(angleCos,spillCos,corePenumbraCos);
-  return core*(1-HEADLAMP_PROFILE.spillWeight)+skirt*HEADLAMP_PROFILE.spillWeight;
-}
+import {HEADLAMP_PROFILE,dippedBeam} from './render/low-beam.js';
+export {HEADLAMP_PROFILE,headlampAngularResponse} from './render/low-beam.js';
+
 class FittedLowBeamNode extends SpotLightNode {
  static get type(){return 'FittedLowBeamNode';}
+ constructor(light){
+  super(light);
+  // Surface lighting is evaluated in view space. Reuse a uniform per
+  // lamp, including when the mirror or photo camera is the active view.
+  this.upView=uniform(new THREE.Vector3()).setGroup(renderGroup).onRenderUpdate(
+    ({camera},node)=>node.value.copy(light.beamUp).transformDirection(camera.matrixWorldInverse));
+ }
  getSpotAttenuation(builder,angleCosine){
-  return mix(smoothstep(coreCos,corePenumbraCos,angleCosine),smoothstep(spillCos,corePenumbraCos,angleCosine),HEADLAMP_PROFILE.spillWeight);
+  const height=this.getLightVector(builder).normalize().dot(this.upView).negate();
+  return dippedBeam(angleCosine,height);
  }
 }
 class FittedLowBeam extends SpotLight {}
@@ -72,19 +74,32 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
   // so the existing bloom sees a real luminous source at each beam origin.
   material.emissiveNode=materialReference('emissive','color').mul(materialReference('emissiveIntensity','float')).mul(texture(bodyTexture,uv()).rgb.mul(.6).add(.4));
   const glass=new THREE.Mesh(geometry,material);glass.name='Fitted headlamp lenses';cabin.add(glass);
+  const beamUp=new THREE.Vector3();
   const direction=new THREE.Vector3(0,-HEADLAMP_PROFILE.aimDrop,-1).normalize();
   const lights=lenses.map(lens=>{
-    // angle/penumbra describe the strong core for the shared volume-light
-    // collector. Surface shading adds the weak skirt through its native light node.
+    // The fog pass bounds its work at the reflector edge. Only the surface
+    // material needs the faint wash beyond it.
     const light=new FittedLowBeam(0xffe2b5,0,HEADLAMP_PROFILE.range,HEADLAMP_PROFILE.coneAngle,HEADLAMP_PROFILE.penumbra,2);
-    light.userData.photometry='fitted-low-beam-with-near-road-skirt';
+    light.beamUp=beamUp;
+    light.userData.photometry='fitted-dipped-beam';
     light.name=`Fitted ${lens.id} low beam`;light.position.copy(lens.surface).addScaledVector(lens.outward,.008);
     light.target.position.copy(light.position).addScaledVector(direction,70);cabin.add(light,light.target);return light;
   });
-  const beams=lights.map(()=>({origin:new THREE.Vector3(),direction:new THREE.Vector3()})),target=new THREE.Vector3();let level=0,broken=0;
+  const beams=lights.map(()=>({origin:new THREE.Vector3(),direction:new THREE.Vector3(),up:beamUp})),target=new THREE.Vector3();let level=0,broken=0;
   function setBroken(mask){broken=mask;setLevel(level);}
-  function updateWorld(){cabin.updateMatrixWorld(true);for(let i=0;i<2;i++){lights[i].getWorldPosition(beams[i].origin);lights[i].target.getWorldPosition(target);beams[i].direction.subVectors(target,beams[i].origin).normalize();beams[i].broken=!!(broken&(1<<i));if(beams[i].broken)beams[i].direction.set(0,0,0);}}
+  function updateWorld(){
+    cabin.updateMatrixWorld(true);
+    beamUp.set(0,1,-HEADLAMP_PROFILE.aimDrop).transformDirection(cabin.matrixWorld);
+    for(let i=0;i<2;i++){
+      const beam=beams[i];
+      lights[i].getWorldPosition(beam.origin);
+      lights[i].target.getWorldPosition(target);
+      beam.broken=!!(broken&(1<<i));
+      if(beam.broken)beam.direction.set(0,0,0);
+      else beam.direction.subVectors(target,beam.origin).normalize();
+    }
+  }
   function setLevel(value){level=THREE.MathUtils.clamp(Number.isFinite(value)?value:0,0,1);for(let i=0;i<lights.length;i++)lights[i].intensity=broken&(1<<i)?0:HEADLAMP_PROFILE.peakIntensity*level;material.emissiveIntensity=HEADLAMP_PROFILE.lensIntensity*level;}
   updateWorld();
-  return {lights,beams,setLevel,setBroken,updateWorld,get level(){return level;},get state(){return {level,broken,profile:HEADLAMP_PROFILE,photometry:'core plus 4.5 percent smooth near-road skirt',physicalDistanceDecay:2,lightNode:'FittedLowBeamNode',lensDrawCalls:1,origins:beams.map(b=>b.origin.toArray()),directions:beams.map(b=>b.direction.toArray()),lensCenters:lenses.map(l=>l.surface.toArray()),emissiveIntensity:material.emissiveIntensity,shadowMaps:0};},dispose(){for(const light of lights)cabin.remove(light,light.target);cabin.remove(glass);geometry.dispose();material.dispose();}};
+  return {lights,beams,setLevel,setBroken,updateWorld,get level(){return level;},get state(){return {level,broken,profile:HEADLAMP_PROFILE,photometry:'dipped halogen throw with soft cutoff and near-road skirt',physicalDistanceDecay:2,lightNode:'FittedLowBeamNode',lensDrawCalls:1,origins:beams.map(b=>b.origin.toArray()),directions:beams.map(b=>b.direction.toArray()),lensCenters:lenses.map(l=>l.surface.toArray()),emissiveIntensity:material.emissiveIntensity,shadowMaps:0};},dispose(){for(const light of lights)cabin.remove(light,light.target);cabin.remove(glass);geometry.dispose();material.dispose();}};
 }

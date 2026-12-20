@@ -153,7 +153,15 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     render(dt=0){draw(dt).next();},
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
-    setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.beamStrength.value=strength;},
+    setHeadlamps(beams,strength){
+      const u=focus.uniforms;
+      for(let i=0;i<2;i++){
+        u.beamOrigin.value[i].copy(beams[i].origin);
+        u.beamDirection.value[i].copy(beams[i].direction);
+      }
+      u.beamUp.value.copy(beams[0].up);
+      u.beamStrength.value=strength;
+    },
     get state(){return {backend:'WebGPU',enabled,qualityTier,presentation:{method:upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
     dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
   };

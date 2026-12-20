@@ -1,5 +1,6 @@
 import {Sprite, PointsNodeMaterial, MeshBasicNodeMaterial, DoubleSide} from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,attribute,instancedBufferAttribute,varying,uv,positionGeometry,materialOpacity,modelViewMatrix,cameraPosition,fract,mod,sin,cos,smoothstep,mix,abs,max,min,dot,cross,exp,normalize,Loop,If,Continue} from 'three/tsl';
+import {dippedBeam} from './low-beam.js';
 import {live,sampleLive} from './surface-nodes.js';
 
 /** WebGPU has one-pixel hardware points. Instanced sprite quads retain flake/dust sizes. */
@@ -76,7 +77,7 @@ export function lightDustMaterial(geometry,u){
       const aperture=live(u.sourceCone).element(i),cone=aperture.greaterThan(0).select(smoothstep(aperture,min(.999,aperture.add(.2)),dot(normalize(q),live(u.sourceDirection,'vec3').element(i))),1);
       sum.addAssign(live(u.sourceColor,'vec3').element(i).mul(min(2,power.div(d2).mul(.035))).mul(cone).mul(float(1).sub(smoothstep(18,26,distance))));
     });
-    Loop(2,({i})=>{const q=p.sub(live(u.headOrigin,'vec3').element(i)),d=max(q.length(),.001),axial=dot(q,live(u.headDirection,'vec3').element(i)),cosines=live(u.headCosines,'vec2');const cone=smoothstep(cosines.x,cosines.y,axial.div(d)).mul(smoothstep(.015,.18,axial));const attenuation=float(1).sub(d.div(live(u.headRange)).clamp(0,1).pow(4)).pow(2).div(d.mul(d).mul(.012).add(1));sum.addAssign(vec3(1,.78,.48).mul(live(u.headStrength)).mul(.5).mul(cone).mul(attenuation));});
+    Loop(2,({i})=>{const q=p.sub(live(u.headOrigin,'vec3').element(i)),d=max(q.length(),.001),axial=dot(q,live(u.headDirection,'vec3').element(i)),height=dot(q,live(u.headUp,'vec3'));const cone=dippedBeam(axial.div(d),height.div(d)).mul(smoothstep(.015,.18,axial));const attenuation=float(1).sub(d.div(live(u.headRange)).clamp(0,1).pow(4)).pow(2).div(d.mul(d).mul(.012).add(1));sum.addAssign(vec3(1,.78,.48).mul(live(u.headStrength)).mul(.5).mul(cone).mul(attenuation));});
     return min(sum,vec3(1.8));
   })();
   const edge=float(1).sub(smoothstep(14,20,distance)).mul(float(1).sub(smoothstep(6,8,abs(p.y.sub(eye.y))))),fade=live(u.dustAmount).mul(edge).mul(smoothstep(1.8,3.8,distance)).mul(exp(distance.mul(live(u.fogDensity)).pow(2).negate())).mul(seed.mul(.45).add(.35));

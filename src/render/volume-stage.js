@@ -1,9 +1,15 @@
 // Native TSL version of the existing bounded volume pass. WebGPU depth is 0..1.
 import {screenCoordinate, vec3, sub, vec4, Fn, vec2, max, exp, add, mul, pow, lessThan, any, greaterThan, If, length, smoothstep, dot, sin, distance, abs, mix, Continue, select, Loop, float, min, normalize, fract, Break} from 'three/tsl';
 import {VOLUME_FOG_BUDGET,FOG_FALLOFF} from '../volume-medium.js';
+import {dippedBeam} from './low-beam.js';
 import {stageBindings} from './stage.js';
+
+// volumePhase integrates to 4π. Use a wet aerosol albedo of 0.9 for
+// the fitted headlights and regularise the near field over one car length.
+const beamScatter=.9/(4*Math.PI),beamSoftening=4.5*4.5;
+
 export function volumeStage(uniforms){
- const {vUv,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,hillCloud,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","hillCloud":"vec4","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
+ const {vUv,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,hillCloud,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,beamUp,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","hillCloud":"vec4","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","beamUp":"vec3","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
 
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
@@ -174,15 +180,29 @@ export function volumeStage(uniforms){
 			If( r2.greaterThanEqual( source.w.mul( source.w ) ), () => { Continue(); } );
 			const r = max( r2, .0025 ).sqrt().toVar();
 			const cutoff = (pow( max( 0., sub( 1., pow( r.div( source.w ), 4. ) ) ), 2. )).toVar();
-			const cone = (select( lampDirection.element( j ).w.lessThan( 0. ), 1., smoothstep( lampDirection.element( j ).w, lampColor.element( j ).w, dot( delta.div( r ), lampDirection.element( j ).xyz ) ) )).toVar();
+			const lamp = lampColor.element( j ).toVar();
+			const axis = lampDirection.element( j ).toVar();
+			const incoming = delta.div( r ).toVar();
+			const forward = dot( incoming, axis.xyz ).toVar();
+			const cone = float( 0. ).toVar();
+			const dipped = lamp.w.lessThan( 0. );
+			If( dipped, () => {
+				If( forward.lessThan( axis.w ), () => { Continue(); } );
+				cone.assign( dippedBeam( forward, dot( incoming, beamUp ) ) );
+			} ).Else( () => {
+				cone.assign( select( axis.w.lessThan( 0. ), 1., smoothstep( axis.w, lamp.w, forward ) ) );
+			} );
 
 			// Same source positions, aperture and inverse-square falloff as surface
 			// lighting. No new lights, shadow maps or geometry renders are allocated.
 			// Incoming photons travel source -> sample; outgoing photons travel
 			// sample -> camera (-ray). Reversing this creates a white headlamp wall.
 
-			const falloff = (cutoff.mul( cone ).div( add( 1., r.mul( r ) ) ).mul( volumePhase( dot( ray, delta.div( r ) ).negate(), .32 ) )).toVar();
-			result.addAssign( lampColor.element( j ).rgb.mul( falloff ).mul( .008 ) );
+			// Limit the nearest scattering sample at each bright lens. Keep
+			// the surrounding practical lights at their original calibration.
+			const attenuation = select( dipped, beamScatter, .008 ).div( max( r2, .0025 ).add( select( dipped, beamSoftening, 1. ) ) );
+			const phase = volumePhase( dot( ray, incoming ).negate(), .32 );
+			result.addAssign( lamp.rgb.mul( cutoff ).mul( cone ).mul( attenuation ).mul( phase ) );
 
 		} );
 

@@ -21,6 +21,7 @@ export class VolumetricFogPass{
      ...gustUniforms(),gustGround:{value:depthTexture},densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,daylight:atmosphereUniforms.daylight,
      tDepth:{value:depthTexture},inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},eye:{value:new THREE.Vector3()},fogColor:{value:new THREE.Color()},fogDensity:{value:.01},flash:{value:0},
      sunDirection:{value:new THREE.Vector3(0,1,0)},sunColor:{value:new THREE.Color(0)},sunShadow:{value:depthTexture},shadowMatrix:{value:new THREE.Matrix4()},shadowEnabled:{value:0},
+     beamUp:{value:new THREE.Vector3(0,1,0)},
      lampPosition:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampDirection:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampColor:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},
    }});
    this.quad=new THREE.QuadMesh(this.material);
@@ -58,7 +59,11 @@ export class VolumetricFogPass{
      this.selected.push(light);this.position.copy(chosen.position);p.set(this.position.x,this.position.y,this.position.z,light.distance||200);
      if(light.isSpotLight){light.target.getWorldPosition(this.target);this.target.sub(this.position).normalize();d.set(this.target.x,this.target.y,this.target.z,Math.cos(light.angle));}
      else d.set(0,0,0,-1);
-     c.set(light.color.r*light.intensity,light.color.g*light.intensity,light.color.b*light.intensity,light.isSpotLight?Math.cos(light.angle*(1-light.penumbra)):1);
+     // Both car lenses bank together. A negative inner cosine selects
+     // their dipped pattern regardless of where brightness sorting put them.
+     if(light.beamUp)u.beamUp.value.copy(light.beamUp);
+     const inner=light.beamUp?-1:light.isSpotLight?Math.cos(light.angle*(1-light.penumbra)):1;
+     c.set(light.color.r*light.intensity,light.color.g*light.intensity,light.color.b*light.intensity,inner);
    }
    u.shadowEnabled.value=0;
    if(this.sun){

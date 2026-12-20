@@ -3,6 +3,7 @@
 // Run node tools/greywater-review.mjs artifacts/greywater-wet --surfaces
 // to hold at the rock cut, the bend and a rightward cockpit view.
 // Use --sea instead to survey the shoreline and check for fog stripes.
+// Use --lamps for the same position under the automatic headlamps in rain and fog.
 import {serve,stats} from './narrative/bench-browser.mjs';
 import {build} from 'vite';
 import {createRequire} from 'node:module';
@@ -16,14 +17,25 @@ mkdirSync(output,{recursive:true});
 // finish a time-sliced wet road mask or refresh the car probe by itself.
 const windowOnly=process.argv.includes('--bank-window');
 const sea=process.argv.includes('--sea');
-const surfaces=windowOnly||sea||process.argv.includes('--surfaces');
-const stations=sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
+const lamps=process.argv.includes('--lamps');
+const surfaces=lamps||windowOnly||sea||process.argv.includes('--surfaces');
+const stations=lamps?[['night',1,59],['night',1,59,true],['mist',1,59],['rain',1,59]]:sea?[['89-1',2,56],['89-1',35,56],['88-2',1,59]]:windowOnly?[['89-1',3,56,true]]:surfaces?[['89-1',2,56],['89-1',35,56],['89-1',3,56,true]]:
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
 const review={name:'surface-review',enforce:'pre',transform(src,id){
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
   assert(src.includes(anchor),'Missing QA capture API');
-  return src.replace(anchor,`    seaProfile:async()=>{
+  return src.replace(anchor,`    lampView:(sky,cockpitView)=>{
+      if(!cockpitView){
+        environment.setState({elapsed:1800*(sky==='night'?7.94:sky==='mist'?7.746:7.31),
+          weatherAmount:.83,cloudCover:.93,wetness:.94,mist:sky==='mist'?.96:.66,mood:.79,wind:.26});
+        forceCloudUpdate=true;
+      }
+      toggleCamera(cockpitView?'cockpit':'third-person');
+      cameras.reset();render(0);
+      return {lamps:headlamps.state,volume:post.volume.state};
+    },
+    seaProfile:async()=>{
       // Compare the same horizontal strip on the HDR water and optical
       // buffers. Use a median so a passing drop cannot dominate a row.
       const read=async target=>{
@@ -78,8 +90,8 @@ function seaBands({scene,optics,height,volumeHeight}){
 const requests=[],errors=[],shots=[];
 const server=serve(files,item=>requests.push(item));
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-const query='mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1';
-const viewport=surfaces?{width:960,height:540}:{width:1152,height:648};
+const query='mode=free&entry=drive&route=greywater&weather=rain&view=chase&qa=1'+(lamps?'&time=night':'');
+const viewport=lamps?{width:800,height:450}:surfaces?{width:960,height:540}:{width:1152,height:648};
 const env={...process.env},icd='/usr/lib/chromium/vk_swiftshader_icd.json';
 if(existsSync(icd))env.VK_ICD_FILENAMES=icd;
 let browser;
@@ -111,17 +123,20 @@ try{
   console.log('Cold',run.coldBytes,start);save();
   assert.equal(start.game,'free');assert(Math.abs(start.position[2]+43084)<6);
   for(const [part,i,n,side=false] of stations){
-    const id=part+'-'+i;
-    const frame=await page.evaluate(async({part,i,n,side,surfaces})=>{
-      __everwild.relocateCounty('greywater-coast/part-'+part,i/n);
-      if(side)__everwild.lookAtBank();
-      await __everwild.botanyReady();
+    const id=lamps?part+(side?'-cockpit':'-chase'):part+'-'+i;
+    const frame=await page.evaluate(async({part,i,n,side,surfaces,lamps})=>{
+      if(!lamps||part==='night'&&!side){
+        __everwild.relocateCounty('greywater-coast/part-'+(lamps?'88-2':part),i/n);
+        if(side)__everwild.lookAtBank();
+        await __everwild.botanyReady();
+      }
+      const lighting=lamps?__everwild.lampView(part,side):undefined;
       const reflections=surfaces?await __everwild.settleRoadView(side):undefined;
       if(!surfaces)__everwild.settleFilm();
       const s=__everwild.snapshot(),camera=__everwild.captureState();
-      return {reflections,view:s.camera.mode,position:s.position,cam:camera.position,q:camera.quaternion,render:s.render,weather:s.weather.weatherAmount,
+      return {lighting,reflections,view:s.camera.mode,position:s.position,cam:camera.position,q:camera.quaternion,render:s.render,weather:s.weather.weatherAmount,
         wetness:s.weather.wetness,quality:s.quality.ratio,scene:s.sceneQuality.name,memory:s.memory};
-    },{part,i,n,side,surfaces});
+    },{part,i,n,side,surfaces,lamps});
     if(surfaces){
       assert.equal(frame.view,side?'cockpit':'third-person');
       assert.equal(frame.reflections.enabled,true);

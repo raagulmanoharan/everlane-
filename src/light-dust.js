@@ -1,6 +1,6 @@
 import {particleSprite,lightDustMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three';
-import {HEADLAMP_PROFILE} from './headlamps.js';
+import {HEADLAMP_PROFILE} from './render/low-beam.js';
 
 /** One fixed particle buffer. Dust is visible only where a real nearby light catches it. */
 export function createLightDust(scene){
@@ -9,7 +9,7 @@ export function createLightDust(scene){
   for(let i=0;i<count;i++){positions.set([random()*40,random()*16,random()*40],i*3);seeds[i]=random();}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('dustSeed',new THREE.BufferAttribute(seeds,1));
   const slots=8;
-  const uniforms={eye:{value:new THREE.Vector3()},dustTime:{value:0},windStrength:{value:0},windOffset:{value:new THREE.Vector3()},dustAmount:{value:0},fogDensity:{value:.02},headOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},headDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},headCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},headRange:{value:HEADLAMP_PROFILE.range},headStrength:{value:0},sourcePosition:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourceColor:{value:Array.from({length:slots},()=>new THREE.Color(0))},sourceDirection:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourcePower:{value:new Float32Array(slots)},sourceCone:{value:new Float32Array(slots)}};
+  const uniforms={eye:{value:new THREE.Vector3()},dustTime:{value:0},windStrength:{value:0},windOffset:{value:new THREE.Vector3()},dustAmount:{value:0},fogDensity:{value:.02},headOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},headDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},headUp:{value:new THREE.Vector3(0,1,0)},headRange:{value:HEADLAMP_PROFILE.range},headStrength:{value:0},sourcePosition:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourceColor:{value:Array.from({length:slots},()=>new THREE.Color(0))},sourceDirection:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourcePower:{value:new Float32Array(slots)},sourceCone:{value:new Float32Array(slots)}};
   const material=lightDustMaterial(geometry,uniforms);material.blending=THREE.AdditiveBlending;
   const points=particleSprite(geometry,material);points.name='Light-caught airborne dust';points.frustumCulled=false;points.renderOrder=2;scene.add(points);
   let enabled=true,lastTime=null;
@@ -23,6 +23,7 @@ export function createLightDust(scene){
       uniforms.eye.value.copy(camera.position);uniforms.dustTime.value=state.elapsed||0;
       uniforms.dustAmount.value=enabled?(1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.5))*(.4-(state.weatherAmount||0)*.16):0;
       uniforms.fogDensity.value=state.fogDensity||.02;uniforms.headStrength.value=headStrength;
+      if(beams[0].up)uniforms.headUp.value.copy(beams[0].up);
       for(let i=0;i<2;i++){uniforms.headOrigin.value[i].copy(beams[i].origin);uniforms.headDirection.value[i].copy(beams[i].direction);}
       ordered.length=0;cameraPosition.copy(camera.position);
       // Visible particles lie within 20 m of the eye, and sources contribute
