@@ -1,6 +1,6 @@
 # Elsewhere · Open work by chapter
 
-**76 open** · 15 closed · 17 chapters. Game `d99a1fa`. Story spoilers follow. Players can go anywhere.
+**78 open** · 18 closed · 17 chapters. Game `75e5ca4`. Story spoilers follow. Players can go anywhere.
 
 **Open P0 checks** [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) Close spoilers across the route and driving interfaces
 
@@ -25,7 +25,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [12 Turning the key](#chapter-12) | 5 | ARC09 · Protect personal history across sessions |
 | [13 The final window](#chapter-13) | 3 | SEA03 · Recognise the final coast |
 | [14 Cast and sound](#chapter-14) | 6 | ART01 · Differentiate the five adults |
-| [15 Driving and performance](#chapter-15) | 6 | PERF02 · Isolate long physics and rendering frames |
+| [15 Driving and performance](#chapter-15) | 8 | PERF02 · Isolate long physics and rendering frames |
 | [16 The full journey](#chapter-16) | 6 | QA02 · Test flag isolation and production boundaries |
 
 ## Chapter 00
@@ -71,7 +71,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[The photographer](remaining.md#03-the-photographer)** · Try passing, pulling over and leaving mid-request. Finish the VO02 review, then drive with him and return to the turnout alone. Start the shared cast checks here.
 
-**Evidence so far** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. A continuous ride with normal audio and mirrors remains open.
+**Evidence so far** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -231,7 +231,7 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 
 **[Driving and performance](remaining.md#15-driving-and-performance)** · Use the Chapter 00 baseline and the two passing pool cases. Isolate slow frames and compare the same routes and weather in both modes.
 
-**Evidence so far** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. Sustained hardware frame pacing remains open.
+**Evidence so far** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -241,12 +241,14 @@ Edit the register and run `python3 tools/narrative/tracker.py --sync`. This inde
 | [QA03](remaining.md#qa03--rerun-the-full-regression-matrix) · Rerun the full regression matrix | P1 | Verify | QA | – | QA01, RIDE10 |
 | [PERF06](remaining.md#perf06--measure-exploration-against-the-original-map) · Measure exploration against the original map | P1 | Verify | Performance and QA | G | AUD01, MAP04 |
 | [QA07](remaining.md#qa07--protect-driving-while-changing-map-knowledge) · Protect driving while changing map knowledge | P1 | Verify | Performance and QA | G | SAVE01, MAP04, QA03 |
+| [QA11](remaining.md#qa11--measure-coverage-of-vegetation-checks-across-the-county) · Measure coverage of vegetation checks across the county | P1 | Partial | QA | – | QA10 |
+| [ART05](remaining.md#art05--check-greywater-before-extending-the-graphics-trial) · Check Greywater before extending the graphics trial | P2 | Verify | Rendering | – | PERF02 |
 
 ## Chapter 16
 
 **[The full journey](remaining.md#16-the-full-journey)** · Exercise independent flags and real controls, then give unbriefed players a fresh save. Keep their first interpretations separate from the production notes.
 
-**Evidence so far** The reader covers 17 chapters, 91 tasks, 95 cues and 39 V3 cases. An unfamiliar player still needs to try this journey without directions.
+**Evidence so far** The reader covers 17 chapters, 96 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 | Work | Priority | Status | Responsibility | Phase | Needs |
 |---|---|---|---|---|---|
@@ -276,7 +278,7 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Discovery11 | Discover locations before their associated dialogue. | [MEM01](remaining.md#mem01--remember-a-region-without-setting-a-destination) | [Simulated](../../../tests/v3-narrative.mjs) | Prior physical discovery survives an interrupted or later conversation. |
 | Discovery12 | Trigger a recollection after physical discovery. | [MEM01](remaining.md#mem01--remember-a-region-without-setting-a-destination) | [Simulated](../../../tests/v3-narrative.mjs) | Recalling a visited place adds no redundant target. An unvisited place can gain an approximate hint. |
 | Discovery13 | Ignore all optional landmarks. | [QA08](remaining.md#qa08--observe-discovery-without-giving-instructions) | [Partial](probes.json) | The inland comparison ran 130 active minutes on the earlier director. Check the full current journey while ignoring every optional site. |
-| Discovery14 | Explore without accepting passengers. | [SITE04](remaining.md#site04--keep-an-unfamiliar-journey-optional) | [Simulated](../../../tests/v3-narrative.mjs) | The alternate R07 sequence can establish independence without a lift or summit visit. Verify natural pacing. |
+| Discovery14 | Explore without accepting passengers. | [SITE04](remaining.md#site04--keep-an-unfamiliar-journey-optional) | [Simulated](../../../tests/narrative-trip.mjs) | At 75e5ca4 the --pass drive passed the photographer without speech or boarding. His story remained available. tests/v3-narrative.mjs also verifies independence without a lift or summit visit. Natural pacing still needs review. |
 | Navigation01 | Navigate to a known location. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Browser](../../../tests/v3-map-menu.mjs) | Known destinations can be selected from the map. A cancellation or exit during planning leaves no stale route. |
 | Navigation02 | Search for an undiscovered location. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Unavailable](../../../tests/v3-map-menu.mjs) | There is no text search or autocomplete. The existing selector filters unknown names. Repeat if typed search ships. |
 | Navigation03 | Inspect route previews. | [MAP04](remaining.md#map04--close-spoilers-across-the-route-and-driving-interfaces) | [Simulated](../../../tests/v3-navigation.mjs) | The moving preview stops at 160 m. Previewing an unknown connection does not add personal history. |
@@ -287,7 +289,7 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Persistence02 | Switch to Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | The full game switched from 9 known places to all 18. The empty profile in v3-checks.json also exposed 18. No opening replay or loss of stored radio settings. |
 | Persistence03 | Explore the entire map in Free Drive. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Simulated](../../../tests/v3-mode-drive.mjs) | Checked 959,377 atlas stations, 10,936 approach stations and 17,881 trunk samples. All 26 protected records survived 35,909 Free Drive saves. Continuous car simulation covered a separate 1.11 km. |
 | Persistence04 | Return to Elsewhere. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | Continue restored the coastal lane, direction and nine known destinations. The separate Free Drive position persisted. |
-| Persistence05 | Verify narrative discoveries remain unchanged. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | The 284.62 km discovery fixture kept its story, positions, remembered geography and dialogue across the switch. Free Drive left the narrative records byte-identical. |
+| Persistence05 | Verify narrative discoveries remain unchanged. | [MODE01](remaining.md#mode01--choose-elsewhere-or-free-drive-without-losing-a-save) | [Browser](../../../tests/v3-live-journey.mjs) | The 284.62 km browser fixture kept its story, positions, geography and dialogue across the switch. New tests/v3-modes.mjs coverage separately verified the photographer preview with a populated story, Free Drive bookmark and mode preference. |
 | Persistence06 | Resume an older save. | [SAVE01](remaining.md#save01--migrate-the-old-journey-and-preserve-addressable-roads) | [Browser](../../../tests/v3-legacy-browser.mjs) | The original cad16b4 writer retained its opening, dialogue, first window and settings through a same-origin upgrade. The separate v3-browser-history test retained all 1,685 intervals from 6b0b622. |
 | Persistence07 | Resume during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Browser](../../../tests/v3-browser-history.mjs) | At supplied decline 0.45 the three hints and the attenuated source ranges survived reload. Test a naturally reached decline. |
 | Persistence08 | Resume after reconstruction. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Browser](../../../tests/v3-browser-history.mjs) | After supplied reversal, three hints faded out and a new Keeper Pier visit survived another reload. |
@@ -303,5 +305,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs e6494798b388dc6cb42b0459b5dce87523be101336a254888cf2641e7ee85a29 -->
-<!-- reader outputs ac6ba9e29ba9b72e491219e958705ac893dc47768902f53c85c45c40c1f09380 -->
+<!-- reader inputs 49b02d10c9e5d0752b0922cc6ca1bff054dd4fff5d40e1551fa24c0b32018931 -->
+<!-- reader outputs 474cd9ac3f660a86a59665859fd669b266ba985adb0daa0a16227e18eaa475e7 -->

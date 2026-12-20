@@ -1,10 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `d99a1fa96ac34b491e245d1d5b16203554111aae` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `75e5ca4bb69e9f829b39b382c58b63fd89c83e46` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Fifteen of 91 items closed with evidence. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
+**Review status** Eighteen of 96 items closed with evidence. The latest West Reach check closed RIDE11, RIDE12 and QA10. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -33,7 +33,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [00 Shared foundations](#00-shared-foundations) | Preparation | 9 | ARC01, ARC02, ARC03, ARC04, VO01, PERF01, AUD01, MODE01, SAVE01 |
 | [01 Almost white](#01-almost-white) | Story | 8 | OP02, OP01, PERF03, MAP01, MAP02, MAP03, MAP04, MAP05 |
 | [02 A memory of the sea](#02-a-memory-of-the-sea) | Story | 4 | SEA01, VO03, SEA02, MEM01 |
-| [03 The photographer](#03-the-photographer) | Story | 7 | ARC05, RIDE01, VO02, RIDE02, RIDE03, RIDE04, PATH01 |
+| [03 The photographer](#03-the-photographer) | Story | 9 | ARC05, RIDE01, RIDE11, RIDE12, VO02, RIDE02, RIDE03, RIDE04, PATH01 |
 | [04 Familiar voices](#04-familiar-voices) | Story | 4 | VO08, AIR01, ENV03, MEM02 |
 | [05 The fisherman](#05-the-fisherman) | Story | 3 | RIDE05, VO04, SITE01 |
 | [06 The schoolteacher](#06-the-schoolteacher) | Story | 5 | RIDE10, VO05, RIDE07, ENV07, SITE02 |
@@ -45,7 +45,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
 | [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
 | [14 Cast and sound](#14-cast-and-sound) | Review | 6 | ART01, ART02, ART03, ART04, VO11, UX01 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 7 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 10 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05 |
 | [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
@@ -58,6 +58,8 @@ This file is the editable task register. Close a chapter after its tasks have ev
 - Update the item in place. Keep its ID and add the revision, changed files, result, evidence path and measured runtime and transfer changes as an additional `- **Closure**` bullet. Leave unmeasured costs explicit. The lead owns the shared loop, versioned contracts and integration. Use separate files or worktrees for parallel work. Keep this register outside the runtime.
 
 ## Evidence at this revision
+
+- [West Reach photographer and road check](photographer/README.md) · 75e5ca4. Both coastal directions, voluntary pickup and pass, isolated saves, local WebGPU frames and sampled verge clearances. The narrative and exploration suites passed 15/15 and 12/12. Twenty focused world, interface and driving checks passed. Remaining scope includes normal-speed visual review of the whole journey and hardware frame pacing.
 
 - The audible opening and photographer are integrated. All 93 original quotations match the first brief, counting repetitions. The V3 timing supplement adds A12 and A13. The 11 opening and 9 first-ride MP3 hashes match. The remaining 75 lines currently use captions. The outstanding takes cover the new opening exchange (2), window (2), four later riders (34), radio (31), bakery (1) and farewell (5).
 - Four independent reviews covered progression and ending, passengers and cabin, broadcasts and geography, and performance and regression tests. Source checks and simulations do not constitute an unbriefed human playtest.
@@ -87,7 +89,7 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 | Discovery11 | Simulated | tests/v3-narrative.mjs | Prior physical discovery survives an interrupted or later conversation. |
 | Discovery12 | Simulated | tests/v3-narrative.mjs | Recalling a visited place adds no redundant target. An unvisited place can gain an approximate hint. |
 | Discovery13 | Partial | probes.json | The inland comparison ran 130 active minutes on the earlier director. Check the full current journey while ignoring every optional site. |
-| Discovery14 | Simulated | tests/v3-narrative.mjs | The alternate R07 sequence can establish independence without a lift or summit visit. Verify natural pacing. |
+| Discovery14 | Simulated | tests/narrative-trip.mjs | At 75e5ca4 the --pass drive passed the photographer without speech or boarding. His story remained available. tests/v3-narrative.mjs also verifies independence without a lift or summit visit. Natural pacing still needs review. |
 | Navigation01 | Browser | tests/v3-map-menu.mjs | Known destinations can be selected from the map. A cancellation or exit during planning leaves no stale route. |
 | Navigation02 | Unavailable | tests/v3-map-menu.mjs | There is no text search or autocomplete. The existing selector filters unknown names. Repeat if typed search ships. |
 | Navigation03 | Simulated | tests/v3-navigation.mjs | The moving preview stops at 160 m. Previewing an unknown connection does not add personal history. |
@@ -98,7 +100,7 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 | Persistence02 | Browser | tests/v3-live-journey.mjs | The full game switched from 9 known places to all 18. The empty profile in v3-checks.json also exposed 18. No opening replay or loss of stored radio settings. |
 | Persistence03 | Simulated | tests/v3-mode-drive.mjs | Checked 959,377 atlas stations, 10,936 approach stations and 17,881 trunk samples. All 26 protected records survived 35,909 Free Drive saves. Continuous car simulation covered a separate 1.11 km. |
 | Persistence04 | Browser | tests/v3-live-journey.mjs | Continue restored the coastal lane, direction and nine known destinations. The separate Free Drive position persisted. |
-| Persistence05 | Browser | tests/v3-live-journey.mjs | The 284.62 km discovery fixture kept its story, positions, remembered geography and dialogue across the switch. Free Drive left the narrative records byte-identical. |
+| Persistence05 | Browser | tests/v3-live-journey.mjs | The 284.62 km browser fixture kept its story, positions, geography and dialogue across the switch. New tests/v3-modes.mjs coverage separately verified the photographer preview with a populated story, Free Drive bookmark and mode preference. |
 | Persistence06 | Browser | tests/v3-legacy-browser.mjs | The original cad16b4 writer retained its opening, dialogue, first window and settings through a same-origin upgrade. The separate v3-browser-history test retained all 1,685 intervals from 6b0b622. |
 | Persistence07 | Browser | tests/v3-browser-history.mjs | At supplied decline 0.45 the three hints and the attenuated source ranges survived reload. Test a naturally reached decline. |
 | Persistence08 | Browser | tests/v3-browser-history.mjs | After supplied reversal, three hints faded out and a new Keeper Pier visit survived another reload. |
@@ -421,7 +423,7 @@ P1 · Verify · §V3.03,V3.04,V3.07,V3.10 · Narrative systems · Needs MAP03 ·
 
 **Related** ARC03, ART01, ART02, ART03, ART04, VO11
 
-**Check result** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. A continuous ride with normal audio and mirrors remains open.
+**Check result** ARC05 passed the interruption tests. The sampled Phase D journey reached the changed baths. At 75e5ca4 the director found him on both exits and the Jolt driver could stop or pass. See [pickup and camera checks](photographer/README.md). A continuous unscripted ride with normal audio and mirrors remains open.
 
 ### ARC05 · Resume the request at the window
 
@@ -441,6 +443,30 @@ P1 · Verify · §02,05 · Cabin · Needs ARC05 · Five passengers
 - **Evidence** B01–04 have an off-road bay, approach, one wave and a voluntary two-second stop below 3 km/h within about 7.7 m. The continuous Jolt trip used a time advance and sensor substitutes.
 - **To close** Drive normally to the first offer. Check preparation beyond sight, actual braking distance, safe left side, door clearance, wrong side, pass, cooldown, stop and departure mid-entry. No blocking, auto-alignment, forced angle or braking.
 - **Inspect** turnouts.js:6–31, passenger-encounter.js:284–398, tests/narrative-trip.mjs:63–121
+
+### RIDE11 · Preserve the first safe offer after the coastal memory
+
+P1 · Closed · §04,05,06 · Narrative · Needs ARC05 · Five passengers
+
+- **Evidence** At ec82d84 the sea memory blocked every offer for another four minutes. The first ride test advanced the clock by six minutes before driving to the bay.
+- **To close** Test the opening road in both coastal directions with normal elapsed time. Keep space between the glass and the lift, braking distance, optional boarding, late-load rejection and missed-ride cooldowns. Confirm ambient radio remains quiet.
+- **Inspect** director.js, places.js, turnouts.js, tests/narrative-trip.mjs, tests/narrative-approach.mjs
+- **Checks** Six chart samples from the opening through both Greywater exits found an eligible photographer 8m38s to 12m37s into the drive, after the window and silence. Tests use the real road and director, with a stand-in for the passenger.
+- **Closure** 75e5ca4 · Four additional surveyed bays. In six chart runs the first offer came within 280 s of the window and 426–429 m ahead. Only W01 and W02 spoke before the offer. All 26 bay checks, late-load, rejection and cooldown checks passed. Real driver visibility stays with RIDE01. See photographer/README.md.
+- **Files** turnouts.js, tests/narrative-places.mjs, tests/narrative-approach.mjs
+- **Cost** Four indexed bay entries and local geometry. No new GLBs or voices. Combined JavaScript +826 gzip bytes. Individual timing unmeasured.
+
+### RIDE12 · Provide a safe photographer review drive
+
+P1 · Closed · §05,12 · Integration · Needs RIDE11 · Five passengers
+
+- **Evidence** The shared Greywater graphics link starts Free Drive. A normal addressed link cannot offer a narrative passenger.
+- **To close** Supply an isolated West Reach drive starting before his turnout. No changes to either journey save. Verify a real link, voluntary stop and pass, and keep ordinary Free Drive quiet.
+- **Inspect** src/main.js, modes.js, flags.js, passenger-encounter.js
+- **Checks** A 953.1 m Touring Jolt trip from the rehearsal start reached the natural stop, entry, nine voice cues and unwatched departure at 125.17 s. Sound and mirror rendering were stubbed.
+- **Closure** 75e5ca4 · West Reach loaded the shared rehearsal in Elsewhere with a 200 response for the GLB at The Narrows. Both Jolt outcomes, pass and stop, and storage isolation passed. The live test moved with W held, without creating Elsewhere save keys. A separate fresh normal profile entered the opening and accepted Skip. See photographer/README.md for images and the URL parameters.
+- **Files** src/main.js, src/game-ui.js, modes.js, index.js, director.js, tests/v3-modes.mjs, tests/narrative-trip.mjs
+- **Cost** The rehearsal preloads the existing 1,842,532-byte GLB. Ordinary journeys still load it on demand. Playback frame timing needs hardware.
 
 ### VO02 · Direct the existing 20 performances
 
@@ -1106,7 +1132,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. Sustained hardware frame pacing remains open.
+**Check result** A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1176,6 +1202,36 @@ P1 · Verify · §V3.02,V3.05,V3.06,V3.12,V3.13,V3.17 · Performance and QA · N
 - **Cost** Measure CPU, JS heap, transferred bytes and GPU separately on the same settings.
 - **Checks** Automated results and limitations in v3.md. QA01 passed both builds. Real-device recovery and frame timing remain open.
 
+### QA10 · Keep animated grass outside the carriageway
+
+P1 · Closed · §12 · World · Needs QA01 · Performance and release
+
+- **Evidence** Drivers reported grass on the road. The earlier placement tests did not check the full swept clump at ordinary asphalt edges.
+- **To close** Reproduce the overlap. Test root position, spread, slope and wind against real asphalt edges including the opening approach and passenger bay. Keep grass on the verge and avoid new per-frame queries.
+- **Inspect** src/grass-cover.js, src/pavement-growth-clearance.js, src/render/grass-nodes.js, tests/coast-verge.mjs
+- **Checks** Nine tiles at ec82d84 exposed 136 clumps across the edge despite zero roots on pavement. The first correction cleared ordinary roads. A larger survey exposed flared junctions, lay-bys and deck-height exceptions.
+- **Closure** 75e5ca4 · Zero projected incursions or swept risks on the original nine tiles with 12,901 clumps retained. Zero on 502 story tiles, 476 Free Drive tiles and 439 separate road-class samples. Of 75,101 tall grass and fern candidates in the story test, 1,826 were at risk before fitting and zero after. See photographer/README.md for height limits, cases and exclusions.
+- **Files** src/grass-cover.js, src/county-street-plan.js, src/pavement-growth-clearance.js, src/authored-sites.js, src/overgrowth.js, src/undergrowth.js, src/native-plant-footprint.js, tests/coast-verge.mjs
+- **Cost** Fits during chunk construction using existing instance buffers and the tile pavement index. No new render passes or per-frame road searches. Streaming frame cost unmeasured.
+
+### QA11 · Measure coverage of vegetation checks across the county
+
+P1 · Partial · §12 · QA · Needs QA10 · Performance and release
+
+- **Evidence** Simulated drives test controls and contacts. The Greywater review captured five parked camera positions. Neither proves county-wide visual clearance.
+- **To close** Record audited road types, route lengths, exceptions and exclusions. Verify curves, intersections, bridges, turnouts and other planting systems with both geometry and moving gameplay checks.
+- **Inspect** tests/greywater-driving.mjs, tools/greywater-review.mjs, docs/performance/greywater/README.md, tests/coast-verge.mjs, photographer/README.md
+- **Checks** The 19.32 km approach sample and 855 nearby road IDs in the separate test are geometric samples. The 1,002 m Jolt run in both directions and stepped Narrows stills cover different questions. Moving checks of junctions, street planters, shrubs, access lanes and LODs remain open.
+
+### ART05 · Check Greywater before extending the graphics trial
+
+P2 · Verify · §12 · Rendering · Needs PERF02 · Performance and release
+
+- **Evidence** The five captures show less texture allocation, faint water banding and repeated upper-bank silhouettes. Physics p95 and cold software startup regressed.
+- **To close** Inspect sea bands, repeated canopy, close cabin pavement, long-distance city arrival and actual GPU frame pacing. Keep compact textures and adaptive settings scoped to the trial until accepted.
+- **Inspect** docs/performance/greywater/README.md, src/greywater.js, src/performance-policy.js, photographer/Narrows-approach.jpg
+- **Checks** A stepped Narrows capture during this pass also shows horizontal bands at sea. Check the shared water rendering outside the Greywater profile.
+
 ## 16 The full journey
 
 **Stage** Review
@@ -1186,7 +1242,7 @@ P1 · Verify · §V3.02,V3.05,V3.06,V3.12,V3.13,V3.17 · Performance and QA · N
 
 **Related** RIDE06, END05
 
-**Check result** The reader covers 17 chapters, 91 tasks, 95 cues and 39 V3 cases. An unfamiliar player still needs to try this journey without directions.
+**Check result** The reader covers 17 chapters, 96 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
 
 ### QA02 · Test flag isolation and production boundaries
 
