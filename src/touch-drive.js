@@ -34,14 +34,14 @@ export function createTouchDrive({app, action, blocked}) {
   layer.className = 'touch-drive';
   layer.hidden = true;
   layer.innerHTML = `<div class="touch-trip" aria-hidden="true">
-    <div><span>0.0</span><small>Kilometres</small></div>
-    <div><span>0.0</span><small>km/h</small></div>
+    <div><span>0.0</span><small>km</small></div>
+    <div><span>0</span><small>km/h</small></div>
   </div>
   <div class="touch-actions" role="group" aria-label="Driving tools">
-    <button type="button" data-touch-action="map" aria-label="Map and pause menu" aria-haspopup="dialog">Map</button>
-    <button type="button" data-touch-action="engine" aria-label="Turn ignition key">Key</button>
-    <button type="button" data-touch-action="reset" aria-label="Repair and reset car">Reset</button>
-    <button type="button" data-touch-action="camera" aria-label="Switch driving view">Cam</button>
+    <button type="button" data-touch-action="map" aria-label="Map and pause menu" aria-haspopup="dialog">${uiIcon('map')}</button>
+    <button type="button" data-touch-action="engine" aria-label="Turn ignition key">${uiIcon('key')}</button>
+    <button type="button" data-touch-action="reset" aria-label="Hold to repair and reset car">${uiIcon('reset')}</button>
+    <button type="button" data-touch-action="camera" aria-label="Switch driving view">${uiIcon('view')}</button>
     <button type="button" data-touch-action="sound" aria-label="Mute driving sounds" aria-pressed="false">${uiIcon('sound')}${uiIcon('muted')}</button>
     <button type="button" data-touch-action="settings" aria-label="Settings" aria-haspopup="dialog">${uiIcon('settings')}</button>
   </div>`;
@@ -55,7 +55,7 @@ export function createTouchDrive({app, action, blocked}) {
     elapsed += steps;
     if (elapsed < 6) return;
     elapsed %= 6;
-    const km=(metres/1000).toFixed(1), kph=(mps*3.6).toFixed(1);
+    const km=(metres/1000).toFixed(1), kph=String(Math.round(mps*3.6));
     if(speed.textContent!==kph)speed.textContent=kph;
     if(trip.textContent!==km)trip.textContent=km;
   }
@@ -69,7 +69,8 @@ export function createTouchDrive({app, action, blocked}) {
   app.append(layer);
   const aux = document.createElement('div');
   aux.className = 'touch-aux';
-  aux.innerHTML = '<button data-control="boost" aria-label="Hold for full throttle">Boost</button><button data-control="handbrake" aria-label="Handbrake">Handbrake</button>';
+  aux.innerHTML = `<button data-control="boost" aria-label="Hold for full throttle">${uiIcon('boost')}</button>
+    <button data-control="handbrake" aria-label="Handbrake">${uiIcon('park')}</button>`;
   const brake = controls.querySelector('[data-control="brake"]');
   controls.append(brake, aux);
   const pads = {};
@@ -84,7 +85,8 @@ export function createTouchDrive({app, action, blocked}) {
   const throttle = controls.querySelector('.pedals');
   function fitRail(rail, name) {
     rail.dataset.touchRail = name;
-    rail.insertAdjacentHTML('beforeend','<span class="touch-scale" aria-hidden="true"><i class="touch-track"></i></span>');
+    const hint = uiIcon(name === 'steering' ? 'wheel' : 'chevron');
+    rail.insertAdjacentHTML('beforeend',`<span class="touch-scale" aria-hidden="true"><i class="touch-track">${hint}</i></span>`);
     return rail.lastElementChild;
   }
   const wheel = fitRail(steering, 'steering');
@@ -162,7 +164,33 @@ export function createTouchDrive({app, action, blocked}) {
     merged.horn = base.has('horn');
     return brakeFirst(merged);
   }
+  // A thumb passing through the reset area must never recover the vehicle.
+  const reset = layer.querySelector('[data-touch-action=reset]');
+  let recoveryTimer;
+  function cancelReset() {
+    if(!recoveryTimer)return;
+    clearTimeout(recoveryTimer);
+    recoveryTimer=undefined;
+    reset.removeAttribute('data-holding');
+  }
+  listen(reset,'pointerdown', event=>{
+    if(event.button!==0||recoveryTimer||!refresh())return;
+    reset.setPointerCapture(event.pointerId);
+    reset.setAttribute('data-holding','');
+    recoveryTimer=setTimeout(()=>{
+      if(!refresh()||!reset.hasPointerCapture(event.pointerId))return cancelReset();
+      clear();
+      action('reset');
+    },550);
+  });
+  listen(reset,'pointermove',event=>{
+    if(!recoveryTimer||!reset.hasPointerCapture(event.pointerId))return;
+    const r=reset.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)cancelReset();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) listen(reset,name,cancelReset);
   function clear() {
+    cancelReset();
     if (!contacts.size && !power) return;
     contacts.clear();
     steeringHeld = false;
@@ -222,6 +250,7 @@ export function createTouchDrive({app, action, blocked}) {
   listen(layer, 'click', event => {
     const name = event.target.closest('[data-touch-action]')?.dataset.touchAction;
     if (!name || !refresh()) return;
+    if (name === 'reset' && event.detail !== 0) return; // Keyboard activation remains available.
     if (name !== 'camera' && name !== 'sound') clear();
     action(name);
     refresh();

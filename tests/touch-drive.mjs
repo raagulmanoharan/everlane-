@@ -93,7 +93,7 @@ try {
     for(let i=0;i<60;i++)window.touch.meters(12,6);
     window.touch.meters(90,0);
   });
-  assert.deepEqual(await page.locator('.touch-trip span').allTextContents(),['0.1','43.2']);
+  assert.deepEqual(await page.locator('.touch-trip span').allTextContents(),['0.1','43']);
   for (const [width,height] of [[844,390],[390,844],[568,320],[1024,768]]) {
     await page.setViewportSize({width,height});
     const hits = await page.evaluate(() => {
@@ -234,8 +234,15 @@ try {
   await send('touchStart',['steering',-1],'brake');
   await input({steering:-1,brake:1});
   await send('touchEnd');
-  for (const name of ['engine','camera','reset','map','settings','sound']) await page.tap('[data-touch-action='+name+']');
-  assert.deepEqual(await page.evaluate(()=>window.actions), ['engine','camera','reset','map','settings','sound']);
+  const resetButton=page.locator('[data-touch-action=reset]');
+  await resetButton.tap();
+  assert.deepEqual(await page.evaluate(()=>window.actions),[]);
+  const box=await resetButton.boundingBox();
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+26,y:box.y+26,id:1}]});
+  await page.waitForFunction(()=>window.actions.includes('reset'));
+  await send('touchEnd');
+  for (const name of ['engine','camera','map','settings','sound']) await page.tap('[data-touch-action='+name+']');
+  assert.deepEqual(await page.evaluate(()=>window.actions), ['reset','engine','camera','map','settings','sound']);
   await setPower();
   await page.evaluate(()=>{document.body.dataset.uiState='paused'; window.touch.refresh()});
   assert(!(await page.locator('.touch-drive').isVisible()));

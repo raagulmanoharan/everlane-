@@ -8,7 +8,7 @@ html[data-device="mobile"] #app {
   --travel: min(54vmin, 260px, 100% - var(--floor) - 84px - var(--safe-top, 0px));
   --radius: clamp(110px, 37vmin, 187px);
   --pivot: calc(var(--safe-bottom, 0px) + max(60px, 15.4vmin));
-  --ring: clamp(34px, 10vmin, 44px);
+  --ring: clamp(26px, 7.2vmin, 32px);
   --ink: #faf6ea;
 }
 html[data-device="mobile"] .game-header,
@@ -43,19 +43,19 @@ html[data-device="mobile"] #app:has(.touch-drive[hidden]) .tools,
   pointer-events: none;
 }
 .touch-trip {
-  padding: calc(var(--safe-top, 0px) + clamp(11px, 5.5vmin, 26px)) 21% 0;
+  padding: calc(var(--safe-top, 0px) + clamp(12px, 4.2vmin, 23px)) 21% 0;
   color: #fff8e9db;
   text-shadow: 0 0 6px #fff5e652, 0 1px 4px #091219;
-  font: 400 clamp(17px, 5.4vmin, 25px)/1.1 var(--font-mono);
+  font: 400 clamp(16px, 4.7vmin, 22px)/1.1 var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: .08em;
 }
 .touch-trip > div { display: inline-block; vertical-align: top; }
+.touch-trip > div:first-child { font-size: .8em; opacity: .8; }
 .touch-trip > div + div { float: right; text-align: right; }
 .touch-trip small {
-  display: block;
-  margin-top: 3px;
-  font-size: 8px;
+  margin-left: 5px;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: .09em;
   opacity: .76;
@@ -87,7 +87,7 @@ html[data-device="mobile"] .tools { z-index: 2; }
 html[data-device="mobile"] :is(.tools > button, .hud-radio) {
   bottom: var(--dock);
   transform: translate(-50%,50%);
-  color: #faf7eac4;
+  color: #faf7eab5;
 }
 .touch-actions button:active, html[data-device="mobile"] .tools button:active,
 .touch-drive button[aria-pressed=true] { color: #fff8d7; }
@@ -104,9 +104,9 @@ html[data-device="mobile"] .tools #instant-camera { left: calc(var(--edge) + var
 .touch-actions [data-touch-action=sound] { right: 50px; transform: translateY(50%); }
 .touch-actions [data-touch-action=sound][aria-pressed=false] svg+svg,
 .touch-actions [data-touch-action=sound][aria-pressed=true] svg:first-child { display: none; }
-.touch-actions svg, html[data-device="mobile"] .tools svg {
-  width: 19px;
-  height: 19px;
+.touch-drive svg, html[data-device="mobile"] .tools svg {
+  width: 17px;
+  height: 17px;
   stroke-width: 1.7;
   filter: drop-shadow(0 1px 2px #06101ac9);
 }
@@ -154,13 +154,22 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
 .touch-drive :is([data-touch-key=brake], [data-touch-key=boost], [data-touch-action=camera], [data-touch-action=reset])::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border: 1.5px solid #faf6e794;
+  inset: 7px;
+  border: 1px solid #faf6e774;
   border-radius: 50%;
   box-shadow: inset 0 1px 4px #0b121625, 0 1px 4px #0b121628;
   background: #18222a13;
 }
-.touch-drive [data-touch-action=camera]::after { inset: 7px; }
+.touch-drive [data-touch-key=brake]::after { inset: 13%; }
+.touch-drive [data-touch-key=brake] span { font-size: 9px; }
+.touch-drive [data-touch-action=camera]::after { inset: 8px; }
+.touch-drive [data-touch-action=reset]::after { inset: 9px; }
+.touch-drive [data-touch-action=reset][data-holding]::after {
+  animation: hold-recovery .55s ease-out forwards;
+}
+@keyframes hold-recovery {
+  to { border-color: #fff9dc; box-shadow: inset 0 0 0 9px #fff9dc55; }
+}
 .touch-drive :is(button:active,button[aria-pressed=true])::after { background: #fff0cb29; border-color: var(--ink); }
 
 .touch-drive [data-touch-rail] {
@@ -203,7 +212,7 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
   top: 0;
   bottom: -23px;
   width: 1.5px;
-  background: linear-gradient(#faf6e743, #faf6e793 38%, #faf6e77a 90%, transparent);
+  background: linear-gradient(#faf6e724, #faf6e77d 38%, #faf6e75a 90%, transparent);
 }
 .touch-drive .pedals .touch-scale::after {
   left: 50%;
@@ -213,7 +222,7 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
 .touch-drive .steering .touch-scale { inset: 36px 36px 12px; }
 .touch-drive .steering .touch-scale::before {
   inset: 0;
-  border: solid #faf6e778;
+  border: solid #faf6e768;
   border-width: 1.5px 0 0 1.5px;
   border-top-left-radius: 100%;
   mask-image: linear-gradient(45deg, #0006, #000 35%, #000 65%, #0006);
@@ -251,9 +260,24 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
   box-sizing: border-box;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  border: 2px solid #faf6e7de;
+  border: 1.5px solid #faf6e7d7;
   box-shadow: 0 1px 4px #09121054, inset 0 1px 3px #09121043;
 }
-.touch-drive .steering .touch-track::after { left: 0; }
+.touch-drive .touch-track svg {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%,-50%) rotate(-90deg);
+  color: var(--ink);
+}
+.touch-drive .steering .touch-track svg {
+  transform: translate(-50%,-50%) rotate(-45deg);
+}
+.touch-drive .steering .touch-track svg, .touch-drive .steering .touch-track::after { left: 0; }
+.touch-drive [data-engaged] .touch-track svg { display: none; }
+.touch-drive [data-touch-rail]:not([data-engaged]) .touch-track::after {
+  background: #08121959;
+}
 .touch-drive [data-engaged] .touch-track::after { border-color: var(--ink); }
 .touch-drive [data-braking] .touch-track { opacity: .5; }

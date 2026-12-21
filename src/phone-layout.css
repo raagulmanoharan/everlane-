@@ -157,7 +157,7 @@ html[data-device="mobile"] {
     left: calc(50% + .5 * (var(--safe-left) - var(--safe-right)));
     transform: translateX(-50%);
     top: calc(8px + var(--safe-top));
-    width: clamp(88px, 27vmin, 122px);
+    width: clamp(70px, 21vmin, 104px);
     backdrop-filter: none;
   }
 

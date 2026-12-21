@@ -157,14 +157,14 @@ export function createGameUI() {
     controls.innerHTML = `<div><dt>Steer</dt><dd>Slide along the right arc. Lift to centre.</dd></div>
       <div><dt>Drive</dt><dd>Slide up the left rail. Lift to keep power.</dd></div>
       <div><dt>Brake or reverse</dt><dd>Release Brake to resume power. Slide below idle to reverse.</dd></div>
-      <div><dt>Boost</dt><dd>Hold for full throttle</dd></div>
-      <div><dt>Handbrake</dt><dd>Hold the centre button</dd></div>
+      <div><dt>Boost</dt><dd>Hold the double chevron for full throttle</dd></div>
+      <div><dt>Handbrake</dt><dd>Hold the parking icon</dd></div>
       <div><dt>Look around</dt><dd>Drag the view</dd></div>
-      <div><dt>Change driving view</dt><dd>Cam</dd></div>
+      <div><dt>Change driving view</dt><dd>Car icon</dd></div>
       <div><dt>Ignition when parked</dt><dd>Key button</dd></div>
       <div><dt>Map and pause</dt><dd>Map</dd></div>
       <div><dt>Set a route</dt><dd>Tap a road or place name</dd></div>
-      <div><dt>Repair and reset</dt><dd>Reset</dd></div>`;
+      <div><dt>Repair and reset</dt><dd>Hold the curved arrow</dd></div>`;
     menu.querySelector('[data-menu-action="fullscreen"]').hidden = !document.fullscreenEnabled;
   } else {
     controls.insertAdjacentHTML("beforeend", '<div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
