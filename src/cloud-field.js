@@ -11,7 +11,8 @@ export const CLOUD_FIELD={width:1024,height:512,strips:64,steps:64};
 // visible bands. Three complete buffers occupy 12 MiB.
 // Triple buffering hides unfinished strips and blends
 // complete panoramas. Mirrors and photos reuse the same finished cloud field.
-export async function createCloudField(renderer,seed){
+export async function createCloudField(renderer,seed,mobile=false){
+ const config=mobile?{width:512,height:256,strips:32,steps:32}:CLOUD_FIELD;
  const {data,size}=await new Promise((resolve,reject)=>{
   const worker=new Worker(new URL('./cloud-noise.worker.js',import.meta.url),{type:'module'});
   worker.onmessage=e=>{worker.terminate();resolve(e.data);};
@@ -22,15 +23,15 @@ export async function createCloudField(renderer,seed){
  noise.format=THREE.RGFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
  const type=THREE.HalfFloatType; // rgba16float is a core WebGPU attachment format.
- const targets=Array.from({length:3},()=>new THREE.RenderTarget(CLOUD_FIELD.width,CLOUD_FIELD.height,{type,depthBuffer:false,stencilBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
+ const targets=Array.from({length:3},()=>new THREE.RenderTarget(config.width,config.height,{type,depthBuffer:false,stencilBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
  const uniforms={densityMap:{value:noise},clock:{value:0},origin:{value:new THREE.Vector3()},sun:{value:new THREE.Vector3(0,1,0)},cloudCover:{value:.96},weather:{value:.3}};
  const material=new THREE.MeshBasicNodeMaterial({depthTest:false,depthWrite:false,toneMapped:false});
- material.fragmentNode=cloudPanorama(uniforms,CLOUD_FIELD.steps);
+ material.fragmentNode=cloudPanorama(uniforms,config.steps);
  const quad=new THREE.QuadMesh(material);
  const previous={value:targets[0].texture},current={value:targets[0].texture},blend={value:1};
  let old=0,front=0,back=1,strip=0,initialized=false,lastClock=NaN;
  const lastOrigin=new THREE.Vector3(Infinity,Infinity,Infinity);
- const state={...CLOUD_FIELD,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3*2,precision:'rgba16f',integration:'stable midpoint',rayPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height/CLOUD_FIELD.strips,stepPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height*CLOUD_FIELD.steps/CLOUD_FIELD.strips};
+ const state={...config,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:config.width*config.height*4*3*2,precision:'rgba16f',integration:'stable midpoint',rayPixelsPerFrame:config.width*config.height/config.strips,stepPixelsPerFrame:config.width*config.height*config.steps/config.strips};
  function draw(index,part){
   const target=renderer.getRenderTarget(),autoClear=renderer.autoClear;
   const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
@@ -39,8 +40,8 @@ export async function createCloudField(renderer,seed){
    // canvas-only setting shaded the entire panorama for EVERY strip: 64x
    // the intended work. Keep full UVs while rasterizing just the owned rows.
    const cache=targets[index];
-   cache.viewport.set(0,0,CLOUD_FIELD.width,CLOUD_FIELD.height);
-   cache.scissor.set(0,part<0?0:part*CLOUD_FIELD.height/CLOUD_FIELD.strips,CLOUD_FIELD.width,part<0?CLOUD_FIELD.height:CLOUD_FIELD.height/CLOUD_FIELD.strips);
+   cache.viewport.set(0,0,config.width,config.height);
+   cache.scissor.set(0,part<0?0:part*config.height/config.strips,config.width,part<0?config.height:config.height/config.strips);
    cache.scissorTest=part>=0;
    renderer.autoClear=false;renderer.setRenderTarget(cache);quad.render(renderer);state.draws++;
   }finally{
@@ -57,8 +58,8 @@ export async function createCloudField(renderer,seed){
    capture(source,position);draw(front,-1);previous.value=current.value=targets[front].texture;blend.value=1;strip=0;initialized=true;state.updates++;
   }else if(source.clock.value!==lastClock||!position.equals(lastOrigin)){
    if(strip===0)capture(source,position);
-   draw(back,strip++);blend.value=strip/CLOUD_FIELD.strips;
-   if(strip===CLOUD_FIELD.strips){
+   draw(back,strip++);blend.value=strip/config.strips;
+   if(strip===config.strips){
     old=front;front=back;back=3-old-front;strip=0;
     previous.value=targets[old].texture;current.value=targets[front].texture;blend.value=0;state.updates++;
    }

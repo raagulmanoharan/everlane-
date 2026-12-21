@@ -1,6 +1,6 @@
 # Elsewhere 2.0
 
-A desktop WebGPU driving and photography game set in a deserted, gloomy county. Mere County is a fixed 76.8 × 80 km world with a connected road network, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Three city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
+A browser driving and photography game set in a deserted, gloomy county. Mere County is a fixed 76.8 × 80 km world with a connected road network, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Three city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
 [County road atlas, gameplay frames and driving tests](docs/art-direction/rainshadow/README.md) · [Scenic drives, screenshots and Blender files](docs/art-direction/headlands/README.md) · [Previous release](https://everwild-exploration.vercel.app) · [Crosstown Hill screenshots](docs/art-direction/crosstown/README.md) · [High Pass screenshots](docs/art-direction/high-pass/README.md) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
 
@@ -20,7 +20,7 @@ Select **Scenic drives** on the main menu. **The Narrows** (`/?route=sound&view=
 
 ## Run
 
-Use Node.js 24 (or a version supported by Vite 7), npm and a desktop browser with native WebGPU enabled.
+Use Node.js 24 (or a version supported by Vite 7) and npm. Desktop play needs a browser with native WebGPU. Phones can also use WebGL 2 with floating-point colour buffers.
 
 ```sh
 npm ci
@@ -57,7 +57,15 @@ includes gameplay captures and performance measurements.
 
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A faint blue night sky gently illuminates unlit scenery while local lamps and red research bays remain distinct. See the [night-sky lighting comparison](public/review/night-sky-fill.html) and [validation notes](docs/qa/NIGHT-SKY-FILL.md).
 
-To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
+### Play directly on a phone
+
+Open the game in your phone browser and turn it sideways. Choose **New Journey** for the opening or **Free Drive** for the entire map. Hold **Drive** with your right thumb and steer with your left. Slide between arrows or from Drive to Brake. Lift before using **Rev** or **Hold** (handbrake). Drag the view to look around. Use the car icon for the cockpit and the menu icon for the map, help and settings. Saves stay on that device.
+
+The phone profile uses the same roads and handling. It reduces vegetation detail with distance, caps scene pixels and mirror updates, and uses smaller prefiltered materials. It trades dynamic shadows and desktop screen effects for lower memory and graphics load. A first visit still downloads the county, so use Wi-Fi for the first drive. Browsers without either supported graphics path show a copy-link screen.
+
+### Use a phone as a remote
+
+To control the desktop game from another device, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
 The county spans 76.8 × 80 km including its western sea, with a 74 km coastal route, two city grids, Greyhaven, village streets and winding regional circuits. See the [map and actual game screenshots](public/review/coastal-county.html).
 
@@ -71,7 +79,7 @@ Wet-road reflections follow the asphalt aggregate and irregular water film. Two 
 
 ## Implementation
 
-- Three.js 0.187 native WebGPU/TSL, Jolt Physics 1.1.1 fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
+- Three.js 0.187 WebGPU/TSL with a phone WebGL 2 fallback, Jolt Physics 1.1.1 fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
 - Terrain-aware road networks, lake bridges, destination-connected flyovers, grounded shoulders and barriers.
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
@@ -109,4 +117,4 @@ node tests/storm-budget.mjs
 
 Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Historical WebGL captures and fresh software-WebGPU captures are separate evidence; neither establishes hardware frame rate.
 
-The game is desktop-focused. Designated research halls, service arcades and campus streets are drivable; personnel rooms, stairs, machinery, pools and narrow piers remain outside vehicle routes. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.
+Designated research halls, service arcades and campus streets are drivable; personnel rooms, stairs, machinery, pools and narrow piers remain outside vehicle routes. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.

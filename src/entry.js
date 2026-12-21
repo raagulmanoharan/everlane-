@@ -4,14 +4,29 @@ import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
 
 initializeUsageAnalytics();
 
-// Keep the WebGPU world and its styles behind this import boundary. A phone
-// opening a shared destination must not fetch the engine just to see a notice.
-if (isMobileDevice(navigator)) {
+const mobile = isMobileDevice(navigator);
+document.documentElement.dataset.device = mobile ? 'mobile' : 'desktop';
+
+// On older phones check for a renderable half-float colour target before
+// fetching the county. Reuse this canvas if we need the WebGL 2 backend.
+function compatibleCanvas() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, powerPreference:'high-performance'});
+    if (gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
+      canvas.id = 'mobile-surface';
+      document.getElementById('game').appendChild(canvas);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+if (mobile && !navigator.gpu && !compatibleCanvas()) {
   document.getElementById('app').remove();
   document.body.dataset.uiState = 'mobile';
   document.getElementById('mobile-entry').hidden = false;
   const backdrop = document.getElementById('mobile-scenery');
-  // Only phones fetch this full-resolution still; no playback or renderer.
+  // The compatibility screen stays independent of the engine.
   backdrop.addEventListener('error', () => { backdrop.hidden = true; });
   backdrop.src = '/assets/ui/mobile-night.jpg';
   const button = document.getElementById('copy-desktop-link');
@@ -35,6 +50,10 @@ if (isMobileDevice(navigator)) {
   document.getElementById('mobile-entry').remove();
   try {
     await import('../style.css');
+    if (mobile) {
+      await import('./phone-layout.css');
+      document.getElementById('game').setAttribute('aria-label', 'Drive with the steering and pedal buttons. Drag the scenery to look around.');
+    }
     document.getElementById('app').hidden = false;
     await import('./main.js');
   } catch (error) {

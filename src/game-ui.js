@@ -153,7 +153,21 @@ export function createGameUI() {
     infoButton = document.getElementById("controls-toggle");
   // Reuse the pause-menu controls so the compact overlay stays in sync.
   const controls = menu.querySelector(".control-list");
-  controls.insertAdjacentHTML("beforeend", '<div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
+  if (document.documentElement.dataset.device === "mobile") {
+    controls.innerHTML = `<div><dt>Steer</dt><dd>Hold or slide between the arrows</dd></div>
+      <div><dt>Accelerate / reverse</dt><dd>Hold Drive or Rev</dd></div>
+      <div><dt>Slow down</dt><dd>Brake</dd></div>
+      <div><dt>Handbrake</dt><dd>Hold</dd></div>
+      <div><dt>Look around</dt><dd>Drag the view</dd></div>
+      <div><dt>Change driving view</dt><dd>Car button</dd></div>
+      <div><dt>Ignition when parked</dt><dd>Key button</dd></div>
+      <div><dt>Map and pause</dt><dd>Menu button</dd></div>
+      <div><dt>Set a route</dt><dd>Tap a road or place name</dd></div>
+      <div><dt>Repair and reset</dt><dd>Curved arrow</dd></div>`;
+    menu.querySelector('[data-menu-action="fullscreen"]').hidden = !document.fullscreenEnabled;
+  } else {
+    controls.insertAdjacentHTML("beforeend", '<div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
+  }
   info.append(controls.cloneNode(true));
   const canUseHUD = () => document.body.dataset.uiState === "playing" &&
     !app.classList.contains("photo-active");
@@ -223,6 +237,7 @@ export function createGameUI() {
     menu.querySelector("[data-menu-back]").hidden =
       next === "overview" || context === "pause";
     menu.querySelector(".menu-content").scrollTop = 0;
+    menu.querySelector(".menu-layout").scrollTop = 0;
     callbacks.onPanel?.(next);
     if (next !== "overview" && next !== "map") {
       const section = menu.querySelector(`[data-menu-panel="${next}"]`);

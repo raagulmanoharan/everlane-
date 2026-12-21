@@ -1,0 +1,186 @@
+/* The game is always landscape. In portrait #app is turned clockwise, so
+   keep notches and the home indicator on the corresponding logical edges. */
+html[data-device="mobile"] {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --page-edge: clamp(20px, 5vmax, 54px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (orientation: portrait) {
+  html[data-device="mobile"] {
+    --safe-left: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-left, 0px);
+  }
+  /* A native dialog is in the top layer, outside #app's transform. */
+  html[data-device="mobile"] #photography .photo-gallery {
+    inset: 0 auto auto 100vw;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg);
+  }
+}
+
+html[data-device="mobile"] {
+  .loading-title { font-size: clamp(36px, 9vmax, 105px); }
+  .loading-progress { bottom: max(14%, calc(10px + var(--safe-bottom))); }
+  #error {
+    padding: calc(12px + var(--safe-top)) calc(var(--page-edge) + var(--safe-right))
+      calc(12px + var(--safe-bottom)) calc(var(--page-edge) + var(--safe-left));
+    justify-content: safe center;
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  #error h1 { font-size: clamp(32px, 5vmax, 48px); margin: 0; }
+  #error button { margin: 8px 0; }
+  #error a { padding-block: 12px; }
+
+  /* Give each menu a single scroll area. Keep Back and Resume within reach
+     even when the address bar is taking up part of the display. */
+  .game-menu {
+    --edge-l: calc(var(--page-edge) + var(--safe-left));
+    --edge-r: calc(var(--page-edge) + var(--safe-right));
+    min-height: 0;
+  }
+  .game-menu [data-menu-action="phone-controller"],
+  .game-menu .pause-brand,
+  .game-menu .resume-drive kbd,
+  .game-menu[data-panel="overview"] :is(.menu-content, .menu-topline) { display: none; }
+  .game-menu[data-context="home"] {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-top);
+    overflow: hidden;
+  }
+  .game-menu[data-context="home"] .menu-layout {
+    display: block;
+    margin: 0;
+    padding: 0 var(--edge-r) calc(15px + var(--safe-bottom)) var(--edge-l);
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .game-menu[data-context="home"][data-panel="overview"] .menu-layout {
+    display: flex;
+    flex: 1;
+    align-items: safe center;
+    padding-top: 15px;
+  }
+  .game-menu[data-context="home"] .menu-left {
+    padding: 0;
+    align-self: auto;
+    max-width: none;
+  }
+  .menu-identity h1 { margin: 0; font-size: clamp(40px, 7.6vmax, 84px); }
+  .menu-navigation { margin-top: clamp(10px, 5vmin, 36px); gap: 0; }
+  .menu-navigation .menu-item, .menu-panel .menu-item {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: clamp(21px, 2.8vmax, 26px);
+    transform: none;
+  }
+  .menu-navigation .menu-item:first-child { color: #fff4dd; }
+  .menu-navigation [data-save-notice] { margin: 8px 0 0 12px; }
+  .menu-topline { height: 46px; flex: none; margin: 0 var(--edge-r) 0 var(--edge-l); }
+  .game-menu .text-button { font-size: 13px; min-height: 44px; padding-block: 10px; }
+  .game-menu .menu-back { color: var(--ui-ink); }
+  .game-menu[data-context="home"]:not([data-panel="overview"]) .menu-content { padding: 0; }
+  .game-menu[data-context="home"]:not([data-panel="overview"]) .menu-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #08100dbd;
+  }
+
+  .game-menu[data-context="pause"] {
+    grid-template-rows: calc(48px + var(--safe-top)) minmax(0, 1fr);
+  }
+  .pause-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: var(--safe-top) calc(var(--safe-right) + 10px) 0 calc(var(--safe-left) + 10px);
+  }
+  .pause-tabs { gap: 0; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; }
+  .pause-tabs button, .resume-drive {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: clamp(16px, 2.4vmax, 21px);
+    padding-inline: clamp(7px, 1.6vmax, 23px);
+  }
+  .resume-drive { border: 0; background: none; color: var(--chart-gold); }
+  .game-menu[data-context="pause"] .menu-panel {
+    padding: 16px var(--edge-r) calc(20px + var(--safe-bottom)) var(--edge-l);
+  }
+  .menu-panel h2, .field-guide .guide-heading h2 {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 4.4vmax, 40px);
+  }
+  .settings-group, .settings-footer, .control-list, .map-places { margin-top: 8px; }
+  .journey-settings { margin: 8px 0; }
+  .setting-row, .setting-toggle {
+    font-size: 13px;
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .setting-row { grid-template-columns: 1fr 32px 1.15fr; }
+  .setting-row input[type="range"] { grid-column: auto; height: 44px; touch-action: none; }
+  .setting-row input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -9px; }
+  .setting-row input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
+  .setting-row output { font-size: 12px; }
+  .control-list dt, .control-list dd { font-size: 13px; }
+  .control-list dd { color: #adb5ac; }
+  .field-guide .guide-locate, .field-guide .guide-copy { min-height: 44px; }
+  .drive-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .drive-list a { min-height: 90px; padding: 12px; font-size: 24px; }
+
+  /* Keep the same camera and hit area when selecting a destination. */
+  .county-map { --inset: 10px; padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left); }
+  .chart-browser { max-width: min(410px, calc(100% - 20px)); }
+  .county-map > .chart-browser {
+    position: static;
+    justify-self: start;
+    margin-inline: var(--inset);
+    box-shadow: none;
+    border: 0;
+    background: none;
+  }
+  .chart-browser button { min-width: 44px; min-height: 44px; }
+  .chart-browser [data-map="visit"] { gap: 8px; font-size: 17px; }
+  .chart-browser .place-name { min-width: 0; }
+  .route-status { width: max-content; max-width: 82%; }
+  .driving-map {
+    left: calc(6px + var(--safe-left));
+    top: var(--safe-top);
+    backdrop-filter: none;
+  }
+
+  .recollection-skip { right: calc(10px + var(--safe-right)); bottom: calc(6px + var(--safe-bottom)); }
+  .recollection-skip kbd, .afterimage kbd { display: none; }
+  .opening-active .story-voice { bottom: max(6%, calc(12px + var(--safe-bottom))); }
+  #app:not(.opening-active) .story-voice {
+    bottom: calc(82px + var(--safe-bottom));
+    max-width: min(47ch, 54%);
+    font-size: clamp(13px, 1.75vmax, 17px);
+  }
+  .discovery-notice { left: calc(12px + var(--safe-left)); bottom: calc(88px + var(--safe-bottom)); }
+  #photography { --photo-edge: 16px; }
+  #photography .photo-put-down, #photography .photo-gallery-button {
+    min-height: 44px; min-width: 52px; top: calc(8px + var(--safe-top)); font-size: 14px;
+  }
+  #photography .photo-put-down { left: calc(var(--photo-edge) + var(--safe-left)); }
+  #photography .photo-gallery-button { right: calc(var(--photo-edge) + var(--safe-right)); }
+  #photography .photo-shutter { bottom: calc(10px + var(--safe-bottom)); width: 54px; height: 54px; }
+  #photography .photo-gallery { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+  #photography .album-head { align-items: center; padding-block: 6px; }
+  #photography .album-head h1 { font-size: 32px; margin: 0; }
+  #photography .album-grid { min-height: 0; padding-block: 18px; }
+  #photography .album-detail { padding-top: 8px; }
+  #photography .album-full { max-height: max(100px, calc(100dvmin - 165px)); }
+  #photography .album-actions { margin-top: 10px; padding-top: 6px; }
+  #photography :is(.album-actions, .album-navigation) :is(a, button) { min-height: 44px; min-width: 44px; }
+}

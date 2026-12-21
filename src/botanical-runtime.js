@@ -65,18 +65,18 @@ function geometryStride(data){
  * a streamed tree never compacts or resizes all the already-visible trees. */
 export const BOTANICAL_PAGE_BUDGET=Object.freeze({bytes:4*1024*1024,trees:32,vertices:524288,indices:1048576});
 
-function pageCapacity(stride,reservedV,reservedI){
+function pageCapacity(stride,reservedV,reservedI,pageBudget){
  // A tree used to reserve up to 32 copies regardless of their byte size.
  // Keep each ordinary upload within 4 MiB, including sparse first draws.
  // Budget the actual aligned layout, including uint32 indices, instead. A
  // single oversized genome still fits intact; no live page is ever resized.
- const copies=Math.max(1,Math.min(BOTANICAL_PAGE_BUDGET.trees,Math.floor(BOTANICAL_PAGE_BUDGET.bytes/(reservedV*stride+reservedI*4))));
+ const copies=Math.max(1,Math.min(BOTANICAL_PAGE_BUDGET.trees,Math.floor(pageBudget/(reservedV*stride+reservedI*4))));
  return {vertices:Math.max(reservedV,Math.min(BOTANICAL_PAGE_BUDGET.vertices,reservedV*copies)),
   indices:Math.max(reservedI,Math.min(BOTANICAL_PAGE_BUDGET.indices,reservedI*copies))};
 }
 
 export class BotanicalBatches{
- constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();this.pageBytes=0;this.reuseRevision=0;}
+ constructor(scene,{pageBudget=BOTANICAL_PAGE_BUDGET.bytes}={}){this.pageBudget=pageBudget;this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();this.pageBytes=0;this.reuseRevision=0;}
  plan(data,material){
   const v=data.position.length/3,i=data.index.length;
   const pages=this.materialPools.get(material.uuid)||[];
@@ -89,7 +89,7 @@ export class BotanicalBatches{
   const reservedV=Math.ceil(v/256)*256,reservedI=Math.ceil(i/512)*512;
   if(!pool)pool=pages.find(p=>p.mesh.unusedVertexCount>=reservedV&&p.mesh.unusedIndexCount>=reservedI&&p.mesh.instanceCount<p.mesh.maxInstanceCount);
   if(pool)return {pool,slot,pages,reservedV,reservedI,pageBytes:0};
-  const stride=geometryStride(data),{vertices,indices}=pageCapacity(stride,reservedV,reservedI);
+  const stride=geometryStride(data),{vertices,indices}=pageCapacity(stride,reservedV,reservedI,this.pageBudget);
   return {pool,slot,pages,reservedV,reservedI,vertices,indices,pageBytes:vertices*stride+indices*(vertices>65535?4:2)};
  }
  add(data,material,matrix,shadows,revealStart,planned){

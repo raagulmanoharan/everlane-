@@ -5,6 +5,11 @@ import {resolve} from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
+  phone: [
+    'entry-device','phone-performance','mobile-world','texture-delivery','cloud-cache','mobile-weather',
+    'postprocessing','gpu-frame-queue','performance-policy','render-budget','phone-controller',
+    'vehicle-controls','photography','touch-drive','phone-layout',
+  ],
   quick: [
     'homecoming', 'homecoming-fit',
     'patrol-opening', 'patrol-archive', 'patrol-audio', 'caretaker-cabin', 'caretaker-coast', 'county-echoes', 'patrol-landmarks',
@@ -59,7 +64,7 @@ const suites = {
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|exploration|exploration-browser|world|roads]');
+  console.error('Usage: node tools/run-checks.mjs [quick|phone|encounter|narrative|exploration|exploration-browser|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.

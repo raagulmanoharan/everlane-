@@ -1,6 +1,6 @@
 const {chromium,devices}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve('dist'),origin='https://usage.everwild.test';
+const root=path.resolve(process.env.GAME_DIST||'dist'),origin='https://usage.everwild.test';
 const fakeCollector=`
 window.__usage={views:[],events:[]};let beforeSend=event=>event;
 function collect(type,value){
@@ -17,6 +17,12 @@ const view=beforeSend({type:'pageview',url:location.href});if(view)window.__usag
   for(const scenario of ['mobile','desktop','controller','blocked','qa','privacy']){
    const context=await browser.newContext(scenario==='desktop'?{viewport:{width:1200,height:800}}:devices['iPhone 13']);
    await context.addInitScript(scenario=>{
+    // Simulate an unsupported phone for the lightweight compatibility screen.
+    if(scenario!=='desktop'&&scenario!=='controller'){
+      Object.defineProperty(navigator,'gpu',{value:undefined});
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:get.call(this,type,...args);};
+    }
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}});
     if(scenario==='privacy')Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true});
    },scenario);
@@ -52,7 +58,7 @@ const view=beforeSend({type:'pageview',url:location.href});if(view)window.__usag
     assert.equal(await page.locator('script[src*="/_vercel/insights/script.js"]').count(),1);
     if(scenario==='mobile')assert.deepEqual(usage.events,[],'the default Hobby setup sends page views only');
    }
-   if(scenario!=='desktop')assert(!requests.some(u=>/main-[\w-]+\.js|botanical|\.glb|\.wasm/.test(u)),'analytics must not pull the game engine onto a phone');
+   if(scenario!=='desktop')assert(!requests.some(u=>/main-[\w-]+\.js|botanical|\.glb|\.wasm/.test(u)),'analytics must not load the game for unsupported phones or remote controls');
    checks.push(scenario);await context.close();
   }
   assert.deepEqual(errors,[]);fs.mkdirSync('artifacts/analytics',{recursive:true});

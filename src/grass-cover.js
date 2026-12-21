@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
 import {configureGrassNodes} from './render/grass-nodes.js';
-import {GROUND_DETAIL,groundDetailVariant,COAST_TUFT} from './groundcover-profile.js';
+import {GROUND_DETAIL,groundDetailVariant,tuftProfile} from './groundcover-profile.js';
 import {buildBadlandsEcology} from './badlands-ecology.js';
 import {buildCountyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=80;
-const COUNTY_GRID=60;
+const COUNTY_GRID=60,MOBILE_GRID=44;
 export const COUNTY_PATCH_CAPACITY=(COUNTY_GRID/2)**2;
 export const GRASS_CAPACITY=GRASS_GRID*GRASS_GRID;
 export const GRASS_FADE=[78,132];
@@ -39,12 +39,12 @@ export function* buildGrassCover(world,geometry,cx,cz){
   const size=world.size,ox=cx*size,oz=cz*size,seed=world.seed;
   // Keep the same total tuft footprint with fewer independently sampled
   // roots. The final pavement fit still bounds each clump along a road.
-  const grid=world.county?COUNTY_GRID:GRASS_GRID,step=size/grid;
+  const grid=world.county?(world.mobile?MOBILE_GRID:COUNTY_GRID):GRASS_GRID,step=size/grid;
   // Keep detail bounded around the playable road landscape; distant vegetation
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   // Each quadrant owns exactly one slot per possible cell.
-  const split=!!world.county, capacity=split?COUNTY_PATCH_CAPACITY:GRASS_CAPACITY;
+  const split=!!world.county, capacity=split?(grid/2)**2:GRASS_CAPACITY;
   const acquirePatch=()=>{
     const mesh=world.acquireGrass(capacity);
     mesh.userData.detailVariants ||= new Uint8Array(capacity);
@@ -133,7 +133,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // Three's second O(roots) matrix pass at the end of a cooperative build.
     const sphere=mesh.boundingSphere ||= new THREE.Sphere();
     sphere.center.set((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2);
-    sphere.radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2+4;
+    sphere.radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2+(world.mobile?6:4);
     // The wind-expanded sphere remains the frustum bound. Only roots
     // determine shader distance, even on a cliff. Allow for world float32
     // rounding at the county limits and refresh on every pool checkout.
@@ -156,5 +156,5 @@ export function configureGrassCover(world,{material=world.grass.material,detail=
  world.grassViewer ||= {value:new THREE.Vector3()};world.grassCemetery ||= {value:new THREE.Vector3()};
  material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
  material.defines={...material.defines,SURFACE_FOG_PLANT:1,MATERIAL_RELIEF:1};
- configureGrassNodes(world,material,{detail,detailVariant,fade:world.greywaterPilot?COAST_TUFT.fade:GRASS_FADE});
+ configureGrassNodes(world,material,{detail,detailVariant,fade:tuftProfile(world).fade??GRASS_FADE});
 }

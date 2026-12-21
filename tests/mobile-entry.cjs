@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 
 (async()=>{
   const {preview,createServer}=await import('vite');
-  const built=process.env.GAME_URL?null:await preview({preview:{host:'127.0.0.1',port:0}});
+  const built=process.env.GAME_URL?null:await preview({build:{outDir:process.env.GAME_DIST||'dist'},preview:{host:'127.0.0.1',port:0}});
   const base=process.env.GAME_URL||`http://127.0.0.1:${built.httpServer.address().port}`;
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const errors=[],checks=[];let signal,dev;
@@ -12,6 +12,30 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const mobileArtwork=new Set([imagePath,'/assets/ui/fonts/cormorant-garamond-latin.woff2']);
   const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)/.test(url)||(/\/assets\/ui\//.test(url)&&!mobileArtwork.has(new URL(url).pathname));
   try{
+    // Verify both direct launch paths before exercising the fallback screen.
+    for (const backend of ['webgpu','webgl2']){
+      const page=await browser.newPage({...devices['Pixel 7'],ignoreHTTPSErrors:!!process.env.GAME_URL});
+      await page.addInitScript(backend=>{
+        Object.defineProperty(navigator,'gpu',{value:backend==='webgpu'?{}:undefined});
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          if(type==='webgl2')return {getExtension:name=>name==='EXT_color_buffer_half_float'};
+          return get.call(this,type,...args);
+        };
+      },backend);
+      const requests=[];
+      page.on('request',r=>requests.push(r.url()));
+      await page.route(/\/(?:assets\/main-[\w-]+|src\/main)\.js(?:\?.*)?$/,r=>r.fulfill({contentType:'application/javascript',body:'window.__phoneEntry = true;'}));
+      await page.goto(base+'/?mode=free&route=greywater');
+      await page.waitForFunction(()=>window.__phoneEntry);
+      assert.equal(await page.locator('#mobile-entry').count(),0);
+      assert.equal(await page.locator('#mobile-surface').count(),backend==='webgl2'?1:0);
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.device),'mobile');
+      assert(!requests.some(url=>new URL(url).pathname===imagePath));
+      checks.push(backend+' phone enters the game and keeps the shared address');
+      assert.equal(new URL(page.url()).search,'?mode=free&route=greywater');
+      await page.close();
+    }
     for(const [name,device,ipad] of [
       ['iphone',devices['iPhone 13']],['android',devices['Pixel 7']],
       ['iphone-landscape',devices['iPhone 13 landscape']],
@@ -19,10 +43,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     ]){
       const context=await browser.newContext({...device,ignoreHTTPSErrors:!!process.env.GAME_URL});
       await context.addInitScript(ipad=>{
+        Object.defineProperty(navigator,'gpu',{value:undefined});
         window.__webglRequests=0;
         HTMLMediaElement.prototype.play=()=>{throw Error('Still backdrop must not use a media player');};
         const get=HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type)){window.__webglRequests++;throw Error('Mobile must not create WebGL');}return get.call(this,type,...args);};
+        HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type)){window.__webglRequests++;return null;}return get.call(this,type,...args);};
         if(ipad){Object.defineProperty(navigator,'platform',{get:()=> 'MacIntel'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});}
         window.__copied=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.__copied=text;}}});
       },!!ipad);
@@ -31,7 +56,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       const url=base+'/?seed=shared-world&destination=keeper_pier';
       await p.goto(url,{waitUntil:'networkidle'});
       assert(await p.locator('#mobile-entry').isVisible());assert.equal(await p.locator('#app').count(),0);
-      assert.equal(await p.evaluate(()=>window.__webglRequests),0);assert(!requests.some(engine),name+' requested a game asset');
+      assert.equal(await p.evaluate(()=>window.__webglRequests),1);assert(!requests.some(engine),name+' requested a game asset');
       assert(requests.some(url=>new URL(url).pathname===imagePath),name+' is missing the high-resolution still');
       await p.waitForFunction(()=>{const image=document.getElementById('mobile-scenery');return image.complete&&image.naturalWidth>=2560&&image.naturalHeight>=1600;});
       assert.equal(await p.locator('#mobile-entry video,#mobile-motion').count(),0);
@@ -52,6 +77,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     for(const fallback of ['reduced-motion','data-saver','image-error']){
       const context=await browser.newContext({...devices['iPhone 13'],reducedMotion:fallback==='reduced-motion'?'reduce':'no-preference',ignoreHTTPSErrors:!!process.env.GAME_URL});
       await context.addInitScript(fallback=>{
+        Object.defineProperty(navigator,'gpu',{value:undefined});
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:get.call(this,type,...args);};
         if(fallback==='data-saver')Object.defineProperty(navigator,'connection',{value:{saveData:true,addEventListener(){}}});
       },fallback);
       const p=await context.newPage(),requests=[];p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));

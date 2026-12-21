@@ -73,9 +73,13 @@ export function generateBotanical(options,detail='full',{webgpu=false}={}){
  // In dense crowns, preserve projected leaf area (scale² / stride) while
  // sending one fewer spray per six to the distant mesh. Sparse crowns
  // retain the finer sampling, as do all trees close enough to drive under.
+ // Phones keep a single native mesh per tree. EZ Tree's middle ring
+ // sampling keeps the bent leader and forks, with the same projected
+ // spray coverage as the existing reduced crown. UV sampling must agree.
  const dense=tree.skeleton.leaves.length>=700;
+ const sectionStride=detail==='mobile'?3:6,segmentFactor=detail==='mobile'?.75:.4;
  const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({
-  sectionStride:6,segmentFactor:.4,leafStride:detail==='understory'?6:dense?3:2,
+  sectionStride,segmentFactor,leafStride:detail==='understory'?6:dense?3:2,
   leafScale:detail==='understory'?2.25:dense?1.3*Math.sqrt(1.5):1.3
  });
  const exposure=canopyExposure(full.leaves);
@@ -83,7 +87,7 @@ export function generateBotanical(options,detail='full',{webgpu=false}={}){
  // narrow bark strip over every section. Use actual branch arc length instead,
  // with matching values at surviving rings in the reduced mesh.
  function barkUVs(g){
-  const uv=g.attributes.uv.array.slice(),far=g!==full.branches,stride=far?6:1,factor=far?.4:1;let vertex=0;
+  const uv=g.attributes.uv.array.slice(),far=g!==full.branches,stride=far?sectionStride:1,factor=far?segmentFactor:1;let vertex=0;
   const pitch=unit*(habit ? .59+(options.seed%31)*.009 : .85);
   const offset=habit?(options.seed%251)/251:0;
   for(const branch of tree.skeleton.branches){

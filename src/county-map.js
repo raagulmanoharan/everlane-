@@ -33,6 +33,14 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   const canvas=$('canvas'),area=$('.chart-area'),ruler=$('.chart-ruler'),status=$('.route-status');
   if(knowledge)canvas.setAttribute('aria-label','Mere County. Your car is marked “You”. Select a road you’ve driven or a place you’ve visited for directions. Left and right browse places. Enter sets a route.');
   const driver=$('.chart-driver'),browser=$('.chart-browser'),pointers=new Map();
+  const touch=document.documentElement.dataset.device==='mobile';
+  if(touch){
+    canvas.setAttribute('aria-label','Mere County. Your car is marked “You”. '+
+      (knowledge?'Tap a road you’ve driven or a place you’ve visited for directions.':'Tap a road or landmark for directions.'));
+    // The memory chart reserves its own footer. The full county needs a
+    // separate row on phones so the selector never covers a coastal turn.
+    if(!knowledge)root.append(browser);
+  }
   const directory=document.createElement('div');
   directory.className='map-places';
   menu.querySelector('.field-guide-host').after(directory);

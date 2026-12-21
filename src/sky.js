@@ -5,11 +5,11 @@ import {createCloudField} from './cloud-field.js';
 import {scenicSkyRadiance} from './render/sky-nodes.js';
 
 /** Seeded, wind-advected density volume with a bounded, shared sky cache. */
-export async function createScenicSky(scene,{renderer,seed='evergreen'}={}){
+export async function createScenicSky(scene,{renderer,seed='evergreen',mobile=false,textureLoader=new THREE.TextureLoader()}={}){
  // One CC0 upper hemisphere supplies high-frequency cloud structure to
  // both views. The volumetric simulation remains the source of moving light.
- const [field,panorama]=await Promise.all([createCloudField(renderer,seed),
-   new THREE.TextureLoader().loadAsync('/assets/sky/belfast.webp').catch(()=>null)]);
+ const [field,panorama]=await Promise.all([createCloudField(renderer,seed,mobile),
+   textureLoader.loadAsync('/assets/sky/belfast.webp').catch(()=>null)]);
  if(panorama){
    panorama.colorSpace=THREE.SRGBColorSpace;
    panorama.wrapS=THREE.RepeatWrapping;

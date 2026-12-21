@@ -68,7 +68,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
         renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height,{nativePixels:true});
         camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
         post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
-        await renderer.backend.device.queue.onSubmittedWorkDone();
+        if(renderer.backend.device)await renderer.backend.device.queue.onSubmittedWorkDone();
         pending=await new Promise((resolve,reject)=>renderer.domElement.toBlob(blob=>blob?resolve(blob):reject(Error('Unable to encode photograph')),'image/jpeg',.97));
       }finally{
         camera.fov=fov;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);post.resize(size.x,size.y);sync();

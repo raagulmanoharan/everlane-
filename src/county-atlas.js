@@ -35,7 +35,26 @@ const smooth = (a, b, v) => {
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
 // Vite provides smaller, bit-identical encodings of selected buffers.
 const transferPaths = typeof __COUNTY_DELIVERY__ === 'undefined' ? null : __COUNTY_DELIVERY__;
-export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths) {
+// Mobile unpacking keeps at most two decoded parts per stream alongside
+// the final typed arrays. Road and pavement streams still run in parallel.
+export async function readCountyParts(names, length, read, mobile) {
+  if (names.length === 1) return read(names[0], true);
+  const batchSize = mobile && Number.isSafeInteger(length) ? 2 : names.length;
+  let dest, offset = 0;
+  for (let start = 0; start < names.length; start += batchSize) {
+    const parts = await Promise.all(names.slice(start, start + batchSize).map(name => read(name, true)));
+    // Older manifests without counts keep the original unbounded read path.
+    dest ??= new Float32Array(length ?? parts.reduce((n, part) => n + part.length, 0));
+    for (const part of parts) {
+      dest.set(part, offset);
+      offset += part.length;
+    }
+  }
+  if (dest && offset !== dest.length) throw Error('Incomplete county buffer');
+  return dest ?? new Float32Array();
+}
+
+export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths, {mobile = false} = {}) {
   const root = COUNTY.assetRoot;
   const read = async (name, binary = false) => {
     const url = (binary && delivery?.[name]) || `${root}/${name}`;
@@ -65,20 +84,9 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths)
     read("sites.json"),
     read("regions.json"),
   ]);
-  const readParts = async (names) => {
-    const parts = await Promise.all(names.map((name) => read(name, true)));
-    if (parts.length === 1) return parts[0];
-    const data = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
-    let offset = 0;
-    for (const part of parts) {
-      data.set(part, offset);
-      offset += part.length;
-    }
-    return data;
-  };
   const [points, pavement, measuredTerrain, terrain] = await Promise.all([
-    readParts(manifest.buffers.roads),
-    readParts(manifest.buffers.pavement),
+    readCountyParts(manifest.buffers.roads, manifest.pointFloats, read, mobile),
+    readCountyParts(manifest.buffers.pavement, manifest.pavementFloats, read, mobile),
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
     read(manifest.buffers.terrain||'terrain.bin',true),
   ]);

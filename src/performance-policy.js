@@ -7,8 +7,19 @@ export const SCENE_TIERS=Object.freeze([
  {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[28,46,74,104]},
 ].map(v=>Object.freeze({...v,trees:Object.freeze(v.trees)})));
 
-export function renderPixelLimits(width,height,dpr=1){
+// Keep the same road graph and physics. A phone starts on the lean tier
+// and may shed another level of geometry before lowering pixel density.
+export const PHONE_TIERS=Object.freeze([
+ Object.freeze({trees:Object.freeze([18,30,50,78]),mirrorHz:10}),
+ Object.freeze({trees:Object.freeze([12,22,40,60]),mirrorHz:7}),
+]);
+export function renderPixelLimits(width,height,dpr=1,mobile=false){
  const area=Math.max(1,width)*Math.max(1,height);
+ if(mobile){
+  const baseRatio=Math.min(Math.max(.1,dpr),1.15,Math.sqrt(960*480/area));
+  // Small phones stay near CSS resolution. Tablets get a fixed pixel ceiling.
+  return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*.7,Math.sqrt(600*300/area)))};
+ }
  const baseRatio=Math.min(Math.max(.1,dpr),1.5,Math.sqrt(1920*1080/area));
  // Keep tiny surfaces at full scale. Give 720p laptops and larger devices
  // a last GPU reserve only after the minimum scene tier has settled.
@@ -17,16 +28,17 @@ export function renderPixelLimits(width,height,dpr=1){
 
 // Keep costly world passes at their existing 1080p cap. Only the final image
 // may reach 1440p, with spatial reconstruction instead of CSS magnification.
-export function presentationPixelRatio(width,height,dpr=1){
+export function presentationPixelRatio(width,height,dpr=1,mobile=false){
+ if(mobile)return renderPixelLimits(width,height,dpr,true).baseRatio;
  return Math.min(Math.max(.1,dpr),2,Math.sqrt(2560*1440/(Math.max(1,width)*Math.max(1,height))));
 }
 
 /** Active-frame feedback, independent of GPU brand/OS. Short streaming hitches
  * do not lower the scene tier. Persistent CPU, GPU or mixed load can do so;
  * pixels alone cannot remove draw submission or vertex work. */
-export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false}={}){
+export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false,bestTier=0}={}){
  if(!(Number.isFinite(targetMs)&&targetMs>0))throw Error('Invalid frame target');
- if(!Number.isInteger(initialTier)||!SCENE_TIERS[initialTier])throw Error('Invalid scene tier');
+ if(!Number.isInteger(initialTier)||!SCENE_TIERS[initialTier]||!Number.isInteger(bestTier)||bestTier<0||bestTier>initialTier)throw Error('Invalid scene tier');
  let tier=initialTier,clock=0,warm=0,slow=0,fast=0,settleUntil=0,retryUntil=0,probe=null;
  // Greywater pilot. Try one pixel step before sacrificing the silhouette.
  // CPU-bound, already capped and extremely slow frames retain the old path.
@@ -57,7 +69,7 @@ export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false}=
   if(slow>=(severe?740:1500)&&tier<SCENE_TIERS.length-1){
    const next=probe?probe.tier:tier+1,failed=!!probe;probe=null;if(failed)retryUntil=clock+60000;
    change(next,failed?'failed-detail-probe':'sustained-frame-cost',severe?1170:3000);
-  }else if(fast>=15000&&tier>0&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
+  }else if(fast>=15000&&tier>bestTier&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
  },reset(){trial=false;holdUntil=0;samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
  get pixelReductionReady(){return trial||state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};
 }

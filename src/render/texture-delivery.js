@@ -5,7 +5,7 @@ export const TEXTURE_DELIVERY_BUDGET=Object.freeze({concurrency:3,decoders:2,max
 
 // Asset owners retain Texture identity and sampler settings while bytes arrive.
 // The delivery owner owns requests/workers, never the world's resident textures.
-export function createTextureDelivery({entries={},loadCompressed,loadOriginal=url=>new THREE.TextureLoader().loadAsync(url),releaseDecoder=()=>{},concurrency=TEXTURE_DELIVERY_BUDGET.concurrency}={}){
+export function createTextureDelivery({entries={},loadCompressed,loadOriginal=url=>new THREE.TextureLoader().loadAsync(url),releaseDecoder=()=>{},anisotropyLimit=Infinity,concurrency=TEXTURE_DELIVERY_BUDGET.concurrency}={}){
  if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)throw Error('Invalid texture delivery concurrency');
  const queued=[],active=new Set();let disposed=false,retireWhenIdle=false,completed=0,compressed=0,fallbacks=0,peakActive=0;
  const failures=[];
@@ -14,6 +14,7 @@ export function createTextureDelivery({entries={},loadCompressed,loadOriginal=ur
   // Do not copy repeat, offset, anisotropy or colour-space over settings already
   // chosen by the material. Encoded files have physically flipped rows, matching
   // ordinary TextureLoader's flipY=true upload without a shader UV workaround.
+  target.anisotropy=Math.min(target.anisotropy,anisotropyLimit);
   target.source=source.source;target.mipmaps=source.mipmaps;target.format=source.format;target.type=source.type;
   target.internalFormat=source.internalFormat;target.isCompressedTexture=!!source.isCompressedTexture;
   target.generateMipmaps=source.generateMipmaps;target.flipY=source.flipY;
@@ -53,7 +54,7 @@ export function createTextureDelivery({entries={},loadCompressed,loadOriginal=ur
   load(url,onLoad,onProgress,onError){const job=request(url);void job.promise.then(onLoad,onError||(()=>{}));return job.texture;},
   loadAsync(url){return request(url).promise;},
   releaseWorkers(){retireWhenIdle=true;if(!active.size&&!queued.length)releaseDecoder();},
-  get state(){return {disposed,active:active.size,queued:queued.length,completed,compressed,fallbacks,peakActive,failures:[...failures],...TEXTURE_DELIVERY_BUDGET};},
+  get state(){return {disposed,active:active.size,queued:queued.length,completed,compressed,fallbacks,peakActive,failures:[...failures],...TEXTURE_DELIVERY_BUDGET,concurrency};},
   dispose(){
    if(disposed)return;disposed=true;
    for(const job of [...queued,...active]){job.controller.abort();job.reject(abandoned());job.texture.dispose();}

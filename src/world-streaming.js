@@ -1,6 +1,6 @@
 import {nearHill} from './crosstown-street.js';
 import {updateGrass} from 'three.terrain.js';
-import {TUFT_LOD,COAST_TUFT} from './groundcover-profile.js';
+import {tuftProfile} from './groundcover-profile.js';
 import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
 import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
@@ -121,8 +121,11 @@ export function isWorldReady(world,position,radius=180,{detail=true}={}){
     return Math.hypot(dx,dz)<radius&&!world.chunks.has(c.key);
   }))return false;
   if(detail)for(const record of world.vegetation.records.values()){
-    if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!world.vegetation.error
-      &&!world.vegetation.hasBudgetFallback?.(record,'full'))return false;
+    const d=Math.hypot(record.t.wx-position.x,record.t.wz-position.z);
+    // A phone never schedules near meshes out to the desktop 100 m reserve.
+    // Wait for each visible band, accepting a fallback only at that exact root.
+    const tier=world.mobile?(d<world.vegetation.fadeEnd?'far':null):d<100?'full':null;
+    if(tier&&!record[tier]&&!world.vegetation.error&&!world.vegetation.hasBudgetFallback?.(record,tier))return false;
   }
   return true;
 }
@@ -294,7 +297,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);
     world.streamCursor=0;world.streamPriorityHeading=heading;coverageDirty=true;
   }
-  const tuft=world.greywaterPilot?COAST_TUFT:TUFT_LOD;
+  const tuft=tuftProfile(world);
   const grassEnd=tuft.fade?.[1]??GRASS_FADE[1];
   // Keep a whole chunk until its nearest corner is beyond the grass fade.
   // Width stays fixed while grass settles into the distant ground texture.

@@ -101,7 +101,10 @@ export function createUndergrowth(vegetation){
   ownedMaterials.push(saltBush);
   for(let variant=0;variant<6;variant++){
    const options=variation(BUSH_PRESETS[Math.floor(variant/2)],5713+variant*137),stages=[],pair=await vegetation.generator.generate(options,'understory',-20);
-   const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(pair.full[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(pair.full,leaves,true,true)});}stages.push({high:true,parts});
+   // The street already uses these lower-count native sprays. Preserve
+   // all shrub roots and the atlas overlap, with smaller phone prototypes.
+   const form=vegetation.mobile?pair.far:pair.full;
+   const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(form[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(form,leaves,true,true)});}stages.push({high:true,parts});
    const card=createShrubStandin(shrubAtlas.entries[variant]);ownedGeometries.push(card);stages.push({high:false,parts:[{geometry:card,material:standinMaterial}]});
    prototypes.push({kind:'shrub',variant,stages});
    if(variant===1||variant===4)heath.push({kind:'heath',variant,stages:[{high:null,parts:[{geometry:card,material:saltBush}]}]});

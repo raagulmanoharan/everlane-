@@ -4,13 +4,14 @@ import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
-export async function createGameRenderer({width, height, pixelRatio = 1, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
-  if (!globalThis.isSecureContext || !platform?.gpu) {
+export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
+  if (!mobile && (!globalThis.isSecureContext || !platform?.gpu)) {
     const error = new Error('This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.');
     error.code = 'WEBGPU_UNAVAILABLE';
     throw error;
   }
-  const renderer = new WebGPURenderer({antialias: false, alpha: false, powerPreference: 'high-performance'});
+  const renderer = new WebGPURenderer({antialias: false, alpha: false, powerPreference: 'high-performance',
+    forceWebGL: mobile && !platform?.gpu, ...(canvas ? {canvas} : {})});
   let disposed = false, lost = null;
   const errors = [];
   renderer.onDeviceLost = info => {
@@ -21,13 +22,17 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
   };
   try {
     await renderer.init();
-    // Three can initialize a WebGL backend automatically. That is not this game target.
-    if (!renderer.backend.isWebGPUBackend) throw new Error('A native WebGPU device could not be initialized.');
+    // Only the phone profile uses the smaller, depth-independent post chain.
+    const gl = renderer.backend.isWebGPUBackend ? null : renderer.backend.gl;
+    if (!renderer.backend.isWebGPUBackend && (!mobile || !gl)) throw new Error('A native WebGPU device could not be initialized.');
+    if (gl && !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
+      throw Object.assign(new Error('This phone needs a browser with WebGPU or floating-point WebGL 2 support.'), {code:'WEBGPU_UNAVAILABLE'});
+    }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = AgXToneMapping;
     renderer.toneMappingExposure = .62;
     renderer.info.autoReset = false;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !mobile;
     renderer.shadowMap.type = PCFShadowMap;
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
@@ -35,15 +40,17 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
     // Three suppresses reason='destroyed'. Still stop if our live device is
     // destroyed externally; intentional renderer disposal sets disposed first.
     // The idempotent owner also handles Three forwarding unknown device losses.
-    void device.lost.then(info => renderer.onDeviceLost(info));
+    if (device) void device.lost.then(info => renderer.onDeviceLost(info));
+    const lostGL = () => renderer.onDeviceLost({reason:'context lost'});
+    if (gl) renderer.domElement.addEventListener('webglcontextlost', lostGL);
     const timing = createFrameTiming(renderer);
-    const frameQueue = createFrameQueue(device.queue,{onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
+    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl),{onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);
       console.error('WebGPU validation:', message);
     };
-    device.addEventListener('uncapturederror', uncaptured);
+    device?.addEventListener('uncapturederror', uncaptured);
     const originalDispose = renderer.dispose.bind(renderer);
     renderer.dispose = () => {
       if (disposed) return;
@@ -51,12 +58,15 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
       timing.dispose();
       frameQueue.dispose();
       renderer.setAnimationLoop(null);
-      device.removeEventListener('uncapturederror', uncaptured);
+      device?.removeEventListener('uncapturederror', uncaptured);
+      if (gl) renderer.domElement.removeEventListener('webglcontextlost', lostGL);
       originalDispose();
     };
     renderer.userData = {...renderer.userData, runtime: {
-      timing,frameQueue,
+      timing,frameQueue,mobile,
       get state() {
+        if (gl) return {backend:'WebGL2',threeRevision:'187',adapter:null,timestampQueries:false,
+          maxTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE),lost,errors:[...errors],disposed,frameQueue:frameQueue.state};
         const a = device.adapterInfo;
         return {backend: 'WebGPU', threeRevision: '187', adapter: a ? {
           vendor: a.vendor, architecture: a.architecture, device: a.device,
@@ -69,7 +79,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
       // Explicit capture boundary only. Never wait for the queue in a driving frame.
       async capture(type = 'image/png', quality) {
         if (disposed || lost) throw new Error('The graphics device is unavailable.');
-        await device.queue.onSubmittedWorkDone();
+        if (device) await device.queue.onSubmittedWorkDone();
         return renderer.domElement.toDataURL(type, quality);
       },
     }};
@@ -80,6 +90,26 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
   }
 }
 
+// Keep at most two frames in flight on either backend. Poll each fence
+// without a blocking client wait. Never call gl.finish() in the drive loop.
+function glQueue(gl) {
+  return {onSubmittedWorkDone() {
+    return new Promise((resolve, reject) => {
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!sync) return reject(Error('WebGL fence unavailable'));
+      gl.flush();
+      function poll() {
+        const status = gl.clientWaitSync(sync, 0, 0);
+        if (status === gl.TIMEOUT_EXPIRED) return setTimeout(poll, 8);
+        gl.deleteSync(sync);
+        if (status === gl.WAIT_FAILED) reject(Error('WebGL context disconnected'));
+        else resolve();
+      }
+      setTimeout(poll, 8);
+    });
+  }};
+}
+
 export function rendererDiagnostics(renderer) {
   return renderer.userData?.runtime?.state || {backend: 'uninitialized'};
 }
@@ -87,13 +117,14 @@ export function rendererDiagnostics(renderer) {
 // Loading boundary only, before the animation loop: ready means the actual
 // first scene has completed on the GPU. No PNG encoding or ordinary-frame wait.
 export async function finishOpeningFrame(renderer){
-  await renderer.backend.device.queue.onSubmittedWorkDone();
+  if (renderer.backend.device) await renderer.backend.device.queue.onSubmittedWorkDone();
+  else await glQueue(renderer.backend.gl).onSubmittedWorkDone();
   const state=renderer.userData.runtime.state;
   if(state.lost||state.disposed)throw Error('The graphics device is unavailable.');
 }
 
 export function captureLimits(renderer) {
-  const limit = renderer.backend?.device?.limits?.maxTextureDimension2D;
+  const limit = renderer.userData?.runtime?.mobile ? 1440 : renderer.backend?.device?.limits?.maxTextureDimension2D;
   if (!Number.isFinite(limit)) throw new Error('Graphics capture limits are unavailable.');
   return {texture: limit, renderbuffer: limit};
 }
