@@ -154,8 +154,10 @@ html[data-device="mobile"] {
   .chart-browser .place-name { min-width: 0; }
   .route-status { width: max-content; max-width: 82%; }
   .driving-map {
-    left: calc(6px + var(--safe-left));
-    top: var(--safe-top);
+    left: calc(50% + .5 * (var(--safe-left) - var(--safe-right)));
+    transform: translateX(-50%);
+    top: calc(8px + var(--safe-top));
+    width: clamp(88px, 27vmin, 122px);
     backdrop-filter: none;
   }
 

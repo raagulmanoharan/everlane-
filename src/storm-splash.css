@@ -3,10 +3,11 @@
   inset: 0;
   z-index: 98;
   pointer-events: none;
-  background: #131e29 url('/assets/ui/greywater-rain.webp') 68% 53%/cover no-repeat;
+  --frame: 68% 37%;
+  background: #131e29 url('/assets/ui/greywater-rain.webp') var(--frame)/cover no-repeat;
 }
 .storm-scene video {
-  width:100%;height:100%;object-fit:cover;object-position:68% 53%;visibility:hidden;
+  width:100%;height:100%;object-fit:cover;object-position:var(--frame);visibility:hidden;
 }
 .storm-scene video.rolling {
   visibility:visible;
@@ -21,6 +22,7 @@
   text-shadow: 0 2px 28px #051121c0, 0 1px 5px #04091059;
 }
 .storm-active .loading-progress {
+  bottom: max(10%, calc(8px + var(--safe-bottom,0px)));
   color: #f6f1e5;
   text-shadow: 0 1px 4px #010306;
 }

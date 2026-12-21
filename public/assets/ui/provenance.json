@@ -5,8 +5,8 @@
     "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
     "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
     "generatedImage": false,
-    "bytes": 2243140,
-    "sha256": "59647dfb70339d88d173cec3fa45f80b1064e8813d5b1c783ac9c4a342532d23"
+    "bytes": 2314685,
+    "sha256": "9f27ef38d5e16dc71b33ec01763dd4b05abca8e44fce7bc94e9d166bf5668ed9"
   },
   "greywaterMobile": {
     "file": "greywater-rain-mobile.mp4",
@@ -14,8 +14,8 @@
     "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
     "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
     "generatedImage": false,
-    "bytes": 1108229,
-    "sha256": "2177a4a9b498526076e8960a65e22a73fe9f6e8340891ac13ece4bab951dc4e3"
+    "bytes": 1148549,
+    "sha256": "62528e5edc00250f234ac2bc1a5b602ef8c74c8f1d51e8a2d9c9cd80be92961f"
   },
   "greywaterStill": {
     "file": "greywater-rain.webp",
@@ -23,8 +23,8 @@
     "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
     "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
     "generatedImage": false,
-    "bytes": 92180,
-    "sha256": "e5f33abe5050a3a050f9f2203a8a088acd2b1d889239c1b9e35f6fe32e7317be"
+    "bytes": 95102,
+    "sha256": "e360a860a6684a7185e638e38468102824664fbe076ffaf1c307ea8eae77f462"
   },
   "title": {
     "file": "title-road.jpg",

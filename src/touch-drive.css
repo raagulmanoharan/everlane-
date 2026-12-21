@@ -1,23 +1,22 @@
-/* Thermals matter on phones. Tinted fills and one-pixel edges keep the road
-   visible without running backdrop filters over a moving WebGPU canvas. */
+/* Match the travel of the thumb controls independently of the aspect ratio.
+   All positions are relative to the playable area after notch insets. */
 html[data-device="mobile"] #app {
-  --touch-top: max(4px, var(--safe-top, env(safe-area-inset-top)));
-  --touch-right: max(10px, calc(var(--safe-right, env(safe-area-inset-right)) + 4px));
-  --touch-action-size: clamp(44px, 10.5vmin, 50px);
+  --dock: calc(var(--safe-bottom, 0px) + 24px);
+  --edge: clamp(40px, 12.31vmin, 60px);
+  --slot: clamp(58px, 10vmax, 96px);
+  --floor: calc(var(--safe-bottom, 0px) + clamp(84px, 24.35vmin, 120px));
+  --travel: min(54vmin, 260px, 100% - var(--floor) - 84px - var(--safe-top, 0px));
+  --radius: clamp(110px, 37vmin, 187px);
+  --pivot: calc(var(--safe-bottom, 0px) + max(60px, 15.4vmin));
+  --ring: clamp(34px, 10vmin, 44px);
+  --ink: #faf6ea;
 }
 html[data-device="mobile"] .game-header,
 html[data-device="mobile"] .tools #view,
 html[data-device="mobile"] .tools > button::before { display: none; }
-html[data-device="mobile"] .tools {
-  top: var(--touch-top);
-  right: calc(var(--touch-right) + 4 * var(--touch-action-size));
-  left: auto;
-  bottom: auto;
-  gap: 0;
-}
 html[data-device="mobile"] .fps-meter {
-  top: calc(var(--touch-top) + var(--touch-action-size) + 4px);
-  right: calc(var(--touch-right) + 9px);
+  top: calc(var(--safe-top, 0px) + 10px);
+  right: calc(var(--safe-right, 0px) + 14px);
   pointer-events: none;
 }
 html[data-device="mobile"] :is(#wreck-notice, .wiper-notice) {
@@ -34,79 +33,136 @@ html[data-device="mobile"] :is(#wreck-notice, .wiper-notice) {
 }
 body:not([data-ui-state="playing"]) .touch-drive,
 #app:is(.photo-active, .recollecting, .boarding, .disconnected) .touch-drive,
-html[data-device="mobile"] #app:has(.touch-drive[hidden]) .tools { display: none; }
-.touch-actions {
+html[data-device="mobile"] #app:has(.touch-drive[hidden]) .tools,
+.minimal-hud .touch-trip { display: none; }
+
+.touch-actions, .touch-drive .controls, .touch-trip, html[data-device="mobile"] .tools {
   position: absolute;
-  top: var(--touch-top);
-  right: var(--touch-right);
-  display: flex;
-  pointer-events: auto;
+  display: block;
+  inset: 0 var(--safe-right, 0px) 0 var(--safe-left, 0px);
+  pointer-events: none;
 }
-.touch-actions button,
-html[data-device="mobile"] :is(.tools > button, .hud-radio, #radio) {
-  display: grid;
-  place-items: center;
-  width: var(--touch-action-size);
-  height: var(--touch-action-size);
-  padding: 0;
-  color: #f2efdfde;
-  background: transparent;
-  border: 0;
-  text-shadow: 0 1px 5px #0c120f;
-  font: 600 10px/1 var(--font-ui);
-  text-transform: uppercase;
+.touch-trip {
+  padding: calc(var(--safe-top, 0px) + clamp(11px, 5.5vmin, 26px)) 21% 0;
+  color: #fff8e9db;
+  text-shadow: 0 0 6px #fff5e652, 0 1px 4px #091219;
+  font: 400 clamp(17px, 5.4vmin, 25px)/1.1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
   letter-spacing: .08em;
 }
-.touch-actions svg, html[data-device="mobile"] .tools svg {
-  width: 21px;
-  height: 21px;
-  stroke-width: 1.65;
+.touch-trip > div { display: inline-block; vertical-align: top; }
+.touch-trip > div + div { float: right; text-align: right; }
+.touch-trip small {
+  display: block;
+  margin-top: 3px;
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  opacity: .76;
 }
-.touch-actions button:active, html[data-device="mobile"] .tools button:active {
-  color: #ffdfab;
+/* Same hit size for small text, icons and the visibly smaller Cam ring. */
+html[data-device="mobile"] .tools { z-index: 2; }
+.touch-actions { z-index: 1; }
+.touch-drive button, html[data-device="mobile"] :is(.tools > button, .hud-radio, #radio) {
+  position: absolute;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  text-shadow: 0 1px 4px #081017df;
+  font: 500 10px/1 var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.touch-drive .controls button span { font: inherit; }
+.touch-drive .controls button > * { pointer-events: none; }
+.touch-actions button, .touch-drive [data-touch-key=handbrake],
+html[data-device="mobile"] :is(.tools > button, .hud-radio) {
+  bottom: var(--dock);
+  transform: translate(-50%,50%);
+  color: #faf7eac4;
+}
+.touch-actions button:active, html[data-device="mobile"] .tools button:active,
+.touch-drive button[aria-pressed=true] { color: #fff8d7; }
+.touch-actions [data-touch-action=map] { left: var(--edge); width: 64px; }
+html[data-device="mobile"] .tools #instant-camera { left: calc(var(--edge) + var(--slot)); width: 56px; }
+.touch-actions [data-touch-action=engine] { left: calc(var(--edge) + 2 * var(--slot)); width: 60px; }
+.touch-drive [data-touch-key=handbrake] {
+  left: 50%;
+  width: clamp(68px, 18vmax, 138px);
+  font-size: 10px;
+  letter-spacing: .10em;
+}
+.touch-actions [data-touch-action=settings] { right: 0; transform: translateY(50%); }
+.touch-actions [data-touch-action=sound] { right: 50px; transform: translateY(50%); }
+.touch-actions [data-touch-action=sound][aria-pressed=false] svg+svg,
+.touch-actions [data-touch-action=sound][aria-pressed=true] svg:first-child { display: none; }
+.touch-actions svg, html[data-device="mobile"] .tools svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 1px 2px #06101ac9);
 }
 html[data-device="mobile"] .hud-radio {
+  left: calc(100% - 124px);
   overflow: visible;
   transition: none;
 }
 html[data-device="mobile"] .radio-controls {
   position: absolute;
-  top: 100%;
-  left: 0;
+  right: 100%;
+  bottom: calc(100% + 4px);
   width: 196px;
   padding: 0;
   border-radius: 8px;
-  background: #101714bf;
+  background: #101714df;
 }
 html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
-/* Let the view show through. Only the rings, the faint travel marks and
-   small brake legend are painted. The actual touch targets extend beyond. */
-.touch-drive .controls {
-  --floor: max(calc(var(--safe-bottom, 0px) + 77px), clamp(82px, 24.35vmin, 120px));
-  --travel: min(54vmin, 260px, 100% - var(--floor) - 84px - var(--safe-top, 0px));
-  --radius: clamp(106px, 37vmin, 187px);
-  --ring: clamp(34px, 10vmin, 44px);
-  --light: #faf6e7;
-  display: block;
-  inset: 0 var(--safe-right, 0px) 0 var(--safe-left, 0px);
+.touch-drive .touch-actions :is([data-touch-action=camera],[data-touch-action=reset]) {
+  transform: translate(50%,50%);
 }
-.touch-drive .controls button {
-  display: grid;
-  padding: 0;
-  place-items: center;
-  border: none;
-  background: transparent;
-  color: #f3f1e8e0;
-  pointer-events: auto;
-  touch-action: none;
-  text-shadow: 0 1px 4px #0b1315dc;
+.touch-actions [data-touch-action=camera] {
+  bottom: calc(var(--pivot) + .534 * var(--radius));
+  right: calc(36px + .125 * var(--radius));
 }
-.touch-drive .controls button > * { pointer-events: none; }
-.touch-drive .controls :is(button, button span) {
-  font: 600 10px/1 var(--font-ui);
-  letter-spacing: .095em;
-  text-transform: uppercase;
+.touch-actions [data-touch-action=reset] {
+  bottom: calc(var(--pivot) + .18 * var(--radius));
+  right: calc(36px + .43 * var(--radius));
 }
+.touch-drive .controls :is([data-touch-key=brake], [data-touch-key=boost]) {
+  transform: translate(-50%,50%);
+}
+.touch-drive .controls [data-touch-key=brake] {
+  bottom: calc(var(--floor) + 15px);
+  left: clamp(122px, 37.44vmin, 165px);
+  width: clamp(62px, 19vmin, 80px);
+  height: clamp(62px, 19vmin, 80px);
+}
+.touch-drive .controls [data-touch-key=boost] {
+  left: clamp(105px, 31.28vmin, 141px);
+  bottom: calc(var(--floor) + max(82px, 23.85vmin));
+  font-size: 9px;
+}
+.touch-drive :is([data-touch-key=boost], [data-touch-action=reset]) { width: 52px; height: 52px; }
+.touch-drive :is([data-touch-key=brake], [data-touch-key=boost], [data-touch-action=camera], [data-touch-action=reset])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #faf6e794;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 4px #0b121625, 0 1px 4px #0b121628;
+  background: #18222a13;
+}
+.touch-drive [data-touch-action=camera]::after { inset: 7px; }
+.touch-drive :is(button:active,button[aria-pressed=true])::after { background: #fff0cb29; border-color: var(--ink); }
+
 .touch-drive [data-touch-rail] {
   position: absolute;
   display: block;
@@ -114,15 +170,15 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
   touch-action: none;
 }
 .touch-drive .pedals {
-  width: 84px;
-  left: 6px;
-  bottom: calc(var(--floor) - 55px);
-  height: calc(var(--travel) + 87px);
+  width: 80px;
+  left: calc(var(--edge) - 40px);
+  bottom: calc(var(--floor) - 46px);
+  height: calc(var(--travel) + 78px);
 }
 .touch-drive .steering {
   right: 0;
-  bottom: max(8px, var(--safe-bottom, 0px), 15.4vmin - 36px);
-  height: calc(var(--radius) + 72px);
+  bottom: calc(var(--pivot) - 12px);
+  height: calc(var(--radius) + 48px);
   width: calc(var(--radius) + 72px);
 }
 .touch-drive .controls [data-touch-rail] button {
@@ -131,54 +187,61 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
   width: 50%;
   height: 50%;
 }
-.touch-drive [data-touch-key="left"] { bottom: 0; left: 0; }
-.touch-drive [data-touch-key="right"] { top: 0; right: 0; }
-.touch-drive .controls button[data-touch-key="gas"] {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.touch-drive [data-touch-key="gas"] span { display: none; }
+.touch-drive [data-touch-key=left] { bottom: 0; left: 0; }
+.touch-drive [data-touch-key=right] { top: 0; right: 0; }
+.touch-drive .controls .pedals [data-touch-key=gas] { inset: 0; width: 100%; height: calc(100% - 44px); }
+.touch-drive .controls .pedals [data-touch-key=reverse] { bottom: 0; left: 0; width: 100%; height: 44px; }
+.touch-drive .pedals button span { display: none; }
 .touch-scale, .touch-track, .touch-scale::before, .touch-scale::after, .touch-track::after {
   position: absolute;
   pointer-events: none;
 }
 .touch-scale::before, .touch-scale::after, .touch-track::after { content: ''; }
-.touch-drive .pedals .touch-scale { inset: 32px 0 55px; }
+.touch-drive .pedals .touch-scale { inset: 32px 0 46px; }
 .touch-drive .pedals .touch-scale::before {
   left: calc(50% - .75px);
   top: 0;
   bottom: -23px;
   width: 1.5px;
-  background: linear-gradient(#faf6e72e, #faf6e78f 39%, #faf6e78f 90%, transparent);
+  background: linear-gradient(#faf6e743, #faf6e793 38%, #faf6e77a 90%, transparent);
 }
 .touch-drive .pedals .touch-scale::after {
-  left: calc(50% - 6px);
-  bottom: -.75px;
-  width: 12px;
-  height: 1.5px;
-  background: #faf6e7aa;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
 }
-.touch-drive .steering .touch-scale { inset: 36px; }
+.touch-drive .steering .touch-scale { inset: 36px 36px 12px; }
 .touch-drive .steering .touch-scale::before {
   inset: 0;
-  border: solid #faf6e78c;
+  border: solid #faf6e778;
   border-width: 1.5px 0 0 1.5px;
   border-top-left-radius: 100%;
-  mask-image: linear-gradient(45deg, #0005, #000 35%, #000 65%, #0005);
+  mask-image: linear-gradient(45deg, #0006, #000 35%, #000 65%, #0006);
 }
 .touch-drive .steering .touch-scale::after {
   top: 29.29%;
   left: 29.29%;
-  width: 1.5px;
-  height: 8px;
-  transform: translate(-50%, -50%) rotate(-45deg);
-  background: #faf6e7aa;
+  transform: translate(-50%, -50%);
 }
-.touch-track { inset: 0; }
+.touch-drive [data-touch-rail][data-engaged] .touch-scale::after {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #faf6e7c7;
+}
+.touch-track { inset: 0; transform: translateY(var(--lift, 0px)); }
 .touch-drive .steering .touch-track {
   transform-origin: bottom right;
-  transform: rotate(45deg);
+  transform: rotate(var(--steer, 45deg));
+}
+.touch-drive .steering .touch-track::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--ring) * .5);
+  top: 100%;
+  width: calc(48% - var(--ring) * .5);
+  height: 1.5px;
+  background: linear-gradient(90deg, #faf6e7d7, #faf6e700);
 }
 .touch-track::after {
   top: 100%;
@@ -188,44 +251,9 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
   box-sizing: border-box;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  border: 2px solid #faf6e7cd;
+  border: 2px solid #faf6e7de;
   box-shadow: 0 1px 4px #09121054, inset 0 1px 3px #09121043;
 }
 .touch-drive .steering .touch-track::after { left: 0; }
-.touch-drive [data-engaged] .touch-track::after {
-  border-color: var(--light);
-  background: #ffefbb0d;
-}
+.touch-drive [data-engaged] .touch-track::after { border-color: var(--ink); }
 .touch-drive [data-braking] .touch-track { opacity: .5; }
-.touch-drive .controls [data-touch-key="brake"] {
-  position: absolute;
-  left: 146px;
-  bottom: calc(var(--floor) + 15px);
-  transform: translate(-50%, 50%);
-  width: clamp(64px, 19vmin, 80px);
-  height: clamp(64px, 19vmin, 80px);
-  border-radius: 50%;
-  border: 1.5px solid #faf6e78c;
-  background: #12212916;
-  box-shadow: 0 1px 4px #09121029;
-}
-.touch-aux {
-  position: absolute;
-  display: flex;
-  gap: 6px;
-  left: 95px;
-  bottom: calc(var(--floor) - 72px);
-}
-.touch-drive .controls .touch-aux button {
-  width: 48px;
-  height: 44px;
-  font-size: 9px;
-  color: #f1efe2cc;
-  background: radial-gradient(closest-side, #09161457, #11222200);
-}
-.touch-drive .controls :is(.touch-aux button, [data-touch-key="brake"])[aria-pressed="true"] {
-  border-radius: 50%;
-  color: #fff4cf;
-  border-color: var(--light);
-  background: #ebdba92e;
-}

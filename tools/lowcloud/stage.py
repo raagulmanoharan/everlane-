@@ -148,20 +148,75 @@ def cabin():
     cord([(-.062,.709,.929),(.066,.709,.929)],.00045,ivory,0)
     cord([(.013,.708,.923),(.013,.708,.941)],.00085,pointer,1)
     lamp('Tuner light',(.04,.688,.912),.024,.023,(1,.31,.072))
-    # The standard rear view is a separate glass insert in the live renderer.
-    m=mat('Rearview silver',(.115,.14,.162),.104,.90)
-    # Position the tilting mirror at the top of its adjustment slot. The
-    # housing is a disconnected part of the supplied body mesh.
-    shell=b.data.objects['Vehicle_Body']
-    for vertex in shell.data.vertices:
-        p=shell.matrix_world@vertex.co
-        if abs(p.x)<.142 and 1.223<p.z<1.343 and .394<p.y<.466:
-            p.z+=.072
-            vertex.co=shell.matrix_world.inverted()@p
-    plane('Rearview',(0,.393,1.339),.213,.05,m,(.13,-1,-.21))
     car.view(tuple(float(x) for x in os.getenv('EYE','153,-116,1167').split(',')),(-340,3300,1065),float(os.getenv('LENS','22.8')),(160,3500,1040),12)
     cam.data.dof.use_dof=False
     sc.view_layers[0].use_pass_z=True
+
+def mirror():
+    import bmesh
+    # Replace only the stock mirror group and its joint. A flat display is
+    # inserted here by the live renderer. Cycles sees a silvered prism.
+    shell=b.data.objects['Vehicle_Body']
+    bm=bmesh.new();bm.from_mesh(shell.data)
+    def original(q):
+        return abs(q.x)<.142 and 1.223<q.z<1.343 and .394<q.y<.466
+    old=[v for v in bm.verts if original(shell.matrix_world@v.co)]
+    bmesh.ops.delete(bm,geom=old,context='VERTS')
+    bm.to_mesh(shell.data);bm.free()
+    for light in b.data.objects:
+        if light.type=='LIGHT' and light.data.type=='AREA':
+            light.visible_glossy=False
+    body=car.material('Textured mirror housing',(.027,.024,.022),.52,.05,.54)
+    surround=car.material('Seal',(.009,.009,.008),.46,.19,.24)
+    lip=mat('Silver edge',(.125,.15,.16),.23,.68)
+    face=mat('Smoked night prism',(.74,.80,.87),.026,1.)
+    center=V((0,.476,1.329))
+    aim=V((-.087,-3.2,1.293))
+    normal=((cam.location-center).normalized()+(aim-center).normalized()).normalized()
+    u=V((0,0,1)).cross(normal).normalized()
+    u=Matrix.Rotation(-.026,3,normal)@u
+    v=normal.cross(u)
+    def point(x,y,z):return center+u*x+v*y+normal*z
+    def rim(width,height,r,z):
+        p=[]
+        for i in range(4):
+            a=pi*.5*i
+            cx=(width*.5-r)*(1 if i==0 or i==3 else -1)
+            cy=(height*.5-r)*(1 if i<2 else -1)
+            for k in range(11):
+                ang=a+pi*k/20
+                p.append(point(cx+r*cos(ang),cy+r*sin(ang),z))
+        return p
+    p=[];f=[]
+    profile=[(.169,.033,.014,-.031),(.207,.051,.016,-.023),
+             (.217,.058,.014,-.010),(.218,.059,.013,-.004),
+             (.217,.058,.013,.001),(.214,.056,.012,.0025),
+             (.207,.049,.010,.0027),(.205,.047,.009,.002),
+             (.204,.046,.009,-.0005),(.202,.044,.008,0)]
+    for j,args in enumerate(profile):
+        ring=rim(*args);n=len(ring);p.extend(ring)
+        if j:
+            for i in range(n):
+                k=(i+1)%n
+                f.append(((j-1)*n+i,(j-1)*n+k,j*n+k,j*n+i))
+    ob=mesh('Moulded rearview',p,f,body)
+    ob.data.materials.append(surround);ob.data.materials.append(lip)
+    for i,poly in enumerate(ob.data.polygons):
+        poly.use_smooth=True
+        poly.material_index=2 if i>=8*n else 1 if i>=6*n else 0
+    # A separate planar face avoids a bulged reflection at the bevel.
+    mesh('Silvered glass',ring,[tuple(range(n))],face)
+    cord(rim(.218,.059,.013,-.004)+[rim(.218,.059,.013,-.004)[0]],.00048,surround)
+    # Angled joint and day/night lever. Hide the stem in the top seal.
+    joint=point(0,0,-.027)
+    stud=V((.011,.481,1.387))
+    beam(joint,stud,.0065,body)
+    beam(stud,(.018,.454,1.433),.005,surround)
+    beam(stud-V((.008,0,0)),stud+V((.008,0,0)),.0086,body)
+    car.box(18,455,1420,34,22,29,body,4.5,(.31,0,0))
+    beam(point(0,-.025,-.009),point(0,-.033,-.006),.004,surround)
+    tab=car.box(*[c*1000 for c in point(0,-.034,-.006)],21,13,4.8,body,1.7)
+    tab.rotation_euler=Matrix([u,-normal,v]).transposed().to_euler()
 
 raw=json.loads((out/'coast.json').read_text())
 index=int(os.getenv('START','80'))
@@ -179,7 +234,7 @@ def pos(y,d=0,z=0):
     k=max(1,min(len(points)-1,bisect(ys,y)))
     p,q=points[k-1],points[k];s=(y-p[1])/(q[1]-p[1])
     return V((p[0]+(q[0]-p[0])*s+d,y,p[2]+(q[2]-p[2])*s+z))
-def band(name,d1,d2,z,m,start=-14,end=287):
+def band(name,d1,d2,z,m,start=-150,end=287):
     p=[];f=[]
     for i in range(start,end+1):
         j=len(p)
@@ -196,7 +251,7 @@ def terrain():
     paving(ink)
     band('Land',-5.95,10,-.05,verge)
     for d in [-3.79,3.79]:band('Fog line',d-.054,d+.054,.007,paint)
-    for i in range(-5,280,10):band('Centre',-.055,.055,.008,paint,i,i+4)
+    for i in range(-145,280,10):band('Centre',-.055,.055,.008,paint,i,i+4)
     pole=mat('Lamp standard',(.043,.048,.045),.42,.8)
     galv=mat('Worn rail',(.198,.197,.181),.38,.82)
     grade(galv,20,.25,.001)
@@ -215,18 +270,18 @@ def terrain():
         cord([pos(i,-4.82,h) for i in range(-6,160,2)],.012,galv)
     light=mat('Lamp lens',(1,.42,.076),.25,0,48)
     for d in [-4.82,4.82]:
-        for i in range(-8,233,4):beam(pos(i,d,-.15),pos(i,d,.83),.072,galv)
+        for i in range(-144,233,4):beam(pos(i,d,-.15),pos(i,d,.83),.072,galv)
         profile=[(0,.47),(-.074,.534),(-.074,.578),(0,.63),(0,.675),(-.074,.73),(-.074,.763),(0,.837)]
         for (e,z),(f,q) in zip(profile,profile[1:]):
             p=[];faces=[]
-            for i in range(-10,235,2):
+            for i in range(-146,235,2):
                 k=len(p);p.extend([pos(i,d+e,.01+z),pos(i,d+f,.01+q)])
                 if k:faces.append((k-2,k-1,k+1,k))
             mesh('W beam',p,faces,galv)
-    for i in range(19,255,27):
+    for i in range(-116,255,27):
         beam(pos(i,5.52),pos(i,5.52,6.24),.079,pole)
         cord([pos(i,5.52,5.65),pos(i,5.43,5.97),pos(i,5.10,6.17),pos(i,4.6,6.24),pos(i,3.51,6.24)],.052,pole)
-        if i>19:
+        if i>-116:
             cord([pos(i-27+27*s/32,5.46,5.2-2.9*(s/32)*(1-s/32)) for s in range(33)],.016,pole,0)
         p=pos(i,3.50,6.19);lens(*p,.32,.115,pole,ell=.67)
         lens(*(p-V((0,0,.083))),.235,.07,light,ell=.63)
@@ -359,7 +414,16 @@ def copse():
         light.data.color=(1,.849,.635);light.location=(x,2.37,.64)
         light.rotation_euler=V((x*.094,1,-.085)).to_track_quat('-Z','Y').to_euler()
         light.data.shadow_soft_size=.14
-sky();cabin();terrain();copse()
+    # Give the glass a real return view of the same road beyond the back seat.
+    for i in range(89):
+        y=uni(-117,-8)
+        tree(pos(y,uni(7.2,19) if i%3 else -uni(9,15),-1.1),uni(.41,1.55))
+sky();cabin();mirror();terrain();copse()
+if os.getenv('CROP'):
+    R.use_border=R.use_crop_to_border=True
+    R.border_min_x=.20;R.border_max_x=.63
+    R.border_min_y=.725;R.border_max_y=1
+
 b.context.view_layer.update()
 print('Camera',cam.location,cam.data.lens,'point on road',pos(20))
 if os.getenv('EXPORT'):

@@ -110,7 +110,7 @@ try{
     const help=await page.locator('.game-menu .control-list').textContent();
     assert.match(help,/right arc. Lift to centre/);
     assert.match(help,/Lift to keep power/);
-    assert.match(help,/Release Brake to resume power. Hold Rev to reverse/);
+    assert.match(help,/Release Brake to resume power. Slide below idle to reverse/);
     await tap('[data-menu-back]');
     await menu('free');
     assert.equal(await play(),'playing');

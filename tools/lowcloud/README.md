@@ -12,6 +12,7 @@ node tools/print/cabin-sheet.cjs
 node tools/lowcloud/coast.mjs
 WIDTH=1536 SAMPLES=36 DEPTH=1 EXPORT=1 TAKE=nightfall blender -b --factory-startup --python-exit-code 1 -P tools/lowcloud/stage.py
 bash tools/lowcloud/encode.sh
+node tools/lowcloud/check.mjs
 node tests/storm-splash.mjs --evidence
 ```
 
@@ -19,7 +20,7 @@ Set `SAVE` to an absolute .blend path for an editable stage. The original glTF a
 
 ## Timing and optics
 
-- At sample 80, road 89-1, the county road profile is transformed to the car's local frame. The cabin comes from the existing sedan. Roadside terrain, guardrail, poles and lighting are dressed for this shot. The camera stays inside the parked car.
+- At sample 80, road 89-1, the county road profile is transformed to the car's local frame. The cabin comes from the existing sedan. Roadside terrain, guardrail, poles and lighting are dressed for this shot. The camera stays inside the parked car. The stock display was replaced only for this insert. A silvered mirror in a curved housing reflects the lane markings, pines and wet road behind the car. Set CROP=1 with a separate TAKE for a quick mirror check.
 - Blender renders one colour and distance pass. The wiper linkage is projected through that same camera at 81 angles. A separate offline pass rasterises the mesh through a 144° shutter. The blade contacts determine when drops are removed. The pane refracts the scene using a time-varying height field. Depth masks keep rain behind the mirror and dashboard. A focus pull follows the sweep out to the bend and back.
 - Motion repeats every 240 frames at 24 fps. Sweep starts at 0.75 and 5.625 seconds and cloud illumination at 2.62 seconds also appear in `src/storm-splash.js`. The existing cabin weather audio and wiper sounds play on the browser's media clock after audio unlock. Starting a drive releases these resources.
 - Check individual times without encoding a full loop after running the build.

@@ -61,7 +61,7 @@ During loading or at the main menu, tap **Sound** to hear rain on the windscreen
 
 ### Play directly on a phone
 
-Open the game in your phone browser and turn it sideways. Choose **New Journey** for the opening or **Free Drive** for the entire map. Tap or drag on the left rail to set the throttle. Lift to keep that power or slide back to the small mark to coast. Hold **Brake** to slow down. Let go to resume the set power. Sweep the right arc to steer and lift to centre. **Rev** and **Hold** (handbrake) cancel the set power. Drag the view to look around. Use the car icon for the cockpit and the menu icon for the map, help and settings. Saves stay on that device.
+Open the game in your phone browser and turn it sideways. Choose **New Journey** for the opening or **Free Drive** for the entire map. Tap or drag on the left rail to set the throttle. Lift to keep that power or slide back to the small mark to coast. Hold **Brake** to slow down. Let go to resume the set power. Sweep the right arc to steer and lift to centre. Hold **Boost** for full throttle. Slide below idle to reverse. Reversing and using the **Handbrake** clear the throttle. Drag the view to look around. Use **Cam** to switch views and **Reset** to recover the car. The bottom row holds the map, camera, ignition key, handbrake, radio, mute and settings. Saves stay on that device.
 
 The phone profile uses the same roads and handling. It reduces vegetation detail with distance, caps scene pixels and mirror updates, and uses smaller prefiltered materials. It trades dynamic shadows and desktop screen effects for lower memory and graphics load. A first visit still downloads the county, so use Wi-Fi for the first drive. Browsers without either supported graphics path show a copy-link screen.
 

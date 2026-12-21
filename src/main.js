@@ -511,6 +511,16 @@ try {
       journey.checkpoint(county,position,carYaw(),0,true,world);
   }
   window.addEventListener('pagehide',saveJourney);
+  let muted=false;
+  function mixDriveSound(){
+    const cabin=muted?0:ui.settings.sound/100;
+    const radio=muted?0:ui.settings.radio/100;
+    drivingAudio.setVolume(cabin);secondBell?.setVolume(cabin);
+    cockpit.radio.setVolume(radio);sound?.setVolume('radio',radio);
+    touch?.setMuted(muted);
+  }
+  // Touch is installed after connect has applied the saved volume values.
+  let touch=null;
   ui.connect({
     journey,
     onJourney(mode,restart){
@@ -561,7 +571,9 @@ try {
     onPhoneController:openPhoneController,
     onReset:reset,
     onPanel(panel){countyMap.setPanel(panel);},
-    onSetting(key,value){if(key==='sound'){drivingAudio.setVolume(value/100);secondBell?.setVolume(value/100);}if(key==='radio'){cockpit.radio.setVolume(value/100);sound?.setVolume('radio',value/100);}}
+    onSetting(key){
+      if(key==='sound'||key==='radio'){muted=false;mixDriveSound();}
+    }
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!story?.locked&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=journey.free?createDiscoveryJournal({world,seed:worldSeed,pauseMenu,qa}):null;
@@ -588,11 +600,13 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
-  const touch=mobile?touchControls.createTouchDrive({
+  touch=mobile?touchControls.createTouchDrive({
     app:$('app'),blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
       if(name==='camera')toggleCamera();
       else if(name==='map')setPaused(true);
+      else if(name==='settings')ui.open('pause','settings');
+      else if(name==='sound'){muted=!muted;mixDriveSound();}
       else if(name==='reset')reset();
       else if(name==='engine')ignitionKey();
     }
@@ -770,6 +784,7 @@ try {
     while(accumulator>=1/60){poses.step(1/60,controls);accumulator-=1/60;physicsSteps++;}
     render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60);
     renderer.userData.runtime.frameQueue.submitted();
+    if(budgetActive)touch?.meters(Math.abs(lastVelocity),physicsSteps);
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;
     world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});

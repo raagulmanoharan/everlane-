@@ -71,6 +71,29 @@ try {
     }
   };
 
+  // Check nominal thumb positions before applying the notch and home bar.
+  const centre = async (selector,x,y,dx=.5,dy=.5) => {
+    const r=await page.locator(selector).boundingBox();
+    assert(r&&Math.abs(r.x+dx*r.width-x)<2&&Math.abs(r.y+dy*r.height-y)<2,
+      selector+' misses its position '+JSON.stringify(r));
+  };
+  await centre('.pedals .touch-scale',48,295,.5,1);
+  await centre('.pedals .touch-scale',48,85,.5,0);
+  await centre('.steering .touch-scale',706,228,.2929,.2929);
+  await centre('[data-touch-key=boost]',122,202);
+  await centre('[data-touch-key=brake]',146,280);
+  await centre('[data-touch-action=camera]',790,253);
+  await centre('[data-touch-action=reset]',746,304);
+  await centre('[data-touch-action=map]',48,366);
+  await centre('#instant-camera',132,366);
+  await centre('[data-touch-key=handbrake]',422,366);
+  await centre('[data-touch-action=sound]',770,366);
+  await centre('[data-touch-action=settings]',820,366);
+  await page.evaluate(()=>{
+    for(let i=0;i<60;i++)window.touch.meters(12,6);
+    window.touch.meters(90,0);
+  });
+  assert.deepEqual(await page.locator('.touch-trip span').allTextContents(),['0.1','43.2']);
   for (const [width,height] of [[844,390],[390,844],[568,320],[1024,768]]) {
     await page.setViewportSize({width,height});
     const hits = await page.evaluate(() => {
@@ -125,6 +148,12 @@ try {
     const px = height>width ? ring.x : ring.x+ring.width/2;
     const py = height>width ? ring.y+ring.height/2 : ring.y+ring.height;
     await page.touchscreen.tap(px,py);
+    await input({gas});
+    await send('touchStart','boost');
+    await input({gas:1});
+    await send('touchStart','boost','brake');
+    await input({brake:1});
+    await send('touchEnd');
     await input({gas});
     await send('touchStart',['throttle',1],['steering',-1]);
     await input({gas:1,steering:-1});
@@ -205,8 +234,8 @@ try {
   await send('touchStart',['steering',-1],'brake');
   await input({steering:-1,brake:1});
   await send('touchEnd');
-  for (const name of ['engine','camera','reset','map']) await page.tap('[data-touch-action='+name+']');
-  assert.deepEqual(await page.evaluate(()=>window.actions), ['engine','camera','reset','map']);
+  for (const name of ['engine','camera','reset','map','settings','sound']) await page.tap('[data-touch-action='+name+']');
+  assert.deepEqual(await page.evaluate(()=>window.actions), ['engine','camera','reset','map','settings','sound']);
   await setPower();
   await page.evaluate(()=>{document.body.dataset.uiState='paused'; window.touch.refresh()});
   assert(!(await page.locator('.touch-drive').isVisible()));

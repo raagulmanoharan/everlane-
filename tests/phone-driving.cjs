@@ -88,6 +88,11 @@ async function drive() {
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     await page.waitForSelector('.storm-scene',{state:'detached'});
     const first=await capture('drive');
+    const speaker=page.locator('[data-touch-action=sound]');
+    await tap('[data-touch-action=sound]');
+    assert.equal(await speaker.getAttribute('aria-pressed'),'true');
+    await tap('[data-touch-action=sound]');
+    assert.equal(await speaker.getAttribute('aria-pressed'),'false');
     assert(!first.paused&&first.touch);
     const cdp=await page.context().newCDPSession(page);
     const gas=await point('[data-touch-key=gas]'),left=await point('[data-touch-key=left]',2);
@@ -99,6 +104,7 @@ async function drive() {
     const run=await capture('steer');
     assert.deepEqual(run.keys.sort(),['gas','left']);
     assert(run.speed>0);
+    assert(Number(await page.locator('.touch-trip span').last().textContent())>0);
     assert.notDeepEqual(first.position,run.position);
     if(process.env.PHONE_SHOTS&&!story){
       await page.evaluate(()=>window.__everwild.stopNativeLoop());
@@ -108,8 +114,12 @@ async function drive() {
     await wait(()=>document.querySelector('[data-touch-key=left]').getAttribute('aria-pressed')==='false');
     assert.equal(await page.locator('[data-touch-key=gas]').getAttribute('aria-pressed'),'true');
     if(process.env.PHONE_SHOTS&&!story){
-      await shot('drive');
       await page.evaluate(()=>window.__everwild.startNativeLoop());
+      await nextFrame(await page.evaluate(()=>window.__everwild.snapshot().frames));
+      const coast=await capture('hands-off');
+      assert.deepEqual(coast.keys,['gas']);
+      assert.notDeepEqual(run.position,coast.position);
+      await shot('drive');
     }
     await tap('[data-touch-action=map]');
     await wait(()=>window.__everwild.snapshot().paused&&document.querySelector('.touch-drive').hidden);
@@ -117,6 +127,9 @@ async function drive() {
     assert.equal(map.keys.length,0);
     assert.equal(await page.locator('[data-touch-key=gas]').getAttribute('aria-pressed'),'false');
     if(process.env.PHONE_SHOTS)await shot('map');
+    await tap('.resume-drive');
+    await tap('[data-touch-action=settings]');
+    await page.waitForSelector('.game-menu[data-context=pause][data-panel=settings]');
     await tap('.resume-drive');
     await tap('[data-touch-action=camera]');
     await nextFrame(await page.evaluate(()=>window.__everwild.snapshot().frames));
