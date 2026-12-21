@@ -135,7 +135,7 @@ export class World {
     // A phone keeps the same complete near tiles through launch and play.
     // The extra ring is a swap reserve, never a new, stationary build queue.
     this.radius=mobile?3:4;this.retentionRadius=this.radius+1;this.gridSize=2*this.retentionRadius+1;
-    this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=this.gridSize**2;
+    this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=mobile?(2*this.radius+1)**2:this.gridSize**2;
     prepareDrainage(county);
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
     // Safety-tested split plans are finite; prepare them during loading rather
@@ -324,11 +324,15 @@ export class World {
     return plan && !this.authored().near(plan.z,100).some(p=>Math.abs(p.routeZ-plan.z)<100) && ['underpass','overpass','fountain_plaza','playground','monumental_billboard','lonely_tower'].includes(plan.type) && Math.abs(plan.z-z)<radius ? plan : null;
   }
   villageSpaceAt(x,z){
-    if(this.regionAt(z).weights.village<.6)return false;
-    const d=Math.abs(x-this.roadCenter(z));
-    if(this.fogTownAt(z)>.3&&d>this.roadHalfWidth(z)&&d<10.6)return true;
-    if(d>this.roadHalfWidth(z)+.45&&d<this.roadHalfWidth(z)+2.15)return true;
-    return this.nearbyLotsAt(z).some(l=>{const c=l.commons;return c&&Math.abs(z-c.z)<c.halfLength+1&&(x-this.roadCenter(z))*c.side>c.near-1&&(x-this.roadCenter(z))*c.side<c.far+1;});
+    // This predicate covers the trunk's footpaths and village hall commons
+    // only. The furthest hall is 32 m off axis and its commons end before
+    // the facade (settlements.js). County streets have their own clearance.
+    const offset=x-this.roadCenter(z),d=Math.abs(offset);
+    if(d>=32||this.regionAt(z).weights.village<.6)return false;
+    const width=this.roadHalfWidth(z);
+    if(d>width+.45&&d<width+2.15)return true;
+    if(d<10.6&&d>width&&this.fogTownAt(z)>.3)return true;
+    return this.nearbyLotsAt(z).some(l=>{const c=l.commons;return c&&Math.abs(z-c.z)<c.halfLength+1&&offset*c.side>c.near-1&&offset*c.side<c.far+1;});
   }
   liminalExcludes(x,z){
     if(this.villageSpaceAt(x,z))return true;

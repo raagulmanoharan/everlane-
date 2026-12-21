@@ -1,5 +1,7 @@
 // Real release atlas, World, assets and tree workers; optional Jolt controls, no renderer.
 // CPU streaming/publication proxy only. These numbers are not gameplay FPS.
+// PROFILE_MOBILE=1 matches the conservative phone tier. PROFILE_SHARED_ATLAS=1
+// keeps the common county delivery for matched generator-only comparisons.
 // PROFILE_PACE_HZ=60 keeps the same path/update count on absolute 60 Hz deadlines.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
@@ -18,7 +20,7 @@ const cpuTrace=process.env.PROFILE_CPU_TRACE==='1';
 const startupTrace=process.env.PROFILE_STARTUP_TRACE==='1';
 const scenario=process.env.PROFILE_SCENARIO||'cold-site';
 if(!['cold-site','opening','town','village','drive-start'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening, village, town or drive-start');
-const options={physics:process.env.PROFILE_PHYSICS==='1',reverse:process.env.PROFILE_REVERSE==='1',targetSpeed:20,framePressureMs:Number(process.env.PROFILE_FRAME_PRESSURE_MS||0),scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0),phaseTimings:process.env.PROFILE_PHASE_TIMINGS!=='0'};
+const options={mobile:process.env.PROFILE_MOBILE==='1',sharedAtlas:process.env.PROFILE_SHARED_ATLAS==='1',physics:process.env.PROFILE_PHYSICS==='1',reverse:process.env.PROFILE_REVERSE==='1',targetSpeed:20,framePressureMs:Number(process.env.PROFILE_FRAME_PRESSURE_MS||0),scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0),phaseTimings:process.env.PROFILE_PHASE_TIMINGS!=='0'};
 if(!Number.isFinite(options.framePressureMs)||options.framePressureMs<0||options.framePressureMs>100||!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>6000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>8000||!Number.isFinite(options.paceHz)||options.paceHz<0||options.paceHz>240||options.paceHz>0&&options.paceHz<1)throw Error('Profile options outside bounded ranges');
 options.sceneTier=process.env.PROFILE_SCENE_TIER===undefined?null:Number(process.env.PROFILE_SCENE_TIER);
 if(options.sceneTier!==null&&(!Number.isInteger(options.sceneTier)||options.sceneTier<0||options.sceneTier>3))throw Error('Invalid test scene tier');
@@ -35,7 +37,7 @@ if(options.framePressureMs)report.framePressure='Scripted RAF interval fed to th
 const fixture=String.raw`
 import * as THREE from 'three';
 import {World} from '/src/world.js';
-import {SCENE_TIERS} from '/src/performance-policy.js';
+import {SCENE_TIERS,PHONE_TIERS} from '/src/performance-policy.js';
 import {createPhysics} from '/src/physics.js';
 import {createDrivingCameras} from '/src/cameras.js';
 import {createRouteDriver} from '/tools/world/route-driver.js';
@@ -54,9 +56,12 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null;return {count:a.length,totalMs:a.reduce((n,v)=>n+v,0),p50Ms:at(.5),p95Ms:at(.95),p99Ms:at(.99),maxMs:a.at(-1)??null,over16Ms:a.filter(v=>v>16.67).length,over50Ms:a.filter(v=>v>50).length};};
 try{
- const started=performance.now(),county=await loadCountyAtlas();setStage('world-assets');
- const world=new World(new THREE.Scene(),COUNTY.seed,{county});probe.world=world;
- if(opt.sceneTier!==null)world.vegetation.setDetailRange(SCENE_TIERS[opt.sceneTier].trees);
+ const mobile=opt.mobile;
+ const started=performance.now(),county=await loadCountyAtlas(fetch,undefined,{mobile:mobile&&!opt.sharedAtlas});setStage('world-assets');
+ const textureLoader=mobile?(await import('/src/render/phone-textures.js')).createPhoneTextureDelivery(undefined,true):undefined;
+ const world=new World(new THREE.Scene(),COUNTY.seed,{county,mobile,textureLoader});probe.world=world;
+ if(mobile)world.vegetation.setDetailRange(PHONE_TIERS[1].trees);
+ else if(opt.sceneTier!==null)world.vegetation.setDetailRange(SCENE_TIERS[opt.sceneTier].trees);
  await world.ready;const readyTemplates=world.authoredRenderer.state;setStage('road-indices');await warmAuthoredRoads(world);setStage('path-selection');
  const weather={gloomy:true,elapsed:0,seasonIndex:0,seasonPhase:0,snowBlend:0,daylight:.35,wetness:.78,weatherAmount:.2,wind:.12,mist:.58,cloudCover:.9,mood:.72,warmth:0};world.updateWeather(weather);
  let plan=null,path=[],startDistance=null,town=null;
@@ -99,6 +104,20 @@ try{
    path.push({...w,y:q.y+1.2,s});
   }
   startDistance=boundsDistance(plan,path[0]);
+ }else if(opt.scenario==='drive-start'&&opt.startId==='coastal-departure'){
+  // Same road and direction as the shipping touch replay. Interpolate by
+  // chainage so a half-metre step really is half a metre, even in a bend.
+  const road=county.roads.get('coast-feeder-88'),p=county.points;
+  let distance=0,station=0;
+  for(let n=776;n>0&&station<=opt.distance;n--){
+   const a=(road.start+n)*8,b=a-8,dx=p[b]-p[a],dz=p[b+2]-p[a+2],len=Math.hypot(dx,dz);
+   if(!len)continue;
+   for(;station<distance+len&&station<=opt.distance;station+=opt.step){
+    const t=(station-distance)/len;
+    path.push({x:p[a]+t*dx,y:p[a+1]+t*(p[b+1]-p[a+1])+1.2,z:p[a+2]+t*dz,s:station});
+   }
+   distance+=len;
+  }
  }else if(opt.scenario==='drive-start'&&opt.startId==='crosstown'){
   const {avenueAt}=await import('/src/crosstown.js');
   const d=opt.reverse?-1:1;
@@ -131,7 +150,7 @@ try{
  if(opt.reverse)path.reverse();
  if(path.length<2||path.length>8000)throw Error('Path outside bounded update count');
  if(opt.paceHz&&(path.length-1)*1000/opt.paceHz>120000)throw Error('Paced route exceeds the bounded 120 second nominal duration');
- const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position,opt.scenario==='drive-start'?{initialDistance:220}:undefined);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
+ const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position,!opt.mobile&&opt.scenario==='drive-start'?{initialDistance:220}:undefined);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
  if(plan&&!opt.reverse&&world.authoredSiteInstances?.has(plan.id))throw Error('Target was already resident before cold sweep');
  let physics=null,driver=null,cameras=null,car=null,camera=null,initialCollision=null;
  if(opt.physics){
@@ -250,8 +269,25 @@ try{
     // CPU raycasting does not execute the TSL mask: apply the exact primitive
     // owner handoff before accepting a reserve road as visible.
     const backup=ray.intersectObjects(fallback,false).find(hit=>{const owner=hit.object.geometry.attributes.proxyOwner,i=hit.face.a;return owner&&!world.chunks.has(owner.getX(i)+','+owner.getY(i));});
-    const hit=detailed||backup;if(!hit)roadMissingUpdates++;
-    roadChecks.push({step:i,station:p.s,position:position.toArray(),visibleRoad:!!hit,representation:detailed?'detail':backup?'reserve':null,roadY:hit?.point.y??null});
+    const hit=detailed||backup;
+    let seam;
+    // A shared edge is rounded in two different tile-local Float32 frames.
+    // Keep the exact miss in the trace. Distinguish it from a hole only if
+    // separate road meshes meet within 10 micrometres on BOTH sides.
+    if(!hit&&opt.mobile&&world.chunks.has(cx+','+cz)){
+     for(const axis of ['x','z']){
+      ray.ray.origin[axis]=position[axis]-.00001;
+      const a=ray.intersectObjects(meshes,false)[0];
+      ray.ray.origin[axis]=position[axis]+.00001;
+      const b=ray.intersectObjects(meshes,false)[0];
+      ray.ray.origin[axis]=position[axis];
+      if(a&&b&&a.object!==b.object&&Math.abs(a.point.y-b.point.y)<.001){
+       seam={axis,offset:.00001,heights:[a.point.y,b.point.y]};break;
+      }
+     }
+    }
+    if(!hit&&!seam)roadMissingUpdates++;
+    roadChecks.push({step:i,station:p.s,position:position.toArray(),visibleRoad:!!hit,representation:detailed?'detail':backup?'reserve':seam?'precision-seam':null,seam,roadY:hit?.point.y??null});
    }
    frames.push({step:i,s:p.s,position:position.toArray(),ms,streamBudget:world.streamWorkBudget.state,scheduledStartMs,scheduleLatenessMs,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
    if(street.length&&i%6===0)sampleTrees(i);
@@ -308,8 +344,12 @@ try{
   report.result=await bounded(page.evaluate(()=>window.__countyProfile.run()),360000,'County sweep and drain');
   if(tracing){const {profile}=await cdp.send('Profiler.stop');tracing=false;fs.writeFileSync(path.join(output,'cpu-profile.json'),JSON.stringify(profile));report.cpuTrace={file:'cpu-profile.json',scope:'Chrome main thread during sweep and drain; excludes tree-worker execution',performanceComparison:false};}
   report.sourceEndSha256=digest();report.sourceUnchanged=report.sourceSha256===report.sourceEndSha256;
-  report.passed=report.sourceUnchanged&&report.errors.length===0&&report.assetErrors.length===0&&report.result.maxima.resident<=121;
+  report.passed=report.sourceUnchanged&&report.errors.length===0&&report.assetErrors.length===0&&report.result.maxima.resident<=(options.mobile?49:121);
   report.measurementCompleted=true;report.coverageCheckPassed=report.result.nearCoverageMissingSamples===0;report.drainCompleted=report.result.drain.completed;report.roadCoveragePassed=report.result.roadMissingUpdates===0;report.detailedGroundCoveragePassed=report.result.carMissingUpdates===0;
+  // A complete CPU trace can still show missing road. Fail the mobile
+  // regression when ground under the vehicle is late, even with a fallback.
+  if(options.mobile)report.passed&&=report.roadCoveragePassed&&report.detailedGroundCoveragePassed;
+  report.precisionSeams=report.result.roadChecks.filter(r=>r.seam).length;
   report.continuousDrivePassed=options.physics?report.result.driving?.completed&&report.result.driving.recoveries===0&&report.roadCoveragePassed:null;
   save();console.log('COUNTY_PROFILE_RESULT',JSON.stringify({passed:report.passed,sourceUnchanged:report.sourceUnchanged,worldUpdateMs:report.result.worldUpdateMs,phaseMs:report.result.phaseMs,maxima:report.result.maxima,drain:report.result.drain,nearCoverageMissingSamples:report.result.nearCoverageMissingSamples,latePublications:report.result.latePublications.length,sitePublications:report.result.sitePublications}));
  }catch(error){report.failure=error.stack;save();console.error(error);process.exitCode=1;}

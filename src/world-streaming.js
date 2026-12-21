@@ -7,6 +7,7 @@ import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
 import {advanceAuthoredSites,authoredSitesReady} from './authored-site-streaming.js';
+import {PHONE_FRAME_MS} from './performance-policy.js';
 import {createStreamWorkBudget} from './stream-work-budget.js';
 
 // World methods delegate here to keep scheduling separate from geometry and
@@ -16,6 +17,26 @@ function removeChunk(world,key,chunk){
   world.chunks.delete(key);
   // Fixture and audio caches key off the same membership revision.
   world.streamRevision++;
+}
+
+// Keep fallback facades, ground and roads live until their replacement is
+// complete. A deferred district kit can arrive mid-drive or after relocation.
+function needsTile(world,key){
+  const chunk=world.chunks.get(key);
+  return !chunk||chunk.refreshHill;
+}
+
+// Rotate the phone's reserve one-for-one. The extra ring is still available
+// for a reversal, without keeping two rows until the entire queue drains.
+function retireFarthest(world,position){
+  let key,distance=-1;
+  for(const [id,chunk] of world.chunks){
+    if(world.targetKeys.has(id))continue;
+    const p=chunk.group.position;
+    const d=(p.x-position.x)**2+(p.z-position.z)**2;
+    if(d>distance){distance=d;key=id;}
+  }
+  if(key!==undefined)removeChunk(world,key,world.chunks.get(key));
 }
 
 function updateCoverage(world,cx,cz){
@@ -198,11 +219,18 @@ export function prioritizeJourney(world,tiles,position){
 // Rank by the closest point of a tile in the detailed reserve. Looking at the
 // tile centre alone leaves side streets up to half a diagonal closer than
 // expected. Outside the reserve keep the heading and junction priorities.
-function nearestEdge(tile,position,size){
- return Math.hypot(Math.max(0,Math.abs(tile.x*size-position.x)-size/2),Math.max(0,Math.abs(tile.z*size-position.z)-size/2));
+function nearestEdgeSq(tile,position,size){
+ const dx=Math.max(0,Math.abs(tile.x*size-position.x)-size/2),dz=Math.max(0,Math.abs(tile.z*size-position.z)-size/2);
+ return dx*dx+dz*dz;
 }
-export function prioritizeGroundedTiles(tiles,position,size=64){
- const urgency=tile=>{const d=nearestEdge(tile,position,size);return d<3*size?d:Infinity;};
+export function prioritizeGroundedTiles(tiles,position,size=64,resident){
+ const urgency=tile=>{
+  const d=nearestEdgeSq(tile,position,size);
+  if(d>=9*size*size)return Infinity;
+  // An occupied tile can wait for its upgraded facades while an approaching
+  // section of road has no detailed surface at all.
+  return resident?.has(tile.key)?d+9*size*size:d;
+ };
  return tiles.sort((a,b)=>{
   const aa=urgency(a),bb=urgency(b);
   return (aa===bb?0:aa<bb?-1:1)||a.distance-b.distance||a.z-b.z||a.x-b.x;
@@ -222,11 +250,54 @@ export function grassPatchDistanceSq(bounds,dx,dz){
   return x*x+z*z;
 }
 
+function beginTile(world,position,trace){
+  while(world.streamCursor<world.pendingChunks.length&&!needsTile(world,world.pendingChunks[world.streamCursor].key))world.streamCursor++;
+  if(world.streamCursor<world.pendingChunks.length){
+    // Consuming a prefix preserves the order while parked. Refresh
+    // after any movement within a cell or a new lookahead queue.
+    const queue=world.pendingChunks;
+    if(world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z){
+      const pending=queue.slice(world.streamCursor);
+      prioritizeGroundedTiles(pending,position,world.size,world.chunks);
+      queue.splice(world.streamCursor,pending.length,...pending);
+      world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
+    }
+    const chunk=world.pendingChunks[world.streamCursor++];
+    world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
+    if(trace)world.chunkJob.diagnosticStarted=performance.now();
+  }
+  return world.chunkJob;
+}
+function stepTile(job,trace){
+  return trace?trace.measure('chunk-step',job.key,()=>job.task.next()):job.task.next();
+}
+
+// A phone may wait several display callbacks for its previous GL fence.
+// Advance only the existing off-scene generator, never upload, publish,
+// step physics or queue a second tile. A long wait can finish at most one.
+export function prepareWhileGpuBusy(world){
+  if(!world.mobile||world.disposed||world.preloading||world.chunkJob?.ready)return;
+  const end=performance.now()+2,trace=world.streamDiagnostics;
+  const job=world.chunkJob||beginTile(world,world.lastPosition,trace);
+  if(!job||!world.targetKeys.has(job.key))return;
+  while(performance.now()<end){
+    const result=stepTile(job,trace);
+    if(result.done){job.ready=result;break;}
+  }
+}
+
 export function updateWorld(world,position,{recovery=false,viewer=position,orientation}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   const immediate=!!world.preloading&&!world.cooperativePreload;
-  const work=world.streamWorkBudget ||= createStreamWorkBudget();
-  work.begin({force:immediate,recovery});
+  const work=world.streamWorkBudget ||= createStreamWorkBudget({targetFrameMs:world.mobile?PHONE_FRAME_MS:undefined});
+  // Most phone frames only need the small maintenance window. Use spare
+  // headroom when the driver is closing on unfinished ground or a queue
+  // exceeds one tile row. Traffic on a fast GPU must not inflate steady CPU.
+  const pending=world.chunkJob||world.pendingChunks[world.streamCursor];
+  const maintenance=world.mobile&&!world.preloading&&(!pending||(
+    world.pendingChunks.length-world.streamCursor<=2*world.radius+1&&
+    nearestEdgeSq(pending,position,world.size)>=6.25*world.size*world.size));
+  work.begin({force:immediate,recovery,maintenance});
   const trace=world.streamDiagnostics;
   trace?.setPhase(world.preloading?'opening':recovery?'recovery':'driving');
   world.scannedProps?.update(position,viewer);
@@ -265,15 +336,15 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection||turned;world.streamDirection=direction;
   if(reversed&&cell===world.lastCell&&world.streamCursor<world.pendingChunks.length){
     const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
-    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
+    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>needsTile(world,c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
   world.ensureHill?.(position);
   if(world.refreshHill&&!world.chunkJob){
     world.refreshHill=false;
-    for(const [key,chunk] of world.chunks){
+    for(const chunk of world.chunks.values()){
       const {x,z}=chunk.group.position;
       if(!nearHill(x,z))continue;
-      removeChunk(world,key,chunk);membershipDirty=true;world.lastCell='';
+      chunk.refreshHill=true;world.lastCell='';
     }
   }
   if(cell!==world.lastCell){
@@ -294,7 +365,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     }
     const routeIndex=Math.round((position.z-96)/640);
     for(const i of world.buildingCache.keys())if(Math.abs(i-routeIndex)>3)world.buildingCache.delete(i);
-    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);
+    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>needsTile(world,c.key)),position);
     world.streamCursor=0;world.streamPriorityHeading=heading;coverageDirty=true;
   }
   const tuft=tuftProfile(world);
@@ -328,7 +399,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // A black recovery frame has no scene draw; spend that budget preparing
   // the return location without a synchronous preload or a visible stall.
   const nextTile=world.chunkJob||world.pendingChunks[world.streamCursor];
-  const missingDistance=nextTile?nearestEdge(nextTile,position,world.size):Infinity;
+  const nearBacklog=nextTile&&nearestEdgeSq(nextTile,position,world.size)<9*world.size*world.size;
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
@@ -337,7 +408,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // the same deadline, then skip its ordinary turn to prevent double uploads.
   const earlyUpload=!immediate&&world.vegetation.uploads?.length>=4&&performance.now()<work.limit(1.5);
   if(earlyUpload)world.vegetation.flushUploads(1.5,1);
-  const streamBudget=recovery?12:missingDistance<3*world.size?3.65:2.55;
+  const streamBudget=recovery?12:nearBacklog?3.65:2.55;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
@@ -345,28 +416,15 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   if(trace)trace.measure('authored',cell,()=>advanceAuthoredSites(world,position,authoredDeadline));
   else advanceAuthoredSites(world,position,authoredDeadline);
   while(performance.now()<deadline){
-    if(!world.chunkJob){
-      while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
-      if(world.streamCursor<world.pendingChunks.length){
-        // Consuming a prefix preserves the order while parked. Refresh
-        // after any movement within a cell or a new lookahead queue.
-        const queue=world.pendingChunks;
-        if(world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z){
-          const pending=queue.slice(world.streamCursor);
-          prioritizeGroundedTiles(pending,position,world.size);
-          queue.splice(world.streamCursor,pending.length,...pending);
-          world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
-        }
-        const chunk=world.pendingChunks[world.streamCursor++];
-        world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
-        if(trace)world.chunkJob.diagnosticStarted=performance.now();
-      }
-    }
-    if(!world.chunkJob)break;
-    const result=trace?trace.measure('chunk-step',world.chunkJob.key,()=>world.chunkJob.task.next()):world.chunkJob.task.next();
+    const job=world.chunkJob||beginTile(world,position,trace);
+    if(!job)break;
+    const result=job.ready||stepTile(job,trace);
     if(result.done){
-      const job=world.chunkJob;world.chunkJob=null;
-      if(world.targetKeys.has(job.key)&&!world.chunks.has(job.key)){
+      world.chunkJob=null;
+      if(world.targetKeys.has(job.key)&&needsTile(world,job.key)){
+        const previous=world.chunks.get(job.key);
+        if(previous)world.release(previous);
+        else if(world.mobile&&world.chunks.size>=world.targetKeys.size)retireFarthest(world,position);
         world.scene?.add(result.value.group);
         world.chunks.set(job.key,result.value);
         world.streamRevision++;coverageDirty=true;membershipDirty=true;
@@ -386,6 +444,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     }
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
+  if(world.mobile&&!world.preloading&&!recovery&&!world.chunks.has(cell))world.lateGroundUpdates=(world.lateGroundUpdates||0)+1;
   world.discoverySilhouettes?.update(position);
   if(membershipDirty){if(trace)trace.measure('membership',cell,()=>updateTreeMembership(world));else updateTreeMembership(world);}
   if(trace){

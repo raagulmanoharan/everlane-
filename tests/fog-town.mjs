@@ -13,7 +13,15 @@ let maxStep=0;for(let q=v.z-700;q<v.z+700;q+=1)maxStep=Math.max(maxStep,Math.abs
 const scene=new THREE.Scene(),env=new Environment(scene,'test');env.townFog=1;const p=new THREE.Vector3(0,10,0),before=env.state.townFog;
 env.update(0,p);assert.equal(env.state.townFog,before);
 for(let i=0;i<1000;i++)env.update(.1,p);
-assert(env.state.townFog>.99);assert(env.state.mist>.9);assert(env.state.fogDensity>.014);
+assert(env.state.townFog>.99);assert(env.state.mist>.9);
+// The seeded day can be dry. Check the actual town contribution with
+// identical weather, then keep the dense-weather floor under explicit rain.
+const clear=new Environment(new THREE.Scene(),'test');
+for(let i=0;i<1000;i++)clear.update(.1,p);
+assert(env.state.fogDensity>clear.state.fogDensity+.0019);
+clear.dispose();
+env.setState({weatherAmount:.8});
+assert(env.state.fogDensity>.014);
 const density=env.state.fogDensity;env.townFog=0;env.update(0,p);assert.equal(env.state.fogDensity,density);
 for(let i=0;i<1000;i++)env.update(.1,p);assert(env.state.townFog<.001);env.dispose();
 console.log(JSON.stringify({passed:true,buildings:lots.length,signVariants:new Set(lots.map(l=>l.signVariant)).size,stableAfterEviction:true,districtMaxStep:maxStep,gradualAtmosphere:true}));

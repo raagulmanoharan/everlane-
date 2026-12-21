@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import {createStreamWorkBudget,STREAM_WORK} from '../src/stream-work-budget.js';
+import {PHONE_FRAME_MS} from '../src/performance-policy.js';
 let time=0;const work=createStreamWorkBudget({now:()=>time});
+const phone=createStreamWorkBudget({now:()=>time,targetFrameMs:PHONE_FRAME_MS});
+for(let i=0;i<60;i++)phone.observeFrame({cpuMs:11,frameMs:PHONE_FRAME_MS});
+assert.equal(phone.begin({maintenance:true}),time+3,'a healthy phone uses less CPU when there is no backlog');
+assert.equal(phone.begin(),time+5,'spare headroom stays available for approaching tiles');
+assert.equal(phone.state.budgetMs,5,'the phone target is healthy');
+for(let i=0;i<5;i++)phone.observeFrame({cpuMs:10,frameMs:59});
+assert.equal(phone.state.budgetMs,3,'mobile GPU stalls still reduce preparation');
+phone.reset();phone.observeFrame({cpuMs:34,frameMs:PHONE_FRAME_MS});
+assert.equal(phone.state.budgetMs,3,'expensive simulation still wins over scenery');
 const frame=(outside,interval)=>{work.begin();const spent=work.state.budgetMs;time+=spent;work.finish();work.observeFrame({cpuMs:spent+outside,frameMs:interval});return spent;};
 for(let i=0;i<120;i++)frame(6,1000/60);
 assert.equal(work.state.budgetMs,STREAM_WORK.budgetMs,'healthy vsync idle time must not consume streaming headroom');

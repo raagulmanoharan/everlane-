@@ -32,6 +32,7 @@ export function getWorldState(world){
     discoveries:world.discoveryPlansNear(world.lastPosition.z,250),
     campaign:districtCampaign(world.seed,world.lastPosition.z),
     residentialBatches,neighborhoodServices,
+    detailedAtCar:world.chunks.has(world.lastCell),lateGroundUpdates:world.lateGroundUpdates||0,
     loadedChunks:world.chunks.size,targetChunks:(2*world.radius+1)**2,
     pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),
     maxResidentChunks:world.maxResidentChunks,generationRevision:world.streamRevision,

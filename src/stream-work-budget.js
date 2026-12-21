@@ -2,12 +2,12 @@
 // frame with first-time GPU uploads/compilation, physics, mirrors and the HUD.
 export const STREAM_WORK=Object.freeze({budgetMs:5,minBudgetMs:3,recoveryMs:16,reserveMs:1.25,queues:6,targetFrameMs:1000/55,frameHeadroomMs:1,recoverStepMs:.25});
 
-export function createStreamWorkBudget({now=()=>performance.now()}={}){
+export function createStreamWorkBudget({now=()=>performance.now(),targetFrameMs=STREAM_WORK.targetFrameMs}={}){
  let started=0,deadline=Infinity,immediate=false,turn=0,elapsed=0,budget=STREAM_WORK.budgetMs,pressureFrames=0;
  return {
-  begin({force=false,recovery=false}={}){
+  begin({force=false,recovery=false,maintenance=false}={}){
    started=now();immediate=force;
-   deadline=force?Infinity:started+(recovery?STREAM_WORK.recoveryMs:budget);
+   deadline=force?Infinity:started+(recovery?STREAM_WORK.recoveryMs:maintenance?STREAM_WORK.minBudgetMs:budget);
    return deadline;
   },
   limit(milliseconds,{reserveBackground=false}={}){
@@ -30,10 +30,10 @@ export function createStreamWorkBudget({now=()=>performance.now()}={}){
    // Use measured callback work outside streaming, not the vsync idle gap.
    // Subtracting an idle gap from headroom would ratchet the budget to zero.
    const outside=Math.max(0,cpuMs-elapsed);
-   let available=STREAM_WORK.targetFrameMs-outside-STREAM_WORK.frameHeadroomMs;
+   let available=targetFrameMs-outside-STREAM_WORK.frameHeadroomMs;
    // A long RAF interval also catches GPU/driver backpressure which is absent
    // from CPU timers. Back off quickly; recover gradually on healthy frames.
-   if(frameMs>STREAM_WORK.targetFrameMs*1.35)available=Math.min(available,budget*.65);
+   if(frameMs>targetFrameMs*1.35)available=Math.min(available,budget*.65);
    const next=Math.max(STREAM_WORK.minBudgetMs,Math.min(STREAM_WORK.budgetMs,available));
    if(next<budget)pressureFrames++;
    budget=next<budget?next:Math.min(next,budget+STREAM_WORK.recoverStepMs);

@@ -107,7 +107,7 @@ async function drive(){
       const s=window.__everwild.snapshot();
       return {safe:s.safeGraphics,backend:s.post.backend,ratio:s.quality.ratio,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
         camera:s.camera.position,scene:s.memory.total,textures:s.memory.texturesSize,heap:performance.memory.usedJSHeapSize,
-        chunks:s.chunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
+        chunks:s.chunks,detailedAtCar:s.scenery.detailedAtCar,lateGroundUpdates:s.scenery.lateGroundUpdates,pending:s.scenery.pendingChunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
     });
     // The HUD becomes interactive during the camera handoff. A capture
     // should show the settled chase view. The non-rendered stress test
@@ -169,6 +169,10 @@ async function drive(){
     }
     assert(report.final.frames>start.frames+(takeoff?40:retry?65:raster?110:250));
     assert.equal(report.final.engine,'running');
+    if(start.safe&&start.lateGroundUpdates!==undefined){
+      assert.equal(report.final.lateGroundUpdates,start.lateGroundUpdates,'the car outran its detailed ground');
+      assert([start,...report.samples,report.final].every(s=>s.detailedAtCar&&s.chunks<=49),'mobile tile reserve exceeded or local road missing');
+    }
     assert(report.final.strokes>start.strokes);
     if(!takeoff&&!process.argv.includes('--drive-only')){
       // Trigger actual WebGL loss while the car still has set throttle.

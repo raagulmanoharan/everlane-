@@ -23,6 +23,7 @@ for (const village of villages) {
   assert.equal(lots.filter(l => l.type === 'shop').length, 1);
   assert.equal(lots.filter(l => l.type === 'hall').length, 1, 'each village has a civic landmark');
   const hall=lots.find(l=>l.type==='hall'),shop=lots.find(l=>l.type==='shop');assert(hall.commons,'hall must front a shared public space');assert.equal(hall.side,shop.side);assert(Math.abs(hall.routeZ-shop.routeZ)<40);assert(hall.offset-hall.depth/2>hall.commons.far);assert(lots.filter(l=>l.side!==hall.side&&Math.abs(l.routeZ-village.z)<25).length>=2,'opposing frontage encloses the center');
+  assert(hall.commons.far+1<=32,'the grass exclusion broad phase must include the entire civic forecourt');
   assert.equal(new Set(lots.map(l => l.id)).size, lots.length);
   for (const lot of lots) {
     types.add(lot.type); variants.add(lot.variant); floors.add(lot.floors); lotsTested++;
@@ -50,7 +51,7 @@ assert.notDeepEqual(createSettlementLots(villages[0], seed, route.center, route.
 
 // Geometry construction is independent of WebGL. A canvas stub is enough to
 // exercise all building variants and validate their buffers and resource owners.
-const noop = () => {}, context = new Proxy({ createRadialGradient: () => ({ addColorStop: noop }) }, { get: (o, k) => k in o ? o[k] : noop, set: (o, k, v) => (o[k] = v, true) });
+const noop = () => {}, context = new Proxy({ createLinearGradient: () => ({ addColorStop: noop }), createRadialGradient: () => ({ addColorStop: noop }) }, { get: (o, k) => k in o ? o[k] : noop, set: (o, k, v) => (o[k] = v, true) });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => context }) };
 const stone = new THREE.Texture(), asphalt = new THREE.Texture(), kit = new BuildingKit({ stoneTexture: stone, asphaltTexture: asphalt });
 let meshesTested = 0, maxDraws = 0;
@@ -62,7 +63,16 @@ for (const village of villages.slice(0, 5)) for (const lot of createSettlementLo
     assert(geometry.index && geometry.index.count > 0);
     assert([...geometry.attributes.position.array].every(Number.isFinite));
     geometry.computeBoundingBox();
-    assert(geometry.boundingBox.min.y >= -.25 && geometry.boundingBox.max.y < lot.height + 3);
+    const {min,max}=geometry.boundingBox;
+    assert(max.y < lot.height + 3);
+    if(min.y<-.25){
+      // The old limit predates the lower sill and damp decal planes. Only
+      // those two known batches may extend below the standard footing.
+      const material=group.children.find(o=>o.geometry===geometry)?.material;
+      assert(lot.fogTown);
+      if(material===kit.townDamp)assert(Math.abs(min.y+.71)<1e-6);
+      else assert(kit.townWalls.includes(material)&&Math.abs(min.y+.285)<1e-6);
+    }
     geometry.dispose(); meshesTested++;
   }
 }

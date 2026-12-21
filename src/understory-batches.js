@@ -1,7 +1,7 @@
 import {installPlantVisibility} from './render/plant-visibility.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import * as THREE from 'three';
-import {markDirtyPrefix} from './render/upload-ranges.js';
+import {markDirtySpan} from './render/upload-ranges.js';
 
 export const UNDERSTORY_POOL_CAPACITY=2048;
 
@@ -21,7 +21,7 @@ export function createUnderstoryBatches(scene){
     if(!pool){
      const mesh=new THREE.InstancedMesh(part.geometry,part.material,UNDERSTORY_POOL_CAPACITY);
      mesh.layers.set(NATIVE_TREE_LAYER);
-     // Membership/LOD changes explicitly mark their dirty prefix below. Wind
+     // Membership/LOD changes explicitly mark their dirty span below. Wind
      // is shader-only; DynamicDrawUsage would re-upload even unchanged roots
      // on every WebGPU shadow/mirror/main pass, ignoring that version gate.
      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;
@@ -31,7 +31,7 @@ export function createUnderstoryBatches(scene){
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
      if(!stage.high)installPlantVisibility(mesh);
-     pool={mesh,count:0,high:stage.high};pools.set(key,pool);
+     pool={mesh,count:0,high:stage.high,slots:[]};pools.set(key,pool);
     }
     stagePools.push(pool);
    }
@@ -72,7 +72,7 @@ export function createUnderstoryBatches(scene){
    r.attached=attached;
   }
   if(!dirty&&last.distanceToSquared(viewer)<4)return;
-  for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;visitedRoots=0;skippedGroups=0;
+  for(const p of pools.values()){p.count=0;p.dynamic=false;p.first=UNDERSTORY_POOL_CAPACITY;p.end=0;}dropped=0;visitedRoots=0;skippedGroups=0;
   for(const r of records){
    r.included=r.attached&&inRange(r,viewer);
    if(!r.included){if(r.attached)skippedGroups++;continue;}
@@ -85,20 +85,30 @@ export function createUnderstoryBatches(scene){
      if(stage.high!==null&&(stage.high?d2>39*39:d2<21*21))continue;
      for(let pi=0;pi<stage.pools.length;pi++){
       const pool=stage.pools[pi];if(pool.count===UNDERSTORY_POOL_CAPACITY){dropped++;continue;}
-      pool.mesh.setMatrixAt(pool.count++,r.matrices[i]);
-      if(!r.bounds){pool.dynamic=true;continue;}
-      pool.mesh.boundingSphere.union(r.bounds[si][pi][i]);
+      // Each immutable root owns a unique, precomputed Float32 sphere. Its
+      // identity also tells us whether that slot's matrix is already on file.
+      const slot=pool.count++,bound=r.bounds?.[si][pi][i];
+      if(bound&&pool.slots[slot]===bound)continue;
+      if(!bound)pool.dynamic=true;
+      pool.slots[slot]=bound;
+      pool.mesh.setMatrixAt(slot,r.matrices[i]);
+      if(!pool.end)pool.first=slot;
+      pool.end=slot+1;
      }
     }
    }
   }
   for(const p of pools.values()){
-   const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high===true&&!!p.count;
-   if(p.count){
-    markDirtyPrefix(m.instanceMatrix,p.count*16);
-    if(p.dynamic)m.computeBoundingSphere();
-    m.boundingSphere.radius+=1;
-   }
+   const m=p.mesh;
+   if(!p.end&&m.count===p.count)continue;
+   p.slots.length=p.count; // release retired bounds even on a pure tail shrink
+   m.count=p.count;m.visible=!!p.count;m.castShadow=p.high===true&&!!p.count;
+   if(p.end)markDirtySpan(m.instanceMatrix,p.first*16,(p.end-p.first)*16);
+   m.boundingSphere.makeEmpty();
+   if(!p.count)continue;
+   if(p.dynamic)m.computeBoundingSphere();
+   else for(let i=0;i<p.count;i++)m.boundingSphere.union(p.slots[i]);
+   m.boundingSphere.radius+=1;
   }
   dirty=false;last.copy(viewer);
  }

@@ -42,9 +42,18 @@ const reserve=chunkWindow(start);assert.equal(new Set(reserve.wanted.map(t=>t.ke
 world.streamDirection=-1;world.previousStreamZ=start.z;world.streamVelocityZ=0;
 const plan=chunkWindow(start,{direction:-1});for(const cell of plan.wanted.slice(0,30))world.chunks.delete(cell.key);
 world.pendingChunks=plan.wanted.filter(c=>!world.chunks.has(c.key));world.streamCursor=0;
-// A deterministic clock keeps mocked, nearly free geometry work pending.
-const realNow=performance.now;let clock=0;performance.now=()=>clock+=2;
-const reversing=start.clone();try{for(let i=0;i<6;i++){reversing.z+=1;world.update(reversing);}}finally{performance.now=realNow;}
+// Count the early maintenance against the same frame deadline. At 2 ms
+// per clock read no job selection was possible, so that clock compared a
+// parked queue with a new position. Give each tick time to select one tile.
+const realNow=performance.now;let clock=0;performance.now=()=>clock+=.1;
+const reversing=start.clone();try{
+  for(let i=0;i<6;i++){
+    reversing.z+=1;
+    const revision=world.streamRevision;
+    world.update(reversing);
+    assert.equal(world.streamRevision,revision+1,'each reversal tick must admit one tile');
+  }
+}finally{performance.now=realNow;}
 assert.equal(world.streamDirection,1,'reversal is detected inside the same cell');assert(world.streamCursor<world.pendingChunks.length,'fixture must retain work to inspect');
 const expectedQueue=world.prioritizeJourney(chunkWindow(reversing,{direction:1}).wanted.filter(c=>!world.chunks.has(c.key)),reversing).map(c=>c.key);
 assert.deepEqual(world.pendingChunks.slice(world.streamCursor).map(c=>c.key),expectedQueue,'pending chunks are reprioritized in the new direction');world.preload(start);

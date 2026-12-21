@@ -1,5 +1,6 @@
 // The atmosphere, tree identities, roads and simulation never change tier.
 // Only render resolution, reflection cadence and existing detail levels scale.
+export const PHONE_FRAME_MS=1000/30;
 export const SCENE_TIERS=Object.freeze([
  {name:'full',mirrorHz:60,shadowSize:2048,reflection:'full',aoScale:.5,volumeScale:1,trees:[69,104,143,181]},
  {name:'balanced',mirrorHz:30,shadowSize:1024,reflection:'reduced',aoScale:.4,volumeScale:.85,trees:[44,66,114,152]},

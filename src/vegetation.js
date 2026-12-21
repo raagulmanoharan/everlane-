@@ -101,11 +101,13 @@ export class Vegetation{
   this.membershipVersion++;
  }
  schedule(record,pairDetails=false){
-  const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
-  if(d>this.fadeEnd+45){
+  const dx=record.t.wx-this.anchor.x,dz=record.t.wz-this.anchor.z;
+  const distanceSq=dx*dx+dz*dz,limit=this.fadeEnd+45;
+  if(distanceSq>limit*limit){
    if(record.full||record.far||record.waiting.size)this.release(record);
    return;
   }
+  const d=Math.sqrt(distanceSq);
   if(d>this.highEnd+TREE_DETAIL.release&&record.full){
    this.batches.remove(record.full);record.full=null;
    if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}
@@ -114,8 +116,7 @@ export class Vegetation{
   // the fade. The separate release distance avoids churn on reversals.
   // Avoid requesting out-of-sight detail behind a moving car when a
   // persistent matching card is already present. Keep a reversal sleeve.
-  const receding=this.travel&&(record.t.wx-this.anchor.x)*this.travel.x+
-    (record.t.wz-this.anchor.z)*this.travel.z<0&&this.impostors?.hasCoverage?.(record.plan.id);
+  const receding=this.travel&&dx*this.travel.x+dz*this.travel.z<0&&this.impostors?.hasCoverage?.(record.plan.id);
   const near=!this.mobile&&d<this.highEnd+(receding?12:TREE_DETAIL.prefetch);
   const far=(this.mobile||d>this.highStart-28)&&(d<this.fadeEnd+(receding?12:TREE_DETAIL.farPrefetch)||!this.impostors);
   if(pairDetails&&near&&far)this.request(record,'both');

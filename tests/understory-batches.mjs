@@ -22,6 +22,14 @@ batches.add(distant,prototype,[{x:240,z:0}],[new THREE.Matrix4().makeTranslation
 batches.update(viewer);
 batches.release(distant);distant.removeFromParent();batches.update(viewer);
 assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'publishing and removing distant tiles should leave live GPU buffers alone');
+batches.update(new THREE.Vector3(0,0,3));
+assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'movement with unchanged LODs reuses every root');
+for(const m of meshes)m.instanceMatrix.clearUpdateRanges();
+const appended=new THREE.Group();scene.add(appended);
+batches.add(appended,prototype,[points[1]],[matrices[1]],{staticTransforms:true});batches.update(viewer);
+for(const m of meshes)assert.deepEqual(m.instanceMatrix.updateRanges,[{start:32,count:16}],'upload the appended matrix only');
+batches.release(appended);appended.removeFromParent();batches.update(viewer);
+for(const m of meshes)assert.deepEqual(m.instanceMatrix.updateRanges,[{start:32,count:16}],'tail shrink must keep unconsumed writes');
 const bank={boundingSphere:new THREE.Sphere(new THREE.Vector3(-20,50,0),12)};
 assert(bankVisible(bank,{x:140,z:0},viewer,112),'near edge is still fading even though the tile centre is out of range');
 assert(!bankVisible(bank,{x:145,z:0},viewer,112),'fully faded group should be culled');

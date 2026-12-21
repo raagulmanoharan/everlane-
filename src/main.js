@@ -43,7 +43,7 @@ import {neonPlan,neonPower} from './neon-state.js';
 import { createNightLighting } from './night-lighting.js';
 import {flyoverCells} from './flyover.js';
 import { createRenderBudget } from './render-budget.js';
-import {createSceneBudget,renderPixelLimits,presentationPixelRatio,SCENE_TIERS,PHONE_TIERS} from './performance-policy.js';
+import {createSceneBudget,renderPixelLimits,presentationPixelRatio,SCENE_TIERS,PHONE_TIERS,PHONE_FRAME_MS} from './performance-policy.js';
 import {detailedFoliageView,foliageShadowView} from './render/foliage-views.js';
 import { createVehiclePose } from './vehicle-pose.js';
 import {positionVehicleModel} from './vehicle-fit.js';
@@ -53,6 +53,7 @@ import { installHeightFog,setSurfaceFogEnabled,setFogGroundHeight,setFogPlayerPo
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import { World } from './world.js';
+import {prepareWhileGpuBusy} from './world-streaming.js';
 import { Environment } from './environment.js';
 import { createScenicSky } from './sky.js';
 import { bindWaterSky } from './water-material.js';
@@ -89,7 +90,7 @@ try {
   // the device's own input, menu, save and camera choices.
   const safe=driveGuard.safe;
   const mobile=touchDevice||safe;
-  const targetMs=mobile?1000/30:18;
+  const targetMs=mobile?PHONE_FRAME_MS:18;
   const scene=new THREE.Scene(),v=viewport();
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
   detailedFoliageView(camera);
@@ -825,10 +826,13 @@ try {
       if(film.held){previous=now;return;}
       film.tick();
     }
-    if(!renderer.userData.runtime.frameQueue.available(now))return;
+    const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
+    if(!renderer.userData.runtime.frameQueue.available(now)){
+      if(mobile&&budgetActive&&!graphicsLost)prepareWhileGpuBusy(world);
+      return;
+    }
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
-    const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
       sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio,minRatio:quality.state.minRatio});
       quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
