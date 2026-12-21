@@ -1,5 +1,7 @@
 # Greywater Coast · Title film and thumb controls
 
+The [newer phone controls and recorded sound review](../recordings/README.md) supersedes this layout. The film comparisons below remain current.
+
 West Reach game revision `79f490e` on `feat/west-reach-homecoming`. The compact controls landed in `1694eaa` following the title and layout work in `5547b0b` and `6e19699`. The [earlier title](../storm/README.md) remains available for comparison. This review follows ART14, PERF09 and QA04.
 
 | Earlier phone title | Current phone title |

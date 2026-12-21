@@ -1,0 +1,38 @@
+{
+  "audio": {
+    "status": "running",
+    "engineReady": true,
+    "format": "vorbis",
+    "loopCount": 12,
+    "shotCount": 0,
+    "shotCapacity": 3,
+    "bufferCount": 14,
+    "decodeSampleRate": 32000,
+    "bytes": 290550,
+    "decodedBytes": 5016724,
+    "failures": [],
+    "levels": {
+      "engine": 0.084,
+      "drift": 0,
+      "road": 0.017458452427899968,
+      "wetRoad": 0,
+      "gravel": 0,
+      "squeal": 0.0006946725380100115,
+      "pan": -0.006418496251187212
+    },
+    "rpm": 850,
+    "load": 0,
+    "inside": 1,
+    "model": "GiocoSound BMW 120d, matched cabin and exterior recordings",
+    "bank": "touring",
+    "thread": "Tone.js / Web Audio"
+  },
+  "peak": 0.08204250782728195,
+  "shifts": 5,
+  "min": 850,
+  "max": 3935.882568359375,
+  "rms": 0.013536847621766334,
+  "paused": "suspended",
+  "resumed": "running",
+  "errors": []
+}

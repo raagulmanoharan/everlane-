@@ -1,0 +1,37 @@
+{
+  "highpassHz": 500,
+  "intervalSeconds": 5.4,
+  "dry": {
+    "rms": 0.000031027687139630887,
+    "recording": {
+      "fallback": false,
+      "roof": 0,
+      "exterior": 0,
+      "voices": 0,
+      "bytes": 0
+    }
+  },
+  "wet": {
+    "rms": 0.0009893386288910852,
+    "recording": {
+      "fallback": true,
+      "roof": 0,
+      "exterior": 0,
+      "voices": 0,
+      "bytes": 0
+    }
+  },
+  "clear": {
+    "rms": 0.0000516910056313048,
+    "recording": {
+      "fallback": true,
+      "roof": 0,
+      "exterior": 0,
+      "voices": 0,
+      "bytes": 0
+    }
+  },
+  "processor": "running",
+  "errors": [],
+  "requests": 1
+}

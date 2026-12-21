@@ -1,0 +1,272 @@
+{
+  "actions": [
+    {
+      "name": "menu",
+      "ms": 61188,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 1,
+      "paused": true,
+      "position": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "home",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": false,
+      "audio": "locked",
+      "engine": "locked",
+      "keys": [],
+      "triangles": 567959,
+      "calls": 201,
+      "tracked": 226404881,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 59887982
+    },
+    {
+      "name": "drive",
+      "ms": 85766,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 5,
+      "paused": false,
+      "position": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 0,
+        "back": 0,
+        "switch": 0,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.03352857841665076,
+        "exterior": 0,
+        "voices": 2,
+        "bytes": 5836800
+      },
+      "engine": "running",
+      "keys": [],
+      "triangles": 544783,
+      "calls": 186,
+      "tracked": 227783839,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 60858950
+    },
+    {
+      "name": "steer",
+      "ms": 170777,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 14,
+      "paused": false,
+      "position": [
+        -24380.49515122278,
+        144.67596590217548,
+        -44261.052764324515
+      ],
+      "speed": 4.7134297012394235,
+      "view": "third-person",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 1,
+        "back": 1,
+        "switch": 2,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0.1101588886347715,
+        "voices": 1,
+        "bytes": 5836800
+      },
+      "engine": "running",
+      "keys": [
+        "gas",
+        "left"
+      ],
+      "triangles": 550239,
+      "calls": 198,
+      "tracked": 227783839,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 60858950
+    },
+    {
+      "name": "map",
+      "ms": 215711,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 18,
+      "paused": true,
+      "position": [
+        -24381.1226395315,
+        144.64655452259674,
+        -44260.74713174435
+      ],
+      "speed": 7.6668196940797895,
+      "view": "third-person",
+      "ui": "paused",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": false,
+      "audio": "paused",
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 2,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0.11033969669195319,
+        "voices": 1,
+        "bytes": 5836800
+      },
+      "engine": "running",
+      "keys": [],
+      "triangles": 548125,
+      "calls": 198,
+      "tracked": 227783839,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 60858950
+    },
+    {
+      "name": "seat",
+      "ms": 267744,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 24,
+      "paused": false,
+      "position": [
+        -24381.807475868856,
+        144.6164031324772,
+        -44260.44562062697
+      ],
+      "speed": 8.843709286617372,
+      "view": "cockpit",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 2,
+        "back": 1,
+        "switch": 2,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.03112815604300298,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 5836800
+      },
+      "engine": "running",
+      "keys": [],
+      "triangles": 704997,
+      "calls": 243,
+      "tracked": 224784850,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 62381955
+    }
+  ],
+  "issues": []
+}

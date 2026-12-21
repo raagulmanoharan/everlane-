@@ -1,0 +1,545 @@
+{
+  "events": [
+    {
+      "time": 0,
+      "speed": 0,
+      "rpm": 0,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 0,
+        "back": 0,
+        "switch": 0,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0,
+        "voices": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "time": 1,
+      "speed": 0,
+      "rpm": 0,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 0,
+        "back": 0,
+        "switch": 0,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 2,
+      "speed": 0,
+      "rpm": 0,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 1,
+        "back": 0,
+        "switch": 0,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 3,
+      "speed": 0,
+      "rpm": 0,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 1,
+        "back": 1,
+        "switch": 1,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 4,
+      "speed": 0,
+      "rpm": 227.89436424503242,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 1,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 5,
+      "speed": 0,
+      "rpm": 850.7928125,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 1,
+        "brake": 0
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 6,
+      "speed": 0,
+      "rpm": 850,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 1,
+        "back": 1,
+        "switch": 1,
+        "brake": 1
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 7,
+      "speed": 0,
+      "rpm": 850,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 1,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 8,
+      "speed": 6.151606038687923,
+      "rpm": 1068.6263427734375,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 9,
+      "speed": 18.32287499594736,
+      "rpm": 2528.224609375,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 0,
+        "out": 1,
+        "back": 1,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 10,
+      "speed": 33.53965873195216,
+      "rpm": 3930.361083984375,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 2,
+        "back": 2,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 11,
+      "speed": 43.29101849366035,
+      "rpm": 3234.21875,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 3,
+        "back": 2,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 12,
+      "speed": 54.122138703373025,
+      "rpm": 3930.9423828125,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 3,
+        "back": 3,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 1,
+        "bytes": 2534400
+      }
+    },
+    {
+      "time": 13,
+      "speed": 60.42151114400565,
+      "rpm": 3036.975341796875,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 4,
+        "back": 3,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0.1046676812484366,
+        "voices": 2,
+        "bytes": 5836800
+      }
+    },
+    {
+      "time": 14,
+      "speed": 64.69671864658989,
+      "rpm": 2382.857666015625,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 5,
+        "back": 4,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0.1046676812484366,
+        "voices": 1,
+        "bytes": 5836800
+      }
+    },
+    {
+      "time": 15,
+      "speed": 62.36453907624973,
+      "rpm": 1879.024658203125,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 5,
+        "back": 5,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0,
+        "exterior": 0.1046676812484366,
+        "voices": 1,
+        "bytes": 5836800
+      }
+    },
+    {
+      "time": 16,
+      "speed": 59.49813024627642,
+      "rpm": 1793.1456298828125,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 6,
+        "back": 6,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 2,
+        "bytes": 5836800
+      }
+    },
+    {
+      "time": 17,
+      "speed": 56.75173164151147,
+      "rpm": 1710.883056640625,
+      "foley": {
+        "ready": true,
+        "failed": false,
+        "active": 1,
+        "out": 7,
+        "back": 7,
+        "switch": 2,
+        "brake": 2
+      },
+      "rain": {
+        "fallback": false,
+        "roof": 0.031082720060865616,
+        "exterior": 0,
+        "voices": 2,
+        "bytes": 5836800
+      }
+    }
+  ],
+  "sweeps": [
+    {
+      "back": false,
+      "duration": 0.76505,
+      "at": 1.4666666666666666
+    },
+    {
+      "back": true,
+      "duration": 0.6649499999999999,
+      "at": 2.216666666666667
+    },
+    {
+      "back": false,
+      "duration": 0.76505,
+      "at": 9.2
+    },
+    {
+      "back": true,
+      "duration": 0.6649499999999999,
+      "at": 9.95
+    },
+    {
+      "back": false,
+      "duration": 0.76505,
+      "at": 11
+    },
+    {
+      "back": true,
+      "duration": 0.6649499999999999,
+      "at": 11.75
+    },
+    {
+      "back": false,
+      "duration": 0.76505,
+      "at": 12.416666666666666
+    },
+    {
+      "back": true,
+      "duration": 0.6649499999999999,
+      "at": 13.183333333333334
+    },
+    {
+      "back": false,
+      "duration": 0.76505,
+      "at": 13.85
+    },
+    {
+      "back": true,
+      "duration": 0.6649499999999999,
+      "at": 14.616666666666667
+    },
+    {
+      "back": false,
+      "duration": 0.48685000000000006,
+      "at": 15.283333333333333
+    },
+    {
+      "back": true,
+      "duration": 0.42314999999999997,
+      "at": 15.766666666666667
+    },
+    {
+      "back": false,
+      "duration": 0.48685000000000006,
+      "at": 16.2
+    },
+    {
+      "back": true,
+      "duration": 0.42314999999999997,
+      "at": 16.683333333333334
+    },
+    {
+      "back": false,
+      "duration": 0.48685000000000006,
+      "at": 17.1
+    },
+    {
+      "back": true,
+      "duration": 0.42314999999999997,
+      "at": 17.583333333333332
+    }
+  ],
+  "peakSpeed": 64.86017026605266,
+  "foley": {
+    "ready": true,
+    "failed": false,
+    "active": 0,
+    "out": 8,
+    "back": 8,
+    "switch": 2,
+    "brake": 2
+  },
+  "engine": {
+    "status": "running",
+    "engineReady": true,
+    "format": "vorbis",
+    "loopCount": 12,
+    "shotCount": 0,
+    "shotCapacity": 3,
+    "bufferCount": 14,
+    "decodeSampleRate": 32000,
+    "bytes": 290550,
+    "decodedBytes": 5016724,
+    "failures": [],
+    "levels": {
+      "engine": 0.08766638000488282,
+      "drift": 0,
+      "road": 0,
+      "wetRoad": 0.06231641542675257,
+      "gravel": 0,
+      "squeal": 0,
+      "pan": 0.008600327245785369
+    },
+    "rpm": 1633.2760009765625,
+    "load": 0,
+    "inside": 1,
+    "model": "GiocoSound BMW 120d, matched cabin and exterior recordings",
+    "bank": "touring",
+    "thread": "Tone.js / Web Audio"
+  },
+  "wet": {
+    "fallback": false,
+    "roof": 0.031082720060865616,
+    "exterior": 0,
+    "voices": 1,
+    "bytes": 5836800
+  },
+  "dry": {
+    "fallback": false,
+    "roof": 0,
+    "exterior": 0,
+    "voices": 0,
+    "bytes": 5836800
+  },
+  "compatibility": {
+    "status": "running",
+    "engineReady": true,
+    "format": "mp3",
+    "loopCount": 12,
+    "shotCount": 0,
+    "shotCapacity": 3,
+    "bufferCount": 14,
+    "decodeSampleRate": 32000,
+    "bytes": 279496,
+    "decodedBytes": 5016728,
+    "failures": [],
+    "levels": {
+      "engine": 0,
+      "drift": 0,
+      "road": 0,
+      "wetRoad": 0,
+      "gravel": 0,
+      "squeal": 0,
+      "pan": 0
+    },
+    "rpm": 850,
+    "load": 0,
+    "inside": 1,
+    "model": "GiocoSound BMW 120d, matched cabin and exterior recordings",
+    "bank": "touring",
+    "thread": "Tone.js / Web Audio"
+  },
+  "errors": []
+}
