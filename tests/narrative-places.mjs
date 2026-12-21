@@ -56,7 +56,7 @@ function sight(seat,person,n){
   return gap;
 }
 
-assert.equal(places.sites.size,26);
+assert.equal(places.sites.size,60);
 let steel=0,walls=0,shortest=Infinity;
 for(const site of places.sites.values()){
   const {road,index,direction:d,id,heading,stop,retreat}=site;

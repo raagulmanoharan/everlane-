@@ -96,15 +96,21 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
 {
   const v = visit();
   v.frame.places.site = site;
-  v.advance(359);
+  v.advance(44.95, {speed: 12});
   assert.ok(!v.actor.frame.offer);
-  v.advance(2);
+  assert.equal(v.director.roadsideHint, null);
+  v.advance(.05);
+  const hint = v.director.roadsideHint;
+  assert.deepEqual(hint, {x: site.x, z: site.z});
+  v.advance(.05);
   assert.equal(v.actor.frame.offer.id, 'photographer');
   v.actor.phase = 'waiting';
   v.advance(1);
+  assert.equal(v.director.roadsideHint, hint);
   assert.equal(v.prepared.length, 0, 'passing a waiting man should not load his voice');
   v.actor.phase = 'approach';
   v.advance(2.5, {speed: 0});
+  assert.equal(v.director.roadsideHint, null);
   assert.deepEqual(v.prepared.map(entry => entry.id), ['B03']);
   const start = v.clock;
   v.actor.phase = 'asking';
@@ -139,6 +145,64 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
   assert.equal(later.state.variants.turnout, site.id);
   assert.ok(later.state.rides.photographer);
   assert.equal(later.director.resumeOffer, null);
+}
+
+{
+  // A phone may deliver five rendered frames per second while simulation
+  // time is capped at .1 s. Only active driving earns the first invitation.
+  const a = visit();
+  const driving = {speed: 9, elapsed: .2};
+  a.advance(10, driving, .1);
+  a.advance(30, {speed: 0}, .1);
+  a.advance(15, {...driving, active: false}, .1);
+  a.advance(15, {active: true, paused: true}, .1);
+  a.advance(15, {paused: false, collision: true}, .1);
+  a.advance(15, {collision: false, grounded: false}, .1);
+  assert.ok(Math.abs(a.state.firstDrive - 20) < .001);
+  a.director.save();
+  const b = visit({store: a.store});
+  b.frame.places.site = site;
+  b.advance(12.4, driving, .1);
+  assert.equal(b.director.roadsideHint, null);
+  b.advance(.1, {}, .1);
+  assert.equal(b.state.firstDrive, 45);
+  assert.ok(b.director.roadsideHint);
+  b.actor.phase = 'waiting';
+  b.advance(.2, {}, .1);
+  b.actor.phase = 'missed';
+  b.advance(.1, {}, .1);
+  assert.equal(b.director.roadsideHint, null);
+  const c = visit({store: b.store, flags: {radio: false, memory: false}});
+  c.frame.places.site = site;
+  c.advance(45, {speed: 10});
+  assert.equal(c.director.roadsideHint, null);
+  assert.equal(c.actor.frame.offer, null);
+  c.advance(800);
+  assert.equal(c.actor.frame.offer.id, 'photographer');
+  assert.equal(c.director.roadsideHint, null, 'no repeated nudge on a later offer');
+}
+
+{
+  const store = storage();
+  const old = {...readNarrativeState(), elapsed: 130, distance: 1450, offerAt: 360};
+  delete old.firstDrive;
+  store.setItem(STORY_KEY, JSON.stringify(old));
+  const v = visit({store});
+  v.frame.places.site = site;
+  v.advance(3, {speed: 0});
+  assert.equal(v.director.roadsideHint, null);
+  v.advance(.5, {speed: 10});
+  assert.equal(v.actor.frame.offer.id, 'photographer');
+  assert.ok(v.director.roadsideHint);
+  assert.ok(v.state.distance >= old.distance);
+  old.offers.photographer = 1;
+  old.offerAt = 940;
+  store.setItem(STORY_KEY, JSON.stringify(old));
+  const passed = visit({store});
+  passed.frame.places.site = site;
+  passed.advance(300);
+  assert.equal(passed.state.offerAt, old.offerAt);
+  assert.equal(passed.actor.frame.offer, null);
 }
 
 {
@@ -199,6 +263,22 @@ console.log('PASS: manifest, .ass times, early memory, save, offer, refusal, dep
   v.actor.phase = 'missed';
   v.advance(.2);
   assert.ok(v.state.offerAt - v.clock > 479 && v.state.offerAt - v.clock <= 1200);
+}
+
+{
+  const v = visit();
+  v.actor.phase = 'loading';
+  v.frame.places.firstBay = site;
+  v.advance(45.25, {speed: 12});
+  assert.ok(v.director.roadsideHint);
+  v.frame.places.firstBay = null;
+  v.advance(.1);
+  assert.equal(v.director.roadsideHint, null);
+  assert.equal(v.actor.frame.offer, null);
+  assert.deepEqual(v.state.offers, {});
+  v.frame.places.firstBay = {...site, id: 'further', x: 8};
+  v.advance(.5);
+  assert.equal(v.director.roadsideHint.x, 8);
 }
 
 {

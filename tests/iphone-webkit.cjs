@@ -9,7 +9,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   fs.mkdirSync('artifacts/iphone-webkit',{recursive:true});
   const watch=process.argv.includes('--watch');
   const out='artifacts/iphone-webkit/'+(watch?'full-opening':'webkit');
-  const report={opening:watch?'full':'skipped',engine:'WebKit '+browser.version(),profile:'iPhone 13 landscape',actions:[],images:{},errors:[]};
+  const report={opening:watch?'full':'skipped',engine:'WebKit '+browser.version(),profile:'iPhone 13 landscape',actions:[],images:{},voices:[],errors:[]};
+  const {PHONE_PIXELS}=await import('../src/performance-policy.js');
   const save=()=>fs.writeFileSync(out+'.json',JSON.stringify(report,null,2)+'\n');
   const page=await browser.newPage({...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:3});
   page.setDefaultTimeout(480000);
@@ -40,6 +41,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   page.on('crash',()=>err('Tab crashed'));
   page.on('console',m=>{if(m.type()==='error')err(m.text());else if(m.text().startsWith('stage '))console.log(m.text());});
   page.on('response',res=>{if(res.status()>=400)err(res.status()+' '+new URL(res.url()).pathname)});
+  page.on('request',req=>{
+    const name=new URL(req.url()).pathname;
+    if(name.startsWith('/audio/narrative/'))report.voices.push(name);
+  });
   await page.addInitScript(()=>{
     let prev;
     setInterval(()=>{
@@ -51,7 +56,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     const s=await page.evaluate(()=>{
       const s=window.__everwild.snapshot(),canvas=document.getElementById('mobile-surface');
       return {buffer:[canvas.width,canvas.height],viewport:s.viewport,frames:s.frames,safe:s.safeGraphics,backend:s.post.backend,mode:s.mode,speed:s.speed,position:s.position,
-        engine:s.audio.engine?.status,graphics:s.memory.total,ratio:s.quality.ratio,chunks:s.chunks,touch:!document.querySelector('.touch-drive').hidden};
+        ...s.post.presentation,engine:s.audio.engine?.status,context:s.audio.context,graphics:s.memory.total,sceneTier:s.sceneQuality.tier,ratio:s.quality.ratio,chunks:s.chunks,touch:!document.querySelector('.touch-drive').hidden};
     });
     console.log(name,s.frames,s.safe,s.backend,s.speed,s.engine,s.graphics);report.actions.push({name,...s});save();return s;
   };
@@ -60,7 +65,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await page.waitForSelector('#loading',{state:'detached'});
     assert(await page.locator('#error').isHidden(),'startup failed');
     await page.waitForTimeout(1100);
-    if(await page.locator('.storm-sound').isVisible())await page.tap('.storm-sound');
     await page.tap('.menu-navigation [data-menu-action=drive]');
     await page.waitForSelector('.recollection-skip');
     if(!watch)await page.tap('.recollection-skip');
@@ -70,14 +74,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await page.waitForFunction(()=>window.__everwild.snapshot().frames>=12,null,{polling:400});
     const first=await capture('start');
     assert(first.safe&&first.backend==='WebGL2');
+    assert(first.buffer[0]*first.buffer[1]>520000);
+    if(watch)assert(new Set(report.voices).size>=13,'Missed opening speech requests');
     assert.equal(first.engine,'running');
+    assert.equal(first.context,'running');
     await shot('start');
     const box=await page.locator('[data-touch-key=gas]').boundingBox();
     await page.touchscreen.tap(box.x+box.width/2,box.y+5);
     for(const speed of [10,30,50]){
       await page.waitForFunction(goal=>window.__everwild.snapshot().speed>goal, speed,{polling:500});
       const s=await capture('drive-'+speed);
-      assert.equal(s.ratio,first.ratio);assert(s.frames>first.frames&&s.touch);
+      assert.deepEqual(s.storagePixels,first.storagePixels);assert(s.frames>first.frames&&s.touch);
     }
     await shot('drive');
     await page.tap('[data-touch-action=map]');
@@ -104,9 +111,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
           Math.abs(bounds.width-width)<1&&Math.abs(bounds.height-height)<1;
       },{width,height,previous},{polling:350});
       const s=await capture(name);
-      assert(s.touch&&s.buffer[0]*s.buffer[1]<=720*360+1000);
+      assert(s.touch&&s.buffer[0]*s.buffer[1]<=PHONE_PIXELS+1000);
       assert.deepEqual(s.buffer,first.buffer,'Resizing the WebGL canvas blanks the scene');
-      assert.equal(s.ratio,first.ratio);
+      assert.deepEqual(s.storagePixels,first.storagePixels);
       await shot(name);
     }
     report.surfaceResets=await page.evaluate(()=>window.surfaceResets);

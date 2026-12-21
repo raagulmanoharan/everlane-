@@ -184,6 +184,8 @@ html[data-device="mobile"] {
     transform: translateX(-50%);
     top: calc(8px + var(--safe-top));
     width: clamp(70px, 21vmin, 104px);
+    opacity: .72;
+    filter: drop-shadow(0 1px 2px #08141592);
     backdrop-filter: none;
   }
 

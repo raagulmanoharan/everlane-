@@ -25,7 +25,7 @@ async function drive(){
   const points=await route();
   const retry=process.argv.includes('--retry'),raster=process.argv.includes('--render');
   const introLoss=process.argv.includes('--intro-loss');
-  const takeoff=process.argv.includes('--takeoff');
+  const takeoff=process.argv.includes('--takeoff'),encounter=process.argv.includes('--encounter');
   assert(!(takeoff&&(retry||introLoss)),'Check interruption and takeoff in separate runs');
   const phone=process.argv.includes('--android')?'Pixel 7 landscape':'iPhone 13 landscape';
   const safe=process.argv.includes('--safe');
@@ -33,9 +33,9 @@ async function drive(){
   // constrained CI without treating it as the RAM budget of a real phone.
   const heap=Number(process.env.TEST_OLD_SPACE_MIB||0);
   assert(Number.isInteger(heap)&&heap>=0);
-  const goal=takeoff?80:retry?135:raster&&!process.argv.includes('--kilometre')?250:1050;
+  const goal=takeoff?80:retry?135:raster&&!encounter&&!process.argv.includes('--kilometre')?250:1050;
   assert(!(retry&&process.argv.includes('--drive-only')),'Retry requires simulated WebGL loss');
-  const folder='artifacts/phone-road-run'+(takeoff?'/takeoff':'')+(introLoss?'/intro-loss':'')+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
+  const folder='artifacts/phone-road-run'+(encounter?'/encounter':'')+(takeoff?'/takeoff':'')+(introLoss?'/intro-loss':'')+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
   fs.mkdirSync(folder,{recursive:true});
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
@@ -73,7 +73,7 @@ async function drive(){
     };
     await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/'+(safe?'?graphics=safe':''));
     await page.waitForSelector('#loading',{state:'detached'});
-    await page.tap('.storm-sound');
+    if(!encounter)await page.tap('.storm-sound');
     await page.tap('.menu-navigation [data-menu-action=drive]');
     const disconnect=async()=>{
       await page.evaluate(()=>document.getElementById('mobile-surface').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
@@ -105,8 +105,9 @@ async function drive(){
     }
     const sample=()=>page.evaluate(()=>{
       const s=window.__everwild.snapshot();
-      return {safe:s.safeGraphics,backend:s.post.backend,ratio:s.quality.ratio,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
+      return {safe:s.safeGraphics,reduced:s.recoveryGraphics,backend:s.post.backend,ratio:s.quality.ratio,...s.post.presentation,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
         camera:s.camera.position,scene:s.memory.total,textures:s.memory.texturesSize,heap:performance.memory.usedJSHeapSize,
+        rider:s.riderPhase,hint:s.roadsideHint,audio:s.audio.context,
         chunks:s.chunks,detailedAtCar:s.scenery.detailedAtCar,lateGroundUpdates:s.scenery.lateGroundUpdates,pending:s.scenery.pendingChunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
     });
     // The HUD becomes interactive during the camera handoff. A capture
@@ -133,7 +134,8 @@ async function drive(){
       assert(s.ms-progress<(raster?75000:8500),'vehicle stalled');
       assert(s.ms-start.ms<(raster?1200000:210000),'route timeout');
       assert.equal(s.recovery,0);
-      if(start.safe)assert.equal(s.ratio,start.ratio,'Stable viewport must retain its render targets');
+      if(start.safe)assert.deepEqual(s.storagePixels,start.storagePixels,'Stable viewport must retain its render targets');
+      if(start.reduced)assert.equal(s.ratio,start.ratio,'Recovery must retain its pixel ratio');
       assert.deepEqual(report.errors,[]);
       const dist=i=>Math.hypot(points[i][0]-x,points[i][1]-z);
       while(current<points.length-2&&dist(current+1)<dist(current))current++;
@@ -144,6 +146,20 @@ async function drive(){
       const turn=clamp(Math.sin(angle)*2*speed*speed/(9*dist(aim))*1.25,-.83,.83);
       const power=clamp((65-s.speed)*.035,0,.75);
       await send('touchMove',controls(power,s.speed>6?turn:0));
+      if(encounter&&s.hint&&s.rider==='waiting'&&!report.offer){
+        const pixels=await page.evaluate(()=>{
+          const map=document.querySelector('canvas.driving-map');
+          if(!map||map.hidden)return 0;
+          const data=map.getContext('2d').getImageData(0,0,map.width,map.height).data;
+          let count=0;
+          for(let i=0;i<data.length;i+=4)if(data[i]>data[i+2]+65&&data[i+3]>30)count++;
+          return count;
+        });
+        if(pixels){
+          report.offer={...s,distance,pixels,sinceThrottleMs:s.ms-start.ms};
+          if(raster)await shot('photographer');
+        }
+      }
       if(raster&&!captured&&distance>110){captured=true;await shot('bend');}
       if(raster&&!midway&&distance>550){midway=true;await shot('coast');}
       if(s.ms-last>(raster?5500:2000)){
@@ -157,6 +173,11 @@ async function drive(){
     if(raster)await shot('exit');
     report.final=await sample();
     report.distance=distance;
+    if(encounter){
+      assert.equal(report.final.audio,'running');
+      assert(report.offer,'No waiting photographer with a visible minimap hint on the opening drive');
+      assert(report.offer.sinceThrottleMs>=45000,'Offered before 45 seconds of driving');
+    }
     if(takeoff){
       report.finalMemory=await retained();
       report.peakScene=Math.max(...[start,...report.samples,report.final].map(s=>s.scene));
@@ -196,6 +217,9 @@ async function drive(){
       await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
       report.continued=await sample();
       assert.equal(report.continued.safe,true);
+      assert.equal(report.continued.reduced,true);
+      const [w,h]=report.continued.storagePixels;
+      assert(w*h<=720*360+1000,'Retry did not switch to the recovery buffer');
       report.offset=Math.hypot(...report.continued.position.map((v,i)=>v-report.final.position[i]));
       assert(report.offset<10);
       assert(report.continued.speed<1);

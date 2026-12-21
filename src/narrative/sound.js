@@ -130,6 +130,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   }
   function silence() {
     if (!current) return;
+    current.waiting = false;
     current.voice?.stop();
     releaseTake(current.take);
     current.take = current.voice = null;
@@ -214,6 +215,25 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       failures++;
     }
   }
+  function speak(cue) {
+    cue.at = bus.context.currentTime;
+    if (matches(prepared, cue.line, cue.channel)) {
+      cue.take = prepared;
+      prepared = null;
+    } else cue.take = requestTake(cue.line, cue.channel);
+    if (cue.take.clip) playTake(cue);
+    else void cue.take.ready.then(() => playTake(cue));
+  }
+  // Safari can return the audio device in the middle of a caption. Only
+  // join the part still on screen. A mute, failed download, skip or expired
+  // line never schedules a retry, and a locked device does no network work.
+  function recover(offset) {
+    if (audio.interrupted) return;
+    current.waiting = false;
+    if (offset >= current.line.seconds || !audible(current.line, current.channel)) return;
+    current.offset = Math.max(current.offset, offset);
+    speak(current);
+  }
   function say(line, channel = channelOf(line), offset = 0) {
     if (disposed || !line || offset >= line.seconds) return;
     cancel();
@@ -225,21 +245,16 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
-    if (enabled) {
-      const cue = current;
-      cue.at = bus.context.currentTime;
-      cue.take = prepared || requestTake(line, channel);
-      prepared = null;
-      if (cue.take.clip) playTake(cue);
-      else void cue.take.ready.then(() => playTake(cue));
-    }
+    if (enabled) speak(current);
+    else current.waiting = line.recorded && !muted(channel) && audio.interrupted;
   }
   function update(dt) {
-    if ((current?.take || prepared || beds.has('carrier')) && bus?.destination.gain?.value === 0)
+    if ((current?.waiting || current?.take || prepared || beds.has('carrier')) && bus?.destination.gain?.value === 0)
       dropMuted();
     if (current && dt > 0) {
       current.remaining -= dt;
       if (current.remaining <= 0) cancel();
+      else if (current.waiting) recover(current.line.seconds - current.remaining);
     }
   }
 
@@ -306,6 +321,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function opening(t) {
     if (disposed) return;
     const active = t != null;
+    if (active && current?.waiting && current.line.start != null) recover(t - current.line.start);
     // Let distant rain emerge underneath the interview and open out as
     // the lens clears the rear screen. Keep the last reply above the idle.
     mixState.weather = active ? .15 + .45 * ramp(t, 2.5, 10.35) + .4 * ramp(t, 28.9, 32) : 1;

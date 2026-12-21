@@ -18,14 +18,15 @@ globalThis.Path2D=class {
 globalThis.Image=class {set src(v){images.push(v);}};
 function canvas(){
   const noop=()=>{},gradient=()=>({addColorStop:noop});
-  const strokes=[];
+  const strokes=[],fills=[];
   const ctx={
     clearRect:noop,fillRect:noop,save:noop,restore:noop,translate:noop,scale:noop,
-    rotate:noop,beginPath:noop,arc:noop,fill:noop,drawImage:noop,setTransform:noop,
+    rotate:noop,beginPath:noop,arc:noop,moveTo:noop,lineTo:noop,closePath:noop,
+    fill(){fills.push(this.fillStyle);},drawImage:noop,setTransform:noop,
     createRadialGradient:gradient,createLinearGradient:gradient,
     stroke(p){if(p)strokes.push({runs:p.runs,alpha:this.globalAlpha,color:this.strokeStyle});}
   };
-  return {strokes,getContext:()=>ctx};
+  return {strokes,fills,getContext:()=>ctx};
 }
 globalThis.document={createElement:canvas};
 const samples=(x,y)=>[0,50,100].flatMap(z=>[x,y,z,z,0,0,0,0]);
@@ -165,4 +166,44 @@ position.x=-40;position.z=-100;
 paintMini(1000);
 assert(extents(mini).includes('-40/-100/-99/1'));
 assert(inspected<100,'The minimap should skip distant road intervals');
+
+// The car repeatedly crosses the moving driven/preview boundary between
+// discovery samples. Both sides must stay lit, stopping at a real gap.
+remembered.clear();
+position.x=0;
+for(const [i,z] of [20,20.6,21.3,22,22.6,23.3].entries()){
+  const seam=i<3?21:23;
+  if(i%3===0){
+    remembered.set('deck',[[5,seam,1],[seam,70,.68],[75,95,1]]);
+    knowledge.revision++;
+  }
+  position.z=z;paintMini(1100+i*50);
+  const bright=mini.strokes.filter(s=>s.color==='rgba(249,250,245,.78)');
+  assert.deepEqual(extents({strokes:bright}),['0/5/'+seam+'/1','0/'+seam+'/70/0.68'].sort());
+}
+const hint={x:0,z:380};
+const selected={knowledge,legs:[{arc:{section:{id:'deck',points:atlas.points,start:0,end:16}},
+  from:{s:23},to:{s:70}}]};
+const hintAt=(now,hint,route=null)=>{
+  mini.fills.length=mini.strokes.length=0;
+  drawMini(position,0,route,now,null,hint);
+  return mini.fills.includes('#ffcc7e');
+};
+const pathCount=paths;
+assert(hintAt(1400,hint),'An approaching offer should nudge a stationary player');
+assert(!hintAt(1500,{...hint})&&!mini.strokes.length,'A steady hint should not force repaints');
+assert(!hintAt(1510,null)&&mini.strokes.length,'Withdraw the hint without waiting for motion');
+assert(!hintAt(1520,{x:0,z:0}),'No guidance back to a missed offer');
+assert.equal(paths,pathCount,'The hint should never build a route or road');
+assert(!hintAt(1530,hint,selected),'The player’s route takes precedence');
+assert(mini.strokes.some(s=>s.color==='rgba(255,248,224,.88)'));
+assert(hintAt(1540,hint),'Clearing the route can restore the bearing');
+
+globalThis.devicePixelRatio=3;
+const phone=canvas(),phonePaint=createMapChart(world,approaches,()=>{},knowledge,true);
+for(const [width,height] of [[844,342],[932,382],[1366,960]]){
+  phonePaint(phone,{width,height,angle:0},{position,places:[],heading:null});
+  assert(phone.width*phone.height<=2_700_000);
+  if(width===844)assert.deepEqual([phone.width,phone.height],[2532,1026]);
+}
 console.log('Map and minimap clipping, fading, framing, spoiler guards and cache reuse passed.');

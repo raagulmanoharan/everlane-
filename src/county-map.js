@@ -55,7 +55,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   const view={width:0,height:0,x:0,z:0,scale:1,angle:0,tilt:1,regional:true};
   let paths,paint,catalogue,places=[],hits=[],planner,hover=null,revision,opacity;
   let route=null,destination=null,proposal=null,guide=null,job=null,nudge;
-  let opened=false,dragged=false,frame=0,parked,surveyPending=true;
+  let opened=false,dragged=false,frame=0,parked,surveyPending=true,release;
   const carPose=()=>({x:position.x,y:position.y,z:position.z,heading:heading()});
   let missed=0,lastQuery=-Infinity,focus=null,pending=null;
   const visit=$('[data-map="visit"]'),clear=$('[data-map="clear"]');
@@ -81,7 +81,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   function prepare(){
     if(paint)return;
     prepareRoads();
-    paint=createMapChart(world,paths,schedule,knowledge);
+    paint=createMapChart(world,paths,schedule,knowledge,touch);
     canvas.setAttribute('aria-busy','true');
     fetch('/assets/relief/projection.bin').then(r=>r.arrayBuffer()).then(data=>{
       view.rise=mapElevation(new Uint8Array(data));
@@ -116,7 +116,9 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   // opening the map. Browsing, gestures and routing never move the camera.
   function resize(){
     if(!opened)return;
-    view.width=area.clientWidth;view.height=area.clientHeight;
+    const width=area.clientWidth,height=area.clientHeight;
+    if(view.width===width&&view.height===height)return;
+    view.width=width;view.height=height;
     if(!view.width||!view.height)return;
     if(!knowledge){
       view.x=(b.minX+b.maxX)/2;view.z=(b.minZ+b.maxZ)/2;
@@ -218,6 +220,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   function setPanel(panel){
     pending=null;
+    // Reuse the backing store through quick tab changes, then give the
+    // phone its pixels back. The much smaller paths and mask stay cached.
+    if(panel==='map')clearTimeout(release);
+    else if(touch&&opened)release=setTimeout(()=>{canvas.width=canvas.height=1;},1000);
     opened=panel==='map';pointers.clear();proposal=hover=null;showCue(null);
     if(frame)cancelAnimationFrame(frame);
     frame=0;
@@ -259,7 +265,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     if(destination)pin(destination);
     describe();schedule();canvas.focus({preventScroll:true});
   }
-  function update(hidden,speed=0){
+  function update(hidden,speed=0,roadsideHint){
     // Refresh after a relocation even when the menu owns the frame.
     if(opened){
       const changed=knowledge&&revision!==knowledge.revision;
@@ -282,7 +288,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       prepareRoads();
       driveMap=createDrivingMap(local,world,paths,knowledge);
     }
-    driveMap(position,heading(),route,now,facing);
+    driveMap(position,heading(),route,now,facing,roadsideHint);
     if(!guide)return;
     if(job){
       const end=now+1;
@@ -386,7 +392,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       mode:knowledge?'memory':'county',focus:focus?.id||null,cue:turn?.side||null,
       models:knowledge?0:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
     dispose(){
-      pending=null;opened=false;observer.disconnect();cancelAnimationFrame(frame);
+      pending=null;opened=false;observer.disconnect();cancelAnimationFrame(frame);clearTimeout(release);
       root.removeEventListener('keydown',mapKey);
       root.removeEventListener('click',chooseAction);
       menu.removeEventListener('click',choosePlace);cue.remove();local.remove();directory.remove();root.replaceChildren();

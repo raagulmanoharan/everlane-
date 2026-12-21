@@ -7,6 +7,7 @@ import {TextureStage} from './render/stage.js';
 import {focusStage} from './render/focus-stage.js';
 import {photoStage} from './render/photo-stage.js';
 import {createLensGlare} from './render/lens-glare.js';
+import {phonePresentation} from './render/phone-presentation.js';
 import {gradeStage} from './render/grade-stage.js';
 import {filmStage} from './render/film-stage.js';
 import {focusUniforms,photoUniforms,gradeUniforms,filmUniforms} from './render/optics-uniforms.js';
@@ -54,8 +55,9 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   // scene. The desktop motion, volume, reflection and bloom targets never
   // enter its render graph. The existing scene fog handles the local air.
   const lens=createLensGlare(camera,sun);
-  const source=mobile?texture(target.texture).rgb:color.rgb.add(bloom.rgb);
-  const graded=gradeStage(grade.uniforms,vec4(source.add(lens.node(target)),1));
+  const phone=mobile?phonePresentation(target):null;
+  const source=mobile?phone.source:color.rgb.add(bloom.rgb);
+  const graded=gradeStage(grade.uniforms,vec4(source.add(lens.node(target,phone?.project)),1));
   const screenTarget={depthBuffer:false,stencilBuffer:false};
   // r187 RTTNode.setSize() does NOT disable auto-resize. Null constructor
   // dimensions made these silently expand to canvas size on every render,
@@ -69,7 +71,9 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   // FSR receives tone-mapped SDR, so its two bounded targets need no HDR storage.
   for(const t of [reconstruction._easuRT,reconstruction._rcasRT])t.texture.type=THREE.UnsignedByteType;
   const lensDust=createLensDustTexture();film.uniforms.tDiffuse.node=antialiased;film.uniforms.lensDirt.value=lensDust;film.uniforms.lightBloom.node=bloom.getTextureNode();
-  const presentation=new THREE.RenderPipeline(renderer);presentation.outputColorTransform=false;const filmOutput=mobile?smooth:filmStage(film.uniforms);presentation.outputNode=filmOutput;
+  const presentation=new THREE.RenderPipeline(renderer);presentation.outputColorTransform=false;
+  const filmOutput=mobile?phone.resolve(display,smooth):filmStage(film.uniforms);
+  presentation.outputNode=filmOutput;
   const reconstructedFilm=filmStage({...film.uniforms,tDiffuse:{node:reconstruction.getTextureNode()}});
   let weatherAmount=0,time=0,initialized=false,motionValid=false,motionAmount=0,current=deriveFilmSettings({});
   const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
@@ -99,9 +103,10 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   function resize(w,h,{nativePixels=false}={}){
     width=Math.max(1,w);height=Math.max(1,h);motionValid=false;
     capturePixels=nativePixels;
-    const outputRatio=renderer.getPixelRatio(),ratio=nativePixels?outputRatio:Math.min(outputRatio,sceneRatio??outputRatio),pw=Math.round(width*ratio),ph=Math.round(height*ratio);
+    const outputRatio=renderer.getPixelRatio(),ratio=nativePixels||mobile?outputRatio:Math.min(outputRatio,sceneRatio??outputRatio),pw=Math.round(width*ratio),ph=Math.round(height*ratio);
     target.setSize(pw,ph);optics.setSize(pw,ph);ao.setSize(pw,ph);reflections.setSize(pw,ph);volume.setSize(pw,ph);
     display.setSize(pw,ph);antialiased.setSize(pw,ph);
+    phone?.resize(nativePixels?1:Math.min(1,(sceneRatio??outputRatio)/outputRatio));
     const next=!mobile&&outputRatio/ratio>1.05;
     if(next!==upscaling){upscaling=next;setEnabled(enabled);if(!next)reconstruction.setSize(1,1);}
     bloom.setResolutionScale(Math.min(.35,640/pw,360/ph)*ratio/outputRatio);
@@ -143,7 +148,12 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   resize(width,height);
   return {
     ao,bloom,volume,reflections,lens,update,resize,setEnabled,setPhoto,setQualityTier,
-    setScenePixelRatio(value){if(!Number.isFinite(value)||value<=0)throw Error('Invalid scene ratio');sceneRatio=value;resize(width,height,{nativePixels:capturePixels});},
+    setScenePixelRatio(value){
+      if(!Number.isFinite(value)||value<=0)throw Error('Invalid scene ratio');
+      sceneRatio=value;
+      if(phone)phone.resize(capturePixels?1:Math.min(1,value/renderer.getPixelRatio()));
+      else resize(width,height,{nativePixels:capturePixels});
+    },
     targets:{scene:target,optics:optics.target,display:display.renderTarget,antialiased:antialiased.renderTarget},
     async debugCaptures(){
       const copy=new THREE.RenderPipeline(renderer),images={};
@@ -175,7 +185,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
       u.beamUp.value.copy(beams[0].up);
       u.beamStrength.value=strength;
     },
-    get state(){return {lens:lens.state,backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:mobile?'spatial FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:mobile?2:4,depth:1,bytesPerPixel:mobile?16:36,estimatedBytes:target.width*target.height*(mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!mobile&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb','fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    get state(){return {lens:lens.state,backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:mobile?'adaptive viewport + FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.viewport.z,target.viewport.w],storagePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:mobile?2:4,depth:1,bytesPerPixel:mobile?16:36,estimatedBytes:target.width*target.height*(mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!mobile&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb','fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
     dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
   };
 }

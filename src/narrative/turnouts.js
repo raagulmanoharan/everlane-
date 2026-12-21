@@ -4,7 +4,14 @@ export const RESERVOIR_ROAD='detour-4-1/part-4-1';
 export const HOUSE_INDEX=164;
 const coast=part=>'greywater-coast/part-'+part;
 const camera=['photographer','hitchhiker'];
+// Headland Approach is over 6 km long before either coastal turn. Use
+// fixed stations so already streamed scenery, collision and later visits
+// agree. Offset the opposite verges for a driver turning back inland.
+const headland=(direction,indices)=>indices.map(i=>
+  ['headland-'+i,'coast-feeder-88',i,direction,['photographer']]);
 const addresses=[
+  ...headland(-1,[747,720,691,656,627,601,570,540,510,480,449,415,382,353,324,292,258,224,190,156,122,88,54]),
+  ...headland(1,[895,865,835,800,772,734,706,677,642,612,585]),
   // The two exits of the headland approach, then other bays on the coast.
   ['greywater',coast('88-2'),36,1,camera],
   ['soundings',coast('87-1'),17,-1,camera],
@@ -71,8 +78,21 @@ function makeAddress(world,[id,road,index,direction,roles]){
     }};
 }
 
-const radius=430;
+// Scanning the opening road for the next bay only needs its horizontal
+// position. Defer the three height queries until someone uses the verge.
+function siteAt(entry){
+  const {id,road,index,direction,heading,x,z,roles,s}=entry;
+  return {id,road,index,direction,heading,x,z,roles,s,yaw:heading,
+    get y(){return entry.pose().y;},get stop(){return entry.pose().stop;},
+    get retreat(){return entry.pose().retreat;}};
+}
+
+// If the closest verge is already inside braking distance, the next
+// survey can reach the edge of the 512 m bin. Stay inside the actor's
+// 525 m retirement distance even during the handoff.
+const radius=430, nextRadius=510;
 const key=(x,z)=>Math.floor(x/512)*512+Math.floor(z/512);
+export const brakingDistance=speed=>Math.max(118,3*speed+speed*speed/9);
 
 // Flare the existing protection on the graded shelf. Its far edge is
 // 5.25 m out, still within the 6.01 m support margin. Outer panels share
@@ -139,10 +159,7 @@ export function createTurnouts(world,enabled){
   if(enabled)for(const address of addresses){
     const entry=makeAddress(world,address);
     if(!entry)continue;
-    sites.set(entry.id,{id:entry.id,road:entry.road,index:entry.index,direction:entry.direction,
-      heading:entry.heading,x:entry.x,z:entry.z,roles:entry.roles,
-      get y(){return entry.pose().y;},get stop(){return entry.pose().stop;},
-      get retreat(){return entry.pose().retreat;}});
+    sites.set(entry.id,siteAt(entry));
     if(!byRoad.has(entry.road))byRoad.set(entry.road,[]);
     byRoad.get(entry.road).push(entry);
     // Pre-expand the neighbouring 512 m bins. One lookup at survey time.
@@ -183,19 +200,20 @@ export function createTurnouts(world,enabled){
       }
       return cell;
     },
-    candidate(position,road,direction,heading){
+    candidate(position,road,direction,heading,minimum=0){
       const nearby=near.get(key(position.x,position.z));
       if(!nearby||!road)return null;
-      let result=null;
+      let result=null,closest=Infinity,forward;
       for(const entry of nearby){
         if(direction!==entry.direction||entry.parent!==(road.parent??road.id))continue;
         const dx=entry.x-position.x,dz=entry.z-position.z;
         const distance=Math.hypot(dx,dz),ahead=-Math.sin(heading)*dx-Math.cos(heading)*dz;
-        if(distance>radius||ahead< -12||distance>24&&ahead<distance*.62||
-          Math.cos(entry.heading-heading)<.55||result&&distance>=result.distance)continue;
-        result={...entry.pose(),distance,ahead};
+        if(minimum&&(distance<minimum||!entry.roles.includes('photographer')))continue;
+        if(distance>(minimum?nextRadius:radius)||ahead< -12||distance>24&&ahead<distance*.62||
+          Math.cos(entry.heading-heading)<.55||distance>=closest)continue;
+        result=entry;closest=distance;forward=ahead;
       }
-      return result;
+      return result&&Object.assign(siteAt(result),{distance:closest,ahead:forward});
     },
   };
   if(enabled)world.narrativeBays=bays;

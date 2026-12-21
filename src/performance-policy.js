@@ -8,21 +8,23 @@ export const SCENE_TIERS=Object.freeze([
  {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[28,46,74,104]},
 ].map(v=>Object.freeze({...v,trees:Object.freeze(v.trees)})));
 
-// Keep the same road graph and physics. A phone starts on the lean tier
-// and may shed another level of geometry before lowering pixel density.
+// Keep the same road graph and physics. iOS starts with the smaller
+// native ring. The shared scene budget can promote it after stable frames.
 export const PHONE_TIERS=Object.freeze([
  Object.freeze({trees:Object.freeze([18,30,50,78]),mirrorHz:10}),
  Object.freeze({trees:Object.freeze([12,22,40,60]),mirrorHz:7}),
 ]);
-export function renderPixelLimits(width,height,dpr=1,mobile=false,safe=false){
+export const PHONE_PIXELS=1080*504, RECOVERY_PIXELS=720*360;
+export function renderPixelLimits(width,height,dpr=1,mobile=false,reduced=false){
  const area=Math.max(1,width)*Math.max(1,height);
  if(mobile){
-  const baseRatio=Math.min(Math.max(.1,dpr),1.15,Math.sqrt((safe?720*360:960*480)/area));
-  // Do not destroy and recreate the iPhone render targets as the car
-  // sets off. Use the lower pixel ceiling from the first frame instead.
-  if(safe)return {baseRatio,minRatio:baseRatio};
-  // Small phones stay near CSS resolution. Tablets get a fixed pixel ceiling.
-  return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*.7,Math.sqrt(600*300/area)))};
+  const baseRatio=Math.min(Math.max(.1,dpr),reduced?1.15:1.28,Math.sqrt((reduced?RECOVERY_PIXELS:PHONE_PIXELS)/area));
+  if(reduced)return {baseRatio,minRatio:baseRatio};
+  // The drawing buffer stays fixed. Under sustained pressure shade a
+  // smaller centred region, keeping at least one sample per CSS pixel on
+  // common handsets. Limit the minimum on larger touchscreens.
+  const minRatio=Math.min(baseRatio,Math.max(baseRatio*.74,Math.min(1,Math.sqrt(900*440/area))));
+  return {baseRatio,minRatio};
  }
  const baseRatio=Math.min(Math.max(.1,dpr),1.5,Math.sqrt(1920*1080/area));
  // Keep tiny surfaces at full scale. Give 720p laptops and larger devices
@@ -32,8 +34,8 @@ export function renderPixelLimits(width,height,dpr=1,mobile=false,safe=false){
 
 // Keep costly world passes at their existing 1080p cap. Only the final image
 // may reach 1440p, with spatial reconstruction instead of CSS magnification.
-export function presentationPixelRatio(width,height,dpr=1,mobile=false,safe=false){
- if(mobile)return renderPixelLimits(width,height,dpr,true,safe).baseRatio;
+export function presentationPixelRatio(width,height,dpr=1,mobile=false,reduced=false){
+ if(mobile)return renderPixelLimits(width,height,dpr,true,reduced).baseRatio;
  return Math.min(Math.max(.1,dpr),2,Math.sqrt(2560*1440/(Math.max(1,width)*Math.max(1,height))));
 }
 
@@ -58,7 +60,7 @@ export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false,b
   // over ten seconds to unlock resolution changes. Only shorten the dwell
   // after a full window of severe pressure. A lone upload cannot trigger it.
   const severe=!probe&&clock>=retryUntil&&samples.length===9&&state.medianMs>targetMs*2.45;
-  const canTry=pixelsFirst&&!severe&&!probe&&tier===1&&minRatio<baseRatio&&Number.isFinite(cpuMs)&&cpuMs<targetMs;
+  const canTry=pixelsFirst&&!severe&&!probe&&tier===Math.max(1,bestTier)&&minRatio<baseRatio&&Number.isFinite(cpuMs)&&cpuMs<targetMs;
   if(canTry&&trial&&ratio<baseRatio*.97)holdUntil=clock+1700;
   trial=canTry&&ratio>=baseRatio*.97;
   if(warm<(severe?950:1500)||clock<settleUntil)return;

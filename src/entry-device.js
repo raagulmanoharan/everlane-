@@ -39,8 +39,12 @@ export function createDriveGuard(scope) {
       else scope.sessionStorage.removeItem(driveKey);
     }catch{}
   }
+  // A bounded queue and fixed backing store protect every iPhone. Reserve
+  // the much smaller recovery image for an actual interruption or opt-in.
+  const reduced=interrupted||params.get('graphics')==='safe';
   return {
-    safe:isIPhone(scope?.navigator)||params.get('graphics')==='safe'||interrupted,
+    safe:isIPhone(scope?.navigator)||reduced,
+    reduced,
     start(){
       if(!enabled||active)return;
       active=true;

@@ -15,6 +15,7 @@ export const STORY_KEY = 'elsewhere.main-session.v1';
 const ROAD_CAP = 32;
 const MINUTE = 60;
 const QUIET = 4 * MINUTE;
+const FIRST_DRIVE = 45;
 const WINDOW_LEAD = 24;
 const roles = ['photographer', 'fisherman', 'teacher', 'reluctant', 'hitchhiker'];
 const phases = ['solitude', 'familiarity', 'inconsistency', 'awareness', 'independence',
@@ -70,7 +71,7 @@ const script = {
 
 const fresh = () => ({
   version: 1, elapsed: 0, distance: 0, phase: 'solitude', decline: 0, reversed: false,
-  quietUntil: 0, offerAt: 6 * MINUTE, offers: {}, rides: {}, heard: {},
+  quietUntil: 0, firstDrive: 0, offerAt: FIRST_DRIVE, offers: {}, rides: {}, heard: {},
   memories: {window: null, place: null, roads: []}, variants: freshVariants(),
   evidence: {}, pending: {}, ride: null, sequence: null, line: null
 });
@@ -115,6 +116,11 @@ function restore(storage, key) {
   try {
     const s = parseRecord(storage?.getItem(key));
     if (!s) return fresh();
+    // Earlier v1 saves only have active time and distance. Credit a drive
+    // already in progress without resetting a refusal or a later cooldown.
+    if (!Number.isFinite(s.firstDrive) || s.firstDrive < 0)
+      s.firstDrive = Math.min(FIRST_DRIVE, s.elapsed, s.distance / .9);
+    if (!Object.keys(s.offers).length && s.offerAt === 6 * MINUTE) s.offerAt = FIRST_DRIVE;
     // A take is committed only once it finishes. Resume at the same phrase.
     s.line = null;
     if ((s.reversed || s.phase === 'disconnection') && s.sequence?.key.startsWith('R'))
@@ -212,9 +218,13 @@ function rememberRoad(state, frame, seconds, stopped, knowledge) {
   return record;
 }
 
-function eligibleRiders(state, places) {
-  if (!places?.site || state.elapsed < state.offerAt) return [];
-  const available = places.site.roles || [];
+function firstPhotographer(state) {
+  return !state.reversed && !state.offers.photographer && !state.rides.photographer;
+}
+
+function eligibleRiders(state, site) {
+  if (!site || (firstPhotographer(state) ? state.firstDrive < FIRST_DRIVE : state.elapsed < state.offerAt)) return [];
+  const available = site.roles || [];
   const ready = id => {
     if (state.reversed) return id === 'fisherman' && state.variants.house && !state.heard.return;
     if (state.rides[id]) return false;
@@ -334,6 +344,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : previewOffer;
   let lastFrame = null, lastStatus = 'idle', skippedSite = null, lineTime = 0, savedAt = state.elapsed;
   let gentle = 0, stopped = 0, attention = 0, stoppedHere = false, road = null;
+  let preloaded = false;
   let sample = 0, poll = 0, driving = false, speed = 0, safe = false;
   let high = 0, low = 0, slowed = 0, accelerated = 0, freshMotion = true, unattended = 0;
 
@@ -435,6 +446,8 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
 
   function invite(id, site, force = false, resume = false) {
     offer = {id, site, force, resume};
+    if (!force && id === 'photographer' && firstPhotographer(state))
+      offer.hint = {x: site.x, z: site.z};
   }
 
   function countOffer(id) {
@@ -449,6 +462,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
 
   function updatePassenger(frame) {
     if (!riders) return;
+    // The download may outlast the approach. Withdraw an unseen hint
+    // when this is no longer the safe bay ahead, without counting a pass.
+    if (offer?.hint && !offer.shown && frame.places?.firstBay !== undefined &&
+        frame.places.firstBay?.id !== offer.site.id) offer = null;
     pose(state, frame, offer);
     const status = passenger.update(frame) ?? passenger.status;
     const previous = lastStatus;
@@ -598,6 +615,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     say(id, s.key.startsWith('R') ? 'radio' : 'dialogue');
   }
 
+  function nextSite(places) {
+    return firstPhotographer(state) && places.firstBay !== undefined ? places.firstBay : places.site;
+  }
+
   function eligible(places) {
     const {elapsed, heard, memories} = state;
     if (!safe || offer || state.sequence || elapsed < state.quietUntil) return null;
@@ -611,7 +632,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
           (!first || (first.approach === places.seaApproach && first.direction === places.direction) ||
             elapsed - state.reversedAt >= 7 * MINUTE)) return 'final';
       if (riders && variants && speed > .9 && places.site?.id !== skippedSite)
-        return eligibleRiders(state, places)[0] || null;
+        return eligibleRiders(state, places.site)[0] || null;
       return null;
     }
     if (memory && driving && !memories.window && places.seaApproach && elapsed >= 20) {
@@ -619,8 +640,9 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       if (!heard.window && places.seaCanStart !== false) return 'window';
     }
     if (ending && earned(state)) return 'decline';
-    if (riders && speed > .9 && places.site?.id !== skippedSite) {
-      const id = eligibleRiders(state, places)[0];
+    const site = nextSite(places);
+    if (riders && speed > .9 && site?.id !== skippedSite) {
+      const id = eligibleRiders(state, site)[0];
       if (id) return id;
     }
     if (variants && !heard.bakery && elapsed > 25 * MINUTE) {
@@ -782,7 +804,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
 
   function schedule(frame) {
     const places = frame.places || {};
-    if (skippedSite !== places.site?.id) skippedSite = null;
+    if (skippedSite !== nextSite(places)?.id) skippedSite = null;
     if (state.phase === 'disconnection') return;
     if (!state.reversed && state.phase !== 'deterioration') {
       updateEvidence(state);
@@ -790,7 +812,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     }
     const name = eligible(places);
     if (!name) return;
-    if (roles.includes(name)) return invite(name, places.site);
+    if (roles.includes(name)) return invite(name, nextSite(places));
     if (name === 'lower') return openWindow(frame, false);
     if (name === 'final') return openWindow(frame, true);
     if (name === 'decline') return decline();
@@ -821,6 +843,20 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     gentle = driving ? gentle + dt : 0;
     const counted = unattended < 45 && (speed > .9 || (attention > 0 && stopped < 36));
     if (counted) {
+      // The opening offer measures motion, not the ordinary story clock
+      // (which includes short stops). A slow phone may simulate only .1 s
+      // per render. Count its active frame interval, excluding long stalls.
+      if (riders && !offer && firstPhotographer(state) && state.firstDrive < FIRST_DRIVE &&
+          speed > .9 && frame.grounded !== false) {
+        state.firstDrive += frame.elapsed > 0 && frame.elapsed <= 1 ? frame.elapsed : dt;
+        if (state.firstDrive + 1e-6 >= FIRST_DRIVE) {
+          state.firstDrive = FIRST_DRIVE;
+          poll = 0;
+        } else if (!preloaded && state.firstDrive >= FIRST_DRIVE - 15 && frame.places?.firstBay) {
+          preloaded = true;
+          void passenger.preloadPhotographer?.();
+        }
+      }
       state.elapsed += dt;
       state.distance += dt * speed;
       sample += dt;
@@ -927,6 +963,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     advance(seconds) {
       const step = Math.min(4 * 3600, Math.max(0, +seconds || 0));
       state.elapsed += step;
+      state.firstDrive = Math.min(FIRST_DRIVE, state.firstDrive + step);
       poll = 0;
       if (state.sequence) state.sequence.wait += step;
       if (state.ride?.after) state.ride.after = Math.max(.001, state.ride.after - step);
@@ -938,6 +975,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       offer = road = skippedSite = null;
       resumeFinale = false;
       lastStatus = 'idle';
+      preloaded = false;
       stoppedHere = false;
       interrupt();
       Object.keys(state).forEach(k => delete state[k]);
@@ -950,6 +988,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
 
   return {
     state, update, restart, save, interrupt, witness, qa: debug,
+    get roadsideHint() {
+      return offer?.hint && (lastStatus === 'idle' || lastStatus === 'loading' || lastStatus === 'waiting')
+        ? offer.hint : null;
+    },
     get resumeOffer() { return offer?.resume ? offer : null; },
     dispose() { interrupt(); save(); }
   };

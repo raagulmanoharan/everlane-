@@ -6,17 +6,44 @@ import {COUNTY} from '../src/county-config.js';
 import {Texture} from 'three';
 import {createPhoneTextureDelivery,phoneTextureURL} from '../src/render/phone-textures.js';
 import {renderPixelLimits,presentationPixelRatio,createSceneBudget} from '../src/performance-policy.js';
+import {phonePresentation,phoneViewport} from '../src/render/phone-presentation.js';
+import {RenderTarget} from 'three/webgpu';
 
 for(const [w,h,dpr] of [[568,320,2],[844,390,3],[915,412,3.5],[1024,768,2],[2732,2048,2]]){
   const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr,true);
-  assert.ok(w*h*baseRatio**2<=960*480+.01 && minRatio<=baseRatio && minRatio>=baseRatio*.7);
+  assert.ok(w*h*baseRatio**2<=1080*504+.01 && minRatio<=baseRatio && minRatio>=baseRatio*.74);
   assert.equal(presentationPixelRatio(w,h,dpr,true),baseRatio);
+  if(w===844)assert.ok(baseRatio>=1.25&&minRatio>=1);
+  const width=Math.round(w*baseRatio),height=Math.round(h*baseRatio);
+  const target=new RenderTarget(width,height);
+  const phone=phonePresentation(target);
+  const pixels=target.texture;
+  let freed=false;
+  target.addEventListener('dispose',()=>freed=true);
+  for(const scale of [1,minRatio/baseRatio,.83,.91,1]){
+    phone.resize(scale);
+    const v=phoneViewport(width,height,scale);
+    assert.deepEqual(target.viewport.toArray(),[v.x,v.y,v.width,v.height]);
+    assert.equal(2*v.x+v.width,width);
+    assert.equal(2*v.y+v.height,height);
+    assert(Math.abs(v.width-width*scale)<=1&&Math.abs(v.height-height*scale)<=1);
+    assert.equal(pixels,target.texture);
+    assert(!freed);
+  }
+  target.dispose();
 }
 for(const [w,h] of [[844,390],[1080,2340],[1920,1080]]){
   const {baseRatio,minRatio}=renderPixelLimits(w,h,3,true,true);
   assert(w*h*baseRatio**2<=720*360+.01);
   assert.equal(minRatio,baseRatio,'A safe drive must keep its scene allocation at the launch size');
   assert.equal(presentationPixelRatio(w,h,3,true,true),baseRatio);
+}
+for(const bestTier of [2,3]){
+  const boot=createSceneBudget({initialTier:3,bestTier,pixelsFirst:bestTier===2,targetMs:1000/30});
+  for(let i=0;i<1400;i++)boot.update(10);
+  assert.equal(boot.state.tier,3);
+  for(let i=0;i<1200;i++)boot.update(10);
+  assert.equal(boot.state.tier,bestTier);
 }
 const scene=createSceneBudget({initialTier:2,bestTier:2,targetMs:1000/30});
 for(let i=0;i<5000;i++)scene.update(10);
@@ -77,6 +104,11 @@ for(const file of sources){
 assert.ok(sizes.phone<sizes.original*.15);
 assert.ok(sizes.compact<sizes.phone*.75);
 assert.equal(phoneTextureURL('/assets/other.jpg'),'/assets/other.jpg');
+for(const path of sources){
+  const level=phoneTextureURL(path,true,true);
+  const detailed=/\/(road-pbr\/drive\/(color|normal)\.webp|rock-face\.jpg|forest-impostors\.png)/.test(path);
+  assert.equal(level,phoneTextureURL(path,!detailed));
+}
 // An older cache may lack one compact image. Sky and map already use
 // the normal level and should not retry the same missing URL.
 for(const url of ['/assets/asphalt.jpg','/assets/sky/belfast.webp']){

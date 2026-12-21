@@ -57,7 +57,7 @@ export function createLensGlare(camera,sun) {
     return strength;
   }
 
-  function node(target) {
+  function node(target,projectUV=p=>p) {
     const hdr=texture(target.texture),depth=texture(target.depthTexture);
     // Full screen triangle: evaluate the entire source aperture once per
     // vertex, rather than repeating depth + radiance taps at every pixel.
@@ -66,7 +66,7 @@ export function createLensGlare(camera,sun) {
       If(source.w.greaterThan(.0001),()=>{
         const footprint=vec2(optics.z.div(optics.x),optics.z);
         for(const [x,y] of [[0,0],[.9,.14],[-.9,-.14],[-.14,.9],[.14,-.9],[.5,-.4],[-.5,.4],[.4,.5],[-.4,-.5]]){
-          const q=source.xy.add(footprint.mul(vec2(x,y)));
+          const q=projectUV(source.xy.add(footprint.mul(vec2(x,y))));
           const radiance=dot(hdr.sample(q).level(0).rgb,vec3(...luma));
           const open=depth.sample(q).level(0).x.greaterThanEqual(source.z);
           const threshold=mix(vec2(.58,2.9),vec2(.13,.98),optics.y);

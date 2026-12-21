@@ -1,4 +1,4 @@
-// Continuous CPU regression, The Narrows. Use the public story host, Jolt
+// Continuous CPU regression, The Narrows or --headland. Use the story host, Jolt
 // pedals and steering, real GLBs, cabin and mirror frusta. No WebGPU renderer,
 // streamed vegetation, image decoding or audio device is needed for this test.
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
+import {driveStartPose} from '../src/drive-starts.js';
 import {createPhysics} from '../src/physics.js';
 import {roadSedanConfig, HANDLING} from '../src/vehicle-handling.js';
 import {createVehiclePose} from '../src/vehicle-pose.js';
@@ -24,15 +25,16 @@ import {photographerPreview} from '../src/narrative/modes.js';
 import {roadStation} from '../src/narrative/turnouts.js';
 import {readNarrativeState} from '../src/narrative/director.js';
 
-const county = readAtlas();
+const county = readAtlas(), headland = process.argv.includes('--headland');
 const world = Object.assign(Object.create(World.prototype), {
-  county, size: 64, seed: county.manifest.seedNumber, route: createCountyRoute(county)
+  county, size: 64, seed: county.manifest.seedNumber, route: createCountyRoute(county), mobile: headland
 });
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(COCKPIT_VIEW.fov, 16/9, .095, 48000);
 camera.coordinateSystem = T.WebGPUCoordinateSystem;
 const flags = {narrative: true, intro: false, ending: false, memory: true, passenger: true, variants: true, radio: true};
 const places = createPlaces({world, camera, flags});
-const bay = places.site('narrows'), road = county.roads.get(bay.road);
+const bay = places.site(headland ? 'headland-691' : 'narrows'), road = county.roads.get(bay.road);
+const direction = bay.direction;
 const stopS = roadStation(county, bay.road, bay.index).s;
 const meta = JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json'));
 const tune = roadSedanConfig(meta.vehicleConfig);
@@ -43,16 +45,19 @@ const {clamp, smoothstep, lerp} = T.MathUtils;
 // The surveyed left lane eases out at the lay-by. This is just the test
 // driver's aiming line. Only the initial spawn will write to the chassis.
 function offset(s) {
-  if (drivePast) return Math.min(1.8, road.width/4);
+  const lane = Math.min(1.8, road.width/4);
+  if (drivePast) return lane;
+  if (headland) return lerp(road.width * .5 + .46, lane, smoothstep(Math.abs(s - stopS), 0, 40));
   return road.width * .5 + .46 - 2.16 * smoothstep(Math.abs(s - stopS), 0, 40);
 }
 function station(i) {
   const s = county.points[(road.start + i) * 8 + 3];
-  return roadStation(county, bay.road, i, 1, offset(s));
+  return roadStation(county, bay.road, i, direction, offset(s));
 }
 const drivePast = process.argv.includes('--pass');
-const preview = drivePast || process.argv.includes('--preview') ? photographerPreview(county,places) : null;
-const first = preview ? {...preview.pose, s:station(preview.pose.index).s} : station(bay.index - 98);
+const preview = !headland && (drivePast || process.argv.includes('--preview')) ? photographerPreview(county,places) : null;
+const spawn = headland ? driveStartPose(county, {id:'elsewhere', road:bay.road, index:776}, direction) : preview?.pose;
+const first = spawn ? {...spawn, s:station(spawn.index).s} : station(bay.index - 98);
 const physics = await createPhysics(world, first.x, first.z, tune, {deferRecovery:true});
 physics.body.setRotation({x:0, y:Math.sin(first.yaw/2), z:0, w:Math.cos(first.yaw/2)}, true);
 const hold = new Set(['handbrake']);
@@ -95,7 +100,7 @@ const mirrors = createCabinMirrors({
     return {mesh};
   }
 });
-const path = '/assets/narrative/people/photographer.glb';
+const path = headland ? '/assets/phone/people/photographer.glb' : '/assets/narrative/people/photographer.glb';
 const blob = URL.createObjectURL(new Blob([readFileSync('public' + path)], {type:'model/gltf-binary'}));
 let requested = 0;
 T.DefaultLoadingManager.setURLModifier(url => {
@@ -121,9 +126,9 @@ const store = new Map();
 const storage = {getItem:k => store.get(k), setItem:(k,v) => store.set(k,v)};
 const story = await createNarrative({flags, places, physics, cockpit:{cabin, mirrors}, camera,
   world, scene, car, sound, storage, qa:true, previewSite:preview?.site});
-// The long Narrows test advances only elapsed eligibility. The shared link starts a fresh clock. There is no force, pickup, virtual
-// speech, phase injection, position change or skip during the measured run.
-if (!preview) story.qa.advance(360);
+// Only the legacy Narrows test advances eligibility. Headland Approach
+// starts on the normal opening road with a fresh drive and the phone GLB.
+if (!preview && !headland) story.qa.advance(360);
 
 let stopped = false, leaving = false, atBrake = null, atStop = null, atCreep = null, maxError = 0;
 const keys = new Set();
@@ -134,7 +139,7 @@ const pickup=createBoardingCamera({camera,begin(){cuts++;return cameras.mode;},c
   restore(mode){returns++;setMode(mode);}});
 const impatient=new Set(['gas','left','horn']);
 function input(p, q, speed, location) {
-  const remaining = stopS - location.s;
+  const remaining = direction * (stopS - location.s);
   if (!drivePast && !leaving && remaining <= 1.25) {
     stopped = true;
     atBrake ??= time;
@@ -142,10 +147,10 @@ function input(p, q, speed, location) {
   }
   // As in tools/world/drive-vehicle.mjs use a pure pursuit steering input.
   const look = 5.5 + speed * .4;
-  const aim = location.s + look;
-  let i = location.index - road.start + 1;
-  while (station(i).s < aim) i++;
-  const a = station(i-1), b = station(i), f = (aim-a.s)/(b.s-a.s);
+  const aim = location.s + direction * look;
+  let i = location.index - road.start + (direction > 0 ? 1 : 0);
+  while ((station(i).s - aim)*direction < 0) i += direction;
+  const a = station(i-direction), b = station(i), f = (aim-a.s)/(b.s-a.s);
   const actual = Math.atan2(2*(q.w*q.y + q.x*q.z), 1-2*(q.y*q.y + q.x*q.x));
   const target = Math.atan2(p.x-lerp(a.x,b.x,f), p.z-lerp(a.z,b.z,f));
   const max = Math.min(HANDLING.maxSteer, Math.atan(wheelbase * 8.6 / Math.max(1,speed*speed)));
@@ -159,6 +164,7 @@ function input(p, q, speed, location) {
 }
 
 let stationNow = first.s, maxLoad = 0, lastStage = null, loadedActor = null;
+let moving = 0, hintAt = null;
 const body = cabin.getObjectByName('Vehicle_Body'), glass = cabin.getObjectByName('Weather_Glass');
 const bodyIndex = body.geometry.index, glassIndex = glass.geometry.index;
 const start = performance.now();
@@ -169,7 +175,7 @@ try {
     const location = county.nearest(p.x, p.z, {radius:12});
     assert.equal(location?.edge, bay.road);
     stationNow = location.s;
-    maxError = Math.max(maxError, Math.abs(location.lateral - offset(stationNow)));
+    maxError = Math.max(maxError, Math.abs(location.lateral * direction - offset(stationNow)));
     assert.ok(maxError < 1, 'missed lane or turnout by ' + maxError);
     const axes = input(p, physics.body.rotation(), Math.abs(physics.speed()), location);
     // An impatient throttle during the window question must never move
@@ -209,6 +215,15 @@ try {
     const update = delta => story.update(delta, car.position, speed, weather, cameras.mode, keys,
       true, cameras.transitioning, true, impacts.length > 0, keys.size > 0);
     update(dt);
+    if (headland) {
+      if (speed > .9) moving += dt;
+      if (moving < 30) assert.equal(requested, 0, 'no passenger transfer at startup');
+      if (tick % 30 === 0) await yieldLoop();
+      if (story.roadsideHint) {
+        hintAt ??= moving;
+        assert.deepEqual(story.roadsideHint, {x:bay.x, z:bay.z});
+      }
+    }
     if (story.qa.context().rider.phase === 'loading') {
       const deadline = performance.now() + 10000;
       do {
@@ -223,12 +238,12 @@ try {
     const rider = story.qa.context().rider;
     if (rider.phase !== lastStage) {
       lastStage = rider.phase;
-      phases.push({phase:lastStage, time:+time.toFixed(2), remaining:+(stopS - stationNow).toFixed(2)});
+      phases.push({phase:lastStage, time:+time.toFixed(2), remaining:+(direction * (stopS - stationNow)).toFixed(2)});
       if (process.env.TRIP_TRACE) console.log(phases.at(-1));
     }
     if (drivePast) {
       assert.ok(['waiting','missed','idle'].includes(rider.phase));
-      if (stationNow > stopS + 90) break;
+      if (direction * (stationNow - stopS) > 90) break;
       continue;
     }
     assert.notEqual(rider.phase, 'missed', rider.error || 'driver missed the offer');
@@ -267,10 +282,16 @@ try {
     }
     if (time >= atExit + 3) break;
   }
+  if (headland) {
+    assert.ok(hintAt >= 45 - 1e-6 && hintAt < 45.1, 'first nudge at ' + hintAt);
+    assert.equal(story.roadsideHint, null);
+    assert.equal(requested, 1);
+    console.log('Headland phone model', {bay:bay.id, hintAt, requested});
+  }
   if (drivePast) {
     const state = story.qa.inspect();
     assert.equal(cuts,0);assert.equal(returns,0);
-    assert.ok(stationNow > stopS + 90 && phases[0].phase==='waiting');
+    assert.ok(direction * (stationNow - stopS) > 90 && phases[headland ? 1 : 0].phase==='waiting');
     assert.equal(state.offers.photographer,1);
     assert.ok(!state.ride && !state.rides.photographer && !state.offer);
     assert.ok(state.offerAt >= 480 && state.offerAt <= 1200);
@@ -301,10 +322,10 @@ try {
     assert.ok(mirrors.state.every(m => m.updates));
     assert.ok(physics.wheelState().wheels.every(w => w.contact));
     const saved = readNarrativeState(storage, true);
-    assert.ok(saved.rides.photographer && saved.variants.turnout === 'narrows' && saved.evidence.inconsistent);
+    assert.ok(saved.rides.photographer && saved.variants.turnout === bay.id && saved.evidence.inconsistent);
     assert.equal(saved.ride, null);
     console.log('PASS: continuous Jolt trip', {
-      metres:+(stationNow - first.s).toFixed(1), seconds:+time.toFixed(2),
+      metres:+(direction * (stationNow - first.s)).toFixed(1), seconds:+time.toFixed(2),
       maxTrackingError:+maxError.toFixed(3), recoveries:physics.recovery.count,
       emergencyBuilds:physics.collisionStreaming.emergencyBuilds, phases,
       cues:lines.map(l => l.id), shutterAt:+atExit.toFixed(2), hiddenSeconds:+(atExit - hiddenSince + dt).toFixed(2),

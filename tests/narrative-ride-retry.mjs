@@ -240,7 +240,7 @@ try{
     // Only the fresh stranger may be skipped on a transfer failure.
     respond=blocked;
     const v=host(storage());
-    v.director.state.elapsed=365;
+    v.advance(44.9);
     v.advance(.2,{places:{site,road:'coast',direction:1}});
     assert.equal(v.passenger.status.phase,'loading');
     await v.passenger.ready({id:'photographer',site});
@@ -266,7 +266,7 @@ try{
   respond=available;
   for(const interruption of ['pause','blur','switch','recovery','leave']){
     const v=host(storage(),world);
-    v.director.state.elapsed=365;
+    v.advance(29.9);
     function pose(p){
       cabin.position.set(p.x,p.y,p.z);
       cabin.rotation.y=p.yaw;
@@ -274,9 +274,19 @@ try{
     }
     pose(incoming);
     const approaching={places:context,heading:incoming.yaw};
+    const start=requests;
+    v.advance(.2,{...approaching,places:{...context,firstBay:bay}});
+    await v.passenger.ready({id:'photographer',site:bay});
+    v.advance(14.8,approaching);
+    v.empty();
+    assert.equal(v.director.roadsideHint,null);
+    assert.equal(v.passenger.status.phase,'idle');
+    assert.equal(requests,start+1);
     v.advance(.2,approaching);
     await v.passenger.ready({id:'photographer',site:bay});
     v.advance(.1,approaching);
+    assert.equal(requests,start+1,'reuse the staged model');
+    assert.deepEqual(v.director.roadsideHint,{x:bay.x,z:bay.z});
     assert.equal(v.passenger.status.phase,'waiting');
     pose(bay.stop);
     const stopped={places:context,heading:bay.heading,speed:0};

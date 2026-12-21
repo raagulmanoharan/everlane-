@@ -3,7 +3,7 @@ import {sitePoint,localPoint} from '../authored-sites.js';
 import {coastDistance} from '../county-coast.js';
 import {receivingCell} from '../authored-road-surfaces.js';
 import {vergeWalls,ROAD_SHOULDER} from '../road-corridor.js';
-import {createTurnouts,cottageAddress,RESERVOIR_ROAD} from './turnouts.js';
+import {brakingDistance,createTurnouts,cottageAddress,RESERVOIR_ROAD} from './turnouts.js';
 
 // Station intervals where the coast is still on the far side of a crest,
 // cut or headland. The heading is part of the address: an inland departure
@@ -194,6 +194,11 @@ export function createPlaces({world,camera,flags={}}){
     const alignment=surface&&(-Math.sin(heading)*surface.tx-Math.cos(heading)*surface.tz);
     const direction=alignment<0?-1:1;
     const site=onRoad&&speed>=0?turnouts.candidate(position,q.road,direction,heading):null;
+    // When the driving clock expires beside a bay, look past it in this
+    // same survey. Keep the nearest site for stops and later passengers.
+    const minimum=brakingDistance(speed)+speed*.65;
+    const firstBay=site&&(site.distance<minimum||!site.roles.includes('photographer')?
+      turnouts.candidate(position,q.road,direction,heading,minimum):site);
     const meridian=distance(position,dome),screen=distance(position,cinema);
     const lido=distance(position,baths),exit=distance(position,court);
     const cinemaPos=screen<225&&localPoint(cinema,x,z);
@@ -212,7 +217,7 @@ export function createPlaces({world,camera,flags={}}){
       pass={s:q.s,speed,armed:remaining>5||!!(continuous&&pass.armed)};
     }
     previous={
-      site,road:surface?.id||'',parent:surface?.road?.parent,direction,
+      site,firstBay,road:surface?.id||'',parent:surface?.road?.parent,direction,
       community:!!surface?.road?.urban||exit<570||screen<420||lido<340,
       view:Math.abs(speed)<.65?viewFrom(world,camera):null,
       coast:coastDistance(x,z)<480,

@@ -1,4 +1,4 @@
-import {WebGPURenderer, AgXToneMapping, SRGBColorSpace, PCFShadowMap} from 'three/webgpu';
+import {WebGPURenderer, AgXToneMapping, SRGBColorSpace, PCFShadowMap, UnsignedByteType} from 'three/webgpu';
 
 import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue} from './frame-queue.js';
@@ -11,6 +11,10 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     throw error;
   }
   const renderer = new WebGPURenderer({antialias: false, alpha: false, powerPreference: 'high-performance',
+    // Only the already graded, opaque screen quad goes to the phone
+    // canvas. World depth and HDR live on MainSceneHDR, mirrors have
+    // their own depth. Avoid reserving a second HDR + depth pair here.
+    ...(mobile ? {depth:false, outputBufferType:UnsignedByteType} : {}),
     // The phone entry code only supplies a canvas after a WebGL 2 probe.
     forceWebGL: mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
   let disposed = false, lost = null;

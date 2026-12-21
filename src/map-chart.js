@@ -37,16 +37,16 @@ function waypoint(c,x,y,weight,tilt){
   c.restore();
 }
 
-function driver(c,x,y,angle){
+function bearingMark(c,x,y,angle,color='#f4ffff',size=1){
   c.save();c.translate(x,y);c.beginPath();
   if(angle==null){
     c.arc(0,0,4.5,0,Math.PI*2);
   }else{
-    c.rotate(angle);
+    c.rotate(angle);c.scale(size,size);
     c.moveTo(0,-10);c.lineTo(7,7);c.lineTo(0,4);c.lineTo(-7,7);c.closePath();
   }
   c.lineJoin='round';c.lineWidth=2;c.strokeStyle='#10282d';
-  c.fillStyle='#f4ffff';c.fill();c.stroke();c.restore();
+  c.fillStyle=color;c.fill();c.stroke();c.restore();
 }
 
 function clouds(c,mist,width,height){
@@ -66,7 +66,7 @@ function clouds(c,mist,width,height){
   c.restore();
 }
 
-export function createMapChart(world,paths,redraw,knowledge){
+export function createMapChart(world,paths,redraw,knowledge,touch=false){
   const b=COUNTY.bounds;
   const memory=knowledge&&createMemoryChart(world,paths,knowledge);
   let strokes,trunk,routePath,routeSource,revision,previewX,previewZ;
@@ -97,9 +97,13 @@ export function createMapChart(world,paths,redraw,knowledge){
     if(memory)places=places.filter(p=>knowledge.level(p.id)>=2);
     memory?.layout(view,position,places);
     const {width,height,scale,x,z,angle,tilt}=view;
-    const ratio=Math.min(devicePixelRatio||1,2,3200/Math.max(width,height));
-    const pw=Math.round(width*ratio),ph=Math.round(height*ratio);
-    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+    // Resolve the road ink at native phone density, independently of the
+    // 3D renderer. A large touch display still gets at most 2.7 MP.
+    const limit=touch?Math.min(3,Math.sqrt(2_700_000/(width*height))):2;
+    const ratio=Math.min(devicePixelRatio||1,limit,3200/Math.max(width,height));
+    const pw=Math.floor(width*ratio),ph=Math.floor(height*ratio);
+    if(canvas.width!==pw)canvas.width=pw;
+    if(canvas.height!==ph)canvas.height=ph;
     const c=canvas.getContext('2d');
     c.setTransform(pw/width,0,0,ph/height,0,0);
     c.fillStyle='#14252a';c.fillRect(0,0,width,height);
@@ -107,14 +111,16 @@ export function createMapChart(world,paths,redraw,knowledge){
       c.translate(width/2,height/2);c.scale(scale,scale*tilt);c.rotate(angle);c.translate(-x,z);
       c.lineCap='round';c.lineJoin='round';
     }
+    // The oblique projection compresses east-west strokes below a pixel.
+    const lineScale=scale*(touch?Math.max(.72,Math.sqrt(tilt)):1);
     function stroke(path,color,pixels){
-      c.lineWidth=pixels/scale;c.strokeStyle=color;c.stroke(path);
+      c.lineWidth=pixels/lineScale;c.strokeStyle=color;c.stroke(path);
     }
     c.save();transform();
     if(relief.naturalWidth)c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
     if(memory){
       c.restore();
-      memory.draw(c,view,transform,route);
+      memory.draw(c,view,transform,route,lineScale);
       c.save();transform();
     }else{
       if(!strokes){
@@ -211,7 +217,7 @@ export function createMapChart(world,paths,redraw,knowledge){
     }
     if(showEnd)waypoint(c,...project(view,route.x,route.z),weight,tilt);
     const bearing=heading+angle;
-    driver(c,px,py,heading==null?null:Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)));
+    bearingMark(c,px,py,heading==null?null:Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)));
     return hits;
   }
   // The survey and two plates decode independently. Paint the memory once,
@@ -250,7 +256,8 @@ export function createDrivingMap(canvas,world,paths,knowledge){
           }
           a=u;b=v;h=y;
         },
-        end(weight=1){
+        end(weight=1,connected=false){
+          layer.first=connected?layers.at(-1).first:layers.length;
           layer.weight=weight;layers.push(layer);
           if(!memory)roads.addPath(path);
         }
@@ -288,8 +295,9 @@ export function createDrivingMap(canvas,world,paths,knowledge){
     }
     return active;
   }
-  return function paint({x,y=0,z},heading,route,now,facing){
+  return function paint({x,y=0,z},heading,route,now,facing,hint){
     if(memory&&route?.knowledge!==knowledge)route=null;
+    if(route||!memory)hint=null;
     const jump=!last||Math.hypot(x-last.x,z-last.z)>35;
     // At rest retain the last travel direction, including after reversing.
     // At spawn there is no prior motion, so use the car's orientation.
@@ -298,13 +306,13 @@ export function createDrivingMap(canvas,world,paths,knowledge){
     const tone=knowledge&&Math.ceil(knowledge.sourceOpacity*32);
     const discovered=knowledge&&revision!==knowledge.revision;
     const changed=knowledge&&(discovered||opacity!==tone);
-    if(!jump&&source===route&&!changed&&(elapsed<40||
+    if(!jump&&source===route&&!changed&&hint?.x===last.hx&&hint?.z===last.hz&&(elapsed<40||
       Math.hypot(x-last.x,z-last.z)<.08&&Math.abs(heading-angle)<.003))return;
     if(jump)angle=heading;
     // Smooth steering jitter on the shortest arc, including across north.
     const delta=heading-angle;
     angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-elapsed/88));
-    last={x,z,time:now};
+    last={x,z,time:now,hx:hint?.x,hz:hint?.z};
     const moved=tileX===undefined||Math.hypot(x-tileX,z-tileZ)>120;
     if(moved||changed){
       revision=knowledge?.revision;opacity=tone;
@@ -327,14 +335,25 @@ export function createDrivingMap(canvas,world,paths,knowledge){
     if(memory)for(const {path,weight} of layers){c.globalAlpha=weight;c.stroke(path);}
     else c.stroke(roads);
     if(line||current){
-      c.globalAlpha=line?1:current.weight;
       c.shadowColor='rgba(229,242,242,.56)';c.shadowBlur=13;
       c.lineWidth=line?8.4:7.3;
       c.strokeStyle=line?'rgba(255,248,224,.88)':'rgba(249,250,245,.78)';
-      c.stroke(line||current.path);
+      if(line){c.globalAlpha=1;c.stroke(line);}
+      else for(let i=current.first;layers[i]?.first===current.first;i++){
+        c.globalAlpha=layers[i].weight;c.stroke(layers[i].path);
+      }
     }
     c.restore();
-    // No compass, beam or pin. The player sits in the foot of the trace.
+    // Show only a bearing, even beyond the map edge. Keep the existing
+    // heading mark inside the soft mask, never pin or reveal the turnout.
+    if(hint){
+      const dx=hint.x-x,dz=hint.z-z,distance=Math.hypot(dx,dz);
+      const bearing=Math.atan2(dx,dz)-angle,forward=Math.cos(bearing);
+      if(distance>6&&forward>=-.05){
+        const radius=Math.min(40+24*forward,Math.max(24,distance*scale));
+        bearingMark(c,ax+radius*Math.sin(bearing),ay-radius*forward,bearing,'#ffcc7e',1.35);
+      }
+    }
     c.beginPath();c.arc(ax,ay,4.1,0,2*Math.PI);
     c.fillStyle='#192527';c.fill();
     c.lineWidth=3.2;c.strokeStyle='#fafaf1';c.stroke();

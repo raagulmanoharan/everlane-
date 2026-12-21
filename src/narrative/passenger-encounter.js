@@ -1,4 +1,5 @@
 import {Group,MathUtils,Vector3} from 'three';
+import {brakingDistance} from './turnouts.js';
 import {frontDoor} from '../homecoming-door.js';
 import {createPerformance} from '../passenger-performance.js';
 import {ENTRY_SECONDS} from '../homecoming.js';
@@ -344,7 +345,7 @@ export function createEncounter({
     if(phase==='loading'){
       // If a slow transfer consumed the braking distance, leave this
       // opportunity behind. QA may start at the surveyed parking spot.
-      if(!offer.force&&(distance<Math.max(118,3*speed+speed*speed/9)||ahead<0)){
+      if(!offer.force&&(distance<brakingDistance(speed)||ahead<0)){
         change('missed');removeActor();return;
       }
       change('waiting');status.visible=platform.visible=true;

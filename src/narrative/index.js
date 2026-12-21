@@ -52,7 +52,7 @@ export async function createNarrative(options){
   window.addEventListener('blur',blur);
   window.addEventListener('focus',focus);
   window.addEventListener('pagehide',leave);
-  function update(dt,position,speed,weather,mode,controls,active,transitioning,engineOn,impact,input){
+  function update(dt,position,speed,weather,mode,controls,active,transitioning,engineOn,impact,input,elapsed=dt){
     active=active&&!document.hidden&&!blurred;
     if(!active){
       if(!hidden)interrupt();
@@ -67,7 +67,7 @@ export async function createNarrative(options){
     const steering=Math.abs(physics.drivetrain.handling?.steer||0);
     const driving=controls.has('gas')||controls.has('reverse');
     const hazard=collision||!grounded||Math.abs(speed)>4&&steering>.15;
-    Object.assign(frame,{dt,position,speed,heading,mode,active,paused:false,grounded,transitioning,
+    Object.assign(frame,{dt,elapsed,position,speed,heading,mode,active,paused:false,grounded,transitioning,
       engineOn,collision,hazard,unsafe:collision||!grounded,input,driving,
       climate:weather,weather:weather.weather,daylight:weather.daylight,wetness:weather.wetness,rain:weather.rainIntensity});
     frame.places=places.update(frame);
@@ -91,6 +91,7 @@ export async function createNarrative(options){
   }
   return {update,interrupt,save,
     get phase(){return director.state.phase;},
+    get roadsideHint(){return hidden?null:director.roadsideHint;},
     get pickup(){const status=passenger?.status;return boardingShot(status)?status:null;},
     get riderPhase(){return passenger?.status.phase??'idle';},
     get locked(){return locked;},

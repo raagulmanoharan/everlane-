@@ -1,6 +1,7 @@
 import {createWeatherAudio} from './weather-audio.js';
 import {SOUND_SPEED} from './storm.js';
 import {createCarFoley} from './field-audio.js';
+import {playbackSession} from './playback-session.js';
 
 // The splash runs before the game UI is mounted. Read just the sound setting.
 function savedVolume() {
@@ -23,6 +24,7 @@ function noiseBuffer(ctx) {
 }
 
 export function createSplashAudio({volume} = {}) {
+  const session = playbackSession();
   let ctx, master, weather, noise, blades, flash = 0;
   let unlocked = false, hidden = false, disposed = false;
   const sounds = new Set();
@@ -39,6 +41,7 @@ export function createSplashAudio({volume} = {}) {
     if (disposed || !unlocked) return;
     try {
       if (!enabled()) {
+        session(false);
         if (ctx && ctx.state !== 'closed') {
           master.gain.cancelScheduledValues(ctx.currentTime);
           master.gain.value = 0;
@@ -46,9 +49,10 @@ export function createSplashAudio({volume} = {}) {
         }
         return;
       }
+      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!ctx && !Audio) return;
+      session(true);
       if (!ctx) {
-        const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
-        if (!Audio) return;
         ctx = new Audio();
         master = ctx.createGain();
         master.gain.value = 0;
@@ -73,7 +77,9 @@ export function createSplashAudio({volume} = {}) {
         weather.update(wet, cabin);
         if (weather.state.status !== 'fallback') noise = null;
       }
-    } catch {} // Audio is optional, including in restricted browser contexts.
+    } catch { // Audio is optional, including in restricted browser contexts.
+      if (!playing()) session(false);
+    }
   }
 
   function play(source, end, when, duration) {
@@ -130,6 +136,7 @@ export function createSplashAudio({volume} = {}) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    session(false);
     if (!ctx) return;
     const close = async () => {
       try { weather?.dispose(); blades?.dispose(); } catch {}

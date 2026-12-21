@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
-import {isPassengerLine, LINES} from '../src/narrative/lines.js';
+import {isPassengerLine, LINES, OPENING_LINES} from '../src/narrative/lines.js';
 import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
 test('every enabled line ships with its matching reviewed performance', () => {
@@ -66,6 +66,7 @@ function fixture({running = true, delay = false, master = 1, samples, fail = fal
     }
   };
   const audio = {
+    get interrupted() { return running && ['interrupted', 'suspended'].includes(context.state); },
     getBus: () => running ? {context, destination, noise: {duration: 6}} : null,
     setNarrativeMix: mix => mixes.push({...mix})
   };
@@ -321,6 +322,50 @@ test('muted, locked and failed takes preserve the exact caption without retrying
       assert.equal(f.sound.state.caption, '');
     } finally { f.close(); }
   }
+});
+
+test('a delayed device recovers only the remaining opening or ride phrase', async () => {
+  const f = fixture();
+  try {
+    const [opening] = OPENING_LINES;
+    f.context.state = 'interrupted';
+    f.sound.say(opening);
+    f.sound.opening(opening.start + .4);
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.sound.state.caption, opening.text);
+    f.context.state = 'running';
+    f.sound.opening(opening.start + .5);
+    f.sound.opening(opening.start + .51);
+    await flush();
+    const spoken = () => f.starts.filter(play => !play.voice.loop);
+    assert.equal(spoken().length, 1);
+    assert(Math.abs(spoken()[0].offset - .64) < .001, 'seek includes decode delay');
+    assert.equal(f.requests.length, 1);
+    f.sound.stop();
+    f.context.state = 'suspended';
+    f.sound.say(LINES.B03);
+    f.sound.update(.5);
+    f.context.state = 'running';
+    f.sound.update(.1);
+    await flush();
+    assert.equal(spoken().length, 2);
+    assert(Math.abs(spoken()[1].offset - .74) < .001);
+    f.sound.cancel();
+    for (const action of ['skip', 'mute', 'expire']) {
+      f.context.state = 'interrupted';
+      f.sound.say(LINES.B05);
+      if (action === 'skip') f.sound.stop();
+      if (action === 'mute') {
+        f.sound.setVolume('dialogue', 0);
+        f.sound.setVolume('dialogue', 1);
+      }
+      if (action === 'expire') f.sound.update(LINES.B05.seconds);
+      f.context.state = 'running';
+      f.sound.update(.2);
+      await flush();
+      assert.equal(f.requests.length, 2, action);
+    }
+  } finally { f.close(); }
 });
 
 test('photographer jaw follows the current take, falls still in pauses and ignores the driver', async () => {

@@ -2,10 +2,11 @@
 // Loading can finish after a QA reset or a page exit. A stale request can
 // release only its own character, never the next ride's door or load.
 const empty=()=>({phase:'idle',age:0,id:null,site:null});
+const loading=offer=>({id:offer.id,site:offer.site,age:0,phase:'loading'});
 const backoff=[1,4,15]; // Active, safe seconds. A reload starts a fresh budget.
 export function createPassenger(options){
   let status=empty(),encounter=null,pending=null,prepared=null,disposed=false;
-  let attempts=0,retryIn=0;
+  let attempts=0,retryIn=0,warmFor=0;
   function clear(){
     pending?.cancel();
     prepared?.character.dispose();
@@ -13,7 +14,7 @@ export function createPassenger(options){
     encounter?.dispose();
     encounter=null;
     status=empty();
-    attempts=retryIn=0;
+    attempts=retryIn=warmFor=0;
   }
   function failed(offer,error){
     // A missed invitation and a failed download are different outcomes.
@@ -35,14 +36,15 @@ export function createPassenger(options){
       failed(offer,error);
     }
   }
-  function ready(offer){
+  function ready(offer,preload=false){
     if(!offer||disposed||encounter||prepared)return;
     if(pending)return pending.promise;
     if(status.phase==='unavailable'||retryIn>0)return;
     const controller=new AbortController();
     const request={};
     pending=request;
-    status={id:offer.id,site:offer.site,age:0,phase:'loading'};
+    if(preload)warmFor=45;
+    else status=loading(offer);
     // Startup awaits the first saved ride. Bound even a stalled module
     // import or image decode, then allow slower retries during the drive.
     const cancelled=new Promise(resolve=>{
@@ -51,7 +53,7 @@ export function createPassenger(options){
     const timer=setTimeout(()=>{
       if(request!==pending)return;
       request.cancel();
-      failed(offer,new Error('Passenger loading timeout'));
+      if(!preload)failed(offer,new Error('Passenger loading timeout'));
     },offer.resume&&!attempts?4000:20000);
     const load=(async()=>{
       try{
@@ -64,10 +66,10 @@ export function createPassenger(options){
         const next={offer,character,createEncounter,safeDoorPath};
         // A retry may finish mid-impact or in a hidden tab. Keep the actor
         // detached and weightless until the next safe update.
-        if(attempts)prepared=next;
+        if(preload||attempts)prepared=next;
         else attach(next);
       }catch(error){
-        if(request===pending)failed(offer,error);
+        if(!preload&&request===pending)failed(offer,error);
       }
     })();
     request.promise=Promise.race([load,cancelled]).finally(()=>{
@@ -79,6 +81,24 @@ export function createPassenger(options){
   function update(frame){
     if(disposed)return status;
     if(frame.active===false||frame.paused){encounter?.interrupt();return status;}
+    // Decode off-scene near the end of the opening drive. Only a real
+    // invitation chooses the verge. An abandoned approach releases the
+    // staged actor, and a failed preload still gets a normal request.
+    if(warmFor){
+      if(!frame.offer){
+        if((warmFor-=frame.dt)<=0)clear();
+        return status;
+      }
+      if(frame.offer.id!=='photographer')clear();
+      else if(pending)return status;
+      else{
+        warmFor=0;
+        if(prepared){
+          prepared.offer=frame.offer;
+          status=loading(frame.offer);
+        }
+      }
+    }
     if(!frame.offer&&status.phase!=='idle'){
       // Keep a real person on the verge after the invitation has expired.
       if(status.phase==='missed'||status.phase==='departed')status=empty();
@@ -104,7 +124,7 @@ export function createPassenger(options){
     if(encounter)encounter.update(frame);
     return status;
   }
-  return {update,ready,reset:clear,get status(){return status;},
+  return {update,ready,preloadPhotographer:()=>ready({id:'photographer'},true),reset:clear,get status(){return status;},
     interrupt(){encounter?.interrupt();},
     dispose(){disposed=true;clear();}};
 }

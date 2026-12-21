@@ -12,7 +12,7 @@ document.documentElement.dataset.device = mobile ? 'mobile' : 'desktop';
 function compatibleCanvas() {
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, powerPreference:'high-performance'});
+    const gl = canvas.getContext('webgl2', {alpha:false, depth:false, antialias:false, powerPreference:'high-performance'});
     if (gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
       canvas.id = 'mobile-surface';
       document.getElementById('game').appendChild(canvas);

@@ -46,7 +46,7 @@ export function createLocalMemory(world,paths,knowledge,reach){
   return function trace(x,z,stroke){
     if(x!==centreX||z!==centreZ)locate(x,z);
     for(const {id,points,start,end,min,max,cache} of runs){
-      let used=0;
+      let used=0,lastEnd;
       const ranges=knowledge.ranges(id);
       for(let i=firstOverlap(ranges,min);i<ranges.length;i++){
         const [lo,hi,weight]=ranges[i];
@@ -61,7 +61,11 @@ export function createLocalMemory(world,paths,knowledge,reach){
           else traceStations(pen,points,start,end,a,b);
           cache[used]={a,b,pen};
         }
-        cache[used++].pen.end(weight);
+        // A new discovery moves the seam between driven and preview ink
+        // through the car. Highlight the whole connected stretch, keeping
+        // its individual weights and stopping at every unseen gap.
+        cache[used++].pen.end(weight,lastEnd===a);
+        lastEnd=b;
       }
       cache.length=used;
     }
@@ -215,10 +219,13 @@ export function createMemoryChart(world,paths,knowledge){
     const camera={scale,tilt,x:(left+right)/2,z:(top+bottom)/2-foot/(2*scale*tilt)};
     Object.assign(view,camera);
     if(!same)frame={width,height,camera,px:x,pz:position.z,contours:localContours(atlas,view)};
-    mask.width=Math.ceil(width/4);mask.height=Math.ceil(height/4);
+    const mw=Math.ceil(width/4),mh=Math.ceil(height/4);
+    if(mask.width!==mw)mask.width=mw;
+    if(mask.height!==mh)mask.height=mh;
     const m=mask.getContext('2d',{willReadFrequently:true});
     const radius=Math.min(height*.30,Math.max(42,scale*920));
-    m.scale(mask.width/width,mask.height/height);m.lineCap=m.lineJoin='round';
+    m.setTransform(mw/width,0,0,mh/height,0,0);m.clearRect(0,0,width,height);
+    m.globalAlpha=1;m.lineCap=m.lineJoin='round';
     m.save();
     m.translate(width*.5,height*.5);m.scale(scale,scale*tilt);m.translate(-view.x,view.z);
     // Reuse this small canvas to test caption positions. Sample the road
@@ -245,7 +252,7 @@ export function createMemoryChart(world,paths,knowledge){
     for(const place of places)wash(place,.55);
     if(opacity>0)for(const region of knowledge.hints())wash(region,.66*opacity);
   }
-  function draw(c,view,transform,route){
+  function draw(c,view,transform,route,lineScale){
     const {width,height,scale}=view;
     c.save();
     if(frame.contours){
@@ -263,8 +270,8 @@ export function createMemoryChart(world,paths,knowledge){
     for(const {weight,road:path} of ink.values()){
       const width=(weight>.8?1.65:1.22)+Math.min(1.1,scale*3);
       c.globalAlpha=weight*(route?.6:1);
-      c.strokeStyle='#11201eaf';c.lineWidth=(width+2.3)/scale;c.stroke(path);
-      c.strokeStyle='#f3e7c9';c.lineWidth=width/scale;c.stroke(path);
+      c.strokeStyle='#11201eaf';c.lineWidth=(width+2.3)/lineScale;c.stroke(path);
+      c.strokeStyle='#f3e7c9';c.lineWidth=width/lineScale;c.stroke(path);
     }
     c.restore();
   }

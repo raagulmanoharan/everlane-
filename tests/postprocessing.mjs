@@ -35,6 +35,19 @@ checks.push('bounded, finite effect targets including invalid inputs and extreme
 
 let ratio=1.5;
 const renderer={getPixelRatio:()=>ratio,getSize:t=>t.set(844,390)},scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,844/390,.05,1900);
+const phone=createPostProcessing(renderer,scene,camera,{width:844,height:390,mobile:true});
+const retained=phone.state.presentation.storagePixels;
+let released=0;
+for(const t of Object.values(phone.targets))t.addEventListener('dispose',()=>released++);
+for(const scale of [1.3,1.2,1,.96,1.1,1.5]){
+  phone.setScenePixelRatio(scale);
+  const {storagePixels,scenePixels}=phone.state.presentation;
+  assert.deepEqual(storagePixels,retained);
+  assert(Math.abs(scenePixels[0]-844*scale)<=1&&Math.abs(scenePixels[1]-390*scale)<=1);
+  assert.equal(released,0);
+}
+phone.dispose();
+checks.push('phone shading scales without replacing a single post target');
 const post=createPostProcessing(renderer,scene,camera,{width:844,height:390});
 const targets={...post.targets};assert.equal(post.state.bloomRadianceLimit,BLOOM_RADIANCE_LIMIT);assert(BLOOM_RADIANCE_LIMIT<=6,'firefly energy remains bounded');
 assert(post.targets.scene.depthTexture,'scene depth is retained for optical/depth effects');
