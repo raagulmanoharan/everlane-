@@ -1,0 +1,53 @@
+.storm-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 98;
+  pointer-events: none;
+  background: #131e29 url('/assets/ui/squall.webp') 56% 50%/cover no-repeat;
+}
+#app.storm-active #loading {
+  background: linear-gradient(180deg, #01071126 0%, #01091642 44%, #02070f1c 65%, #01061072 100%);
+}
+.storm-active .loading-title {
+  letter-spacing: .16em;
+  font-size: clamp(35px,8.5vmax,138px);
+  color: #fcf5e4;
+  text-shadow: 0 2px 28px #051121c0, 0 1px 5px #04091059;
+}
+.storm-active .loading-progress {
+  color: #f6f1e5;
+  text-shadow: 0 1px 4px #010306;
+}
+.storm-active .loading-stage {opacity:.96}
+.storm-active .loading-noise {display:none}
+.storm-active .game-menu[data-context='home'] {background: transparent}
+.storm-active .game-menu[data-context='home'] .menu-backdrop {
+  background: linear-gradient(90deg,#050b11db,#080f1888 38%,#04101a0a 70%),
+              linear-gradient(0deg,#040b1655,transparent 38%,#06101b11);
+}
+.storm-active .game-menu[data-context='home']:not([data-panel='overview']) .menu-backdrop {
+  background-color:#081116ce;
+}
+.storm-sound {
+  position:absolute;
+  z-index:204;
+  top: max(10px,calc(3.2vmin + var(--safe-top,0px)));
+  right: max(14px,calc(3vmax + var(--safe-right,0px)));
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-transform:uppercase;
+  color:#fbf8edde;
+  font: 10px/1 var(--font-ui);
+  text-shadow:0 1px 4px #030b11;
+  letter-spacing:.16em;
+  padding: 0 6px;
+  touch-action:manipulation;
+}
+.storm-sound svg {width:20px;height:20px;filter: drop-shadow(0 1px 3px #0007)}
+.storm-sound[aria-pressed='true'] .sound-off,
+.storm-sound[aria-pressed='false'] .sound-on,
+.game-menu:not([data-panel='overview']) .storm-sound {display:none}

@@ -68,7 +68,7 @@ export function createNightLighting(scene,world){
   // the physical light positions every frame as a car crosses a midpoint.
   function stable(previous,candidates,count){const chosen=candidates.slice(0,count),ids=new Set(chosen.map(c=>c.id));const slots=previous.map(p=>p&&ids.has(p.id)?p:null);const used=new Set(slots.filter(Boolean).map(p=>p.id));for(let i=0;i<count;i++)if(!slots[i]){slots[i]=chosen.find(c=>!used.has(c.id));if(slots[i])used.add(slots[i].id);}return slots;}
   return {
-    atmosphere,enabled:true,
+    atmosphere,enabled:true,streetLights:streets,
     setEnabled(value){this.enabled=!!value;},
     get dustSources(){return dustSources;},
     update(dt,position,state,vehicleRotation=null,braking=false,broken=0,drivingLights=0){

@@ -25,6 +25,19 @@ async function drive() {
     page.on('pageerror',e=>issues.push(e.name));
     page.on('response',r=>{if(r.status()>=400)issues.push([r.status(),new URL(r.url()).pathname]);});
     page.on('console',msg=>{if(msg.type()==='error')issues.push(msg.text().split('https:')[0].slice(0,170));});
+    if(process.env.PHONE_PROGRESS){
+      page.on('console',m=>{if(m.text().startsWith('stage '))console.log(m.text());});
+      await page.addInitScript(()=>{
+        let last;
+        new MutationObserver(()=>{
+          const stage=document.querySelector('#loading-stage')?.textContent;
+          if(stage&&stage!==last){
+            last=stage;
+            console.log('stage '+Math.round(performance.now())+' '+stage);
+          }
+        }).observe(document,{subtree:true,childList:true});
+      });
+    }
     await page.addInitScript(gl=>{
       performance.setResourceTimingBufferSize(1600);
       if(gl)Object.defineProperty(navigator,'gpu',{value:undefined});
@@ -36,7 +49,7 @@ async function drive() {
         const app=window.__everwild,s=app.snapshot(),el=document.querySelector('.touch-drive');
         return {ms:Math.round(performance.now()),mode:s.mode,backend:app.rendererInfo?.().backend??s.post.backend,profile:s.renderProfile,
           frames:s.frames,paused:s.paused,position:s.position,speed:s.speed,view:s.camera.mode,ui:document.body.dataset.uiState,
-          touch:!!el&&!el.hidden,audio:s.audio.status,keys:[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(k=>k.dataset.touchKey),
+          lens:s.post.lens,touch:!!el&&!el.hidden,audio:s.audio.status,keys:[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(k=>k.dataset.touchKey),
           triangles:s.render.triangles,calls:s.render.calls,tracked:s.memory.total,post:s.post.fullResolutionTargets,
           requests:performance.getEntriesByType('resource').reduce((total,v)=>total+v.encodedBodySize,0)};
       });
@@ -65,10 +78,14 @@ async function drive() {
     assert.equal(menu.backend,gl?'WebGL2':'WebGPU');
     assert.equal(menu.mode,story?'elsewhere':'free');
     await page.waitForSelector('#loading',{state:'detached'});
+    await page.waitForSelector('.storm-active canvas');
+    await tap('.storm-sound');
+    assert.equal(await page.locator('.storm-sound').getAttribute('aria-pressed'),'true');
     if(process.env.PHONE_SHOTS)await shot('menu');
     await tap('.menu-navigation [data-menu-action='+(story?'drive':'free')+']');
     if(story)await tap('.recollection-skip');
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
+    await page.waitForSelector('.storm-scene',{state:'detached'});
     const first=await capture('drive');
     assert(!first.paused&&first.touch);
     const cdp=await page.context().newCDPSession(page);
@@ -82,7 +99,15 @@ async function drive() {
     assert.deepEqual(run.keys.sort(),['gas','left']);
     assert(run.speed>0);
     assert.notDeepEqual(first.position,run.position);
+    if(process.env.PHONE_SHOTS&&!story){
+      await page.evaluate(()=>window.__everwild.stopNativeLoop());
+      await shot('steer');
+    }
     await send('touchEnd',[]);
+    if(process.env.PHONE_SHOTS&&!story){
+      await shot('drive');
+      await page.evaluate(()=>window.__everwild.startNativeLoop());
+    }
     await tap('[data-touch-action=map]');
     await wait(()=>window.__everwild.snapshot().paused&&document.querySelector('.touch-drive').hidden);
     const map=await capture('map');

@@ -3,8 +3,6 @@
 html[data-device="mobile"] #app {
   --touch-top: max(4px, var(--safe-top, env(safe-area-inset-top)));
   --touch-right: max(10px, calc(var(--safe-right, env(safe-area-inset-right)) + 4px));
-  --touch-key-width: clamp(60px, 8.6vmax, 88px);
-  --touch-primary-height: clamp(55px, 17vmin, 68px);
   --touch-action-size: clamp(44px, 10.5vmin, 50px);
 }
 html[data-device="mobile"] .game-header,
@@ -81,59 +79,135 @@ html[data-device="mobile"] .radio-controls {
   background: #101714bf;
 }
 html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
+/* Large invisible hit areas on both sides of the glass rails. The two
+   transparent halves meet at neutral, including under the movable thumb. */
 .touch-drive .controls {
   display: flex;
-  left: max(16px, calc(var(--safe-left, env(safe-area-inset-left)) + 6px));
-  right: max(16px, calc(var(--safe-right, env(safe-area-inset-right)) + 6px));
-  bottom: max(16px, calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 4px));
   align-items: flex-end;
-}
-.touch-drive .pedals {
-  display: grid;
-  grid-template-areas: 'reverse handbrake' 'brake gas';
-  grid-template-rows: 44px var(--touch-primary-height);
-  grid-template-columns: repeat(2, var(--touch-key-width));
+  left: max(18px, calc(var(--safe-left, env(safe-area-inset-left)) + 6px));
+  right: max(18px, calc(var(--safe-right, env(safe-area-inset-right)) + 6px));
+  bottom: max(18px, calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 6px));
   gap: 6px;
 }
 .touch-drive .controls button {
   display: grid;
-  place-items: center;
-  width: var(--touch-key-width);
-  height: var(--touch-primary-height);
   padding: 0;
-  border: 1px solid #ececdb45;
-  border-radius: 16px;
-  background: #0d171739;
-  color: #f8f5e8df;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: #f3f1e8e0;
   touch-action: none;
-  text-shadow: 0 1px 4px #0b1315c9;
-  transition: background-color 80ms, border-color 80ms;
+  text-shadow: 0 1px 4px #0b1315dc;
 }
 .touch-drive .controls button > * { pointer-events: none; }
-.touch-drive .controls svg { width: 27px; height: 27px; }
-.touch-drive .controls [data-touch-key="left"] svg { transform: rotate(180deg); }
-.touch-drive .pedals :is(span, button) {
-  font: 650 11px/1 var(--font-ui);
-  letter-spacing: .085em;
+.touch-drive .controls :is(button, button span) {
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: .095em;
   text-transform: uppercase;
 }
-.touch-drive .pedals [data-touch-key="gas"] {
-  grid-area: gas;
-  border-color: #f3d69e96;
-  background: #98733839;
-  color: #ffebc1;
+.touch-drive [data-touch-rail] {
+  position: relative;
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+  pointer-events: auto;
+  isolation: isolate;
 }
-.touch-drive .pedals [data-touch-key="brake"] { grid-area: brake; }
-.touch-drive .pedals [data-touch-key="reverse"] { grid-area: reverse; }
-.touch-drive .pedals [data-touch-key="handbrake"] { grid-area: handbrake; }
-.touch-drive .pedals :is([data-touch-key="reverse"], [data-touch-key="handbrake"]) {
+.touch-drive .pedals {
+  flex-direction: column-reverse;
+  width: 58px;
+  height: clamp(144px, 46vmin, 218px);
+}
+.touch-drive .steering {
+  order: 2;
+  margin-left: auto;
+  height: 60px;
+  width: clamp(156px, 26vmax, 256px);
+}
+.touch-drive [data-touch-rail]::before,
+.touch-drive [data-touch-rail]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 42px;
+}
+.touch-drive [data-touch-rail]::before {
+  inset: 0 3px;
+  border: 1px solid #f5f1de3d;
+  background: linear-gradient(105deg, #dcded51e, #14211d33 42%, #17221d52);
+  box-shadow: inset 0 1px 2px #ffffff14, 0 2px 12px #1519131c;
+}
+.touch-drive .steering::before { inset: 10px 0; }
+.touch-drive .pedals::after {
+  inset: 33px calc(50% - .5px);
+  background: linear-gradient(#faf9ed8a, #faf9ed30 50%, #faf9ed8a);
+}
+.touch-drive .steering::after {
+  inset: calc(50% - .5px) 32px;
+  background: linear-gradient(90deg, #faf9ed78, #faf9ed32 50%, #faf9ed78);
+}
+.touch-drive .controls [data-touch-rail] button {
+  position: relative;
+  flex: 1;
+  width: auto;
+  height: auto;
+}
+/* Let the label recede as the thumb reaches its end stop. */
+.touch-drive [data-at-limit] button[aria-pressed="true"] { opacity: 0; }
+.touch-drive .controls [data-touch-key="gas"] { align-items: start; padding-top: 14px; }
+.touch-drive .controls [data-touch-key="brake"] { align-items: end; padding-bottom: 14px; }
+.touch-drive .controls [data-touch-key="left"] { justify-items: start; padding-left: 7px; }
+.touch-drive .controls [data-touch-key="right"] { justify-items: end; padding-right: 7px; }
+.touch-drive .controls [data-touch-key="left"] svg { transform: rotate(180deg); }
+.touch-drive .controls svg { width: 20px; height: 20px; }
+/* Only transforms move during a gesture. No blur or canvas readback. */
+.touch-track {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #fffef1ab;
+  background: radial-gradient(circle at 47% 36%, #fffdf4b0, #dcded794 58%, #f8f7e8bf);
+  box-shadow: 0 1px 7px #0b100e4f, inset 0 1px 3px #fff9;
+}
+.touch-track i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbfbf4;
+  box-shadow: 0 0 7px #fffef1ad;
+}
+.touch-drive [data-engaged] .touch-track {
+  background: #f1edddde;
+  box-shadow: 0 0 10px #f2ebceb0;
+}
+.touch-drive [data-engaged] .touch-track i { background: #656659; }
+@media (prefers-reduced-motion: no-preference) {
+  .touch-drive [data-touch-rail] button { transition: opacity 70ms linear; }
+  .touch-drive [data-touch-rail]:not([data-engaged]) .touch-track { transition: transform 90ms ease-out; }
+}
+.touch-aux {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: auto;
+}
+.touch-drive .controls .touch-aux button {
+  width: 48px;
   height: 44px;
-  border-radius: 14px;
-  border-color: #ececdb26;
-  background: #0d17172b;
+  border-radius: 50%;
+  font-size: 9px;
+  color: #f1efe2c7;
+  background: radial-gradient(closest-side, #09161457, #11222200);
 }
-.touch-drive .controls button[aria-pressed="true"] {
-  background: #dec99866;
-  border-color: #f3e5bbdf;
-  color: #fff8eb;
+.touch-drive .controls .touch-aux button[aria-pressed="true"] {
+  background: #c3af7340;
+  color: #fff4cf;
+  outline: 1px solid #f3e5bb94;
 }

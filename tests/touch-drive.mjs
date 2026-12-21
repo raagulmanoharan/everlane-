@@ -24,16 +24,29 @@ try {
     document.body.dataset.uiState = 'playing';
     for (const el of app.querySelectorAll('[data-icon]')) el.innerHTML = uiIcon(el.dataset.icon);
     window.actions = [];
-    window.input = () => readVehicleInput(keys);
+    window.keys = keys;
+    window.input = () => readVehicleInput(window.touch.sample(keys));
     window.touch = createTouchDrive({app, blocked:()=>window.stopped,
-      setKey:(name,down)=>down?keys.add(name):keys.delete(name), action:name=>window.actions.push(name)});
+      action:name=>window.actions.push(name)});
   });
   const session = await page.context().newCDPSession(page);
   const send = async (type, ...names) => {
     const touchPoints = await Promise.all(names.map(async (name,id) => {
-      const r = await page.locator('[data-touch-key='+name+']').boundingBox();
-      assert(r, 'touch pad visible: '+name);
-      return {x:Math.round(r.x+r.width/2), y:Math.round(r.y+r.height/2), id:id+1};
+      const [key, amount] = typeof name === 'string' ? [name] : name;
+      const selector = amount === undefined ? '[data-touch-key='+key+']' : '[data-touch-rail='+key+']';
+      const r = await page.locator(selector).boundingBox();
+      assert(r,'touch control visible: '+key);
+      const point = {x:r.x+r.width/2, y:r.y+r.height/2, id:id+1};
+      if (amount !== undefined) {
+        const {height,width} = page.viewportSize();
+        const rotated = height > width, wheel = key === 'steering';
+        const horizontal = rotated !== wheel;
+        const span = horizontal ? r.width : r.height;
+        // Normalised distances from the middle of the usable rail.
+        const dist = Math.sign(amount)*4 + amount*(span/2-25);
+        point[horizontal?'x':'y'] += (rotated || wheel ? 1 : -1)*dist;
+      }
+      return point;
     }));
     return session.send('Input.dispatchTouchEvent',{type,touchPoints});
   };
@@ -44,9 +57,13 @@ try {
     const target={gas:0, brake:0, handbrake:0, reverse:0, steering:0, ...expect};
     await page.waitForFunction(t=>{
       const actual=window.input();
-      return Object.keys(t).every(key=>t[key]===actual[key]);
+      return Object.keys(t).every(key=>Math.abs(t[key]-actual[key])<.025);
     },target,{polling:12,timeout:1200});
-    assert.deepEqual(await page.evaluate(()=>window.input()),target);
+    const actual=await page.evaluate(()=>window.input());
+    for(const [key,value] of Object.entries(target)) {
+      assert(Math.abs(actual[key]-value)<.025, key+' expected '+value+' got '+actual[key]);
+      if(!value) assert.equal(actual[key],0);
+    }
   };
 
   for (const [width,height] of [[844,390],[390,844],[568,320],[1024,768]]) {
@@ -66,14 +83,23 @@ try {
     assert.deepEqual(hits, [], 'reachable controls '+width+'×'+height);
     assert(!(await page.locator('#view').isVisible()));
     await send('touchStart','left','gas');
-    await input({gas:1,steering:-1});
-    await send('touchMove','right','brake');
-    await input({brake:1,steering:1});
-    await send('touchMove','right','reverse');
-    await input({brake:1,steering:1});
+    await page.waitForFunction(()=>window.input().gas>.4 && window.input().steering<-.4);
+    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(b=>b.dataset.touchKey).sort()),['gas','left']);
+    await send('touchMove',['steering',.29],['throttle',-.4]);
+    await input({brake:.4,steering:.29});
+    assert(await page.evaluate(()=>{
+      const a=window.touch.sample(window.keys);
+      return a===window.touch.sample(window.keys) && a.size===2 && a.has('brake') && a.has('right') && !a.has('left') && !a.has('gas');
+    }));
+    await send('touchMove',['steering',0],['throttle',0]);
+    await input();
+    await send('touchMove',['steering',1],['throttle',.85]);
+    await input({gas:.85,steering:1});
+    await send('touchMove',['steering',-1],['throttle',-1]);
+    await input({brake:1,steering:-1});
     await send('touchCancel');
     await input();
-    await send('touchStart','reverse','right');
+    await send('touchStart','reverse',['steering',1]);
     await input({reverse:1,steering:1});
     await send('touchEnd');
     await input();
@@ -86,7 +112,14 @@ try {
   await send('touchStart','gas','reverse');
   await input({brake:1});
   await send('touchEnd');
-  await send('touchStart','handbrake','left');
+  await page.evaluate(()=>{ window.keys.add('horn'); window.keys.add('right'); });
+  await send('touchStart',['throttle',.2]);
+  await input({gas:.2,steering:1});
+  assert(await page.evaluate(()=>window.touch.sample(window.keys).has('horn')));
+  await send('touchEnd');
+  await input({steering:1});
+  await page.evaluate(()=>window.keys.clear());
+  await send('touchStart','handbrake',['steering',-1]);
   await input({handbrake:1,steering:-1});
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   await input();
@@ -111,7 +144,7 @@ try {
     document.body.classList.add('minimal-hud');
     document.querySelector('#game-hud').inert=true;
   });
-  await send('touchStart','left','brake');
+  await send('touchStart',['steering',-1],['throttle',-1]);
   await input({steering:-1,brake:1});
   await send('touchEnd');
   for (const name of ['engine','camera','reset','map']) await page.tap('[data-touch-action='+name+']');
@@ -121,7 +154,7 @@ try {
   await page.evaluate(()=>window.touch.dispose());
   assert.equal(await page.locator('.touch-drive').count(),0);
   assert.deepEqual(errors, []);
-  console.log('Touch controls passed on 4 layouts. Both thumbs, slides, pedal conflicts, interruption, minimal HUD and actions exercised.');
+  console.log('Analogue touch controls passed on 4 layouts. Both thumbs, keyboard, slides, pedal conflicts, interruption, minimal HUD and actions exercised.');
 } finally {
   await browser?.close();
   await host.close();

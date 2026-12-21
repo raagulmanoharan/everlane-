@@ -878,6 +878,8 @@ body[data-control-hints="off"] #hint {
   background: var(--ui-accent);
 }
 
+/* Retire the loading title before the menu lettering appears. */
+#loading.done :is(.loading-wordmark, .loading-progress) { visibility: hidden; }
 #loading.done {
   opacity: 0;
   pointer-events: none;

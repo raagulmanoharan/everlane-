@@ -193,6 +193,7 @@ try {
   await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
+  post.lens.setFixtures(nightLighting.streetLights);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
   post.render=(dt=0,state)=>{lightDust.update(camera,state??environment.state,nightLighting.dustSources,headlamps.beams,headlamps.level);renderWithDust(dt);};
@@ -588,7 +589,7 @@ try {
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
   const touch=mobile?touchControls.createTouchDrive({
-    app:$('app'),setKey,blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
+    app:$('app'),blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
       if(name==='camera')toggleCamera();
       else if(name==='map')setPaused(true);
@@ -735,7 +736,8 @@ try {
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
     touch?.refresh();
-    renderControls=boardingControls(story?.pickup,remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen));
+    const input=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
+    renderControls=boardingControls(story?.pickup,touch?touch.sample(input):input);
     if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
     if(film?.active||story?.locked){
       const down=pressed();

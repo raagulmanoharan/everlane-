@@ -154,10 +154,10 @@ export function createGameUI() {
   // Reuse the pause-menu controls so the compact overlay stays in sync.
   const controls = menu.querySelector(".control-list");
   if (document.documentElement.dataset.device === "mobile") {
-    controls.innerHTML = `<div><dt>Steer</dt><dd>Hold or slide between the arrows</dd></div>
-      <div><dt>Accelerate / reverse</dt><dd>Hold Drive or Rev</dd></div>
-      <div><dt>Slow down</dt><dd>Brake</dd></div>
-      <div><dt>Handbrake</dt><dd>Hold</dd></div>
+    controls.innerHTML = `<div><dt>Steer</dt><dd>Slide along the right rail</dd></div>
+      <div><dt>Drive or Rev</dt><dd>Slide up the left rail or hold Rev</dd></div>
+      <div><dt>Slow down</dt><dd>Slide down the left rail</dd></div>
+      <div><dt>Handbrake</dt><dd>Press Hold</dd></div>
       <div><dt>Look around</dt><dd>Drag the view</dd></div>
       <div><dt>Change driving view</dt><dd>Car button</dd></div>
       <div><dt>Ignition when parked</dt><dd>Key button</dd></div>

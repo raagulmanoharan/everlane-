@@ -28,9 +28,6 @@ html[data-device="mobile"] {
 
 html[data-device="mobile"] {
   .loading-title { font-size: clamp(36px, 9vmax, 105px); }
-  /* Fade the background over the first scene. The menu already has its
-     own wordmark, so retire the loading text before revealing it. */
-  #loading.done :is(.loading-wordmark, .loading-progress) { visibility: hidden; }
   .loading-progress { bottom: max(14%, calc(10px + var(--safe-bottom))); }
   #error {
     padding: calc(12px + var(--safe-top)) calc(var(--page-edge) + var(--safe-right))

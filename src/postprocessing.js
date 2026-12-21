@@ -6,6 +6,7 @@ import {fsr1} from 'three/addons/tsl/display/FSR1Node.js';
 import {TextureStage} from './render/stage.js';
 import {focusStage} from './render/focus-stage.js';
 import {photoStage} from './render/photo-stage.js';
+import {createLensGlare} from './render/lens-glare.js';
 import {gradeStage} from './render/grade-stage.js';
 import {filmStage} from './render/film-stage.js';
 import {focusUniforms,photoUniforms,gradeUniforms,filmUniforms} from './render/optics-uniforms.js';
@@ -52,7 +53,9 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   // Phone presents the same HDR light and weather grade straight from the
   // scene. The desktop motion, volume, reflection and bloom targets never
   // enter its render graph. The existing scene fog handles the local air.
-  const graded=gradeStage(grade.uniforms,mobile?texture(target.texture):vec4(color.rgb.add(bloom.rgb),1));
+  const lens=createLensGlare(camera,sun);
+  const source=mobile?texture(target.texture).rgb:color.rgb.add(bloom.rgb);
+  const graded=gradeStage(grade.uniforms,vec4(source.add(lens.node(target)),1));
   const screenTarget={depthBuffer:false,stencilBuffer:false};
   // r187 RTTNode.setSize() does NOT disable auto-resize. Null constructor
   // dimensions made these silently expand to canvas size on every render,
@@ -68,7 +71,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   const lensDust=createLensDustTexture();film.uniforms.tDiffuse.node=antialiased;film.uniforms.lensDirt.value=lensDust;film.uniforms.lightBloom.node=bloom.getTextureNode();
   const presentation=new THREE.RenderPipeline(renderer);presentation.outputColorTransform=false;const filmOutput=mobile?smooth:filmStage(film.uniforms);presentation.outputNode=filmOutput;
   const reconstructedFilm=filmStage({...film.uniforms,tDiffuse:{node:reconstruction.getTextureNode()}});
-  let time=0,initialized=false,motionValid=false,motionAmount=0,current=deriveFilmSettings({});
+  let weatherAmount=0,time=0,initialized=false,motionValid=false,motionAmount=0,current=deriveFilmSettings({});
   const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
   const timing=renderer.userData?.runtime?.timing;
   function bindDepth(pass){
@@ -85,6 +88,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     const seconds=Number.isFinite(dt)?THREE.MathUtils.clamp(dt,0,.25):0;time+=seconds;
     motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.35:0;if(motion.reset)motionValid=false;
     if(!mobile)volume.update(weather,scene.fog);reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;if(!mobile)reflections.update(weather,scene.fog);
+    weatherAmount=weather.weatherAmount??0;
     const next=deriveFilmSettings(weather),blend=initialized?1-Math.exp(-seconds/2.5):1;for(const key of Object.keys(current))current[key]+=(next[key]-current[key])*blend;initialized=true;ao.strength=current.occlusionStrength;
     focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;
     film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.06:0;
@@ -117,6 +121,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   }
   function* draw(dt,opening=false){
       const previous=renderer.getRenderTarget();camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      lens.locate({weatherAmount});
       const u=focus.uniforms;u.eye.value.copy(camera.position);u.inverseViewProjection.value.copy(viewProjection).invert();u.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);u.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
       ao.occlusion.uniforms.fogDensity.value=Math.max(0,scene.fog?.density||0);
       setVolumetricFogActive(volume.enabled);
@@ -137,7 +142,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     }
   resize(width,height);
   return {
-    ao,bloom,volume,reflections,update,resize,setEnabled,setPhoto,setQualityTier,
+    ao,bloom,volume,reflections,lens,update,resize,setEnabled,setPhoto,setQualityTier,
     setScenePixelRatio(value){if(!Number.isFinite(value)||value<=0)throw Error('Invalid scene ratio');sceneRatio=value;resize(width,height,{nativePixels:capturePixels});},
     targets:{scene:target,optics:optics.target,display:display.renderTarget,antialiased:antialiased.renderTarget},
     async debugCaptures(){
@@ -170,7 +175,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
       u.beamUp.value.copy(beams[0].up);
       u.beamStrength.value=strength;
     },
-    get state(){return {backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:mobile?'spatial FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:mobile?2:4,depth:1,bytesPerPixel:mobile?16:36,estimatedBytes:target.width*target.height*(mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!mobile&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb','fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    get state(){return {lens:lens.state,backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:mobile?'spatial FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:mobile?2:4,depth:1,bytesPerPixel:mobile?16:36,estimatedBytes:target.width*target.height*(mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!mobile&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb','fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
     dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
   };
 }

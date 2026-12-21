@@ -8,7 +8,7 @@ const suites = {
   phone: [
     'entry-device','phone-performance','mobile-world','texture-delivery','cloud-cache','mobile-weather',
     'postprocessing','gpu-frame-queue','performance-policy','render-budget','phone-controller',
-    'vehicle-controls','photography','touch-drive','phone-layout',
+    'vehicle-controls','photography','touch-drive','phone-layout','storm-splash','splash-audio','lens-glare',
   ],
   quick: [
     'homecoming', 'homecoming-fit',

@@ -51,9 +51,11 @@ if (mobile && !navigator.gpu && !compatibleCanvas()) {
   try {
     await Promise.all([import('../style.css'), mobile && import('./phone-layout.css')]);
     if (mobile) {
-      document.getElementById('game').setAttribute('aria-label', 'Drive with the steering and pedal buttons. Drag the scenery to look around.');
+      document.getElementById('game').setAttribute('aria-label', 'Slide the left control for power and brakes, the right control to steer. Drag the scenery to look around.');
     }
     document.getElementById('app').hidden = false;
+    // The title scene must never hold up the county or an automatic drive.
+    void import('./storm-splash.js').then(({openStormSplash})=>openStormSplash()).catch(()=>{});
     await import('./main.js');
   } catch (error) {
     console.error('Unable to load Everwild:', error);

@@ -1,4 +1,13 @@
 {
+  "squall": {
+    "file": "squall.webp",
+    "source": "Original OpenAI ImageGen clean coastal background for the title only. The glass, moving water, wipers and lightning are rendered at runtime.",
+    "reference": "docs/elsewhere-narrative/progress/storm/reference.webp",
+    "referenceSha256": "12f7d2dd83e5cf159d7d3e508d0381db67f78d05fe3f8e651b712bf0d8b1511d",
+    "generatedImage": true,
+    "bytes": 196376,
+    "sha256": "1b1e5f6c0b8f1241ce407f9a4402d3dc30a6d83a9e7802512c2d8ac5d7633b50"
+  },
   "title": {
     "file": "title-road.jpg",
     "source": "Native Everwild game render; seed evergreen, opening road, QA surveyTitle",
