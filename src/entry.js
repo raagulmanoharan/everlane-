@@ -51,7 +51,7 @@ if (mobile && !navigator.gpu && !compatibleCanvas()) {
   try {
     await Promise.all([import('../style.css'), mobile && import('./phone-layout.css')]);
     if (mobile) {
-      document.getElementById('game').setAttribute('aria-label', 'Slide the left control for power and brakes, the right control to steer. Drag the scenery to look around.');
+      document.getElementById('game').setAttribute('aria-label', 'Slide up the left control to set power. Lift to keep it or slide back to idle. Hold Brake to slow down. Release to resume power. Hold Rev to reverse. Follow the right arc to steer and lift to centre. Drag the scenery to look around.');
     }
     document.getElementById('app').hidden = false;
     // The title scene must never hold up the county or an automatic drive.

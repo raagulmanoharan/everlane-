@@ -5,19 +5,9 @@ import fs from 'node:fs';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 import {openMapHost} from '../tools/narrative/bench-v3.mjs';
-import {bladePhase,bladePosition} from '../src/splash-glass.js';
 const shots=process.argv.includes('--evidence');
-const folder='artifacts/storm';
+const folder='artifacts/lowcloud';
 if(shots)fs.mkdirSync(folder,{recursive:true});
-assert.equal(bladePhase(0),0);
-assert.equal(bladePhase(.535*1.43),1);
-assert.equal(bladePhase(1.43),0);
-for(const [w,h] of [[844,390],[1280,720],[568,320]]){
-  for(const side of [0,1])for(let i=0;i<=100;i++){
-    const b=bladePosition(w,h,side,bladePhase(i*1.43/100));
-    assert.ok(b.tipY>0&&b.tipY<h&&b.tipX>0&&b.tipX<w);
-  }
-}
 const host=await openMapHost();
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 try{
@@ -29,9 +19,11 @@ try{
   const photo=async name=>{
     if(shots&&['desktop','phone'].includes(mode))await page.screenshot({path:folder+'/'+mode+'-'+name+'.jpg',quality:92,scale:'css'});
   };
+  const movies=new Set();
+  page.on('request',r=>{if(r.url().endsWith('.mp4'))movies.add(new URL(r.url()).pathname);});
+  if(mode==='fallback')await page.route('**/*.mp4',r=>r.fulfill({contentType:'video/mp4',body:'unavailable'}));
   await page.goto(host.url);
   await page.evaluate(async mode=>{
-    if(mode==='fallback')HTMLCanvasElement.prototype.transferControlToOffscreen=undefined;
     document.documentElement.dataset.device=mode==='desktop'?'desktop':'mobile';
     if(mode!=='desktop')await import('/src/phone-layout.css');
     const {createGameUI}=await import('/src/game-ui.js');
@@ -40,34 +32,37 @@ try{
     window.menu=createGameUI();
     window.menu.connect({journey:{free:false,hasJourney:false}});
     window.menu.progress('Reading the map…',24);
-    window.cues=[];
-    const browserWorker=window.Worker;
-    window.Worker=class extends browserWorker{
-      constructor(...args){
-        super(...args);
-        this.addEventListener('message',e=>{window.cues.push(e.data.event);});
-        this.addEventListener('error',e=>{window.cues.push('error');});
-      }
-      terminate(){window.workerStopped=true;super.terminate();}
-    };
     window.glass=openStormSplash();
+    window.film=document.querySelector('.storm-scene video');
   },mode);
-  await page.waitForSelector('.storm-active .storm-scene canvas');
+  await page.waitForSelector('.storm-active .storm-scene');
+  assert.match(await page.locator('.storm-scene').evaluate(el=>getComputedStyle(el).backgroundImage),/greywater-rain.webp/);
+  if(mode==='fallback')await page.waitForFunction(()=>!film.hasAttribute('src'));
+  if(mode==='desktop'||mode==='phone'){
+    await page.waitForFunction(()=>film.currentTime>.12&&film.classList.contains('rolling'),null,{timeout:12000});
+    const info=await page.evaluate(()=>[film.videoWidth,film.videoHeight,film.duration,film.playsInline,film.muted,film.loop]);
+    assert.deepEqual(info,[...(mode==='desktop'?[1440,810]:[960,540]),10,true,true,true]);
+  }
+  const expected=mode==='desktop'?'greywater-rain.mp4':'greywater-rain-mobile.mp4';
+  assert.deepEqual([...movies],mode==='reduced'?[]:['/assets/ui/'+expected]);
   await page.locator('.storm-sound').tap();
   assert.equal(await page.locator('.storm-sound').getAttribute('aria-pressed'),'true');
   if(['desktop','phone'].includes(mode)){
-    await page.waitForFunction(()=>window.cues.includes('stroke'),null,{timeout:5000});
-    await page.waitForTimeout(447);
-    await photo('wipe');
-    await page.waitForFunction(()=>window.cues.includes('thunder'),null,{timeout:5000});
-    await page.waitForTimeout(177);
-    await photo('flash');
-    await page.waitForTimeout(1100);
-    await photo('rest');
-  }else if(mode==='reduced'){
-    await page.waitForTimeout(1350);
-    assert.deepEqual(await page.evaluate(()=>window.cues),[]);
-  }
+    await page.waitForFunction(()=>film.currentTime>.84,null,{timeout:6000});
+    if(shots){
+      for(const [name,time] of [['wipe',1.4],['flash',2.66],['rest',3.8]]){
+        await page.evaluate(at=>new Promise(resolve=>{
+          film.pause();
+          film.addEventListener('seeked',()=>resolve(),{once:true});
+          film.currentTime=at;
+        }),time);
+        await photo(name);
+      }
+      await page.evaluate(()=>film.play());
+    }
+    await page.evaluate(()=>{film.currentTime=9.82;});
+    await page.waitForFunction(()=>film.currentTime<1.5&&!film.paused,null,{timeout:5000});
+  }else assert(await page.evaluate(()=>film.paused&&!film.hasAttribute('src')));
   await page.evaluate(()=>window.menu.ready());
   await page.waitForSelector('#loading',{state:'detached'});
   await photo('home');
@@ -75,10 +70,8 @@ try{
   assert.equal(await page.locator('.storm-sound').getAttribute('aria-pressed'),'false');
   await page.locator('.menu-navigation [data-menu-action=drive]').tap();
   await page.waitForSelector('.storm-scene',{state:'detached'});
-  const final=await page.evaluate(()=>({cues,terminated:!!window.workerStopped,playing:document.body.dataset.uiState,buttons:document.querySelectorAll('.storm-sound').length}));
-  assert.equal(final.buttons,0);assert.equal(final.playing,'playing');
-  if(mode!=='fallback')assert(final.terminated);
-  assert(!final.cues.includes('error'));
+  const final=await page.evaluate(()=>({released:film.paused&&!film.hasAttribute('src'),playing:document.body.dataset.uiState,buttons:document.querySelectorAll('.storm-sound').length}));
+  assert.deepEqual(final,{released:true,playing:'playing',buttons:0});
   assert.deepEqual(errors,[]);
   console.log(mode,JSON.stringify(final));
   await page.close();

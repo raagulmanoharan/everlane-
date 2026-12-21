@@ -1,12 +1,30 @@
 {
-  "squall": {
-    "file": "squall.webp",
-    "source": "Original OpenAI ImageGen clean coastal background for the title only. The glass, moving water, wipers and lightning are rendered at runtime.",
-    "reference": "docs/elsewhere-narrative/progress/storm/reference.webp",
-    "referenceSha256": "12f7d2dd83e5cf159d7d3e508d0381db67f78d05fe3f8e651b712bf0d8b1511d",
-    "generatedImage": true,
-    "bytes": 196376,
-    "sha256": "1b1e5f6c0b8f1241ce407f9a4402d3dc30a6d83a9e7802512c2d8ac5d7633b50"
+  "greywater": {
+    "file": "greywater-rain.mp4",
+    "source": "Original offline Cycles scene with Elsewhere's sedan, Greywater Coast road samples and game foliage. See tools/lowcloud.",
+    "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
+    "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
+    "generatedImage": false,
+    "bytes": 2243140,
+    "sha256": "59647dfb70339d88d173cec3fa45f80b1064e8813d5b1c783ac9c4a342532d23"
+  },
+  "greywaterMobile": {
+    "file": "greywater-rain-mobile.mp4",
+    "source": "Original offline Cycles scene with Elsewhere's sedan, Greywater Coast road samples and game foliage. See tools/lowcloud.",
+    "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
+    "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
+    "generatedImage": false,
+    "bytes": 1108229,
+    "sha256": "2177a4a9b498526076e8960a65e22a73fe9f6e8340891ac13ece4bab951dc4e3"
+  },
+  "greywaterStill": {
+    "file": "greywater-rain.webp",
+    "source": "Original offline Cycles scene with Elsewhere's sedan, Greywater Coast road samples and game foliage. See tools/lowcloud.",
+    "reference": "docs/elsewhere-narrative/progress/lowcloud/reference.webp",
+    "referenceSha256": "4d18f5549e20edb715211888a1cd07a2e42d520ad56d42524d524fbf24150d21",
+    "generatedImage": false,
+    "bytes": 92180,
+    "sha256": "e5f33abe5050a3a050f9f2203a8a088acd2b1d889239c1b9e35f6fe32e7317be"
   },
   "title": {
     "file": "title-road.jpg",

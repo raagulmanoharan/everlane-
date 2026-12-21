@@ -57,11 +57,11 @@ includes gameplay captures and performance measurements.
 
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A faint blue night sky gently illuminates unlit scenery while local lamps and red research bays remain distinct. See the [night-sky lighting comparison](public/review/night-sky-fill.html) and [validation notes](docs/qa/NIGHT-SKY-FILL.md).
 
-During loading or at the main menu, tap **Sound** to hear rain on the windscreen, the wipers and distant thunder. Reduced motion keeps the glass still and removes the lightning flash. Starting the opening or a drive releases the title animation and its sound.
+During loading or at the main menu, tap **Sound** to hear rain on the windscreen, the wipers and distant thunder. The title looks out of your sedan on Greywater Coast. Reduced motion loads a still of the coast. Starting the opening or a drive releases the film and its sound.
 
 ### Play directly on a phone
 
-Open the game in your phone browser and turn it sideways. Choose **New Journey** for the opening or **Free Drive** for the entire map. Slide your left thumb up for **Drive** or down for **Brake**. Slide your right thumb sideways to steer. The farther you slide, the stronger the input. Lift to release the pedal or centre the wheel. **Rev** and **Hold** (handbrake) stay separate. Drag the view to look around. Use the car icon for the cockpit and the menu icon for the map, help and settings. Saves stay on that device.
+Open the game in your phone browser and turn it sideways. Choose **New Journey** for the opening or **Free Drive** for the entire map. Tap or drag on the left rail to set the throttle. Lift to keep that power or slide back to the small mark to coast. Hold **Brake** to slow down. Let go to resume the set power. Sweep the right arc to steer and lift to centre. **Rev** and **Hold** (handbrake) cancel the set power. Drag the view to look around. Use the car icon for the cockpit and the menu icon for the map, help and settings. Saves stay on that device.
 
 The phone profile uses the same roads and handling. It reduces vegetation detail with distance, caps scene pixels and mirror updates, and uses smaller prefiltered materials. It trades dynamic shadows and desktop screen effects for lower memory and graphics load. A first visit still downloads the county, so use Wi-Fi for the first drive. Browsers without either supported graphics path show a copy-link screen.
 

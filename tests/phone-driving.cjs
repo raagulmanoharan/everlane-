@@ -78,7 +78,8 @@ async function drive() {
     assert.equal(menu.backend,gl?'WebGL2':'WebGPU');
     assert.equal(menu.mode,story?'elsewhere':'free');
     await page.waitForSelector('#loading',{state:'detached'});
-    await page.waitForSelector('.storm-active canvas');
+    await page.waitForSelector('.storm-active video.rolling');
+    assert(await page.evaluate(()=>document.querySelector('.storm-scene video').currentSrc.endsWith('greywater-rain-mobile.mp4')));
     await tap('.storm-sound');
     assert.equal(await page.locator('.storm-sound').getAttribute('aria-pressed'),'true');
     if(process.env.PHONE_SHOTS)await shot('menu');
@@ -104,6 +105,8 @@ async function drive() {
       await shot('steer');
     }
     await send('touchEnd',[]);
+    await wait(()=>document.querySelector('[data-touch-key=left]').getAttribute('aria-pressed')==='false');
+    assert.equal(await page.locator('[data-touch-key=gas]').getAttribute('aria-pressed'),'true');
     if(process.env.PHONE_SHOTS&&!story){
       await shot('drive');
       await page.evaluate(()=>window.__everwild.startNativeLoop());
@@ -112,6 +115,7 @@ async function drive() {
     await wait(()=>window.__everwild.snapshot().paused&&document.querySelector('.touch-drive').hidden);
     const map=await capture('map');
     assert.equal(map.keys.length,0);
+    assert.equal(await page.locator('[data-touch-key=gas]').getAttribute('aria-pressed'),'false');
     if(process.env.PHONE_SHOTS)await shot('map');
     await tap('.resume-drive');
     await tap('[data-touch-action=camera]');

@@ -3,7 +3,13 @@
   inset: 0;
   z-index: 98;
   pointer-events: none;
-  background: #131e29 url('/assets/ui/squall.webp') 56% 50%/cover no-repeat;
+  background: #131e29 url('/assets/ui/greywater-rain.webp') 68% 53%/cover no-repeat;
+}
+.storm-scene video {
+  width:100%;height:100%;object-fit:cover;object-position:68% 53%;visibility:hidden;
+}
+.storm-scene video.rolling {
+  visibility:visible;
 }
 #app.storm-active #loading {
   background: linear-gradient(180deg, #01071126 0%, #01091642 44%, #02070f1c 65%, #01061072 100%);
@@ -22,7 +28,7 @@
 .storm-active .loading-noise {display:none}
 .storm-active .game-menu[data-context='home'] {background: transparent}
 .storm-active .game-menu[data-context='home'] .menu-backdrop {
-  background: linear-gradient(90deg,#050b11db,#080f1888 38%,#04101a0a 70%),
+  background: linear-gradient(90deg,#050b11a9,#080f1857 38%,#04101a05 70%),
               linear-gradient(0deg,#040b1655,transparent 38%,#06101b11);
 }
 .storm-active .game-menu[data-context='home']:not([data-panel='overview']) .menu-backdrop {
