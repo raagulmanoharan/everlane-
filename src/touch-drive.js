@@ -33,6 +33,7 @@ export function createTouchDrive({app, action, blocked}) {
   const layer = document.createElement('div');
   layer.className = 'touch-drive';
   layer.hidden = true;
+  layer.setAttribute('data-first-drive','');
   layer.innerHTML = `<div class="touch-trip" aria-hidden="true">
     <div><span>0.0</span><small>km</small></div>
     <div><span>0</span><small>km/h</small></div>
@@ -51,6 +52,7 @@ export function createTouchDrive({app, action, blocked}) {
   function meters(mps,steps) {
     if (layer.hidden) return;
     // Use time actually simulated. Map moves and recovery never add mileage.
+    if (mps > 1 && layer.hasAttribute('data-first-drive')) layer.removeAttribute('data-first-drive');
     metres += mps * steps / 60;
     elapsed += steps;
     if (elapsed < 6) return;
@@ -207,6 +209,7 @@ export function createTouchDrive({app, action, blocked}) {
     const pad = event.target.closest('[data-touch-key], [data-touch-rail]');
     if (!pad || event.button !== 0 || !refresh()) return;
     event.preventDefault();
+    layer.removeAttribute('data-first-drive');
     const rail = pad.closest('[data-touch-rail]');
     const scale = rail === steering ? wheel : rail === throttle ? drive : null;
     // A second finger on the same rail must not revive a previous demand

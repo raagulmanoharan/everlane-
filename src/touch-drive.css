@@ -164,6 +164,19 @@ html[data-device="mobile"] .radio-controls button { width: 44px; height: 44px; }
 .touch-drive [data-touch-key=brake] span { font-size: 9px; }
 .touch-drive [data-touch-action=camera]::after { inset: 8px; }
 .touch-drive [data-touch-action=reset]::after { inset: 9px; }
+/* Use the same space for a short name on first use and for its glyph
+   while driving. Stopping at a bend never brings the labels back. */
+.touch-drive[data-first-drive] :is([data-touch-key=boost],[data-touch-action=camera],[data-touch-action=reset]) svg {
+  display: none;
+}
+.touch-drive[data-first-drive] [data-touch-key=boost]::before { content: 'Boost'; }
+.touch-drive[data-first-drive] [data-touch-action=camera]::before { content: 'Cam'; }
+.touch-drive[data-first-drive] [data-touch-action=reset]::before { content: 'Reset'; }
+.touch-drive[data-first-drive] :is([data-touch-key=boost],[data-touch-action=camera],[data-touch-action=reset])::before {
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
 .touch-drive [data-touch-action=reset][data-holding]::after {
   animation: hold-recovery .55s ease-out forwards;
 }

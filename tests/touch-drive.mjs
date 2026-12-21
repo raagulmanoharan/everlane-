@@ -89,11 +89,13 @@ try {
   await centre('[data-touch-key=handbrake]',422,366);
   await centre('[data-touch-action=sound]',770,366);
   await centre('[data-touch-action=settings]',820,366);
+  assert.equal(await page.locator('[data-touch-key=boost] svg').isVisible(),false);
   await page.evaluate(()=>{
     for(let i=0;i<60;i++)window.touch.meters(12,6);
     window.touch.meters(90,0);
   });
   assert.deepEqual(await page.locator('.touch-trip span').allTextContents(),['0.1','43']);
+  assert(await page.locator('[data-touch-key=boost] svg').isVisible());
   for (const [width,height] of [[844,390],[390,844],[568,320],[1024,768]]) {
     await page.setViewportSize({width,height});
     const hits = await page.evaluate(() => {
