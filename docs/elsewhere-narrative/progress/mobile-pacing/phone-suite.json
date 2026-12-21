@@ -1,0 +1,210 @@
+{
+  "suite": "phone",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "stream-arrival-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 128
+    },
+    {
+      "name": "stream-publication-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 347
+    },
+    {
+      "name": "understory-batches",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1063
+    },
+    {
+      "name": "vegetation-upload-ranges",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2866
+    },
+    {
+      "name": "entry-device",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 61
+    },
+    {
+      "name": "phone-performance",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3664
+    },
+    {
+      "name": "phone-driving-memory",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9768
+    },
+    {
+      "name": "phone-county",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 25023
+    },
+    {
+      "name": "county-streaming",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 8108
+    },
+    {
+      "name": "mobile-world",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 28388
+    },
+    {
+      "name": "texture-delivery",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 255
+    },
+    {
+      "name": "cloud-cache",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 345
+    },
+    {
+      "name": "mobile-weather",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 770
+    },
+    {
+      "name": "billboard-navigation",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4047
+    },
+    {
+      "name": "narrative-sound",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 600
+    },
+    {
+      "name": "narrative-variants",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4152
+    },
+    {
+      "name": "narrative-passenger",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 6746
+    },
+    {
+      "name": "postprocessing",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 574
+    },
+    {
+      "name": "gpu-frame-queue",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 130
+    },
+    {
+      "name": "performance-policy",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 168
+    },
+    {
+      "name": "render-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 81
+    },
+    {
+      "name": "phone-controller",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 708
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1324
+    },
+    {
+      "name": "photography",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 281
+    },
+    {
+      "name": "touch-drive",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 10167
+    },
+    {
+      "name": "phone-layout",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 40636
+    },
+    {
+      "name": "storm-splash",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 23176
+    },
+    {
+      "name": "splash-audio",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 7699
+    },
+    {
+      "name": "lens-glare",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 26820
+    }
+  ]
+}

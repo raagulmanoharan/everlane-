@@ -1,0 +1,532 @@
+{
+  "raster": false,
+  "goal": 80,
+  "phone": "iPhone 13 landscape",
+  "forcedSafe": false,
+  "oldSpaceMiB": 96,
+  "errors": [],
+  "samples": [
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 119780,
+      "frames": 5,
+      "position": [
+        -24380.276443858158,
+        144.68402564509182,
+        -44261.12116079654
+      ],
+      "speed": 0,
+      "camera": [
+        -24373.980448006285,
+        147.00006304953794,
+        -44263.10116994631
+      ],
+      "scene": 124861587,
+      "textures": 73742374,
+      "heap": 258531700,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 1,
+      "recovery": 0,
+      "distance": 0,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 121793,
+      "frames": 6,
+      "position": [
+        -24380.27706678885,
+        144.684326973116,
+        -44261.12107110901
+      ],
+      "speed": 0.5274821029402905,
+      "camera": [
+        -24373.98107998122,
+        146.99928121112723,
+        -44263.10110901727
+      ],
+      "scene": 124861587,
+      "textures": 73742374,
+      "heap": 263033924,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 1,
+      "recovery": 0,
+      "distance": 0,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 123991,
+      "frames": 10,
+      "position": [
+        -24380.54518267686,
+        144.6742496267951,
+        -44261.039680420065
+      ],
+      "speed": 5.219836819585829,
+      "camera": [
+        -24374.250033135682,
+        146.92946661840446,
+        -44263.02237864577
+      ],
+      "scene": 124861587,
+      "textures": 73742374,
+      "heap": 258066501,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 1,
+      "recovery": 0,
+      "distance": 0.14844254642474683,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 126014,
+      "frames": 15,
+      "position": [
+        -24381.53130407677,
+        144.63445598714057,
+        -44260.730745338486
+      ],
+      "speed": 9.989171962058855,
+      "camera": [
+        -24375.235736891416,
+        146.8735840690526,
+        -44262.712117038776
+      ],
+      "scene": 124861587,
+      "textures": 73742374,
+      "heap": 260887070,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 1,
+      "recovery": 0,
+      "distance": 1.3153709413469254,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 128096,
+      "frames": 22,
+      "position": [
+        -24383.819112565136,
+        144.5372297491658,
+        -44260.0295637325
+      ],
+      "speed": 16.435704425471723,
+      "camera": [
+        -24377.50607095271,
+        146.79047029702863,
+        -44261.954741713096
+      ],
+      "scene": 124861587,
+      "textures": 73742374,
+      "heap": 258204213,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 2,
+      "recovery": 0,
+      "distance": 3.7086999897775756,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 130123,
+      "frames": 29,
+      "position": [
+        -24387.32255476366,
+        144.3912966578603,
+        -44259.05437305016
+      ],
+      "speed": 23.902430571214012,
+      "camera": [
+        -24380.957879329675,
+        146.6413180406689,
+        -44260.80965466917
+      ],
+      "scene": 126329909,
+      "textures": 75140126,
+      "heap": 257887251,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 2,
+      "recovery": 0,
+      "distance": 7.345778885279711,
+      "current": 1
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 132393,
+      "frames": 37,
+      "position": [
+        -24392.82035916795,
+        144.15578039941602,
+        -44257.81618292717
+      ],
+      "speed": 30.037516555424563,
+      "camera": [
+        -24386.33203703637,
+        146.47093974151628,
+        -44259.06672749121
+      ],
+      "scene": 127424030,
+      "textures": 76188702,
+      "heap": 260016499,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 3,
+      "recovery": 0,
+      "distance": 12.985111786676317,
+      "current": 2
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 134541,
+      "frames": 46,
+      "position": [
+        -24401.385011082413,
+        143.79191263035423,
+        -44256.54003782505
+      ],
+      "speed": 38.65325548259075,
+      "camera": [
+        -24394.824208022914,
+        146.11386769123678,
+        -44257.42131002204
+      ],
+      "scene": 127446222,
+      "textures": 76188702,
+      "heap": 265056540,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 3,
+      "recovery": 0,
+      "distance": 21.64472155086095,
+      "current": 3
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 136702,
+      "frames": 52,
+      "position": [
+        -24408.229474183798,
+        143.48512815489877,
+        -44255.69245991088
+      ],
+      "speed": 43.9754005371137,
+      "camera": [
+        -24401.642890133422,
+        145.83855055606273,
+        -44256.44470958692
+      ],
+      "scene": 127483454,
+      "textures": 76188702,
+      "heap": 263715656,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 4,
+      "recovery": 0,
+      "distance": 28.541531079250024,
+      "current": 4
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 138714,
+      "frames": 57,
+      "position": [
+        -24414.54851094253,
+        143.1936591355127,
+        -44254.98086709399
+      ],
+      "speed": 46.57077483433809,
+      "camera": [
+        -24407.950428269836,
+        145.58302358310928,
+        -44255.69846027226
+      ],
+      "scene": 127557918,
+      "textures": 76188702,
+      "heap": 262620747,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 4,
+      "recovery": 0,
+      "distance": 34.90051707207757,
+      "current": 4
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 141118,
+      "frames": 65,
+      "position": [
+        -24425.163114228453,
+        142.70559691855664,
+        -44253.87568098426
+      ],
+      "speed": 51.322159383085776,
+      "camera": [
+        -24418.547461290913,
+        145.11842185783019,
+        -44254.52161430197
+      ],
+      "scene": 127557918,
+      "textures": 76188702,
+      "heap": 262962537,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 13,
+      "engine": "running",
+      "strokes": 5,
+      "recovery": 0,
+      "distance": 45.57255999464255,
+      "current": 6
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 143510,
+      "frames": 70,
+      "position": [
+        -24432.39808338327,
+        142.37704087886036,
+        -44253.1903136457
+      ],
+      "speed": 53.237811485088436,
+      "camera": [
+        -24425.768225498166,
+        144.8083025082723,
+        -44253.738673764936
+      ],
+      "scene": 128275524,
+      "textures": 76188702,
+      "heap": 259078349,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 11,
+      "engine": "running",
+      "strokes": 5,
+      "recovery": 0,
+      "distance": 52.83997164827721,
+      "current": 7
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 145620,
+      "frames": 76,
+      "position": [
+        -24441.39957750814,
+        141.9731833802971,
+        -44252.62865597259
+      ],
+      "speed": 55.016410733918356,
+      "camera": [
+        -24434.751822954328,
+        144.4168662431543,
+        -44252.988669878396
+      ],
+      "scene": 127911076,
+      "textures": 76176606,
+      "heap": 261977973,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 11,
+      "engine": "running",
+      "strokes": 5,
+      "recovery": 0,
+      "distance": 61.85897326722973,
+      "current": 8
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 147880,
+      "frames": 82,
+      "position": [
+        -24449.86862196206,
+        141.5978951754514,
+        -44252.34104236748
+      ],
+      "speed": 55.645707543577466,
+      "camera": [
+        -24443.210354327348,
+        144.05871510090608,
+        -44252.50887299552
+      ],
+      "scene": 128809124,
+      "textures": 76188702,
+      "heap": 262566062,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 10,
+      "engine": "running",
+      "strokes": 6,
+      "recovery": 0,
+      "distance": 70.33316535956934,
+      "current": 9
+    },
+    {
+      "safe": true,
+      "backend": "WebGL2",
+      "ratio": 0.8873888586809726,
+      "ms": 150141,
+      "frames": 88,
+      "position": [
+        -24459.27353072409,
+        141.18379819803863,
+        -44252.308642042255
+      ],
+      "speed": 57.08109200702687,
+      "camera": [
+        -24452.610221231847,
+        143.63812453965414,
+        -44252.25724197347
+      ],
+      "scene": 128809124,
+      "textures": 76188702,
+      "heap": 264177134,
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 10,
+      "engine": "running",
+      "strokes": 6,
+      "recovery": 0,
+      "distance": 79.73839128537747,
+      "current": 10
+    }
+  ],
+  "start": {
+    "safe": true,
+    "backend": "WebGL2",
+    "ratio": 0.8873888586809726,
+    "ms": 118637,
+    "frames": 5,
+    "position": [
+      -24380.276443858158,
+      144.68402564509182,
+      -44261.12116079654
+    ],
+    "speed": 0,
+    "camera": [
+      -24373.980448006285,
+      147.00006304953794,
+      -44263.10116994631
+    ],
+    "scene": 124861587,
+    "textures": 73742374,
+    "heap": 260169230,
+    "chunks": 49,
+    "detailedAtCar": true,
+    "lateGroundUpdates": 0,
+    "pending": 0,
+    "engine": "running",
+    "strokes": 1,
+    "recovery": 0
+  },
+  "initialMemory": {
+    "usedSize": 87017476,
+    "totalSize": 89923584,
+    "embedderHeapUsedSize": 4563768,
+    "backingStorageSize": 170634556
+  },
+  "final": {
+    "safe": true,
+    "backend": "WebGL2",
+    "ratio": 0.8873888586809726,
+    "ms": 151342,
+    "frames": 91,
+    "position": [
+      -24464.053523301136,
+      140.97521424253216,
+      -44252.429356829685
+    ],
+    "speed": 57.43864304365924,
+    "camera": [
+      -24457.39043155673,
+      143.4350024155583,
+      -44252.283354811705
+    ],
+    "scene": 128846356,
+    "textures": 76188702,
+    "heap": 263607965,
+    "chunks": 49,
+    "detailedAtCar": true,
+    "lateGroundUpdates": 0,
+    "pending": 10,
+    "engine": "running",
+    "strokes": 6,
+    "recovery": 0
+  },
+  "distance": 82.92560777571505,
+  "finalMemory": {
+    "usedSize": 90348472,
+    "totalSize": 93331456,
+    "embedderHeapUsedSize": 5079960,
+    "backingStorageSize": 170799353
+  },
+  "peakScene": 128846356,
+  "peakSpeed": 57.43864304365924,
+  "passed": true
+}

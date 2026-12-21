@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "webgpu phone enters the game and keeps the shared address",
+    "webgl2 phone enters the game and keeps the shared address",
+    "retry phone enters the game and keeps the shared address",
+    "interrupted phone enters the game and keeps the shared address",
+    "iphone-webgl phone enters the game and keeps the shared address",
+    "iphone: high-resolution night still loads without player controls or WebGL; shared link and clipboard fallback work",
+    "android: high-resolution night still loads without player controls or WebGL; shared link and clipboard fallback work",
+    "iphone-landscape: high-resolution night still loads without player controls or WebGL; shared link and clipboard fallback work",
+    "ipad-desktop: high-resolution night still loads without player controls or WebGL; shared link and clipboard fallback work",
+    "reduced-motion: readable landing page, no engine",
+    "data-saver: readable landing page, no engine",
+    "image-error: readable landing page, no engine",
+    "narrow-desktop: desktop entry remains available, no mobile image download",
+    "touch-laptop: desktop entry remains available, no mobile image download",
+    "controller URLs bypass the desktop notice and load no game engine or landing image",
+    "real signalling generates QR with concise pairing text, no eyebrow or duplicate status"
+  ],
+  "errors": []
+}
