@@ -4,7 +4,7 @@ import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
-export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
+export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, safe = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
   if (!mobile && (!globalThis.isSecureContext || !platform?.gpu)) {
     const error = new Error('This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.');
     error.code = 'WEBGPU_UNAVAILABLE';
@@ -45,7 +45,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     const lostGL = () => renderer.onDeviceLost({reason:'context lost'});
     if (gl) renderer.domElement.addEventListener('webglcontextlost', lostGL);
     const timing = createFrameTiming(renderer);
-    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl),{onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
+    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl),{limit:safe?1:2,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);

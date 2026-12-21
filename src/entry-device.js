@@ -16,3 +16,33 @@ export function isMobileDevice({userAgent = '', userAgentData, platform = '', ma
   // laptops, and viewport size must not block narrow desktop browser windows.
   return maxTouchPoints > 1 && (/Mac/i.test(platform) || /Macintosh/i.test(userAgent));
 }
+
+// A browser can kill a tab without reporting device loss or running any JS.
+// Mark actual gameplay once, remove the marker on normal navigation and
+// re-arm on back/forward restoration. No player data or per-frame writes.
+const driveKey='elsewhere.drive.active.v1';
+export function createDriveGuard(scope) {
+  const params=new URLSearchParams(scope?.location?.search);
+  const enabled=!!scope&&!params.has('qa');
+  let interrupted=false,active=false,failed=false;
+  if(enabled)try{interrupted=scope.sessionStorage.getItem(driveKey)==='1';}catch{}
+  function mark(value){
+    if(!enabled)return;
+    try{
+      if(value)scope.sessionStorage.setItem(driveKey,'1');
+      else scope.sessionStorage.removeItem(driveKey);
+    }catch{}
+  }
+  return {
+    safe:params.get('graphics')==='safe'||interrupted,
+    start(){
+      if(!enabled||active)return;
+      active=true;
+      mark(true);
+      scope.addEventListener('pagehide',()=>{if(!failed)mark(false);});
+      scope.addEventListener('pageshow',event=>{if(event.persisted)mark(true);});
+    },
+    fail(){failed=true;mark(true);}
+  };
+}
+export const driveGuard=createDriveGuard(globalThis.window);

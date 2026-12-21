@@ -1,7 +1,6 @@
-// Motion and resource test for software-only CI. Uses the shipping mobile
-// game with real touch input, Jolt, streaming, audio and saves. Skip WebGL
-// rasterisation only, so this is NOT an FPS, GPU memory or visual benchmark.
-// Pair with the full-render tests/phone-driving.cjs on the same build.
+// Touch input, Jolt, streaming, audio and saves in a shipping build. Default
+// skips rasterisation for a fast kilometre on software CI. --render keeps all
+// WebGL calls and captures the approach and bend. Neither measures phone FPS.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -24,14 +23,21 @@ async function route(){
 async function drive(){
   const {preview}=await import('vite');
   const points=await route();
-  const retry=process.argv.includes('--retry');
+  const retry=process.argv.includes('--retry'),raster=process.argv.includes('--render');
+  const safe=process.argv.includes('--safe');
+  // V8 old space is only one component of browser memory. Exercise it on
+  // constrained CI without treating it as the RAM budget of a real phone.
+  const heap=Number(process.env.TEST_OLD_SPACE_MIB||0);
+  assert(Number.isInteger(heap)&&heap>=0);
+  const goal=retry?135:raster?250:1050;
   assert(!(retry&&process.argv.includes('--drive-only')),'Retry requires simulated WebGL loss');
-  const folder=retry?'artifacts/phone-road-run/retry':'artifacts/phone-road-run';
+  const folder='artifacts/phone-road-run'+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
   fs.mkdirSync(folder,{recursive:true});
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
-    args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-watchdog','--enable-precise-memory-info']});
-  const report={raster:false,errors:[],samples:[]};
+    env:{...process.env,...(raster?{EGL_PLATFORM:'surfaceless',LIBGL_ALWAYS_SOFTWARE:'1'}:{})},
+    args:['--no-sandbox',...(heap?['--js-flags=--max-old-space-size='+heap]:[]),'--enable-unsafe-swiftshader',...(raster?['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist']:['--use-angle=swiftshader']),'--disable-gpu-watchdog','--enable-precise-memory-info']});
+  const report={raster,safe,oldSpaceMiB:heap||undefined,errors:[],samples:[]};
   const file=folder+'/run.json';
   const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
   try{
@@ -41,8 +47,9 @@ async function drive(){
     page.on('crash',()=>report.errors.push('Tab crashed'));
     page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
     page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,140))});
-    await page.addInitScript(()=>{
-      Object.defineProperty(navigator,'gpu',{value:undefined});
+    await page.addInitScript(({safe,raster})=>{
+      if(!safe)Object.defineProperty(navigator,'gpu',{value:undefined});
+      if(raster)return;
       const gl=WebGL2RenderingContext.prototype,extension=gl.getExtension;
       gl.getExtension=function(name){
         const ext=extension.call(this,name);
@@ -52,9 +59,9 @@ async function drive(){
       };
       for(const key of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced',
         'drawRangeElements','blitFramebuffer','clear','generateMipmap','clearBufferfv','clearBufferiv'])gl[key]=()=>{};
-    });
+    },{safe,raster});
     const cdp=await page.context().newCDPSession(page);
-    await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/');
+    await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/'+(safe?'?graphics=safe':''));
     await page.waitForSelector('#loading',{state:'detached'});
     await page.tap('.storm-sound');
     await page.tap('.menu-navigation [data-menu-action=drive]');
@@ -70,24 +77,27 @@ async function drive(){
     }
     const sample=()=>page.evaluate(()=>{
       const s=window.__everwild.snapshot();
-      return {ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
+      return {safe:s.safeGraphics,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
         camera:s.camera.position,scene:s.memory.total,heap:performance.memory.usedJSHeapSize,
         chunks:s.chunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
     });
     const start=await sample();
     report.start=start;
+    assert.equal(start.safe??false,safe);
+    const shot=name=>page.screenshot({path:folder+'/'+name+'.jpg',type:'jpeg',quality:89,scale:'css'});
+    if(raster)await shot('start');
     assert(Math.hypot(points[0][0]-start.position[0],points[0][1]-start.position[2])<5);
     await send('touchStart',controls(.65,0));
-    let current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
-    while(distance<(retry?135:1050)){
+    let captured=false,current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
+    while(distance<goal){
       await page.waitForTimeout(100);
       const s=await sample();
       const [x,,z]=s.position;
       const dx=x-prev.position[0],dz=z-prev.position[2];
       const step=Math.hypot(dx,dz);
       if(step>.14){heading=Math.atan2(dz,dx);prev=s;progress=s.ms;distance+=step}
-      assert(s.ms-progress<8500,'vehicle stalled');
-      assert(s.ms-start.ms<210000,'route timeout');
+      assert(s.ms-progress<(raster?75000:8500),'vehicle stalled');
+      assert(s.ms-start.ms<(raster?1200000:210000),'route timeout');
       assert.equal(s.recovery,0);
       assert.deepEqual(report.errors,[]);
       const dist=i=>Math.hypot(points[i][0]-x,points[i][1]-z);
@@ -99,7 +109,8 @@ async function drive(){
       const turn=clamp(Math.sin(angle)*2*speed*speed/(9*dist(aim))*1.25,-.83,.83);
       const power=clamp((65-s.speed)*.035,0,.75);
       await send('touchMove',controls(power,s.speed>6?turn:0));
-      if(s.ms-last>2000){
+      if(raster&&!captured&&distance>110){captured=true;await shot('bend');}
+      if(s.ms-last>(raster?5500:2000)){
         last=s.ms;
         report.samples.push({...s,distance,current});
         console.log(s.frames,Math.round(distance),Math.round(s.speed),current,Math.round(s.heap/1e6),Math.round(s.scene/1e6));
@@ -107,9 +118,10 @@ async function drive(){
       }
     }
     await send('touchEnd',[]);
+    if(raster)await shot('exit');
     report.final=await sample();
     report.distance=distance;
-    assert(report.final.frames>start.frames+(retry?65:250));
+    assert(report.final.frames>start.frames+(retry?65:raster?110:250));
     assert.equal(report.final.engine,'running');
     assert(report.final.strokes>start.strokes);
     if(!process.argv.includes('--drive-only')){
@@ -134,6 +146,7 @@ async function drive(){
       await home.tap();
       await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
       report.continued=await sample();
+      assert.equal(report.continued.safe,true);
       report.offset=Math.hypot(...report.continued.position.map((v,i)=>v-report.final.position[i]));
       assert(report.offset<10);
       assert(report.continued.speed<1);

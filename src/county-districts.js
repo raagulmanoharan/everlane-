@@ -183,7 +183,7 @@ export function badlandRelief(x, z) {
     terraced = ridge * 0.25 + strata * 0.75;
   return w * (terraced * 95 + Math.sin((x + z) * 0.0027) * 7);
 }
-export function createDistrictIndex(manifest) {
+export function createDistrictIndex(manifest, parcelAt) {
   const districts = manifest.districts || [],
     lots = manifest.districtLots || [],
     works = manifest.roadworks || [],
@@ -233,6 +233,11 @@ export function createDistrictIndex(manifest) {
       if (!props.has(k)) props.set(k, []);
       props.get(k).push(p);
     }
+  // Index only lightweight footprints on phones. Resolve full, unchanged lot
+  // data at the boundary, after sorting and deduplicating the spatial hits.
+  const lotOrder = new Map(lots.map((lot, i) => [lot, i]));
+  const resolve = lot => parcelAt(lotOrder.get(lot));
+  const details = rows => parcelAt && rows.length ? rows.map(resolve) : rows;
   const near = (z, r = 64) => {
     const out = [];
     for (
@@ -242,7 +247,7 @@ export function createDistrictIndex(manifest) {
     )
       for (const l of bands.get(b) || [])
         if (Math.abs(l.z - z) <= r + 25) out.push(l);
-    return out;
+    return details(out);
   };
   // The existing footprint grid includes every lot centre. Reuse it for local
   // chunk queries instead of visiting an entire east-west strip of cities.
@@ -263,13 +268,12 @@ export function createDistrictIndex(manifest) {
           if (Math.abs(lot.x - x) <= reach && Math.abs(lot.z - z) <= reach)
             found.add(lot);
     // Match the old band order so batching and plant seeds remain stable.
-    return [...found].sort(
+    return details([...found].sort(
       (a, b) =>
         Math.floor(a.z / 64) - Math.floor(b.z / 64) ||
         lotOrder.get(a) - lotOrder.get(b),
-    );
+    ));
   }
-  const lotOrder = new Map(lots.map((lot, i) => [lot, i]));
   function influence(x, z) {
     let best = null;
     for (const l of grid.get(key(x, z)) || []) {
@@ -289,6 +293,7 @@ export function createDistrictIndex(manifest) {
       if (weight > 0 && (!best || weight > best.weight))
         best = { height: l.y - 0.12, weight, lot: l };
     }
+    if (best && parcelAt) best.lot = resolve(best.lot);
     return best;
   }
   function barriersNear(x, z, r = 96) {
@@ -322,6 +327,6 @@ export function createDistrictIndex(manifest) {
     within,
     influence,
     barriersNear,
-    localLots: (x, z) => grid.get(key(x, z)) || [],
+    localLots: (x, z) => details(grid.get(key(x, z)) || []),
   };
 }

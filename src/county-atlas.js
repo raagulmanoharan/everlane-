@@ -35,10 +35,19 @@ const smooth = (a, b, v) => {
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
 // Vite provides smaller, bit-identical encodings of selected buffers.
 const transferPaths = typeof __COUNTY_DELIVERY__ === 'undefined' ? null : __COUNTY_DELIVERY__;
+const phoneManifestURL = typeof __PHONE_MANIFEST__ === 'undefined' ? null : __PHONE_MANIFEST__;
 const phonePavementURL = typeof __PHONE_PAVEMENT__ === 'undefined' ? null : __PHONE_PAVEMENT__;
 
 // Only built mobile clients use compressed paging. Source checkouts and
 // callers supplying alternate releases retain the original file reader.
+async function readPhoneManifest(fetcher) {
+  const [response, {openPhoneManifest}] = await Promise.all([
+    fetcher(phoneManifestURL), import('./phone-manifest.js'),
+  ]);
+  if (!response.ok) throw Error("County map unavailable");
+  return openPhoneManifest(await response.arrayBuffer());
+}
+
 async function readPhonePavement(fetcher, length) {
   const [response, {openPhonePavement}] = await Promise.all([
     fetcher(phonePavementURL), import('./phone-pavement.js'),
@@ -86,8 +95,10 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [manifest, trunk, sites, regions] = await Promise.all([
-    read("manifest.json.gz"),
+  const [{manifest,parcelAt}, trunk, sites, regions] = await Promise.all([
+    mobile && phoneManifestURL && delivery === transferPaths
+      ? readPhoneManifest(fetcher)
+      : read("manifest.json.gz").then(manifest=>({manifest})),
     read("trunk.bin", true),
     read("sites.json"),
     read("regions.json"),
@@ -101,7 +112,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     read(manifest.buffers.terrain||'terrain.bin',true),
   ]);
   return createCountyAtlas({
-    manifest,
+    manifest, parcelAt,
     points,
     trunk,
     terrain,
@@ -115,7 +126,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
 /** Immutable compact geography; mutable caches hold only nearby render cells.
  * The 128 m spatial index stores segment IDs, never meshes or collider bodies. */
 export function createCountyAtlas({
-  manifest,
+  manifest, parcelAt,
   points,
   trunk,
   terrain,
@@ -133,7 +144,7 @@ export function createCountyAtlas({
     pavement?.length !== manifest.pavementFloats
   )
     throw Error("County atlas version or buffer mismatch");
-  const districts = createDistrictIndex(manifest),
+  const districts = createDistrictIndex(manifest,parcelAt),
     riverField = createRiverField(manifest.rivers),
     streaming = createCountyStreamingIndex(manifest),
     highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
@@ -567,7 +578,8 @@ export function createCountyAtlas({
         [soil(v.toS), 1],
       ];
     }
-    const offset=manifest.pavementOffsets?.[i];
+    const rawOffset=manifest.pavementOffsets?.[i];
+    const offset=rawOffset===-1 ? undefined : rawOffset;
     // Each appended batch has its own local cutter dictionary.
     const origin=offset>=manifest.peninsula?.pavingOrigin
       ? manifest.peninsula.pavingOrigin : manifest.crosstown?.origin;

@@ -13,10 +13,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)/.test(url)||(/\/assets\/ui\//.test(url)&&!mobileArtwork.has(new URL(url).pathname));
   try{
     // Verify both direct launch paths before exercising the fallback screen.
-    for (const backend of ['webgpu','webgl2','retry']){
+    for (const backend of ['webgpu','webgl2','retry','interrupted']){
       const page=await browser.newPage({...devices['Pixel 7'],ignoreHTTPSErrors:!!process.env.GAME_URL});
       await page.addInitScript(backend=>{
         Object.defineProperty(navigator,'gpu',{value:backend!=='webgl2'?{}:undefined});
+        if(backend==='interrupted')sessionStorage.setItem('elsewhere.drive.active.v1','1');
         if(backend==='retry')sessionStorage.setItem('elsewhere.phone.webgl-retry','1');
         const get=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(type,...args){

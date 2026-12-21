@@ -1,5 +1,5 @@
 import './entry.css';
-import {isMobileDevice,tryPhoneWebGL} from './entry-device.js';
+import {isMobileDevice,tryPhoneWebGL,driveGuard} from './entry-device.js';
 import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
 
 initializeUsageAnalytics();
@@ -21,7 +21,7 @@ function compatibleCanvas() {
   } catch {}
   return false;
 }
-const probeGL = mobile && (!navigator.gpu || tryPhoneWebGL());
+const probeGL = driveGuard.safe || (mobile && (!navigator.gpu || tryPhoneWebGL()));
 const useGL = probeGL && compatibleCanvas();
 if (mobile && !navigator.gpu && !useGL) {
   document.getElementById('app').remove();

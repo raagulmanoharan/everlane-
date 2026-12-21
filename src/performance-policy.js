@@ -13,10 +13,10 @@ export const PHONE_TIERS=Object.freeze([
  Object.freeze({trees:Object.freeze([18,30,50,78]),mirrorHz:10}),
  Object.freeze({trees:Object.freeze([12,22,40,60]),mirrorHz:7}),
 ]);
-export function renderPixelLimits(width,height,dpr=1,mobile=false){
+export function renderPixelLimits(width,height,dpr=1,mobile=false,safe=false){
  const area=Math.max(1,width)*Math.max(1,height);
  if(mobile){
-  const baseRatio=Math.min(Math.max(.1,dpr),1.15,Math.sqrt(960*480/area));
+  const baseRatio=Math.min(Math.max(.1,dpr),1.15,Math.sqrt((safe?720*360:960*480)/area));
   // Small phones stay near CSS resolution. Tablets get a fixed pixel ceiling.
   return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*.7,Math.sqrt(600*300/area)))};
  }
@@ -28,8 +28,8 @@ export function renderPixelLimits(width,height,dpr=1,mobile=false){
 
 // Keep costly world passes at their existing 1080p cap. Only the final image
 // may reach 1440p, with spatial reconstruction instead of CSS magnification.
-export function presentationPixelRatio(width,height,dpr=1,mobile=false){
- if(mobile)return renderPixelLimits(width,height,dpr,true).baseRatio;
+export function presentationPixelRatio(width,height,dpr=1,mobile=false,safe=false){
+ if(mobile)return renderPixelLimits(width,height,dpr,true,safe).baseRatio;
  return Math.min(Math.max(.1,dpr),2,Math.sqrt(2560*1440/(Math.max(1,width)*Math.max(1,height))));
 }
 

@@ -10,7 +10,7 @@ const MiB=1024*1024;
 export const TREE_PAGE_RESIDENCY=Object.freeze({limit:320*MiB,closeReserve:48*MiB,closeDistance:64,retryTravel:24});
 // Reserve room for roots beside the road. A covered tree beyond this
 // budget can wait on its permanent four-view atlas instead of vanishing.
-export const MOBILE_TREE_PAGE_RESIDENCY=Object.freeze({limit:64*MiB,closeReserve:16*MiB,closeDistance:32,retryTravel:18});
+export const MOBILE_TREE_PAGE_RESIDENCY=Object.freeze({limit:40*MiB,closeReserve:14*MiB,closeDistance:32,retryTravel:18});
 export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,farPrefetch:32,release:55});
 const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 
@@ -27,7 +27,7 @@ export class Vegetation{
   this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegRight:{value:new THREE.Vector2(1,0)},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0,deferredToCards:0,uncoveredAdmissions:0,peakPageBytes:0,peakNewPageBytesPerFlush:0};
   // A single sparsely populated species must not cost two 4 MiB pages.
-  this.batches=new BotanicalBatches(scene,mobile?{pageBudget:1.5*MiB}:undefined);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures(textureLoader).then(textures=>{this.textures=textures;this.loaded=true;return this;});
+  this.batches=new BotanicalBatches(scene,mobile?{pageBudget:.75*MiB}:undefined);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures(textureLoader).then(textures=>{this.textures=textures;this.loaded=true;return this;});
  }
  setDetailRange(range){
   if(range.length!==4||range.some(v=>!Number.isFinite(v)||v<0)||range.some((v,i)=>i&&v<=range[i-1]))throw Error('Invalid tree detail ranges');

@@ -63,7 +63,7 @@ import {readyAt,startRPM} from './ignition.js';
 import {roadSedanConfig} from './vehicle-handling.js';
 import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
-import {rememberGPUFailure} from './entry-device.js';
+import {rememberGPUFailure,driveGuard} from './entry-device.js';
 import { createDrivingAudio } from './drive-audio.js';
 import {boardingControls,createBoardingCamera} from './narrative/boarding-shot.js';
 import { createDrivingCameras, COCKPIT_VIEW } from './cameras.js';
@@ -84,18 +84,23 @@ try {
   // Start the independent WASM fetch while the atlas and materials load. The
   // normal createPhysics await still reports any initialization failure.
   void preloadVehiclePhysics().catch(()=>{});
-  const mobile=document.documentElement.dataset.device==='mobile';
+  const touchDevice=document.documentElement.dataset.device==='mobile';
+  // A compatibility retry shares phone resource budgets while preserving
+  // the device's own input, menu, save and camera choices.
+  const safe=driveGuard.safe;
+  const mobile=touchDevice||safe;
   const targetMs=mobile?1000/30:18;
   const scene=new THREE.Scene(),v=viewport();
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
   detailedFoliageView(camera);
-  const pixelLimits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile);
+  const pixelLimits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile,safe);
   let graphicsLost=false, stopDrive;
   const renderer=await createGameRenderer({
-    width:v.width,height:v.height,mobile,canvas:$('mobile-surface')??undefined,
-    pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile),
+    width:v.width,height:v.height,mobile,safe,canvas:$('mobile-surface')??undefined,
+    pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,safe),
     onLost(_info,webGPU){
       graphicsLost=true;
+      driveGuard.fail();
       if(mobile&&webGPU)rememberGPUFailure();
       ui.fail();
       document.querySelector('#error h1').textContent='Graphics connection lost';
@@ -135,7 +140,7 @@ try {
     const [county,phoneTextures,touchControls]=await Promise.all([
       loadCountyAtlas(fetch,undefined,{mobile}),
       mobile && import('./render/phone-textures.js'),
-      mobile && import('./touch-drive.js'),
+      touchDevice && import('./touch-drive.js'),
     ]);
     const textureDelivery=mobile
       ?phoneTextures.createPhoneTextureDelivery()
@@ -172,7 +177,7 @@ try {
   post.setReflectionSource(world);
   post.setScenePixelRatio(pixelLimits.baseRatio);
   const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>{post.setScenePixelRatio(ratio);},{minRatio:pixelLimits.minRatio,targetMs});
-  const sceneBudget=createSceneBudget(mobile?{initialTier:2,bestTier:2,targetMs}:{pixelsFirst:greywater});
+  const sceneBudget=createSceneBudget(mobile?{initialTier:safe?3:2,bestTier:safe?3:2,targetMs}:{pixelsFirst:greywater});
   let appliedSceneTier=-1,appliedReflectionTier;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   let headlampLevel=0,parkingLights=false;
@@ -313,23 +318,23 @@ try {
   await reach.ready(position);
   const crashVisuals=createCrashVisuals(scene,cockpit);
   const wreckNotice=$('wreck-notice');
-  if(mobile)wreckNotice.textContent='Engine disabled · Game → Repair and reset car';
+  if(touchDevice)wreckNotice.textContent='Engine disabled · Game → Repair and reset car';
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Preload the initial ring so the first view has a complete landscape.
   await ui.progress('Loading nearby terrain…',72);
-  // Every tile touching the 220 m view is complete, including at cell edges.
-  // Distant corners of the square reserve can stream after the opening view.
+  // The phone loads the complete 7x7 reserve up front. Desktop defers the
+  // corners beyond 220 m. The broad terrain and tree cards stay in both.
   world.vegetation.opening=true;
-  await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
+  await world.preloadAsync(position,{initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settleOpening(yieldOpening);
   world.vegetation.opening=false;
   coast.update(0,position,environment.state,null);
   await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||story?.locked||film?.active||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen||boarding()||secondBell?.inputActive)&&on)return;if(on)keys.add(name);else keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
-  if(!mobile)for(const button of document.querySelectorAll('[data-control]')){
+  if(!touchDevice)for(const button of document.querySelectorAll('[data-control]')){
     const key=button.dataset.control;
     button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);setKey(key,true);button.classList.add('active');});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,()=>{setKey(key,false);button.classList.remove('active');});
@@ -356,7 +361,7 @@ try {
     if(!stopped()){notice('Stop to switch off');return;}
     if(!engineOff&&engineTime<readyAt)return;
     engineOff=!engineOff;rollingStart=false;keys.clear();
-    if(engineOff){drivingAudio.rearmIgnition();notice(mobile?'Engine off · Settings → Engine':'Engine off · E to start');}
+    if(engineOff){drivingAudio.rearmIgnition();notice(touchDevice?'Engine off · Settings → Engine':'Engine off · E to start');}
     else {
       void drivingAudio.startEngine();
       if(story?.locked)story.restart();
@@ -552,7 +557,7 @@ try {
     canReplay:film?()=>story.canReplay&&!openingPending&&!recoveryTransition.active&&!physics.recovery.pending&&Math.abs(lastVelocity)<.25:undefined,
     onReplay(){pendingReplay=started||!launch.play;ui.resume();},
     onResume(){
-      if(!started)journey.begin();
+      if(!started){journey.begin();driveGuard.start();}
       intro?.play();intro=null;secondBell?.resume();reach.resume();usageEvent('game_started');
       const first=!started;
       if(first){
@@ -640,7 +645,7 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
-  const touch=mobile?touchControls.createTouchDrive({
+  const touch=touchDevice?touchControls.createTouchDrive({
     app:$('app'),blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
       if(name==='map')setPaused(true);
@@ -773,7 +778,7 @@ try {
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   // Prewarm the actual handoff rig. An explicit seated link retains its eye.
-  if(params.get('view')==='chase'||(mobile||launch.play||westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
+  if(params.get('view')==='chase'||(touchDevice||launch.play||westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
   // A parked review link starts with the passenger side in view. Real drives
   // never move the camera for an encounter. Manual look always takes over.
   if(westStart&&params.get('stop')==='1'){
@@ -801,7 +806,7 @@ try {
   }finally{renderer.setRenderTarget(previousTarget);}
   await ui.progress('Checking the view…',99);
   render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
-  const animateGame=now=>{
+  const driveFrame=now=>{
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
     touch?.refresh();
@@ -853,8 +858,26 @@ try {
       if(qaNativeFrames.length>360)qaNativeFrames.shift();
     }
   };
+  function animateGame(now){
+    if(graphicsLost)return;
+    try{driveFrame(now);}
+    catch(error){
+      // A thrown frame otherwise leaves a frozen picture and looping sound.
+      // Keep the exception in the console and offer a clean, lower-cost retry.
+      console.error('Drive interrupted',error);
+      graphicsLost=true;
+      driveGuard.fail();
+      renderer.setAnimationLoop(null);
+      ui.fail();
+      document.querySelector('#error h1').textContent='Drive interrupted';
+      const type=error instanceof RangeError?'RangeError':error instanceof TypeError?'TypeError':'Error';
+      const api=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2';
+      document.querySelector('#error p').textContent='Reload to continue from your last save. ('+api+' · '+type+')';
+      stopDrive();
+    }
+  }
   if(!graphicsLost)renderer.setAnimationLoop(animateGame);
-  window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();const limits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile);renderer.setPixelRatio(presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile));quality.setViewportLimits(limits.baseRatio,limits.minRatio);renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);quality.reset();sceneBudget.reset();previousCpuMs=null;});
+  window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();const limits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile,safe);renderer.setPixelRatio(presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,safe));quality.setViewportLimits(limits.baseRatio,limits.minRatio);renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);quality.reset();sceneBudget.reset();previousCpuMs=null;});
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
     keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;
@@ -869,7 +892,7 @@ try {
       if(!paused){reach.resume();if(!filmOwnsSound)void drivingAudio.unlock();}
     }
   });
-  window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
+  window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
   if(import.meta.env.DEV&&params.has('qa')&&story)window.__everwild.narrative=story.qa;
   if(params.has('qa')){

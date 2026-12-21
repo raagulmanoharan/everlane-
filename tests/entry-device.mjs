@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {isMobileDevice} from '../src/entry-device.js';
+import {isMobileDevice,createDriveGuard} from '../src/entry-device.js';
 
 for (const userAgent of [
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',
@@ -14,3 +14,35 @@ assert(!isMobileDevice({userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',pl
 assert(!isMobileDevice({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)',platform:'MacIntel',maxTouchPoints:0}));
 assert(!isMobileDevice({userAgent:'Mozilla/5.0 (X11; Linux x86_64)',platform:'Linux x86_64',maxTouchPoints:0}));
 console.log('Phones, tablets and iPadOS use the touch profile. Touchscreen laptops keep the desktop profile.');
+
+const items=new Map([['elsewhere.position.v1','keep']]);
+function tab(search=''){
+  const page=new EventTarget();
+  page.location={search};
+  page.sessionStorage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v),removeItem:k=>items.delete(k)};
+  return {page,guard:createDriveGuard(page)};
+}
+const first=tab();
+assert.equal(first.guard.safe,false);
+first.guard.start();
+assert.equal(tab().guard.safe,true,'Abrupt termination leaves a retry signal');
+assert.equal(tab('?qa=1').guard.safe,false);
+first.page.dispatchEvent(new Event('pagehide'));
+assert.equal(tab().guard.safe,false,'Ordinary navigation keeps normal graphics');
+first.page.dispatchEvent(Object.assign(new Event('pageshow'),{persisted:true}));
+assert.equal(tab().guard.safe,true,'Restored tabs resume protection');
+first.guard.fail();
+first.page.dispatchEvent(new Event('pagehide'));
+const next=tab();
+assert.equal(next.guard.safe,true,'An explicit error survives the retry reload');
+next.guard.start();
+next.page.dispatchEvent(new Event('pagehide'));
+assert.equal(tab().guard.safe,false);
+assert.equal(tab('?graphics=safe').guard.safe,true);
+assert.deepEqual([...items],[['elsewhere.position.v1','keep']]);
+const locked=new EventTarget();
+Object.defineProperty(locked,'sessionStorage',{get(){throw Error('private storage');}});
+const unavailable=createDriveGuard(locked);
+unavailable.start();
+unavailable.fail();
+locked.dispatchEvent(new Event('pagehide'));

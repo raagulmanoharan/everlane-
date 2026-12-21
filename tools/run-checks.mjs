@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   phone: [
-    'entry-device','phone-performance','phone-driving-memory','mobile-world','texture-delivery','cloud-cache','mobile-weather',
+    'entry-device','phone-performance','phone-driving-memory','phone-county','mobile-world','texture-delivery','cloud-cache','mobile-weather',
     'postprocessing','gpu-frame-queue','performance-policy','render-budget','phone-controller',
     'vehicle-controls','photography','touch-drive','phone-layout','storm-splash','splash-audio','lens-glare',
   ],

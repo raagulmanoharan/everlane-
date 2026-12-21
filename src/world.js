@@ -131,7 +131,11 @@ export class World {
     this.mobile=mobile;
     this.textureLoader=textureLoader;
     this.greywaterPilot=greywater;
-    this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
+    this.scene=scene;this.seed=seedNumber(seed);this.size=64;
+    // A phone keeps the same complete near tiles through launch and play.
+    // The extra ring is a swap reserve, never a new, stationary build queue.
+    this.radius=mobile?3:4;this.retentionRadius=this.radius+1;this.gridSize=2*this.retentionRadius+1;
+    this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=this.gridSize**2;
     prepareDrainage(county);
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
     // Safety-tested split plans are finite; prepare them during loading rather

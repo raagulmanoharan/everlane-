@@ -3,6 +3,7 @@ import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
 import {defineConfig} from 'vite';
 import {buildCountyDelivery} from './tools/world/county-delivery.mjs';
+import {buildPhoneManifest} from './tools/world/phone-manifest.mjs';
 import {buildPhonePavement} from './tools/world/phone-pavement.mjs';
 
 // The normal build publishes every review gallery. The optional game build
@@ -19,14 +20,16 @@ export default defineConfig(({command, mode}) => {
   const countyDir=resolve('public','.'+COUNTY_ASSET_ROOT);
   const delivery=buildCountyDelivery(countyDir);
   const pavement=buildPhonePavement(countyDir);
+  const phoneManifest=buildPhoneManifest(countyDir);
   return {
-    define:{__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    define:{__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
       buildStart(){
         for(const asset of delivery.assets)this.emitFile(asset);
         this.emitFile(pavement);
+        this.emitFile(phoneManifest);
       },
       writeBundle(options) {
         const publicDir = resolve('public');
