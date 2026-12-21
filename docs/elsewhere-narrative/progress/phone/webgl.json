@@ -1,0 +1,80 @@
+{
+  "actions": [
+    {
+      "name": "drive",
+      "frames": 4,
+      "paused": false,
+      "position": [
+        -30502.770788969032,
+        35.601432744761304,
+        -43084.67163942806
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 686212,
+      "calls": 232
+    },
+    {
+      "name": "steer",
+      "frames": 9,
+      "paused": false,
+      "position": [
+        -30502.692949847275,
+        35.60346461623891,
+        -43084.83877977105
+      ],
+      "speed": 4.031379671582156,
+      "view": "third-person",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [
+        "left",
+        "gas"
+      ],
+      "triangles": 665897,
+      "calls": 231
+    },
+    {
+      "name": "map",
+      "frames": 15,
+      "paused": true,
+      "position": [
+        -30502.491773165348,
+        35.61686773893602,
+        -43085.982820750476
+      ],
+      "speed": 9.362049446909527,
+      "view": "third-person",
+      "ui": "paused",
+      "touch": false,
+      "audio": "paused",
+      "keys": [],
+      "triangles": 729387,
+      "calls": 236
+    },
+    {
+      "name": "seat",
+      "frames": 20,
+      "paused": false,
+      "position": [
+        -30502.26781220671,
+        35.62609783129554,
+        -43086.74686455963
+      ],
+      "speed": 9.22339334754272,
+      "view": "cockpit",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 869725,
+      "calls": 302
+    }
+  ],
+  "issues": []
+}

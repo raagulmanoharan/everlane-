@@ -1,10 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `1db288e3aeebe7165d613228a8ccdd7a18ebbce7` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `abc0c9d43b51682e063e4058ada52a094668772b` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** Nineteen of 107 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART13 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
+**Review status** Nineteen of 108 items closed with evidence. RIDE13 passes the directed pickup checks. ART06 through ART13 still need real-time motion and GPU review. QA11 and ART05 remain open. The 39 V3 exercises distinguish browser tests, simulations and measured costs. Full journey reviews, player feedback and physical device timing remain open.
 
 [Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
 
@@ -45,7 +45,7 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 | [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
 | [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
 | [14 Cast and sound](#14-cast-and-sound) | Review | 7 | ART01, ART02, ART03, ART04, ART06, VO11, UX01 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 19 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09, ART10, ART11, ART12, ART13, PERF07, PERF08 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 20 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07, QA10, QA11, ART05, ART07, ART08, ART09, ART10, ART11, ART12, ART13, PERF07, PERF08, PERF09 |
 | [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
@@ -58,6 +58,8 @@ This file is the editable task register. Close a chapter after its tasks have ev
 - Update the item in place. Keep its ID and add the revision, changed files, result, evidence path and measured runtime and transfer changes as an additional `- **Closure**` bullet. Leave unmeasured costs explicit. The lead owns the shared loop, versioned contracts and integration. Use separate files or worktrees for parallel work. Keep this register outside the runtime.
 
 ## Evidence at this revision
+
+- [Direct phone play](phone/README.md) · a38d392 and abc0c9d. Touch driving, WebGPU and WebGL 2, the matched Greywater frame and the outstanding physical phone checks.
 
 - [West Reach photographer and road check](photographer/README.md) · 75e5ca4. Both coastal directions, voluntary pickup and pass, isolated saves, local WebGPU frames and sampled verge clearances. The narrative and exploration suites passed 15/15 and 12/12. Twenty focused world, interface and driving checks passed. Remaining scope includes normal-speed visual review of the whole journey and hardware frame pacing.
 
@@ -76,8 +78,8 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 
 | Case | Scope | Evidence | Result and remaining check |
 |---|---|---|---|
-| Discovery01 | Browser | tests/v3-legacy-browser.mjs | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. The isolated 1db288e opening returned to third person after 32.149 s and W moved the car without a save. See trial/live.json. |
-| Discovery02 | Browser | map-studies/README.md | The first bend shows the car, local relief and nearby roads. Check legibility with an unfamiliar player. |
+| Discovery01 | Browser | tests/v3-legacy-browser.mjs | New Journey, Escape at the visible Skip control and throttle passed on West Reach at c3acbe2. The fresh WebGL 2 phone previews at a38d392 and abc0c9d passed New Journey, touch Skip, Drive and steering in tests/phone-driving.cjs. The upgrade check covered cancellation, a failed write and a confirmed fresh slot. The isolated 1db288e opening returned to third person after 32.149 s and W moved the car without a save. See trial/live.json. |
+| Discovery02 | Browser | map-studies/README.md | The first bend shows the car, local relief and nearby roads. See phone/journey-map.jpg for the touch preview. Check legibility with an unfamiliar player. |
 | Discovery03 | Browser | tests/v3-map-menu.mjs | The West Reach preview showed the car and zero destinations on a fresh journey. Known labels appeared as knowledge changed in the map test. |
 | Discovery04 | Simulated | tests/v3-knowledge.mjs | Traversal strengthens local intervals. Entering a long road does not reveal its far end. |
 | Discovery05 | Simulated | tests/v3-knowledge.mjs | Only connected branches extend from a junction. Recovery and long jumps do not join isolated samples. |
@@ -90,10 +92,10 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 | Discovery12 | Simulated | tests/v3-narrative.mjs | Recalling a visited place adds no redundant target. An unvisited place can gain an approximate hint. |
 | Discovery13 | Partial | probes.json | The inland comparison ran 130 active minutes on the earlier director. Check the full current journey while ignoring every optional site. |
 | Discovery14 | Simulated | tests/narrative-trip.mjs | At 75e5ca4 the --pass drive passed the photographer without speech or boarding. His story remained available. tests/v3-narrative.mjs also verifies independence without a lift or summit visit. Natural pacing still needs review. |
-| Navigation01 | Browser | tests/v3-map-menu.mjs | Known destinations can be selected from the map. A cancellation or exit during planning leaves no stale route. |
+| Navigation01 | Browser | tests/v3-map-menu.mjs | Known destinations can be selected from the map. A cancellation or exit during planning leaves no stale route. Touch selection, clearing and return passed at four sizes in tests/phone-layout.mjs. |
 | Navigation02 | Unavailable | tests/v3-map-menu.mjs | There is no text search or autocomplete. The existing selector filters unknown names. Repeat if typed search ships. |
 | Navigation03 | Simulated | tests/v3-navigation.mjs | The moving preview stops at 160 m. Previewing an unknown connection does not add personal history. |
-| Navigation04 | Browser | tests/v3-map-menu.mjs | Checked marker text, Places and hidden controls through selection, cancellation and mode changes. Check paired controller use. |
+| Navigation04 | Browser | tests/v3-map-menu.mjs | Checked marker text, Places and hidden controls through selection, cancellation and mode changes. Touch layout and hidden destinations passed the phone menu fixture. Check paired controller use. |
 | Navigation05 | Simulated | tests/v3-map.mjs | Map and minimap use the same clipped geography and suppress unknown segments. Check both on a real drive. |
 | Navigation06 | Simulated | tests/v3-navigation.mjs | Eighteen destinations across 164,122 sampled positions produced 126 anonymous nudges without losing the route or arriving early. |
 | Persistence01 | Simulated | tests/v3-mode-drive.mjs | Both 1.11 km drives reloaded their own safe lane. Manual recovery settled 4.2 mm from the last safe pose. The separate mode suite covers reversed approaches and the trunk. |
@@ -105,7 +107,7 @@ The **Cases** field on an assigned task assigns these exercises to chapters. The
 | Persistence07 | Browser | tests/v3-browser-history.mjs | At supplied decline 0.45 the three hints and the attenuated source ranges survived reload. Test a naturally reached decline. |
 | Persistence08 | Browser | tests/v3-browser-history.mjs | After supplied reversal, three hints faded out and a new Keeper Pier visit survived another reload. |
 | Persistence09 | Browser | tests/v3-browser-history.mjs | Interrupted commits, quota failure and a stale single-road writer preserved the journey. The legacy browser test also rejected a failed slot change and a retired checkpoint. |
-| Performance01 | Measured | v3.md | Timed cold map opens and heap on identical atlas data. Separate map cost from WebGPU boot. |
+| Performance01 | Measured | v3.md | Timed cold map opens and heap on identical atlas data. Separate map cost from WebGPU boot. PERF09 records a separate first-scene sample and a touch pause with no held keys. Physical phone timing remains open. |
 | Performance02 | Measured | map-studies/README.md | The initial 120 reopens reused the paths and painted once each. Follow-up waits are in the report. |
 | Performance03 | Partial | map-studies/README.md | The chart is locked. Wheel and drag checks cover unwanted movement. Zoom and pan timings do not apply. |
 | Performance04 | Measured | map-studies/README.md | The 42 m/s browser run includes discovery and minimap work. Swept samples also have scripted checks. |
@@ -146,7 +148,7 @@ The probes describe the baseline failure modes. When fixing one, add a passing a
 
 **Chapter check** A brief stop, a final-window reload, a failed actor download and a fisherman detour all preserve the next opportunity. Additional speech loads on demand and the baseline can be repeated. Starting Free Drive, cancelling a reset or recovering from a fault must leave the entire story intact.
 
-**Check result** c3acbe2 · Eight of nine closed. The four continuity fixes and on-demand speech retain their original evidence. Matched driving, a populated WebGPU mode switch and two generations of browser migration passed. Only PERF01 remains open. See chapter-00.md and chapter-00.json.
+**Check result** c3acbe2 · Eight of nine closed. The four continuity fixes and on-demand speech retain their original evidence. Matched driving, a populated WebGPU mode switch and two generations of browser migration passed. Only PERF01 remains open. See chapter-00.md and chapter-00.json. At a38d392, [PERF09](phone/README.md) enables on-device play. The earlier copy-link limitation now applies to unsupported browsers.
 
 ### ARC01 · Recover a stopped R05
 
@@ -207,7 +209,7 @@ P1 · Closed · §08,10 · Audio · Needs – · Voice and sound
 
 P1 · Partial · §11,12 · Performance · Needs – · Performance and release
 
-- **Evidence** Matched normal launches, route controls, phase traces and a phone handoff check are implemented. The local renderer is SwiftShader. The emulated phone shows the desktop link. Physical device tests remain outstanding.
+- **Evidence** Matched normal launches, route controls, phase traces and a phone handoff check are implemented. The local renderer is SwiftShader. The emulated phone now enters the real game on both graphics paths (PERF09, a38d392). Keep the original handoff result as a baseline. Physical device timings remain outstanding.
 - **To close** Run baseline and release interleaved on the same computer and phone, identical seed, quality, weather and camera. Segment ordinary, introduction, loading, arrival, seated, exit, transitions and reconstruction. Record median, P95, P99 and slow frames without reducing quality.
 - **Inspect** tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs, chapter-00.md
 - **Files** src/main.js, index.js, tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs
@@ -267,7 +269,7 @@ P0 · Closed · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Nee
 
 **Related** VO02, QA04
 
-**Check result** A single 32 s path replaces the eight cuts. Both voices, the destination exchange and yellow captions are in the game. The 17 narrative checks passed, including a simulated renderer stall. The earlier first-bend drive and 18 route checks still stand. Live results and outstanding hardware review are in [Trial two](trial/README.md).
+**Check result** A single 32 s path replaces the eight cuts. Both voices, the destination exchange and yellow captions are in the game. The 17 narrative checks passed, including a simulated renderer stall. The earlier first-bend drive and 18 route checks still stand. Live results and outstanding hardware review are in [Trial two](trial/README.md). [Phone entry](phone/README.md) passed opening and skipping by touch. The abc0c9d layout check prevents a second title during the menu fade.
 
 ### OP02 · Review the continuous pullback at normal exposure
 
@@ -1155,7 +1157,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** [ART12 and ART13 at 50fe050](../../performance/greywater/saw-creek/README.md) cover the rerendered finish and the existing Sound crossing. The 54 deck sections retained their grade. Both 590 m simulated drives and the asset failure test passed. The [live West Reach run](../../performance/greywater/saw-creek/preview.json) loaded identical bridge bytes and accelerated from rest to 7.08 km/h with W. The [44 targeted checks](../../performance/greywater/saw-creek/checks.json) and [frame measurements](../../performance/greywater/saw-creek/comparison.json) separate car and crossing costs. The dated findings below describe earlier revisions. [ART12 at 27f3e2f](../../performance/greywater/windward/README.md) covers three more visual passes on tree shape, bark, glass, enamel and contact shadows. [Checks](../../performance/greywater/windward/checks.json) include 50 distinct focused checks, 17 narrative checks and 12 exploration checks. The corrected survey rejects stale display frames. The [West Reach run](../../performance/greywater/windward/preview.json) reached 3.95 km/h with W. Three fresh blind reviewers narrowly preferred the new car. The canopy verdict was mixed. The [sightline test](../../performance/greywater/windward/contact.mjs) found that lowering the camera hides more road without revealing the rear contacts. [ART12](../../performance/greywater/wildbank/README.md) covers five visual iterations at ee9e00e and thirteen independent blind reviews. A fresh [preview test](../../performance/greywater/wildbank/preview.json) loaded Greywater, started in lane and accelerated with W. PERF08 reduced the cost of copying the same collision data into Jolt. The final build passed 21 focused checks including two corrected test cases, 17 narrative checks and 12 exploration checks. Sustained hardware frame times remain open. The [West Reach preview](../../performance/greywater/passage/preview.json) at 393f664 loaded the eight compact files and accepted acceleration. PERF07 saves 10,354,919 bytes. The county test passed 30,121 surface samples. ART11 has [four matched views and pass counts](../../performance/greywater/passage/README.md) at f142659. Total geometry fell by 13.3% across those frames. All 45 focused tests, 17 narrative checks and 12 exploration checks passed. Hardware timing remains open. ART10 now has [headlamp and fog measurements](../../performance/greywater/headlamps/README.md) at aea77da. A native WebGPU test covers glare, blocked views and light continuity across receding pavement. All 21 related Node checks passed. The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Check result** [PERF09 on a38d392 and abc0c9d](phone/README.md) drove, opened the map and changed view by touch. Tracked graphics bytes fell 67% on the Greywater comparison. Physical frame pacing and heat remain unverified. [ART12 and ART13 at 50fe050](../../performance/greywater/saw-creek/README.md) cover the rerendered finish and the existing Sound crossing. The 54 deck sections retained their grade. Both 590 m simulated drives and the asset failure test passed. The [live West Reach run](../../performance/greywater/saw-creek/preview.json) loaded identical bridge bytes and accelerated from rest to 7.08 km/h with W. The [44 targeted checks](../../performance/greywater/saw-creek/checks.json) and [frame measurements](../../performance/greywater/saw-creek/comparison.json) separate car and crossing costs. The dated findings below describe earlier revisions. [ART12 at 27f3e2f](../../performance/greywater/windward/README.md) covers three more visual passes on tree shape, bark, glass, enamel and contact shadows. [Checks](../../performance/greywater/windward/checks.json) include 50 distinct focused checks, 17 narrative checks and 12 exploration checks. The corrected survey rejects stale display frames. The [West Reach run](../../performance/greywater/windward/preview.json) reached 3.95 km/h with W. Three fresh blind reviewers narrowly preferred the new car. The canopy verdict was mixed. The [sightline test](../../performance/greywater/windward/contact.mjs) found that lowering the camera hides more road without revealing the rear contacts. [ART12](../../performance/greywater/wildbank/README.md) covers five visual iterations at ee9e00e and thirteen independent blind reviews. A fresh [preview test](../../performance/greywater/wildbank/preview.json) loaded Greywater, started in lane and accelerated with W. PERF08 reduced the cost of copying the same collision data into Jolt. The final build passed 21 focused checks including two corrected test cases, 17 narrative checks and 12 exploration checks. Sustained hardware frame times remain open. The [West Reach preview](../../performance/greywater/passage/preview.json) at 393f664 loaded the eight compact files and accepted acceleration. PERF07 saves 10,354,919 bytes. The county test passed 30,121 surface samples. ART11 has [four matched views and pass counts](../../performance/greywater/passage/README.md) at f142659. Total geometry fell by 13.3% across those frames. All 45 focused tests, 17 narrative checks and 12 exploration checks passed. Hardware timing remains open. ART10 now has [headlamp and fog measurements](../../performance/greywater/headlamps/README.md) at aea77da. A native WebGPU test covers glare, blocked views and light continuity across receding pavement. All 21 related Node checks passed. The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1346,6 +1348,17 @@ P1 · Verify · §12 · Performance · Needs PERF02 · Performance and release
 - **Checks** Read back every XYZ coordinate, index and contact tag from a 4,050-triangle grid. Covered two layouts falling back to the setters, no tags, cancellation, activation and removal. The revised paved stop test checks four asphalt contacts and zero longitudinal speed after 6 s on both upload paths. Both 1,002 m simulations finished without emergency builds.
 - **Cost** Over 31 paired samples, median upload time for 2,048 triangles fell from 0.272 to 0.013 ms. This excludes shape creation. Some collision updates exceeded a frame budget during simultaneous software rendering.
 
+### PERF09 · Sustain direct play on phones
+
+P1 · Verify · §12 · Performance · Needs PERF01, PERF07 · Performance and release
+
+- **Evidence** [Phone captures and cost comparison](phone/README.md) at a38d392. Phone browsers previously stopped at a desktop link. The same game now supports touch and uses WebGPU or WebGL 2 with floating-point colour buffers. Unsupported devices keep the compatibility screen. The remote remains independent. The abc0c9d follow-up overlaps phone module requests with county loading and retires the splash text as the menu appears.
+- **To close** Measure cold and warm launches, frame percentiles, memory, image stability and thermal drift on physical iOS Safari and Android Chrome. Include a wet 15-minute run from the coast through a town, both views, pause, rotation, a photo and resume after backgrounding. Repeat on a lower-end WebGL 2 phone and compare desktop with the existing budgets.
+- **Inspect** src/entry.js, src/main.js, src/touch-drive.js, src/phone-layout.css, src/performance-policy.js, src/postprocessing.js, src/render/runtime.js, src/render/phone-textures.js, src/vegetation.js, src/county-atlas.js, tests/phone-driving.cjs, tests/phone-performance.mjs, tests/mobile-world.mjs
+- **Change** Retain the fixed-step vehicle and shared map. Cap internal pixels, mirror frequency and vegetation pages. Use smaller material levels, a shorter post chain and two decoded parts per county stream.
+- **Checks** Local Chromium software rendering exercised steering while accelerating, pause, release, resume and cockpit view. Input and safe-area fixtures covered four layouts. The county assembly matched every road and pavement byte. The 15 phone, 17 narrative and 12 exploration tests passed. West Reach a38d392 completed New Journey, Skip, multi-touch, pause and cockpit resume on emulated WebGL 2. The final abc0c9d retest passed on both local WebGPU and preview WebGL 2.
+- **Cost** At 844 × 390 on the same road, submitted triangles fell from 2,260,272 to 687,492 and Three.js tracked bytes from 678,167,779 to 224,755,951. Local resource bodies fell by 37,253,271 bytes. The 33.3 ms target has no hardware result yet.
+
 ## 16 The full journey
 
 **Stage** Review
@@ -1356,7 +1369,7 @@ P1 · Verify · §12 · Performance · Needs PERF02 · Performance and release
 
 **Related** RIDE06, END05
 
-**Check result** The reader covers 17 chapters, 106 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. An unfamiliar player still needs to try this journey without directions.
+**Check result** The reader covers 17 chapters, 108 tasks, 95 cues and 39 V3 cases. QA09 includes the West Reach additions. [QA04](phone/README.md) passed emulated phone controls and map checks. Device accessibility and longer journey tests remain. An unfamiliar player still needs to try this journey without directions.
 
 ### QA02 · Test flag isolation and production boundaries
 
@@ -1370,9 +1383,9 @@ P1 · Verify · §01,11,12 · QA · Needs ARC06 · Performance and release
 
 P1 · Verify · §03,05,09,12 · QA · Needs – · Performance and release
 
-- **Evidence** Desktop simulation and key rehearsal exist. Mobile, real controllers, portrait and sound-off comprehension still need device checks.
+- **Evidence** Desktop simulation and key rehearsal exist. [a38d392](phone/README.md) adds direct touch control, portrait rotation, landscape and notch checks. Two simultaneous fingers, brake, reverse, handbrake, input cancellation, pause and camera switch passed in Chromium. Physical phones, real controllers and sound-off comprehension still need device checks.
 - **To close** Verify keyboard, touch, controller, disconnect and reconnection, audio permission denial, phone rotation, safe areas, caption contrast and size, pause, background and resume during opening, pickup, mirror, collision and the dark restart. Ensure the live map stays usable.
-- **Inspect** src/game-ui.js, opening.js, ending.js, tests/narrative-opening.mjs
+- **Inspect** src/game-ui.js, opening.js, ending.js, tests/narrative-opening.mjs, tests/phone-layout.mjs, tests/touch-drive.mjs, tests/phone-driving.cjs
 
 ### QA05 · Test the story without explaining it
 

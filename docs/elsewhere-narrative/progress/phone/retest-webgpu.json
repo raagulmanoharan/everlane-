@@ -1,0 +1,163 @@
+{
+  "actions": [
+    {
+      "name": "menu",
+      "ms": 47940,
+      "mode": "free",
+      "backend": "WebGPU",
+      "profile": "mobile",
+      "frames": 1,
+      "paused": true,
+      "position": [
+        -30502.770817521934,
+        35.60073389333749,
+        -43084.67160408971
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "home",
+      "touch": false,
+      "audio": "locked",
+      "keys": [],
+      "triangles": 687492,
+      "calls": 280,
+      "tracked": 225027311,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 63340787
+    },
+    {
+      "name": "drive",
+      "ms": 49160,
+      "mode": "free",
+      "backend": "WebGPU",
+      "profile": "mobile",
+      "frames": 3,
+      "paused": false,
+      "position": [
+        -30502.770812414426,
+        35.60107037816617,
+        -43084.67165741591
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 678885,
+      "calls": 280,
+      "tracked": 226097951,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 63521191
+    },
+    {
+      "name": "steer",
+      "ms": 134298,
+      "mode": "free",
+      "backend": "WebGPU",
+      "profile": "mobile",
+      "frames": 9,
+      "paused": false,
+      "position": [
+        -30502.640690566972,
+        35.604871245697645,
+        -43084.98072682544
+      ],
+      "speed": 5.433652030168089,
+      "view": "third-person",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [
+        "gas",
+        "left"
+      ],
+      "triangles": 660257,
+      "calls": 277,
+      "tracked": 226097951,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 63815969
+    },
+    {
+      "name": "map",
+      "ms": 209333,
+      "mode": "free",
+      "backend": "WebGPU",
+      "profile": "mobile",
+      "frames": 13,
+      "paused": true,
+      "position": [
+        -30502.486561482474,
+        35.61449058888314,
+        -43085.78458867122
+      ],
+      "speed": 9.278623717833984,
+      "view": "third-person",
+      "ui": "paused",
+      "touch": false,
+      "audio": "paused",
+      "keys": [],
+      "triangles": 656989,
+      "calls": 277,
+      "tracked": 226192670,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 63815969
+    },
+    {
+      "name": "seat",
+      "ms": 345396,
+      "mode": "free",
+      "backend": "WebGPU",
+      "profile": "mobile",
+      "frames": 18,
+      "paused": false,
+      "position": [
+        -30502.21910972418,
+        35.62500406235896,
+        -43086.59513893505
+      ],
+      "speed": 9.253393390326632,
+      "view": "cockpit",
+      "ui": "playing",
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 1068409,
+      "calls": 396,
+      "tracked": 227858803,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 65479471
+    }
+  ],
+  "issues": []
+}

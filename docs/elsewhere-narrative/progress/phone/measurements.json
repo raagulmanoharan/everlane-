@@ -1,0 +1,265 @@
+{
+  "game": "a38d392d37ac571fb757810f134977b5c8a74039",
+  "desktop": "d035bb3",
+  "scope": "Chromium SwiftShader local Vite game builds, uncompressed JS, 844 x 390 DPR 3, home frame. Pre-final phone comparison excludes the later bounded county decoder. One sample per profile, unsuitable for frame rate or hardware claims.",
+  "drive": "/?qa=1&mode=free&menu=1&view=chase&route=greywater",
+  "before": {
+    "profile": "desktop",
+    "backend": "WebGPU",
+    "position": [
+      -30502.770817521934,
+      35.60073389333749,
+      -43084.67160408971
+    ],
+    "triangles": 2260272,
+    "drawCalls": 629,
+    "trackedDeviceBytes": 678167779,
+    "postTargetBytes": 26661960,
+    "localEncodedResourceBytes": 105707550,
+    "menuMs": 85559
+  },
+  "phone": {
+    "profile": "mobile",
+    "backend": "WebGPU",
+    "position": [
+      -30502.770817521934,
+      35.60073389333749,
+      -43084.67160408971
+    ],
+    "triangles": 687492,
+    "drawCalls": 280,
+    "trackedDeviceBytes": 224755951,
+    "postTargetBytes": 6960128,
+    "localEncodedResourceBytes": 68454279,
+    "menuMs": 51584.60000000149
+  },
+  "fallback": {
+    "profile": "mobile",
+    "backend": "WebGL2",
+    "position": [
+      -30502.770817521934,
+      35.60073389333749,
+      -43084.67160408971
+    ],
+    "triangles": 687492,
+    "drawCalls": 233,
+    "trackedDeviceBytes": 224883145,
+    "postTargetBytes": 6960128,
+    "localEncodedResourceBytes": 68454324,
+    "menuMs": 97624.20000000298
+  },
+  "geometry": {
+    "route": "greywater",
+    "roots": 918,
+    "desktop": {
+      "jobs": 542,
+      "nativeTriangles": 2277464,
+      "pageBytes": 283577344,
+      "visibleNative": 434
+    },
+    "phone": {
+      "jobs": 182,
+      "nativeTriangles": 569112,
+      "pageBytes": 49816576,
+      "visibleNative": 99
+    },
+    "grass": {
+      "initial": {
+        "count": 2896,
+        "capacity": 3600,
+        "bytes": 273600,
+        "besideRoad": 672
+      },
+      "compact": {
+        "count": 1560,
+        "capacity": 1936,
+        "bytes": 147136,
+        "besideRoad": 365
+      }
+    }
+  },
+  "suites": {
+    "narrative": [
+      [
+        "narrative-session",
+        true
+      ],
+      [
+        "narrative-continuity",
+        true
+      ],
+      [
+        "narrative-opening",
+        true
+      ],
+      [
+        "narrative-key",
+        true
+      ],
+      [
+        "narrative-sound",
+        true
+      ],
+      [
+        "narrative-places",
+        true
+      ],
+      [
+        "narrative-approach",
+        true
+      ],
+      [
+        "narrative-driving",
+        true
+      ],
+      [
+        "narrative-passenger",
+        true
+      ],
+      [
+        "photographer-cut",
+        true
+      ],
+      [
+        "coachwork",
+        true
+      ],
+      [
+        "narrative-director",
+        true
+      ],
+      [
+        "narrative-foundations",
+        true
+      ],
+      [
+        "narrative-ride-retry",
+        true
+      ],
+      [
+        "narrative-variants",
+        true
+      ],
+      [
+        "narrative-trip",
+        true
+      ],
+      [
+        "narrative-perf-harness",
+        true
+      ]
+    ],
+    "exploration": [
+      [
+        "v3-modes",
+        true
+      ],
+      [
+        "v3-knowledge",
+        true
+      ],
+      [
+        "v3-save-history",
+        true
+      ],
+      [
+        "v3-map",
+        true
+      ],
+      [
+        "v3-navigation",
+        true
+      ],
+      [
+        "v3-world",
+        true
+      ],
+      [
+        "v3-approaches",
+        true
+      ],
+      [
+        "v3-approach-court",
+        true
+      ],
+      [
+        "v3-presentation",
+        true
+      ],
+      [
+        "v3-narrative",
+        true
+      ],
+      [
+        "v3-journey",
+        true
+      ],
+      [
+        "v3-mode-drive",
+        true
+      ]
+    ],
+    "phone": [
+      [
+        "entry-device",
+        true
+      ],
+      [
+        "phone-performance",
+        true
+      ],
+      [
+        "mobile-world",
+        true
+      ],
+      [
+        "texture-delivery",
+        true
+      ],
+      [
+        "cloud-cache",
+        true
+      ],
+      [
+        "mobile-weather",
+        true
+      ],
+      [
+        "postprocessing",
+        true
+      ],
+      [
+        "gpu-frame-queue",
+        true
+      ],
+      [
+        "performance-policy",
+        true
+      ],
+      [
+        "render-budget",
+        true
+      ],
+      [
+        "phone-controller",
+        true
+      ],
+      [
+        "vehicle-controls",
+        true
+      ],
+      [
+        "photography",
+        true
+      ],
+      [
+        "touch-drive",
+        true
+      ],
+      [
+        "phone-layout",
+        true
+      ]
+    ]
+  }
+}
