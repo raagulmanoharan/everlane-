@@ -17,3 +17,23 @@ assert(!queue.available());assert.deepEqual(errors,['device lost']);assert.equal
 const disposed=createFrameQueue({onSubmittedWorkDone:()=>Promise.reject(Error('disposed'))},{onError:()=>assert.fail('intentional disposal is not a device failure')});
 disposed.submitted();disposed.dispose();await Promise.resolve();assert(!disposed.available());
 console.log('PASS: two frames maximum, nonblocking backpressure, queue resumes, device loss and disposal handled.');
+
+// iPhone keeps one frame in flight. Ordinary backgrounding should never
+// count as a timeout. A genuinely stuck fence reports once, then stops.
+let complete;
+const timeouts=[];
+const mobile=createFrameQueue({onSubmittedWorkDone:()=>new Promise(r=>{complete=r;})},
+  {limit:1,stallMs:20000,onError:e=>timeouts.push(e.message)});
+mobile.submitted();
+for(let i=0;i<150;i++)assert(!mobile.available(100*i));
+assert(!mobile.available(120000));
+for(let i=1;i<=150;i++)assert(!mobile.available(120000+100*i));
+assert(!timeouts.length);
+complete();await Promise.resolve();
+assert(mobile.available(135100));
+mobile.submitted();
+for(let i=0;i<=210;i++)assert(!mobile.available(136000+100*i));
+assert.deepEqual(timeouts,['Graphics queue stopped responding']);
+complete();await Promise.resolve();
+assert(!mobile.available(158000));
+console.log('PASS single-frame queue, background pause and unresolved graphics fence.');

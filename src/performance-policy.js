@@ -17,6 +17,9 @@ export function renderPixelLimits(width,height,dpr=1,mobile=false,safe=false){
  const area=Math.max(1,width)*Math.max(1,height);
  if(mobile){
   const baseRatio=Math.min(Math.max(.1,dpr),1.15,Math.sqrt((safe?720*360:960*480)/area));
+  // Do not destroy and recreate the iPhone render targets as the car
+  // sets off. Use the lower pixel ceiling from the first frame instead.
+  if(safe)return {baseRatio,minRatio:baseRatio};
   // Small phones stay near CSS resolution. Tablets get a fixed pixel ceiling.
   return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*.7,Math.sqrt(600*300/area)))};
  }

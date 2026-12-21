@@ -35,8 +35,11 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     renderer.info.autoReset = false;
     renderer.shadowMap.enabled = !mobile;
     renderer.shadowMap.type = PCFShadowMap;
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(width, height);
+    if(safe)renderer.setDrawingBufferSize(width,height,pixelRatio);
+    else{
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(width, height);
+    }
     const device = renderer.backend.device;
     // Three suppresses reason='destroyed'. Still stop if our live device is
     // destroyed externally; intentional renderer disposal sets disposed first.
@@ -45,7 +48,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     const lostGL = () => renderer.onDeviceLost({reason:'context lost'});
     if (gl) renderer.domElement.addEventListener('webglcontextlost', lostGL);
     const timing = createFrameTiming(renderer);
-    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl),{limit:safe?1:2,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
+    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl,()=>disposed||lost),{limit:safe?1:2,stallMs:safe?20000:Infinity,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);
@@ -93,13 +96,18 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
 
 // Keep at most two frames in flight on either backend. Poll each fence
 // without a blocking client wait. Never call gl.finish() in the drive loop.
-function glQueue(gl) {
+function glQueue(gl,closed=()=>false) {
   return {onSubmittedWorkDone() {
     return new Promise((resolve, reject) => {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (!sync) return reject(Error('WebGL fence unavailable'));
       gl.flush();
       function poll() {
+        if(closed()||gl.isContextLost()){
+          gl.deleteSync(sync);
+          reject(Error('WebGL context disconnected'));
+          return;
+        }
         const status = gl.clientWaitSync(sync, 0, 0);
         if (status === gl.TIMEOUT_EXPIRED) return setTimeout(poll, 8);
         gl.deleteSync(sync);

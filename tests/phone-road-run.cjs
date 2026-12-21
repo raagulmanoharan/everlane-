@@ -24,31 +24,33 @@ async function drive(){
   const {preview}=await import('vite');
   const points=await route();
   const retry=process.argv.includes('--retry'),raster=process.argv.includes('--render');
+  const introLoss=process.argv.includes('--intro-loss');
+  const phone=process.argv.includes('--android')?'Pixel 7 landscape':'iPhone 13 landscape';
   const safe=process.argv.includes('--safe');
   // V8 old space is only one component of browser memory. Exercise it on
   // constrained CI without treating it as the RAM budget of a real phone.
   const heap=Number(process.env.TEST_OLD_SPACE_MIB||0);
   assert(Number.isInteger(heap)&&heap>=0);
-  const goal=retry?135:raster?250:1050;
+  const goal=retry?135:raster&&!process.argv.includes('--kilometre')?250:1050;
   assert(!(retry&&process.argv.includes('--drive-only')),'Retry requires simulated WebGL loss');
-  const folder='artifacts/phone-road-run'+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
+  const folder='artifacts/phone-road-run'+(introLoss?'/intro-loss':'')+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
   fs.mkdirSync(folder,{recursive:true});
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
     env:{...process.env,...(raster?{EGL_PLATFORM:'surfaceless',LIBGL_ALWAYS_SOFTWARE:'1'}:{})},
     args:['--no-sandbox',...(heap?['--js-flags=--max-old-space-size='+heap]:[]),'--enable-unsafe-swiftshader',...(raster?['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist']:['--use-angle=swiftshader']),'--disable-gpu-watchdog','--enable-precise-memory-info']});
-  const report={raster,safe,oldSpaceMiB:heap||undefined,errors:[],samples:[]};
+  const report={raster,goal,phone,forcedSafe:safe,oldSpaceMiB:heap||undefined,errors:[],samples:[]};
   const file=folder+'/run.json';
   const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
   try{
-    const page=await browser.newPage({...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:3});
+    const page=await browser.newPage({...devices[phone],viewport:{width:844,height:390},deviceScaleFactor:3});
     page.setDefaultTimeout(150000);
     page.on('pageerror',e=>report.errors.push(e.message));
     page.on('crash',()=>report.errors.push('Tab crashed'));
     page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
     page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,140))});
     await page.addInitScript(({safe,raster})=>{
-      if(!safe)Object.defineProperty(navigator,'gpu',{value:undefined});
+      if(!safe&&/Android/.test(navigator.userAgent))Object.defineProperty(navigator,'gpu',{value:undefined});
       if(raster)return;
       const gl=WebGL2RenderingContext.prototype,extension=gl.getExtension;
       gl.getExtension=function(name){
@@ -65,6 +67,24 @@ async function drive(){
     await page.waitForSelector('#loading',{state:'detached'});
     await page.tap('.storm-sound');
     await page.tap('.menu-navigation [data-menu-action=drive]');
+    const disconnect=async()=>{
+      await page.evaluate(()=>document.getElementById('mobile-surface').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+      await page.waitForSelector('#error:not([hidden])');
+      const button=page.locator('#error button');
+      assert.equal(await button.textContent(),'Try again');
+      await button.tap({trial:true});
+    };
+    if(introLoss){
+      await page.waitForSelector('.recollection-skip');
+      await disconnect();
+      assert.equal(await page.locator('#error h1').textContent(),'Graphics connection lost');
+      assert.equal(await page.locator('.recollection:visible').count(),0);
+      await page.screenshot({path:folder+'/notice.jpg',type:'jpeg',scale:'css'});
+      report.openingRecovery=true;
+      assert.deepEqual(report.errors,[]);
+      report.passed=true;
+      return;
+    }
     await page.tap('.recollection-skip');
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     const bounds=key=>page.locator('.touch-drive .'+key+' .touch-scale').boundingBox();
@@ -77,18 +97,19 @@ async function drive(){
     }
     const sample=()=>page.evaluate(()=>{
       const s=window.__everwild.snapshot();
-      return {safe:s.safeGraphics,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
+      return {safe:s.safeGraphics,backend:s.post.backend,ratio:s.quality.ratio,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
         camera:s.camera.position,scene:s.memory.total,heap:performance.memory.usedJSHeapSize,
         chunks:s.chunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
     });
     const start=await sample();
     report.start=start;
-    assert.equal(start.safe??false,safe);
+    assert.equal(start.safe,safe||phone==='iPhone 13 landscape');
+    assert.equal(start.backend,'WebGL2');
     const shot=name=>page.screenshot({path:folder+'/'+name+'.jpg',type:'jpeg',quality:89,scale:'css'});
     if(raster)await shot('start');
     assert(Math.hypot(points[0][0]-start.position[0],points[0][1]-start.position[2])<5);
     await send('touchStart',controls(.65,0));
-    let captured=false,current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
+    let captured=false,midway=false,current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
     while(distance<goal){
       await page.waitForTimeout(100);
       const s=await sample();
@@ -99,6 +120,7 @@ async function drive(){
       assert(s.ms-progress<(raster?75000:8500),'vehicle stalled');
       assert(s.ms-start.ms<(raster?1200000:210000),'route timeout');
       assert.equal(s.recovery,0);
+      if(start.safe)assert.equal(s.ratio,start.ratio,'Stable viewport must retain its render targets');
       assert.deepEqual(report.errors,[]);
       const dist=i=>Math.hypot(points[i][0]-x,points[i][1]-z);
       while(current<points.length-2&&dist(current+1)<dist(current))current++;
@@ -110,6 +132,7 @@ async function drive(){
       const power=clamp((65-s.speed)*.035,0,.75);
       await send('touchMove',controls(power,s.speed>6?turn:0));
       if(raster&&!captured&&distance>110){captured=true;await shot('bend');}
+      if(raster&&!midway&&distance>550){midway=true;await shot('coast');}
       if(s.ms-last>(raster?5500:2000)){
         last=s.ms;
         report.samples.push({...s,distance,current});
@@ -126,8 +149,7 @@ async function drive(){
     assert(report.final.strokes>start.strokes);
     if(!process.argv.includes('--drive-only')){
       // Trigger actual WebGL loss while the car still has set throttle.
-      await page.evaluate(()=>document.getElementById('mobile-surface').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
-      await page.waitForSelector('#error:not([hidden])');
+      await disconnect();
       report.loss=await page.evaluate(()=>{
         const s=window.__everwild.snapshot();
         return {paused:s.paused,hidden:document.querySelector('.touch-drive').hidden,audio:s.audio.status,

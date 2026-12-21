@@ -176,7 +176,7 @@ try {
   const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,mobile,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;
   post.setReflectionSource(world);
   post.setScenePixelRatio(pixelLimits.baseRatio);
-  const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>{post.setScenePixelRatio(ratio);},{minRatio:pixelLimits.minRatio,targetMs});
+  const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>{if(!safe)post.setScenePixelRatio(ratio);},{minRatio:pixelLimits.minRatio,targetMs});
   const sceneBudget=createSceneBudget(mobile?{initialTier:safe?3:2,bestTier:safe?3:2,targetMs}:{pixelsFirst:greywater});
   let appliedSceneTier=-1,appliedReflectionTier;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
@@ -825,7 +825,7 @@ try {
       if(film.held){previous=now;return;}
       film.tick();
     }
-    if(!renderer.userData.runtime.frameQueue.available())return;
+    if(!renderer.userData.runtime.frameQueue.available(now))return;
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
     const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
@@ -877,7 +877,34 @@ try {
     }
   }
   if(!graphicsLost)renderer.setAnimationLoop(animateGame);
-  window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();const limits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile,safe);renderer.setPixelRatio(presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,safe));quality.setViewportLimits(limits.baseRatio,limits.minRatio);renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);quality.reset();sceneBudget.reset();previousCpuMs=null;});
+  // Safari can report many viewport sizes while its toolbar moves. The
+  // canvas fills its container via CSS during that transition. Change its
+  // backing store only once, after the final non-zero size is known.
+  let appliedViewport=v,resizeDelay;
+  function resizeDrive(){
+    if(graphicsLost||photography.capturing)return;
+    const next=viewport(),{width,height}=next;
+    if(!width||!height)return;
+    if(safe&&width===appliedViewport.width&&height===appliedViewport.height)return;
+    appliedViewport=next;
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+    const limits=renderPixelLimits(width,height,devicePixelRatio,mobile,safe);
+    if(safe)renderer.setDrawingBufferSize(width,height,limits.baseRatio);
+    else{
+      renderer.setPixelRatio(presentationPixelRatio(width,height,devicePixelRatio,mobile));
+      renderer.setSize(width,height);
+    }
+    quality.setViewportLimits(limits.baseRatio,limits.minRatio);
+    post.resize(width,height,safe?{scenePixelRatio:limits.baseRatio}:undefined);
+    photography.resize(width,height);
+    quality.reset();sceneBudget.reset();previousCpuMs=null;
+  }
+  window.addEventListener('resize',()=>{
+    if(!safe)return resizeDrive();
+    clearTimeout(resizeDelay);
+    resizeDelay=setTimeout(resizeDrive,180);
+  });
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
     keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;

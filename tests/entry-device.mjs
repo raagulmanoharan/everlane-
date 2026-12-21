@@ -46,3 +46,6 @@ const unavailable=createDriveGuard(locked);
 unavailable.start();
 unavailable.fail();
 locked.dispatchEvent(new Event('pagehide'));
+assert(createDriveGuard({navigator:{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)'}}).safe);
+assert(!createDriveGuard({navigator:{userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 9)'}}).safe);
+assert(!createDriveGuard({navigator:{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)'}}).safe);

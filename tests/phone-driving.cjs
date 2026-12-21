@@ -20,7 +20,7 @@ async function drive() {
       ...(gl?['--use-angle=swiftshader']:['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader'])]});
   try {
     const actions=[],issues=[];
-    const page=await browser.newPage({...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:3});
+    const page=await browser.newPage({...devices[gl?'iPhone 13 landscape':'Pixel 7 landscape'],viewport:{width:844,height:390},deviceScaleFactor:3});
     page.setDefaultTimeout(360000);
     page.on('pageerror',e=>issues.push(e.name));
     page.on('response',r=>{if(r.status()>=400)issues.push([r.status(),new URL(r.url()).pathname]);});

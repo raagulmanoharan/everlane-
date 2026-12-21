@@ -17,6 +17,12 @@ export function isMobileDevice({userAgent = '', userAgentData, platform = '', ma
   return maxTouchPoints > 1 && (/Mac/i.test(platform) || /Macintosh/i.test(userAgent));
 }
 
+// On iPhone choose the bounded graphics path before creating the first
+// canvas, including browsers that expose WebGPU in addition to WebGL 2.
+export function isIPhone(device) {
+  return /iPhone|iPod/i.test(device?.userAgent||'');
+}
+
 // A browser can kill a tab without reporting device loss or running any JS.
 // Mark actual gameplay once, remove the marker on normal navigation and
 // re-arm on back/forward restoration. No player data or per-frame writes.
@@ -34,7 +40,7 @@ export function createDriveGuard(scope) {
     }catch{}
   }
   return {
-    safe:params.get('graphics')==='safe'||interrupted,
+    safe:isIPhone(scope?.navigator)||params.get('graphics')==='safe'||interrupted,
     start(){
       if(!enabled||active)return;
       active=true;
