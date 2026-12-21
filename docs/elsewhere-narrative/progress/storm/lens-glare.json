@@ -1,0 +1,402 @@
+{
+  "WebGL2": {
+    "results": {
+      "sun_clear": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0.006387955052930381,
+        "max": 0.1079249382019043,
+        "darkening": 0,
+        "offset": 0.38066655455504517,
+        "peak": 4
+      },
+      "sun_blocked": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 5
+      },
+      "sun_dim": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.04998779296875
+      },
+      "sun_off": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "sun_outside": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.0360107421875
+      },
+      "sun_rain": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "sun_clamped": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "lamp_clear": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0.0008651224271926805,
+        "max": 0.06653070449829102,
+        "darkening": 0,
+        "offset": 0.49870996420138763,
+        "peak": 4
+      },
+      "lamp_blocked": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 5
+      },
+      "lamp_dim": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.04998779296875
+      },
+      "lamp_off": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "lamp_outside": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.0360107421875
+      },
+      "lamp_rain": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.94,
+        "mean": 0.0013116372435130568,
+        "max": 0.10086917877197266,
+        "darkening": 0,
+        "offset": 0.49870996420138763,
+        "peak": 4
+      },
+      "lamp_clamped": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.94,
+        "mean": 0.0013116372435130568,
+        "max": 0.10086917877197266,
+        "darkening": 0,
+        "offset": 0.49870996420138763,
+        "peak": 4
+      },
+      "sun_night": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      }
+    },
+    "issues": []
+  },
+  "WebGPU": {
+    "results": {
+      "sun_clear": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0.0063879549934426905,
+        "max": 0.1079249382019043,
+        "darkening": 0,
+        "offset": 0.38066655455505305,
+        "peak": 4
+      },
+      "sun_blocked": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 5
+      },
+      "sun_dim": {
+        "candidate": "sun",
+        "uv": [
+          0.6623642979744282,
+          0.29253450814378623
+        ],
+        "strength": 1,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.04998779296875
+      },
+      "sun_off": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "sun_outside": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.0360107421875
+      },
+      "sun_rain": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "sun_clamped": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "lamp_clear": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0.0008651224420477606,
+        "max": 0.06653070449829102,
+        "darkening": 0,
+        "offset": 0.4987099642013723,
+        "peak": 4
+      },
+      "lamp_blocked": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 5
+      },
+      "lamp_dim": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.62,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.04998779296875
+      },
+      "lamp_off": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      },
+      "lamp_outside": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 0.0360107421875
+      },
+      "lamp_rain": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.94,
+        "mean": 0.001311637233373875,
+        "max": 0.10086917877197266,
+        "darkening": 0,
+        "offset": 0.4987099642013723,
+        "peak": 4
+      },
+      "lamp_clamped": {
+        "candidate": "lamp",
+        "uv": [
+          0.3071923961553666,
+          0.6804047755271424
+        ],
+        "strength": 0.94,
+        "mean": 0.001311637233373875,
+        "max": 0.10086917877197266,
+        "darkening": 0,
+        "offset": 0.4987099642013723,
+        "peak": 4
+      },
+      "sun_night": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0,
+        "mean": 0,
+        "max": 0,
+        "darkening": 0,
+        "offset": null,
+        "peak": 4
+      }
+    },
+    "issues": []
+  }
+}

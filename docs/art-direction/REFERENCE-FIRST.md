@@ -347,3 +347,13 @@ and bent knees. It is not an actor likeness replacement. Production uses the
 pinned MIT Rocketbox Female_Adult_07 original bind, textures and compatible
 motion, with Blender-authored umbrella, glasses and contact fitting. The older
 static covered figure above is historical. See the [actual review and limits](../plans/cinematic-quality/evidence/june-rain-revision/README.md).
+
+## Storm title and driving optics
+
+The [windshield study](../elsewhere-narrative/progress/storm/reference.webp)
+guided the coastal light, wet glass, wiped regions and cabin framing. The
+[review](../elsewhere-narrative/progress/storm/README.md) separates the
+generated title background from the running game. Water, blades and the flash
+are animated in the title canvas. The driving camera uses the existing HDR
+light and depth sources. The phone rails follow the vertical pedal and
+horizontal steering pattern using the game's interface and inputs.

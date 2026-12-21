@@ -1,0 +1,203 @@
+{
+  "actions": [
+    {
+      "name": "menu",
+      "ms": 62137,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 1,
+      "paused": true,
+      "position": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "home",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": false,
+      "audio": "locked",
+      "keys": [],
+      "triangles": 567959,
+      "calls": 202,
+      "tracked": 226449937,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 58843030
+    },
+    {
+      "name": "drive",
+      "ms": 87159,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 4,
+      "paused": false,
+      "position": [
+        -24380.276272515628,
+        144.68376710003116,
+        -44261.12085281135
+      ],
+      "speed": 0,
+      "view": "third-person",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 566679,
+      "calls": 201,
+      "tracked": 227610625,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 59493885
+    },
+    {
+      "name": "steer",
+      "ms": 127397,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 8,
+      "paused": false,
+      "position": [
+        -24380.377394618252,
+        144.68079577190525,
+        -44261.099409973205
+      ],
+      "speed": 3.161421440868339,
+      "view": "third-person",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "keys": [
+        "gas",
+        "left"
+      ],
+      "triangles": 557163,
+      "calls": 199,
+      "tracked": 227610625,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 59493885
+    },
+    {
+      "name": "map",
+      "ms": 157039,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 10,
+      "paused": true,
+      "position": [
+        -24380.612272463684,
+        144.67050613696733,
+        -44261.006391461306
+      ],
+      "speed": 5.460998246380622,
+      "view": "third-person",
+      "ui": "paused",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": false,
+      "audio": "paused",
+      "keys": [],
+      "triangles": 557163,
+      "calls": 199,
+      "tracked": 227610625,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 59493885
+    },
+    {
+      "name": "seat",
+      "ms": 224017,
+      "mode": "elsewhere",
+      "backend": "WebGL2",
+      "profile": "mobile",
+      "frames": 15,
+      "paused": false,
+      "position": [
+        -24381.138864584427,
+        144.6489558221137,
+        -44260.85442678588
+      ],
+      "speed": 6.915143003571468,
+      "view": "cockpit",
+      "ui": "playing",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "touch": true,
+      "audio": "running",
+      "keys": [],
+      "triangles": 808792,
+      "calls": 270,
+      "tracked": 229375760,
+      "post": {
+        "color": 2,
+        "depth": 1,
+        "bytesPerPixel": 16,
+        "estimatedBytes": 6960128,
+        "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+      },
+      "requests": 61016890
+    }
+  ],
+  "issues": []
+}

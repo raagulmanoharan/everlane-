@@ -20,7 +20,7 @@ These three frames show the WebGL 2 Free Drive check before the final county unp
 
 ## What to try
 
-Turn the phone sideways and choose **New Journey** or **Free Drive**. Press **Drive** on the right and the steering arrows on the left. Slide between arrows or slide onto Brake. Lift before selecting Rev or Hold. Drag the scenery for a look around. The car button changes view. The menu opens the map. Pausing, losing focus or rotating clears held inputs.
+Turn the phone sideways and choose **New Journey** or **Free Drive**. Since [b8c35c3](../storm/README.md) use the left thumb to slide up for Drive and down for Brake. Slide the right thumb sideways to steer. Lift to return to neutral. Rev and Hold stay separate. The frames above show the earlier buttons. Drag the scenery for a look around. The car button changes view. The menu opens the map. Pausing, losing focus or rotating clears held inputs.
 
 Phones with WebGPU use it first. With no WebGPU, phones need WebGL 2 and a renderable half-float or float colour target. The copy-link page stays available when neither is present. The separate remote controller still pairs with a desktop game.
 
