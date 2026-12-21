@@ -1,0 +1,97 @@
+{
+  "engine": "WebKit 26.5",
+  "actions": [
+    {
+      "name": "start",
+      "frames": 6,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 0,
+      "position": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "engine": "running",
+      "graphics": 160322458,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-10",
+      "frames": 16,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 11.79567855226985,
+      "position": [
+        -24381.56352820762,
+        144.6324929036794,
+        -44260.720172646215
+      ],
+      "engine": "running",
+      "graphics": 160322458,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-30",
+      "frames": 29,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 31.298890221057235,
+      "position": [
+        -24388.83918836636,
+        144.31641406339682,
+        -44258.43503469884
+      ],
+      "engine": "running",
+      "graphics": 161813045,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-50",
+      "frames": 47,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 50.87414348631208,
+      "position": [
+        -24408.558927241236,
+        143.4005427838492,
+        -44253.326538045774
+      ],
+      "engine": "running",
+      "graphics": 162899269,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "returned",
+      "frames": 52,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 54.34776055038724,
+      "position": [
+        -24414.41466345695,
+        143.10557464419148,
+        -44252.28066399344
+      ],
+      "engine": "running",
+      "graphics": 162973733,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

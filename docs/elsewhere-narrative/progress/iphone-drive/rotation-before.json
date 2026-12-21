@@ -1,0 +1,211 @@
+{
+  "engine": "WebKit 26.5",
+  "profile": "iPhone 13 landscape",
+  "actions": [
+    {
+      "name": "start",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 13,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 0,
+      "position": [
+        -24380.27638899182,
+        144.68490754145617,
+        -44261.121041723505
+      ],
+      "engine": "running",
+      "graphics": 160262042,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-10",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 23,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 10.82679825198069,
+      "position": [
+        -24381.32021723873,
+        144.64242625801643,
+        -44260.80359089701
+      ],
+      "engine": "running",
+      "graphics": 161730364,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-30",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 37,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 30.94099191947431,
+      "position": [
+        -24388.88213716679,
+        144.31429340237872,
+        -44258.41691697941
+      ],
+      "engine": "running",
+      "graphics": 162801205,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-50",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 56,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 51.51630039629248,
+      "position": [
+        -24409.75214947899,
+        143.33574103472347,
+        -44252.99459865317
+      ],
+      "engine": "running",
+      "graphics": 162838437,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "returned",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 60,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 54.08229440537106,
+      "position": [
+        -24414.2504419381,
+        143.12977941172218,
+        -44252.28595277531
+      ],
+      "engine": "running",
+      "graphics": 162913317,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "toolbar",
+      "buffer": [
+        799,
+        324
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 342
+      },
+      "frames": 63,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 54.69307269529141,
+      "position": [
+        -24418.748050712227,
+        142.93825792034056,
+        -44251.69838104624
+      ],
+      "engine": "running",
+      "graphics": 162936613,
+      "ratio": 0.9476178269858855,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "portrait",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 66,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 51.58603065476282,
+      "position": [
+        -24423.07078185439,
+        142.69524592506733,
+        -44251.11055603493
+      ],
+      "engine": "running",
+      "graphics": 158811605,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    }
+  ],
+  "images": {
+    "start": {
+      "mean": 86.76475694444525,
+      "deviation": 23.39705201590321
+    },
+    "drive": {
+      "mean": 84.77676504629703,
+      "deviation": 24.009075337518425
+    },
+    "toolbar": {
+      "mean": 83.8493200231489,
+      "deviation": 24.098180516895795
+    },
+    "portrait": {
+      "mean": 0,
+      "deviation": 0
+    },
+    "problem": {
+      "mean": 0,
+      "deviation": 0
+    }
+  },
+  "errors": []
+}

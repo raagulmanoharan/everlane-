@@ -1,0 +1,137 @@
+{
+  "note": "Local WebGL 2 in Chromium, drawing suppressed. Earlier build and compact graphics at 3dcb9ab. Heap limits cover V8 old space only. No device frame-rate comparison.",
+  "runs": [
+    {
+      "game": "7f890d4",
+      "compact": false,
+      "oldSpaceMiB": 192,
+      "errors": [],
+      "lastStage": "playing",
+      "menu": {
+        "frames": 1,
+        "speed": 0,
+        "sceneBytes": 186228988,
+        "v8": {
+          "usedSize": 140614216,
+          "totalSize": 216629248,
+          "embedderHeapUsedSize": 4086632,
+          "backingStorageSize": 178643530
+        }
+      },
+      "drive": {
+        "frames": 9,
+        "speed": 0,
+        "sceneBytes": 186030060,
+        "v8": {
+          "usedSize": 139488888,
+          "totalSize": 219570176,
+          "embedderHeapUsedSize": 4161088,
+          "backingStorageSize": 178824059
+        }
+      },
+      "afterGC": {
+        "frames": 321,
+        "speed": 101.7,
+        "sceneBytes": 186145946,
+        "v8": {
+          "usedSize": 141277604,
+          "totalSize": 150626304,
+          "embedderHeapUsedSize": 4590752,
+          "backingStorageSize": 172460056
+        }
+      },
+      "maxKMH": 101.7
+    },
+    {
+      "game": "3dcb9ab",
+      "compact": true,
+      "oldSpaceMiB": 192,
+      "errors": [],
+      "lastStage": "playing",
+      "menu": {
+        "frames": 1,
+        "speed": 0,
+        "sceneBytes": 157292522,
+        "v8": {
+          "usedSize": 115984348,
+          "totalSize": 190771200,
+          "embedderHeapUsedSize": 4201216,
+          "backingStorageSize": 169213281
+        }
+      },
+      "drive": {
+        "frames": 7,
+        "speed": 0,
+        "sceneBytes": 158453210,
+        "v8": {
+          "usedSize": 118881088,
+          "totalSize": 197120000,
+          "embedderHeapUsedSize": 4605232,
+          "backingStorageSize": 173664892
+        }
+      },
+      "afterGC": {
+        "frames": 94,
+        "speed": 82.7,
+        "sceneBytes": 160660747,
+        "v8": {
+          "usedSize": 114791104,
+          "totalSize": 123719680,
+          "embedderHeapUsedSize": 4664080,
+          "backingStorageSize": 173585213
+        }
+      },
+      "maxKMH": 82.7
+    },
+    {
+      "game": "7f890d4",
+      "compact": false,
+      "oldSpaceMiB": 128,
+      "errors": [
+        "crashed"
+      ],
+      "lastStage": "Preparing the view"
+    },
+    {
+      "game": "3dcb9ab",
+      "compact": true,
+      "oldSpaceMiB": 128,
+      "errors": [],
+      "lastStage": "playing",
+      "menu": {
+        "frames": 1,
+        "speed": 0,
+        "sceneBytes": 157268954,
+        "v8": {
+          "usedSize": 113868588,
+          "totalSize": 123924480,
+          "embedderHeapUsedSize": 4541944,
+          "backingStorageSize": 173385161
+        }
+      },
+      "drive": {
+        "frames": 7,
+        "speed": 0,
+        "sceneBytes": 158429642,
+        "v8": {
+          "usedSize": 112694244,
+          "totalSize": 121884672,
+          "embedderHeapUsedSize": 4426288,
+          "backingStorageSize": 173284759
+        }
+      },
+      "afterGC": {
+        "frames": 204,
+        "speed": 93.6,
+        "sceneBytes": 164879772,
+        "v8": {
+          "usedSize": 115747972,
+          "totalSize": 124506112,
+          "embedderHeapUsedSize": 4641096,
+          "backingStorageSize": 173719852
+        }
+      },
+      "maxKMH": 98.2
+    }
+  ]
+}
