@@ -117,9 +117,15 @@ try {
 
     const worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
-    const county=await loadCountyAtlas(fetch, undefined, {mobile});
+    // Overlap the small phone-only chunks with the county download. No
+    // network round trip for touch controls at the end of scene setup.
+    const [county,phoneTextures,touchControls]=await Promise.all([
+      loadCountyAtlas(fetch,undefined,{mobile}),
+      mobile && import('./render/phone-textures.js'),
+      mobile && import('./touch-drive.js'),
+    ]);
     const textureDelivery=mobile
-      ?(await import('./render/phone-textures.js')).createPhoneTextureDelivery()
+      ?phoneTextures.createPhoneTextureDelivery()
       :createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
     await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,mobile,textureLoader:mobile?textureDelivery:undefined});
@@ -581,7 +587,7 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
-  const touch=mobile?(await import('./touch-drive.js')).createTouchDrive({
+  const touch=mobile?touchControls.createTouchDrive({
     app:$('app'),setKey,blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
       if(name==='camera')toggleCamera();

@@ -49,9 +49,8 @@ if (mobile && !navigator.gpu && !compatibleCanvas()) {
 } else {
   document.getElementById('mobile-entry').remove();
   try {
-    await import('../style.css');
+    await Promise.all([import('../style.css'), mobile && import('./phone-layout.css')]);
     if (mobile) {
-      await import('./phone-layout.css');
       document.getElementById('game').setAttribute('aria-label', 'Drive with the steering and pedal buttons. Drag the scenery to look around.');
     }
     document.getElementById('app').hidden = false;

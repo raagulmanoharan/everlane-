@@ -40,6 +40,9 @@ try{
       ui.ready();
     }};
     window.study.mount(true,true);
+    // Inspect the crossfade itself, before the splash is removed.
+    const splash=document.querySelector('#loading.done .loading-wordmark');
+    if(!splash||getComputedStyle(splash).visibility!=='hidden')throw Error('Loading and home titles overlap');
     const {createPhotoGallery}=await import('/src/photo-gallery.js');
     const host=document.createElement('section');
     host.id='photography';

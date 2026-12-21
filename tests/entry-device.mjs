@@ -13,4 +13,4 @@ assert(isMobileDevice({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)',platf
 assert(!isMobileDevice({userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',platform:'Win32',maxTouchPoints:10}), 'touchscreen Windows laptops remain supported');
 assert(!isMobileDevice({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)',platform:'MacIntel',maxTouchPoints:0}));
 assert(!isMobileDevice({userAgent:'Mozilla/5.0 (X11; Linux x86_64)',platform:'Linux x86_64',maxTouchPoints:0}));
-console.log('Device entry: phones, tablets and iPadOS are gated; desktop and touchscreen laptops remain supported.');
+console.log('Phones, tablets and iPadOS use the touch profile. Touchscreen laptops keep the desktop profile.');

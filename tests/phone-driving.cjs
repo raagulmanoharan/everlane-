@@ -64,6 +64,7 @@ async function drive() {
     assert.equal(menu.profile,'mobile');
     assert.equal(menu.backend,gl?'WebGL2':'WebGPU');
     assert.equal(menu.mode,story?'elsewhere':'free');
+    await page.waitForSelector('#loading',{state:'detached'});
     if(process.env.PHONE_SHOTS)await shot('menu');
     await tap('.menu-navigation [data-menu-action='+(story?'drive':'free')+']');
     if(story)await tap('.recollection-skip');
