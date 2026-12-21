@@ -1,0 +1,1736 @@
+{
+  "raster": false,
+  "goal": 1050,
+  "phone": "iPhone 13 landscape",
+  "forcedSafe": false,
+  "errors": [],
+  "samples": [
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.28,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        1080,
+        499
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 30704,
+      "frames": 6,
+      "position": [
+        -24380.276308768938,
+        144.68379756836606,
+        -44261.120911795646
+      ],
+      "speed": 0,
+      "camera": [
+        -24373.980305105568,
+        147.0000598235093,
+        -44263.10089610641
+      ],
+      "scene": 137028133,
+      "textures": 86113304,
+      "heap": 416082780,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 1,
+      "recovery": 0,
+      "distance": 0,
+      "current": 0
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.28,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        1080,
+        499
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 32772,
+      "frames": 38,
+      "position": [
+        -24385.35653278788,
+        144.47184812904248,
+        -44259.581495963015
+      ],
+      "speed": 19.967610509385192,
+      "camera": [
+        -24379.020929324743,
+        146.72809294537035,
+        -44261.43306452387
+      ],
+      "scene": 139545703,
+      "textures": 88559632,
+      "heap": 424693137,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 2,
+      "recovery": 0,
+      "distance": 5.311018256835908,
+      "current": 1
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.18,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        996,
+        461
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 34862,
+      "frames": 89,
+      "position": [
+        -24402.946534346844,
+        143.72371444673425,
+        -44256.34784026021
+      ],
+      "speed": 40.033018647935954,
+      "camera": [
+        -24396.37934998779,
+        146.062737271155,
+        -44257.195491108396
+      ],
+      "scene": 139650000,
+      "textures": 88559632,
+      "heap": 455874908,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 3,
+      "recovery": 0,
+      "distance": 23.21741459109655,
+      "current": 3
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 37023,
+      "frames": 127,
+      "position": [
+        -24430.120781940866,
+        142.48028763419669,
+        -44253.403574160926
+      ],
+      "speed": 52.79676812811558,
+      "camera": [
+        -24423.498505883206,
+        144.91662054456026,
+        -44254.02255900096
+      ],
+      "scene": 141272340,
+      "textures": 88559632,
+      "heap": 474152475,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 5,
+      "recovery": 0,
+      "distance": 50.55172896779041,
+      "current": 6
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 39162,
+      "frames": 166,
+      "position": [
+        -24463.71419128088,
+        140.99014448055445,
+        -44252.380808644295
+      ],
+      "speed": 57.43623658057903,
+      "camera": [
+        -24457.05118360942,
+        143.4651600917133,
+        -44252.234796384284
+      ],
+      "scene": 143455516,
+      "textures": 88583824,
+      "heap": 510246316,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 6,
+      "recovery": 0,
+      "distance": 84.1839325473265,
+      "current": 10
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 41227,
+      "frames": 204,
+      "position": [
+        -24496.598223774803,
+        139.53920274869876,
+        -44254.34062870401
+      ],
+      "speed": 59.20434137437727,
+      "camera": [
+        -24489.949460826258,
+        142.03246609807988,
+        -44253.812422854986
+      ],
+      "scene": 144256782,
+      "textures": 88583824,
+      "heap": 550335109,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 4,
+      "engine": "running",
+      "strokes": 8,
+      "recovery": 0,
+      "distance": 117.13180138505366,
+      "current": 14
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 43312,
+      "frames": 238,
+      "position": [
+        -24529.123323420234,
+        138.0229739568865,
+        -44256.7173413406
+      ],
+      "speed": 60.318885241376535,
+      "camera": [
+        -24522.461650984624,
+        140.55561339253944,
+        -44256.33208875198
+      ],
+      "scene": 146379674,
+      "textures": 88608016,
+      "heap": 317458584,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 4,
+      "engine": "running",
+      "strokes": 9,
+      "recovery": 0,
+      "distance": 149.7467829747394,
+      "current": 18
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 45418,
+      "frames": 275,
+      "position": [
+        -24563.059984140178,
+        136.2828598213568,
+        -44258.14957845328
+      ],
+      "speed": 61.106182202531855,
+      "camera": [
+        -24556.385879374113,
+        138.87377093510156,
+        -44258.039855084244
+      ],
+      "scene": 148183830,
+      "textures": 88620112,
+      "heap": 381477277,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 2,
+      "engine": "running",
+      "strokes": 11,
+      "recovery": 0,
+      "distance": 183.71706151320726,
+      "current": 23
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 47558,
+      "frames": 310,
+      "position": [
+        -24599.43201920335,
+        134.20269605302073,
+        -44257.030213610335
+      ],
+      "speed": 61.703371429322075,
+      "camera": [
+        -24592.771582071862,
+        136.85239202728778,
+        -44257.49535768116
+      ],
+      "scene": 156335395,
+      "textures": 88680592,
+      "heap": 416640145,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 12,
+      "recovery": 0,
+      "distance": 220.11755255701766,
+      "current": 27
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1.08,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        912,
+        421
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 49574,
+      "frames": 345,
+      "position": [
+        -24633.359947316272,
+        132.07507066077025,
+        -44253.36816698765
+      ],
+      "speed": 62.15211017364513,
+      "camera": [
+        -24626.74543534928,
+        134.77835956929738,
+        -44254.286081053004
+      ],
+      "scene": 159508769,
+      "textures": 88728976,
+      "heap": 452498314,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 6,
+      "engine": "running",
+      "strokes": 13,
+      "recovery": 0,
+      "distance": 254.24963230179668,
+      "current": 31
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 51641,
+      "frames": 381,
+      "position": [
+        -24668.009546013247,
+        129.7617391544588,
+        -44247.33937361443
+      ],
+      "speed": 62.48860133127463,
+      "camera": [
+        -24661.465006111808,
+        132.48555658222685,
+        -44248.6720441737
+      ],
+      "scene": 159641635,
+      "textures": 88728976,
+      "heap": 479564968,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 15,
+      "recovery": 0,
+      "distance": 289.4259226348413,
+      "current": 36
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 53782,
+      "frames": 417,
+      "position": [
+        -24703.4437514409,
+        127.31898757058457,
+        -44239.09016176378
+      ],
+      "speed": 62.69317551284712,
+      "camera": [
+        -24696.968685067426,
+        130.05099368134643,
+        -44240.72984461655
+      ],
+      "scene": 159545715,
+      "textures": 88716880,
+      "heap": 503288716,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 16,
+      "recovery": 0,
+      "distance": 325.8107464333217,
+      "current": 40
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 55958,
+      "frames": 452,
+      "position": [
+        -24739.73045850665,
+        124.80199165788318,
+        -44229.18450605481
+      ],
+      "speed": 62.755753355349135,
+      "camera": [
+        -24733.318426756945,
+        127.52292604592401,
+        -44231.05635519251
+      ],
+      "scene": 157750291,
+      "textures": 88680592,
+      "heap": 304478256,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 18,
+      "recovery": 0,
+      "distance": 363.4278157004867,
+      "current": 45
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 57995,
+      "frames": 483,
+      "position": [
+        -24773.29282855675,
+        122.50664974180053,
+        -44218.853155469034
+      ],
+      "speed": 62.70802259016961,
+      "camera": [
+        -24766.892766275723,
+        125.21381447188283,
+        -44220.76520661342
+      ],
+      "scene": 157664493,
+      "textures": 88668496,
+      "heap": 318721592,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 19,
+      "recovery": 0,
+      "distance": 398.5448655661065,
+      "current": 49
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 60043,
+      "frames": 517,
+      "position": [
+        -24806.847175265317,
+        120.280206050784,
+        -44208.70962141318
+      ],
+      "speed": 62.600481923080835,
+      "camera": [
+        -24800.471297154254,
+        122.96859048233195,
+        -44210.69991985493
+      ],
+      "scene": 159156017,
+      "textures": 88692688,
+      "heap": 361124956,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 6,
+      "engine": "running",
+      "strokes": 21,
+      "recovery": 0,
+      "distance": 433.6007008204355,
+      "current": 54
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 62167,
+      "frames": 549,
+      "position": [
+        -24839.85523971613,
+        118.14165108273338,
+        -44198.404106692804
+      ],
+      "speed": 62.480811043637914,
+      "camera": [
+        -24833.488060547854,
+        120.81762262097098,
+        -44200.42100357614
+      ],
+      "scene": 164448969,
+      "textures": 88789456,
+      "heap": 401134835,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 22,
+      "recovery": 0,
+      "distance": 468.1801755735684,
+      "current": 58
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 64181,
+      "frames": 575,
+      "position": [
+        -24869.7928549891,
+        116.2522161271488,
+        -44189.47068980461
+      ],
+      "speed": 62.376845451010496,
+      "camera": [
+        -24863.36002189918,
+        118.91381304653356,
+        -44191.26616144984
+      ],
+      "scene": 167428873,
+      "textures": 88849936,
+      "heap": 328280521,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 11,
+      "engine": "running",
+      "strokes": 23,
+      "recovery": 0,
+      "distance": 499.42473622038466,
+      "current": 62
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 66211,
+      "frames": 606,
+      "position": [
+        -24900.61003816885,
+        114.3508525647451,
+        -44181.376538485834
+      ],
+      "speed": 62.30162374852244,
+      "camera": [
+        -24894.13197524196,
+        117.00664078876743,
+        -44183.000386057516
+      ],
+      "scene": 167703021,
+      "textures": 88849936,
+      "heap": 372878063,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 3,
+      "engine": "running",
+      "strokes": 25,
+      "recovery": 0,
+      "distance": 531.2894205690629,
+      "current": 66
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 68232,
+      "frames": 639,
+      "position": [
+        -24933.235168737407,
+        112.36579303882839,
+        -44173.72823520342
+      ],
+      "speed": 62.244124229746575,
+      "camera": [
+        -24926.700518373396,
+        115.022581779044,
+        -44175.10603825198
+      ],
+      "scene": 167682041,
+      "textures": 88849936,
+      "heap": 388652389,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 26,
+      "recovery": 0,
+      "distance": 564.8016171875056,
+      "current": 70
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 70253,
+      "frames": 674,
+      "position": [
+        -24968.027842759122,
+        110.28142529170111,
+        -44167.450614530826
+      ],
+      "speed": 62.20682343710428,
+      "camera": [
+        -24961.429659659258,
+        112.93847994141339,
+        -44168.48140980117
+      ],
+      "scene": 163623217,
+      "textures": 88765264,
+      "heap": 424174339,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 27,
+      "recovery": 0,
+      "distance": 600.1594803237758,
+      "current": 74
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 72378,
+      "frames": 714,
+      "position": [
+        -25004.81109321979,
+        108.10137602150289,
+        -44162.73297103189
+      ],
+      "speed": 62.1836794833576,
+      "camera": [
+        -24998.17134378281,
+        110.75374160699553,
+        -44163.4481145306
+      ],
+      "scene": 165134799,
+      "textures": 88789456,
+      "heap": 455131797,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 5,
+      "engine": "running",
+      "strokes": 27,
+      "recovery": 0,
+      "distance": 637.2482200680087,
+      "current": 79
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 74404,
+      "frames": 750,
+      "position": [
+        -25039.028681277454,
+        106.09696823136967,
+        -44159.72379003606
+      ],
+      "speed": 62.15660963351879,
+      "camera": [
+        -25032.365906293016,
+        108.73890953654339,
+        -44160.175710736956
+      ],
+      "scene": 167974423,
+      "textures": 88849936,
+      "heap": 486751730,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 28,
+      "recovery": 0,
+      "distance": 671.6008130661457,
+      "current": 83
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 76527,
+      "frames": 785,
+      "position": [
+        -25074.673913564813,
+        104.05106913947459,
+        -44157.765108369684
+      ],
+      "speed": 62.09512633653533,
+      "camera": [
+        -25068.007007924192,
+        106.67439053447654,
+        -44158.14881612004
+      ],
+      "scene": 175509047,
+      "textures": 94477232,
+      "heap": 530219704,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 3,
+      "engine": "running",
+      "strokes": 29,
+      "recovery": 0,
+      "distance": 707.2998215551768,
+      "current": 88
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 78553,
+      "frames": 820,
+      "position": [
+        -25109.464384163264,
+        102.16997863049659,
+        -44155.86546503819
+      ],
+      "speed": 61.90425893102061,
+      "camera": [
+        -25102.79523820307,
+        104.75035371419813,
+        -44156.199401521226
+      ],
+      "scene": 176540885,
+      "textures": 94501424,
+      "heap": 570482730,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 29,
+      "recovery": 0,
+      "distance": 742.1421162426442,
+      "current": 92
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 80638,
+      "frames": 852,
+      "position": [
+        -25144.832913771363,
+        100.54270820623344,
+        -44153.925283175304
+      ],
+      "speed": 61.42030911556147,
+      "camera": [
+        -25138.16385412602,
+        103.02942331927208,
+        -44154.23696193267
+      ],
+      "scene": 177730203,
+      "textures": 94525616,
+      "heap": 580443379,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 1,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 777.5638266401606,
+      "current": 96
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 82781,
+      "frames": 886,
+      "position": [
+        -25179.805398128025,
+        99.37766956261835,
+        -44151.569905785625
+      ],
+      "speed": 60.60796860352656,
+      "camera": [
+        -25173.159194298787,
+        101.72540229476408,
+        -44152.18160088331
+      ],
+      "scene": 175968690,
+      "textures": 96887010,
+      "heap": 624766598,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 812.6185621319219,
+      "current": 101
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 84861,
+      "frames": 924,
+      "position": [
+        -25213.78818258976,
+        98.74031328725047,
+        -44147.793122300296
+      ],
+      "speed": 59.55808777939757,
+      "camera": [
+        -25207.16769126456,
+        100.9427416473283,
+        -44148.617499608736
+      ],
+      "scene": 168924710,
+      "textures": 96753954,
+      "heap": 644756016,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 846.8114199279589,
+      "current": 105
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 86975,
+      "frames": 963,
+      "position": [
+        -25248.09297184421,
+        98.57506088825241,
+        -44142.885339919776
+      ],
+      "speed": 58.24180657207599,
+      "camera": [
+        -25241.50285390504,
+        100.64780409457153,
+        -44143.90320630125
+      ],
+      "scene": 153241142,
+      "textures": 96451554,
+      "heap": 636562727,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 7,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 881.4660003454588,
+      "current": 109
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 89039,
+      "frames": 1004,
+      "position": [
+        -25279.90239044695,
+        98.76932072694517,
+        -44137.33416120166
+      ],
+      "speed": 56.99902463712403,
+      "camera": [
+        -25273.349729680496,
+        100.74973407450419,
+        -44138.55279417506
+      ],
+      "scene": 145657090,
+      "textures": 96306402,
+      "heap": 668092655,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 913.7576517753942,
+      "current": 113
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 91170,
+      "frames": 1038,
+      "position": [
+        -25309.59675850714,
+        99.15451230104351,
+        -44131.2490052699
+      ],
+      "speed": 55.97538053219369,
+      "camera": [
+        -25303.07250708551,
+        101.08608811608052,
+        -44132.59832671624
+      ],
+      "scene": 144945626,
+      "textures": 96286498,
+      "heap": 286379259,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 0,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 944.0717617443939,
+      "current": 117
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 93348,
+      "frames": 1066,
+      "position": [
+        -25339.824074802258,
+        99.6264375602773,
+        -44124.681635340225
+      ],
+      "speed": 55.252188963369406,
+      "camera": [
+        -25333.309422987113,
+        101.54549361445787,
+        -44126.06717741875
+      ],
+      "scene": 153748028,
+      "textures": 96455842,
+      "heap": 331307675,
+      "rider": "waiting",
+      "hint": true,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 10,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 975.0043286092676,
+      "current": 121
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 95400,
+      "frames": 1085,
+      "position": [
+        -25363.693157489543,
+        99.95018985701037,
+        -44119.19827580246
+      ],
+      "speed": 54.99825810046896,
+      "camera": [
+        -25357.226944356968,
+        101.89794053760195,
+        -44120.79142495452
+      ],
+      "scene": 159478462,
+      "textures": 96564706,
+      "heap": 371104527,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 5,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 999.4975733329019,
+      "current": 124
+    },
+    {
+      "safe": true,
+      "reduced": false,
+      "backend": "WebGL2",
+      "ratio": 1,
+      "method": "adaptive viewport + FXAA",
+      "scenePixels": [
+        844,
+        389
+      ],
+      "storagePixels": [
+        1080,
+        499
+      ],
+      "outputPixels": [
+        1080,
+        499
+      ],
+      "extraTargetBytes": 0,
+      "ms": 97545,
+      "frames": 1109,
+      "position": [
+        -25391.743699844155,
+        100.14151867963176,
+        -44112.07904365322
+      ],
+      "speed": 55.168722090359125,
+      "camera": [
+        -25385.2780370896,
+        102.1683846784312,
+        -44113.67540817181
+      ],
+      "scene": 159218528,
+      "textures": 91090370,
+      "heap": 430277681,
+      "rider": "idle",
+      "hint": false,
+      "audio": "running",
+      "chunks": 49,
+      "detailedAtCar": true,
+      "lateGroundUpdates": 0,
+      "pending": 9,
+      "engine": "running",
+      "strokes": 30,
+      "recovery": 0,
+      "distance": 1028.4374491304122,
+      "current": 128
+    }
+  ],
+  "start": {
+    "safe": true,
+    "reduced": false,
+    "backend": "WebGL2",
+    "ratio": 1.28,
+    "method": "adaptive viewport + FXAA",
+    "scenePixels": [
+      1080,
+      499
+    ],
+    "storagePixels": [
+      1080,
+      499
+    ],
+    "outputPixels": [
+      1080,
+      499
+    ],
+    "extraTargetBytes": 0,
+    "ms": 30328,
+    "frames": 6,
+    "position": [
+      -24380.276308768938,
+      144.68379756836606,
+      -44261.120911795646
+    ],
+    "speed": 0,
+    "camera": [
+      -24373.980305105568,
+      147.0000598235093,
+      -44263.10089610641
+    ],
+    "scene": 137028133,
+    "textures": 86113304,
+    "heap": 410557335,
+    "rider": "idle",
+    "hint": false,
+    "audio": "running",
+    "chunks": 49,
+    "detailedAtCar": true,
+    "lateGroundUpdates": 0,
+    "pending": 0,
+    "engine": "running",
+    "strokes": 1,
+    "recovery": 0
+  },
+  "offer": {
+    "safe": true,
+    "reduced": false,
+    "backend": "WebGL2",
+    "ratio": 1,
+    "method": "adaptive viewport + FXAA",
+    "scenePixels": [
+      844,
+      389
+    ],
+    "storagePixels": [
+      1080,
+      499
+    ],
+    "outputPixels": [
+      1080,
+      499
+    ],
+    "extraTargetBytes": 0,
+    "ms": 76334,
+    "frames": 782,
+    "position": [
+      -25070.96604679784,
+      104.26053224677051,
+      -44157.96790164188
+    ],
+    "speed": 62.104521504472814,
+    "camera": [
+      -25064.299097998886,
+      106.88682628619597,
+      -44158.35126923242
+    ],
+    "scene": 175508423,
+    "textures": 94477232,
+    "heap": 535351478,
+    "rider": "waiting",
+    "hint": true,
+    "audio": "running",
+    "chunks": 49,
+    "detailedAtCar": true,
+    "lateGroundUpdates": 0,
+    "pending": 4,
+    "engine": "running",
+    "strokes": 29,
+    "recovery": 0,
+    "distance": 703.5864132726313,
+    "pixels": 369,
+    "sinceThrottleMs": 46006
+  },
+  "final": {
+    "safe": true,
+    "reduced": false,
+    "backend": "WebGL2",
+    "ratio": 1,
+    "method": "adaptive viewport + FXAA",
+    "scenePixels": [
+      844,
+      389
+    ],
+    "storagePixels": [
+      1080,
+      499
+    ],
+    "outputPixels": [
+      1080,
+      499
+    ],
+    "extraTargetBytes": 0,
+    "ms": 99061,
+    "frames": 1132,
+    "position": [
+      -25413.716161086995,
+      100.06960342917637,
+      -44106.57901958873
+    ],
+    "speed": 55.65570977959596,
+    "camera": [
+      -25407.253332061464,
+      102.18514692689531,
+      -44108.19123253803
+    ],
+    "scene": 165657416,
+    "textures": 91211330,
+    "heap": 445309988,
+    "rider": "idle",
+    "hint": false,
+    "audio": "running",
+    "chunks": 49,
+    "detailedAtCar": true,
+    "lateGroundUpdates": 0,
+    "pending": 2,
+    "engine": "running",
+    "strokes": 30,
+    "recovery": 0
+  },
+  "distance": 1050.0567866525641,
+  "passed": true
+}

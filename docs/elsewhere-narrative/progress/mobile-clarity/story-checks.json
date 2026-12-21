@@ -1,0 +1,126 @@
+{
+  "suite": "narrative",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "narrative-session",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 954
+    },
+    {
+      "name": "narrative-continuity",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4141
+    },
+    {
+      "name": "narrative-opening",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1137
+    },
+    {
+      "name": "narrative-key",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 359
+    },
+    {
+      "name": "narrative-sound",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 290
+    },
+    {
+      "name": "narrative-places",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 6693
+    },
+    {
+      "name": "narrative-approach",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4871
+    },
+    {
+      "name": "narrative-driving",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 63828
+    },
+    {
+      "name": "narrative-passenger",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9378
+    },
+    {
+      "name": "photographer-cut",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 176
+    },
+    {
+      "name": "coachwork",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 204
+    },
+    {
+      "name": "narrative-director",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2233
+    },
+    {
+      "name": "narrative-foundations",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4589
+    },
+    {
+      "name": "narrative-ride-retry",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9850
+    },
+    {
+      "name": "narrative-variants",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 7122
+    },
+    {
+      "name": "narrative-trip",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 18191
+    },
+    {
+      "name": "narrative-perf-harness",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 364
+    }
+  ]
+}

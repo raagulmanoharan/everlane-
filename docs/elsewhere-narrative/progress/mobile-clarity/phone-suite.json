@@ -1,0 +1,224 @@
+{
+  "suite": "phone",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "stream-arrival-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 63
+    },
+    {
+      "name": "stream-publication-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 353
+    },
+    {
+      "name": "understory-batches",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1338
+    },
+    {
+      "name": "vegetation-upload-ranges",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2675
+    },
+    {
+      "name": "entry-device",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 64
+    },
+    {
+      "name": "phone-performance",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2890
+    },
+    {
+      "name": "phone-driving-memory",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 6973
+    },
+    {
+      "name": "phone-county",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 24115
+    },
+    {
+      "name": "county-streaming",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 10919
+    },
+    {
+      "name": "mobile-world",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 31323
+    },
+    {
+      "name": "texture-delivery",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 153
+    },
+    {
+      "name": "cloud-cache",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 304
+    },
+    {
+      "name": "mobile-weather",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 695
+    },
+    {
+      "name": "billboard-navigation",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3408
+    },
+    {
+      "name": "phone-maps",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 14732
+    },
+    {
+      "name": "phone-audio",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 21245
+    },
+    {
+      "name": "narrative-sound",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 438
+    },
+    {
+      "name": "narrative-variants",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 5528
+    },
+    {
+      "name": "narrative-passenger",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 7801
+    },
+    {
+      "name": "postprocessing",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 355
+    },
+    {
+      "name": "gpu-frame-queue",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 80
+    },
+    {
+      "name": "performance-policy",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 167
+    },
+    {
+      "name": "render-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 127
+    },
+    {
+      "name": "phone-controller",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1070
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 948
+    },
+    {
+      "name": "photography",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 316
+    },
+    {
+      "name": "touch-drive",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9749
+    },
+    {
+      "name": "phone-layout",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 24659
+    },
+    {
+      "name": "storm-splash",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 17604
+    },
+    {
+      "name": "splash-audio",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 8360
+    },
+    {
+      "name": "lens-glare",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 18492
+    }
+  ]
+}

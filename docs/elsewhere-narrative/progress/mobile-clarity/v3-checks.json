@@ -1,0 +1,91 @@
+{
+  "suite": "exploration",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "v3-modes",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9073
+    },
+    {
+      "name": "v3-knowledge",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4288
+    },
+    {
+      "name": "v3-save-history",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4617
+    },
+    {
+      "name": "v3-map",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 131
+    },
+    {
+      "name": "v3-navigation",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 6566
+    },
+    {
+      "name": "v3-world",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 6841
+    },
+    {
+      "name": "v3-approaches",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3433
+    },
+    {
+      "name": "v3-approach-court",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 13229
+    },
+    {
+      "name": "v3-presentation",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3945
+    },
+    {
+      "name": "v3-narrative",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 5737
+    },
+    {
+      "name": "v3-journey",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 5438
+    },
+    {
+      "name": "v3-mode-drive",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 30756
+    }
+  ]
+}

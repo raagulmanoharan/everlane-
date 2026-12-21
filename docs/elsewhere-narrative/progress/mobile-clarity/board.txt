@@ -1,0 +1,33 @@
+Headland phone model { bay: 'headland-691', hintAt: 44.99999999999873, requested: 1 }
+PASS: continuous Jolt trip {
+  metres: 1489.3,
+  seconds: 181.18,
+  maxTrackingError: 0.273,
+  recoveries: 0,
+  emergencyBuilds: 0,
+  phases: [
+    { phase: 'idle', time: 0, remaining: 685.31 },
+    { phase: 'waiting', time: 45.37, remaining: 242.49 },
+    { phase: 'approach', time: 73.97, remaining: 0.9 },
+    { phase: 'asking', time: 78.3, remaining: 0.9 },
+    { phase: 'entry', time: 82.62, remaining: 0.9 },
+    { phase: 'riding', time: 90.78, remaining: 0.9 },
+    { phase: 'departed', time: 178.18, remaining: -775.7 },
+    { phase: 'idle', time: 178.2, remaining: -775.86 }
+  ],
+  cues: [
+    'B03',  'B05',
+    'B07',  'B08a',
+    'B08b', 'B09a',
+    'B09b', 'B10',
+    'B11'
+  ],
+  shutterAt: 178.18,
+  hiddenSeconds: 2.17,
+  mirrors: [
+    [ 'rearMirror', 10350 ],
+    [ 'leftMirror', 1662 ],
+    [ 'rightMirror', 8687 ]
+  ],
+  wallSecondsExcludingLoad: 13.74
+}

@@ -1,0 +1,10 @@
+Headland phone model { bay: 'headland-691', hintAt: 44.99999999999873, requested: 1 }
+PASS: passed at lane speed, no boarding or speech {
+  phases: [
+    { phase: 'idle', time: 0, remaining: 685.31 },
+    { phase: 'waiting', time: 45.37, remaining: 263.17 },
+    { phase: 'missed', time: 75.03, remaining: -20.15 },
+    { phase: 'idle', time: 75.05, remaining: -20.31 }
+  ],
+  offerAt: 825.3666666666654
+}

@@ -1,0 +1,38 @@
+chromium 156.0.8078.79 {
+  drive: {
+    samples: 300,
+    min: 174,
+    max: 174,
+    switches: 0,
+    marks: [
+      93.20997375328083,
+      179.55874673629242,
+      265.81432360742707,
+      null,
+      null
+    ],
+    route: null,
+    changed: false
+  },
+  quick: { writes: 0, blanks: 0 },
+  native: [ 2532, 1026 ]
+}
+webkit 26.5 {
+  drive: {
+    samples: 300,
+    min: 174,
+    max: 175,
+    switches: 0,
+    marks: [
+      93.11684782608695,
+      179.62432432432433,
+      265.8369565217391,
+      null,
+      null
+    ],
+    route: null,
+    changed: false
+  },
+  quick: { writes: 0, blanks: 0 },
+  native: [ 2532, 1026 ]
+}
