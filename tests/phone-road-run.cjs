@@ -24,7 +24,9 @@ async function route(){
 async function drive(){
   const {preview}=await import('vite');
   const points=await route();
-  const folder='artifacts/phone-road-run';
+  const retry=process.argv.includes('--retry');
+  assert(!(retry&&process.argv.includes('--drive-only')),'Retry requires simulated WebGL loss');
+  const folder=retry?'artifacts/phone-road-run/retry':'artifacts/phone-road-run';
   fs.mkdirSync(folder,{recursive:true});
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
@@ -77,7 +79,7 @@ async function drive(){
     assert(Math.hypot(points[0][0]-start.position[0],points[0][1]-start.position[2])<5);
     await send('touchStart',controls(.65,0));
     let current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
-    while(distance<1050){
+    while(distance<(retry?135:1050)){
       await page.waitForTimeout(100);
       const s=await sample();
       const [x,,z]=s.position;
@@ -107,7 +109,7 @@ async function drive(){
     await send('touchEnd',[]);
     report.final=await sample();
     report.distance=distance;
-    assert(report.final.frames>start.frames+250);
+    assert(report.final.frames>start.frames+(retry?65:250));
     assert.equal(report.final.engine,'running');
     assert(report.final.strokes>start.strokes);
     if(!process.argv.includes('--drive-only')){
@@ -121,6 +123,26 @@ async function drive(){
           saved:Object.keys(localStorage).some(k=>k.endsWith('elsewhere.position.v1'))};
       });
       assert.deepEqual(report.loss,{paused:true,hidden:true,audio:'disposed',hint:'Graphics connection lost',saved:true});
+    }
+    if(retry){
+      await Promise.all([page.waitForEvent('domcontentloaded'),page.tap('#error button')]);
+      const home=page.locator('.menu-navigation [data-menu-action=drive]');
+      await page.waitForSelector('#loading',{state:'detached'});
+      await home.waitFor({state:'visible'});
+      report.label=(await home.textContent()).trim();
+      assert.equal(report.label,'Continue');
+      await home.tap();
+      await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
+      report.continued=await sample();
+      report.offset=Math.hypot(...report.continued.position.map((v,i)=>v-report.final.position[i]));
+      assert(report.offset<10);
+      assert(report.continued.speed<1);
+      await send('touchStart',controls(.55,0));
+      await page.waitForFunction(()=>window.__everwild.snapshot().speed>8,null,{polling:300});
+      await send('touchEnd',[]);
+      report.again=await sample();
+      assert.equal(report.again.engine,'running');
+      console.log('continued',report.label,report.offset,report.again.speed);
     }
     assert.deepEqual(report.errors,[]);
     report.passed=true;

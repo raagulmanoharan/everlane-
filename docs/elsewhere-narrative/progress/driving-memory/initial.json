@@ -1,0 +1,326 @@
+{
+  "scope": "New Journey through the first acceleration in local Chromium on a phone viewport with WebGL 2 raster calls skipped. Browser sampling includes garbage awaiting collection. Three counters exclude other device memory.",
+  "before": {
+    "errors": [],
+    "stages": [
+      {
+        "stage": "Opening the world",
+        "ms": 771,
+        "heapBytes": 7142892
+      },
+      {
+        "stage": "Preparing the world",
+        "ms": 1180,
+        "heapBytes": 10007855
+      },
+      {
+        "stage": "Reading the map",
+        "ms": 1383,
+        "heapBytes": 321311256
+      },
+      {
+        "stage": "Gathering the clouds",
+        "ms": 5892,
+        "heapBytes": 395774239
+      },
+      {
+        "stage": "Preparing your car",
+        "ms": 8456,
+        "heapBytes": 399246348
+      },
+      {
+        "stage": "Connecting the roads",
+        "ms": 8575,
+        "heapBytes": 406162182
+      },
+      {
+        "stage": "Preparing the drive",
+        "ms": 9080,
+        "heapBytes": 379032629
+      },
+      {
+        "stage": "Loading nearby terrain",
+        "ms": 9207,
+        "heapBytes": 412214138
+      },
+      {
+        "stage": "Filling the forest",
+        "ms": 13886,
+        "heapBytes": 535730563
+      },
+      {
+        "stage": "Settling the suspension",
+        "ms": 16272,
+        "heapBytes": 575561088
+      },
+      {
+        "stage": "Preparing the view",
+        "ms": 16431,
+        "heapBytes": 707108418
+      },
+      {
+        "stage": "Checking the view",
+        "ms": 24372,
+        "heapBytes": 755503956
+      },
+      {
+        "stage": "Ready to drive",
+        "ms": 24467,
+        "heapBytes": 753646983
+      },
+      {
+        "stage": "home",
+        "ms": 25167,
+        "heapBytes": 755243739
+      }
+    ],
+    "samples": [
+      {
+        "tag": "menu",
+        "speed": 0,
+        "frames": 1,
+        "heap": 752542837,
+        "mem": {
+          "attributes": 829,
+          "attributesSize": 60356352,
+          "geometries": 210,
+          "indexAttributes": 174,
+          "indexAttributesSize": 10066622,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 112,
+          "programsSize": 2989137,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 6,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 192,
+          "texturesSize": 152780594,
+          "uniformBuffers": 313,
+          "uniformBuffersSize": 218320,
+          "total": 226411025
+        },
+        "chunks": 51,
+        "triangles": 567959
+      },
+      {
+        "tag": "drive",
+        "speed": 0,
+        "frames": 11,
+        "heap": 395991724,
+        "mem": {
+          "attributes": 830,
+          "attributesSize": 59222544,
+          "geometries": 210,
+          "indexAttributes": 173,
+          "indexAttributesSize": 9965246,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 112,
+          "programsSize": 2989137,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 7,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 190,
+          "texturesSize": 153817074,
+          "uniformBuffers": 315,
+          "uniformBuffersSize": 218096,
+          "total": 226212097
+        },
+        "chunks": 51,
+        "triangles": 550239
+      },
+      {
+        "tag": 3,
+        "speed": 54.4,
+        "frames": 125,
+        "heap": 453419180,
+        "mem": {
+          "attributes": 975,
+          "attributesSize": 60227236,
+          "geometries": 231,
+          "indexAttributes": 193,
+          "indexAttributesSize": 9988826,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 116,
+          "programsSize": 3061144,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 8,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 192,
+          "texturesSize": 156263402,
+          "uniformBuffers": 363,
+          "uniformBuffersSize": 241104,
+          "total": 229781712
+        },
+        "chunks": 59,
+        "triangles": 663895
+      }
+    ]
+  },
+  "candidate": {
+    "errors": [],
+    "stages": [
+      {
+        "stage": "Opening the world",
+        "ms": 782,
+        "heapBytes": 4215510
+      },
+      {
+        "stage": "Reading the map",
+        "ms": 1185,
+        "heapBytes": 353095188
+      },
+      {
+        "stage": "Gathering the clouds",
+        "ms": 3400,
+        "heapBytes": 510408862
+      },
+      {
+        "stage": "Preparing your car",
+        "ms": 5827,
+        "heapBytes": 256834059
+      },
+      {
+        "stage": "Connecting the roads",
+        "ms": 5971,
+        "heapBytes": 269931569
+      },
+      {
+        "stage": "Preparing the weather",
+        "ms": 6466,
+        "heapBytes": 264180650
+      },
+      {
+        "stage": "Loading nearby terrain",
+        "ms": 6661,
+        "heapBytes": 269788113
+      },
+      {
+        "stage": "Filling the forest",
+        "ms": 11805,
+        "heapBytes": 542804285
+      },
+      {
+        "stage": "Settling the suspension",
+        "ms": 14788,
+        "heapBytes": 342738543
+      },
+      {
+        "stage": "Preparing the view",
+        "ms": 14861,
+        "heapBytes": 466471237
+      },
+      {
+        "stage": "Checking the view",
+        "ms": 22653,
+        "heapBytes": 515611755
+      },
+      {
+        "stage": "Ready to drive",
+        "ms": 22742,
+        "heapBytes": 526518446
+      },
+      {
+        "stage": "home",
+        "ms": 23441,
+        "heapBytes": 528349414
+      }
+    ],
+    "samples": [
+      {
+        "tag": "menu",
+        "speed": 0,
+        "frames": 1,
+        "heap": 525412080,
+        "mem": {
+          "attributes": 829,
+          "attributesSize": 60093184,
+          "geometries": 210,
+          "indexAttributes": 174,
+          "indexAttributesSize": 10059454,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 112,
+          "programsSize": 2989137,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 6,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 192,
+          "texturesSize": 112944669,
+          "uniformBuffers": 313,
+          "uniformBuffersSize": 218320,
+          "total": 186304764
+        },
+        "chunks": 51,
+        "triangles": 567959
+      },
+      {
+        "tag": "drive",
+        "speed": 0,
+        "frames": 7,
+        "heap": 540743848,
+        "mem": {
+          "attributes": 835,
+          "attributesSize": 60203536,
+          "geometries": 211,
+          "indexAttributes": 174,
+          "indexAttributesSize": 10059454,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 112,
+          "programsSize": 2989137,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 7,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 193,
+          "texturesSize": 113993245,
+          "uniformBuffers": 317,
+          "uniformBuffersSize": 220080,
+          "total": 187465452
+        },
+        "chunks": 51,
+        "triangles": 581586
+      },
+      {
+        "tag": 3,
+        "speed": 54.5,
+        "frames": 152,
+        "heap": 586410778,
+        "mem": {
+          "attributes": 1055,
+          "attributesSize": 60590704,
+          "geometries": 236,
+          "indexAttributes": 198,
+          "indexAttributesSize": 9985754,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 116,
+          "programsSize": 3061144,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 8,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 192,
+          "texturesSize": 116427477,
+          "uniformBuffers": 388,
+          "uniformBuffersSize": 253232,
+          "total": 190318311
+        },
+        "chunks": 68,
+        "triangles": 628975
+      }
+    ]
+  }
+}
