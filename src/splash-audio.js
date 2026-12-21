@@ -1,6 +1,6 @@
 import {createWeatherAudio} from './weather-audio.js';
 import {SOUND_SPEED} from './storm.js';
-import {makeFoley} from './narrative/foley.js';
+import {createCarFoley} from './field-audio.js';
 
 // The splash runs before the game UI is mounted. Read just the sound setting.
 function savedVolume() {
@@ -23,7 +23,7 @@ function noiseBuffer(ctx) {
 }
 
 export function createSplashAudio({volume} = {}) {
-  let ctx, master, weather, noise, blades, warmup, flash = 0;
+  let ctx, master, weather, noise, blades, flash = 0;
   let unlocked = false, hidden = false, disposed = false;
   const sounds = new Set();
   const wet = {rainIntensity: .94, wind: .32, mist: .8, daylight: .25};
@@ -33,11 +33,6 @@ export function createSplashAudio({volume} = {}) {
   // The weather stem normally sits beneath the engine and road noise. In
   // the parked cabin it carries the whole scene. Keep headroom for thunder.
   const level = () => 12 * Math.min(1, volume);
-
-  function prepareBlades() {
-    if (!playing() || blades) return;
-    try { blades = [makeFoley(ctx, 'wipe'), makeFoley(ctx, 'return')]; } catch {}
-  }
 
   // Repeated gestures may be needed if the browser suspended autoplay.
   async function sync() {
@@ -72,8 +67,7 @@ export function createSplashAudio({volume} = {}) {
       if (!weather) {
         noise = noiseBuffer(ctx);
         weather = createWeatherAudio(ctx, master, {noise});
-        // Keep the one-time synthesis out of the first animated sweep when possible.
-        warmup = globalThis.requestIdleCallback?.(prepareBlades);
+        blades = createCarFoley(ctx, master);
         await weather.ready;
         if (disposed) return;
         weather.update(wet, cabin);
@@ -95,29 +89,10 @@ export function createSplashAudio({volume} = {}) {
   }
 
   function stroke() {
-    if (!playing() || sounds.size >= 6) return;
-    prepareBlades();
-    if (!blades) return;
-    try {
-      let when = ctx.currentTime;
-      // Match the slower outbound sweep and quicker return of wiper-drive.
-      for (let i = 0; i < 2; i++) {
-        const duration = 1.43 * (i ? .465 : .535);
-        const source = ctx.createBufferSource(), gain = ctx.createGain();
-        source.buffer = blades[i];
-        source.playbackRate.value = blades[i].duration / duration;
-        gain.gain.value = .22 + .04 * Math.random();
-        source.connect(gain);
-        const pan = ctx.createStereoPanner?.();
-        if (pan) {
-          gain.connect(pan);
-          pan.pan.setValueAtTime(i ? .23 : -.2, when);
-          pan.pan.linearRampToValueAtTime(i ? -.2 : .23, when + duration);
-        }
-        play(source, pan || gain, when);
-        when += duration;
-      }
-    } catch {}
+    if (!playing() || !blades) return;
+    const start = ctx.currentTime;
+    blades.stroke(false, 1.43 * .535, .047, start);
+    blades.stroke(true, 1.43 * .465, .042, start + 1.43 * .535);
   }
 
   async function thunder(delay = 3) {
@@ -156,9 +131,8 @@ export function createSplashAudio({volume} = {}) {
     if (disposed) return;
     disposed = true;
     if (!ctx) return;
-    if (warmup !== undefined) globalThis.cancelIdleCallback?.(warmup);
     const close = async () => {
-      try { weather?.dispose(); } catch {}
+      try { weather?.dispose(); blades?.dispose(); } catch {}
       for (const source of sounds) {
         try { source.stop(); source.disconnect(); } catch {}
       }

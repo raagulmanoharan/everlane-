@@ -29,7 +29,7 @@ try {
         const start = source.start.bind(source);
         source.start = (when, ...args) => {
           start(when, ...args);
-          sources.push({when, duration: source.buffer.duration / source.playbackRate.value});
+          sources.push({when, length:source.buffer.duration, loop:source.loop, duration:(args[1] ?? source.buffer.duration) / source.playbackRate.value});
         };
         return source;
       }
@@ -85,6 +85,7 @@ try {
     fallback = true;
     const older = createSplashAudio({volume: .6});
     await older.unlock();
+    await wait(400);
     await older.thunder(1.8);
     older.stroke();
     await older.setVolume(0);
@@ -112,14 +113,16 @@ try {
   assert.equal(paused, 'suspended');
   assert.equal(resumed, 'running');
   assert.equal(report.worklet.quickReturn, 'running');
-  assert.equal(sources.length, 2);
-  assert(Math.abs(sources[1].when - sources[0].when - 1.43 * .535) < .001);
-  assert(Math.abs(sources[0].duration + sources[1].duration - 1.43) < .001);
+  assert.equal(sources.filter(s=>s.loop && Math.abs(s.length-13.2)<.09).length,1);
+  const sweeps=sources.filter(s=>!s.loop && Math.abs(s.length-4)<.09);
+  assert.equal(sweeps.length, 2);
+  assert(Math.abs(sweeps[1].when - sweeps[0].when - 1.43 * .535) < .001);
+  assert(Math.abs(sweeps[0].duration + sweeps[1].duration - 1.43) < .001);
   const flashes = messages.filter(m => m.type === 'thunder');
   assert.equal(flashes.length, 1);
   assert(Math.abs(flashes[0].event.when - flashes[0].event.time - 2.4) < .01);
   assert.equal(messages.at(-1).type, 'dispose');
-  assert.equal(report.fallback, 5, 'native rain, wind, rolling thunder and both blade passes');
+  assert.equal(report.fallback, 6, 'native fallback nodes, recorded rain, rolling thunder and both blade passes');
   assert.deepEqual(errors, []);
   console.log('Splash audio passed', {rain, paused, resumed, states: report.states});
 } finally {

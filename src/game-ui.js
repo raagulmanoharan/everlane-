@@ -153,21 +153,63 @@ export function createGameUI() {
     infoButton = document.getElementById("controls-toggle");
   // Reuse the pause-menu controls so the compact overlay stays in sync.
   const controls = menu.querySelector(".control-list");
+  let carSettings;
+  function showCarSettings() {
+    if (!carSettings) return;
+    const state = context === 'pause' && callbacks.carSettings?.();
+    carSettings.hidden = !state;
+    if (!state) return;
+    for (const button of carSettings.querySelectorAll('button')) {
+      const name = button.dataset.carAction;
+      button.lastElementChild.textContent = state[name];
+      button.disabled = !state.parked && (name === 'engine' || name === 'lights');
+    }
+  }
   if (document.documentElement.dataset.device === "mobile") {
+    // These controls only make sense once the car exists. Keep them out of
+    // the first-launch settings and the touch layer over the road.
+    carSettings = document.createElement('div');
+    carSettings.className = 'car-settings';
+    carSettings.hidden = true;
+    carSettings.setAttribute('role', 'group');
+    carSettings.setAttribute('aria-label', 'Car controls');
+    const labels = {camera:'View', photo:'Camera', engine:'Engine', lights:'Parking lights',
+      wipers:'Wipers', sound:'Sound', radio:'Radio', tune:'Station'};
+    for (const [name, label] of Object.entries(labels)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.carAction = name;
+      button.append(label, document.createElement('span'));
+      carSettings.append(button);
+    }
+    const stations = document.createElement('div');
+    stations.className = 'car-stations';
+    stations.innerHTML = '<button type="button" data-car-action="previous" aria-label="Previous station"><span></span></button>';
+    const next = carSettings.querySelector('[data-car-action=tune]');
+    next.setAttribute('aria-label','Next station');
+    next.firstChild.remove();
+    stations.append(next);
+    carSettings.append(stations);
+    menu.querySelector('[data-menu-panel="settings"] h2').after(carSettings);
+    carSettings.addEventListener('click', event => {
+      const button = event.target.closest('[data-car-action]');
+      if (!button || button.disabled || context !== 'pause') return;
+      callbacks.onCarAction?.(button.dataset.carAction);
+      if (!menu.hidden) showCarSettings();
+    });
     controls.innerHTML = `<div><dt>Steer</dt><dd>Slide along the right arc. Lift to centre.</dd></div>
       <div><dt>Drive</dt><dd>Slide up the left rail. Lift to keep power.</dd></div>
       <div><dt>Brake or reverse</dt><dd>Release Brake to resume power. Slide below idle to reverse.</dd></div>
-      <div><dt>Boost</dt><dd>Hold the double chevron for full throttle</dd></div>
       <div><dt>Handbrake</dt><dd>Hold the parking icon</dd></div>
       <div><dt>Look around</dt><dd>Drag the view</dd></div>
-      <div><dt>Change driving view</dt><dd>Car icon</dd></div>
-      <div><dt>Ignition when parked</dt><dd>Key button</dd></div>
+      <div><dt>View, photo and radio</dt><dd>Settings</dd></div>
+      <div><dt>Engine, lights and wipers</dt><dd>Settings</dd></div>
       <div><dt>Map and pause</dt><dd>Map</dd></div>
       <div><dt>Set a route</dt><dd>Tap a road or place name</dd></div>
-      <div><dt>Repair and reset</dt><dd>Hold the curved arrow</dd></div>`;
+      <div><dt>Repair and reset</dt><dd>Game → Repair and reset car</dd></div>`;
     menu.querySelector('[data-menu-action="fullscreen"]').hidden = !document.fullscreenEnabled;
   } else {
-    controls.insertAdjacentHTML("beforeend", '<div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
+    controls.insertAdjacentHTML("beforeend", '<div><dt>Parking lights at a stop</dt><dd><kbd>O</kbd></dd></div><div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
   }
   info.append(controls.cloneNode(true));
   const canUseHUD = () => document.body.dataset.uiState === "playing" &&
@@ -222,6 +264,7 @@ export function createGameUI() {
     menu.dataset.panel = next;
     if(next==="new-journey")menu.querySelector('[data-reset-failed]').hidden=true;
     if(next==="settings"){
+      showCarSettings();
       const replay=menu.querySelector('[data-menu-action="replay-intro"]');
       replay.hidden=!callbacks.canReplay||callbacks.journey?.blocked;
       replay.disabled=!callbacks.canReplay?.();
@@ -358,6 +401,7 @@ export function createGameUI() {
       ? ""
       : "Not saved";
     callbacks.onSetting?.(key, settings[key]);
+    if (panel === "settings") showCarSettings();
   }
   function key(event) {
     if (menu.hidden) {

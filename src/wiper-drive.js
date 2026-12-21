@@ -20,7 +20,7 @@ export function createWiperDrive(){
     for(let i=lo;i<=hi;i++)water[i]=Math.min(water[i],.018+exposure*.5);
     dirty=true;
   }
-  function advance(dt,rain,speed,wetness){
+  function advance(dt,rain,speed,wetness,onWipe){
     const incoming=rain*(1+Math.min(Math.abs(speed),120)*.003);
     if(incoming>.74)high=true;
     else if(incoming<.59)high=false;
@@ -54,6 +54,10 @@ export function createWiperDrive(){
       const top=period*.535;
       const up=stroke<top;
       const boundary=up?top:period;
+      // Fire once per real half-stroke, including the final return when
+      // switched off. Ignore intervals already skipped during a long stall.
+      if((stroke===0||stroke===top)&&remaining<boundary-stroke)
+        onWipe?.(!up,boundary-stroke);
       const step=Math.min(remaining,boundary-stroke);
       stroke+=step;remaining-=step;
       const u=clamp(up?stroke/top:(period-stroke)/(period-top));

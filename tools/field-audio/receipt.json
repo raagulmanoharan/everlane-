@@ -1,0 +1,74 @@
+{
+  "public/assets/field-audio/rain.mp3": {
+    "bytes": 106196,
+    "sha256": "ad700e1c0d3771dbb78fa0dee2f39781505eca63c23d693a39385eaade46e2cc"
+  },
+  "public/assets/field-audio/leaves.mp3": {
+    "bytes": 138260,
+    "sha256": "314264c9287adac92dffafc2bea8730b4274ece8763fd84811c2926bf1a32fa2"
+  },
+  "public/assets/field-audio/controls.mp3": {
+    "bytes": 32660,
+    "sha256": "582c16380e6fe463d0cac53ea310a10c02438b55afb1436507959f4830ca82ea"
+  },
+  "public/assets/car-audio/engine-bmw-cabin-0.ogg": {
+    "bytes": 15920,
+    "sha256": "d2af2482707204d7e553487f96504a282a52b0c06f10be74f2e4894330a3829a"
+  },
+  "public/assets/car-audio/engine-bmw-exterior-0.ogg": {
+    "bytes": 16311,
+    "sha256": "c816bfd1fd50d28f70f6ee1dd2858d84d7eccd3811a66a7b314143d3eb894d06"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-cabin-0.mp3": {
+    "bytes": 19700,
+    "sha256": "f9e6fd740b93d0dcc25bbdfc8ab41eb89bfdeddc6650ba43bb408eab60fe89a2"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-cabin-1.mp3": {
+    "bytes": 9284,
+    "sha256": "7e6e1d96c38ae351f7227bcbe8431174ff699b4bb927f6f8e66ae3b3f92665b8"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-cabin-2.mp3": {
+    "bytes": 9284,
+    "sha256": "ed6e90dfb8a8490ee52d7a6b0b72bf6a1174b358a2c7becc7c65fd7ef6dd629f"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-cabin-3.mp3": {
+    "bytes": 9284,
+    "sha256": "517157f73149cfb2a8ea7fd4a3415720af4571024cd2e2626e9cb9a2ac0a237e"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-exterior-0.mp3": {
+    "bytes": 19700,
+    "sha256": "6833953b46d8ef8128fd2b9f24e42934a3092cf13b2ea5473da57ec493696895"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-exterior-1.mp3": {
+    "bytes": 9284,
+    "sha256": "208877fd4c1283d193ca42b1d61fc28aec32c16a43a090206b75df0b55815594"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-exterior-2.mp3": {
+    "bytes": 9284,
+    "sha256": "3ee933c9e22695d31915f6a49307d29a266a31c1f20e7a4ba9800690cfa243ea"
+  },
+  "public/assets/field-audio/mp3/engine-bmw-exterior-3.mp3": {
+    "bytes": 9284,
+    "sha256": "60e62850d2a6a0d5020e3ac26cc8e7865663baadd6b73a4e226e8c1eaa6b32a9"
+  },
+  "public/assets/field-audio/mp3/loop-gravel.mp3": {
+    "bytes": 43556,
+    "sha256": "9ed37e83864bd04e39754fa8f64dde631c716a83953898ba504326d2a494446f"
+  },
+  "public/assets/field-audio/mp3/loop-road.mp3": {
+    "bytes": 43220,
+    "sha256": "2bd2039832a2bb64ddd9c5bd12f5f789f25775f2e89a319f352437e5373cc96a"
+  },
+  "public/assets/field-audio/mp3/loop-squeal.mp3": {
+    "bytes": 25076,
+    "sha256": "ae7333298c4f15af74aacd22790cb12ad716cad2c8da26ef04dd24af87663c8f"
+  },
+  "public/assets/field-audio/mp3/loop-wet-road.mp3": {
+    "bytes": 42548,
+    "sha256": "95f39453f342fe9824809a3b72dfd7227332607606afe2414d826767cc25e952"
+  },
+  "public/assets/field-audio/mp3/tyre-brake-take.mp3": {
+    "bytes": 10292,
+    "sha256": "df15a4066bd1ef2d0884b96b552fdab90bfe3dc828bedf60b1dd3f477de77713"
+  }
+}

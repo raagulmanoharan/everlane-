@@ -122,6 +122,32 @@ html[data-device="mobile"] {
   }
   .settings-group, .settings-footer, .control-list, .map-places { margin-top: 8px; }
   .journey-settings { margin: 8px 0; }
+  .car-settings:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(16px, 5vmax, 44px);
+    margin-bottom: 16px;
+  }
+  .car-settings button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid #e5e4d823;
+    color: var(--ui-ink);
+    font: 400 14px/1.2 var(--font-ui);
+    text-align: left;
+  }
+  .car-settings button span { color: var(--chart-gold); text-align: right; font-size: 13px; }
+  .car-stations { display: flex; gap: 10px; }
+  .car-stations button { flex: 1; }
+  .car-stations button:last-child { justify-content: end; }
+  .car-settings button:disabled { opacity: .6; }
+  .car-settings button:active:not(:disabled) { background: #e5e4d811; }
   .setting-row, .setting-toggle {
     font-size: 13px;
     min-height: 44px;

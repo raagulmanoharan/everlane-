@@ -73,6 +73,7 @@ function fixture({view = 'cockpit', mode = 'Auto', still = false} = {}) {
   const glass = createWeatherGlass();
   glass.attachWipers(specs.wipers.map(def => ({...def, group: new THREE.Group()})), specs.windshield);
   glass.setWiperMode(mode);
+  glass.onWipe=(back,duration)=>effects.push([back?'return':'wipe',duration]);
   let grip = 0, cuts = 0;
   const cockpit = {glazing: glass, reachKey(amount) { grip = amount; }};
   const film = createOpening({
@@ -152,7 +153,7 @@ test('muted opening uses one real stroke including the wiping mask, crank, held 
       assert.deepEqual(f.prepared, f.phrases);
       assert(f.offsets.every(seek => seek === 0));
       assert.deepEqual(f.effects, [['record', .60], ['breath', .23], ['drop', .29],
-        ['fabric', .36], ['key', .58], ['wipe', .66], ['return', .66]]);
+        ['fabric', .36], ['key', .58], ['wipe', 1.43 * .535], ['return', 1.43 - 1.43 * .535]]);
       assert.deepEqual(f.finishes, [{replay: false, skipped: false}]);
       assert(f.audio.ignitionTime() >= readyAt);
       assert(f.car.position.equals(position) && f.car.quaternion.equals(orientation));

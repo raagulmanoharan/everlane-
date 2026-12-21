@@ -35,6 +35,12 @@ const count=cabin.children.length;
 for(let i=0;i<100;i++){rig.setLevel(i%2);rig.updateWorld();}
 assert.equal(cabin.children.length,count);assert.equal(lens.geometry.attributes.position.count,lensCount);
 rig.setLevel(1);assert(rig.lights.every(l=>l.intensity===HEADLAMP_PROFILE.peakIntensity));assert(lens.material.emissiveIntensity>1);
+rig.setLevel(0,true);
+assert(rig.parking && lens.material.emissiveIntensity>0);
+assert(rig.lights.every(l=>l.intensity===0),'Parking lights illuminate lenses without a road beam');
+rig.setBroken(1);
+assert(rig.parking&&rig.lights.every(l=>l.intensity===0));
+rig.setBroken(0);
 rig.setLevel(0);assert(rig.lights.every(l=>l.intensity===0&&l.visible));assert.equal(lens.material.emissiveIntensity,0);
 // Keep the previous spill limits in candela. With a brighter centre, a
 // percentage of the new peak would increase allowed shoulder glare sixfold.

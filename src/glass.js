@@ -58,6 +58,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
     },
     setExterior(enabled){uniforms.glassExterior.value=enabled?1:0;},
     get sweep(){return drive.angle;},
+    get wiperMode(){return drive.mode;},
     setWiperMode(mode){
       // Changing modes drops a queued single wipe. A moving blade still
       // finishes its return, including when the player skips mid-stroke.
@@ -153,7 +154,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
       // time. The latter jumped entire drop rows under late-run braking.
       uniforms.glassRunoff.value+=elapsed*(.39+Math.min(Math.abs(speed),140)*.004);
       if(wipers.length){
-        if(drive.advance(elapsed,uniforms.glassRain.value,speed,uniforms.glassWetness.value))swept.needsUpdate=true;
+        if(drive.advance(elapsed,uniforms.glassRain.value,speed,uniforms.glassWetness.value,this.onWipe))swept.needsUpdate=true;
         wiperAngle=drive.angle;
         for(const wiper of wipers){
           wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));

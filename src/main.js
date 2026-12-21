@@ -162,7 +162,7 @@ try {
   const sceneBudget=createSceneBudget(mobile?{initialTier:2,bestTier:2,targetMs}:{pixelsFirst:greywater});
   let appliedSceneTier=-1,appliedReflectionTier;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
-  let headlampLevel=0;
+  let headlampLevel=0,parkingLights=false;
 
   await ui.progress('Preparing your car…',26);
   const cockpit=await cockpitReady;
@@ -192,6 +192,7 @@ try {
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
+  cockpit.glazing.onWipe=drivingAudio.wipe;
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   post.lens.setFixtures(nightLighting.streetLights);
   const lightDust=createLightDust(scene);
@@ -299,7 +300,7 @@ try {
   await reach.ready(position);
   const crashVisuals=createCrashVisuals(scene,cockpit);
   const wreckNotice=$('wreck-notice');
-  if(mobile)wreckNotice.textContent='Engine disabled · Tap reset to repair';
+  if(mobile)wreckNotice.textContent='Engine disabled · Game → Repair and reset car';
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
@@ -330,13 +331,19 @@ try {
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>{wiperNotice.hidden=true;},1400);
   }
+  const stopped=()=>Math.abs(lastVelocity)<=.25&&physics.vehicle.hasGroundContact();
+  function switchParkingLights(){
+    if(!stopped()){notice('Stop to use parking lights');return;}
+    parkingLights=!parkingLights;
+    notice(parkingLights?'Parking lights on':'Automatic lights');
+  }
   function ignitionKey(){
     if(story?.locked&&!story.canTurn)return;
     if(physics.recovery.pending||recoveryTransition.active||boarding()||physics.damage.wrecked)return;
-    if(Math.abs(lastVelocity)>.25||!physics.vehicle.hasGroundContact()){notice('Stop to switch off');return;}
+    if(!stopped()){notice('Stop to switch off');return;}
     if(!engineOff&&engineTime<readyAt)return;
     engineOff=!engineOff;rollingStart=false;keys.clear();
-    if(engineOff){drivingAudio.rearmIgnition();notice(mobile?'Engine off · Tap Key to start':'Engine off · E to start');}
+    if(engineOff){drivingAudio.rearmIgnition();notice(mobile?'Engine off · Settings → Engine':'Engine off · E to start');}
     else {
       void drivingAudio.startEngine();
       if(story?.locked)story.restart();
@@ -365,7 +372,7 @@ try {
     if(plain)return;
     if(cockpit.caretaker.logOpen){cockpit.caretaker.stowLog();return;}
     if(paused||film?.active||photography.active||recoveryTransition.active||boarding())return;
-    if(Math.abs(lastVelocity)>.25||!physics.vehicle.hasGroundContact()){notice('Park to read the log');return;}
+    if(!stopped()){notice('Park to read the log');return;}
     if(cameras.mode!=='cockpit')toggleCamera('cockpit');
     let name='',distance=450;
     for(const p of world.authored().near(position.z,450)){
@@ -407,6 +414,7 @@ try {
       const mode=cockpit.glazing.control(e.shiftKey);
       notice(e.shiftKey?mode:'Wipers · '+mode);
     }
+    if(e.code==='KeyO'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)switchParkingLights();
     if(e.code==='KeyE'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)ignitionKey();
     if(e.code==='KeyY'&&!reach.riding&&!reach.boarding&&!e.ctrlKey&&!e.metaKey&&!e.altKey)callDispatch();
     if(e.code==='KeyL'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleLog();
@@ -517,10 +525,7 @@ try {
     const radio=muted?0:ui.settings.radio/100;
     drivingAudio.setVolume(cabin);secondBell?.setVolume(cabin);
     cockpit.radio.setVolume(radio);sound?.setVolume('radio',radio);
-    touch?.setMuted(muted);
   }
-  // Touch is installed after connect has applied the saved volume values.
-  let touch=null;
   ui.connect({
     journey,
     onJourney(mode,restart){
@@ -570,6 +575,28 @@ try {
     onFullscreen:toggleFullscreen,
     onPhoneController:openPhoneController,
     onReset:reset,
+    carSettings(){
+      const parked=stopped();
+      return {parked,camera:cameras.mode==='cockpit'?'Chase view':'Driver’s seat',photo:'Take photo',
+        engine:parked?(engineOff?'Start':'Stop'):'Stop first',
+        lights:parked?(parkingLights?'On':'Auto'):'Stop first',wipers:cockpit.glazing.wiperMode,
+        sound:muted?'Unmute':'Mute',radio:resumeRadio?'Turn off':'Turn on',previous:'Previous',tune:'Next station'};
+    },
+    onCarAction(name){
+      if(name==='sound'){muted=!muted;mixDriveSound();return;}
+      if(name==='wipers'){cockpit.glazing.control();return;}
+      // The paused receiver remembers its station. A direct tuning action
+      // must not start the previous stream as well.
+      if(name==='radio'||name==='previous'||name==='tune')resumeRadio=false;
+      ui.resume();
+      if(paused)return;
+      if(name==='camera')toggleCamera();
+      if(name==='photo')photography.enter();
+      if(name==='engine')ignitionKey();
+      if(name==='lights')switchParkingLights();
+      if(name==='radio')toggleRadio();
+      if(name==='previous'||name==='tune')cockpit.radioTune(name==='previous'?-1:1);
+    },
     onPanel(panel){countyMap.setPanel(panel);},
     onSetting(key){
       if(key==='sound'||key==='radio'){muted=false;mixDriveSound();}
@@ -600,15 +627,11 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
-  touch=mobile?touchControls.createTouchDrive({
+  const touch=mobile?touchControls.createTouchDrive({
     app:$('app'),blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
-      if(name==='camera')toggleCamera();
-      else if(name==='map')setPaused(true);
+      if(name==='map')setPaused(true);
       else if(name==='settings')ui.open('pause','settings');
-      else if(name==='sound'){muted=!muted;mixDriveSound();}
-      else if(name==='reset')reset();
-      else if(name==='engine')ignitionKey();
     }
   }):null;
   async function openPhoneController(){
@@ -675,10 +698,14 @@ try {
     const braking=!film?.active&&(renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake);
     crashVisuals(dt,physics,camera,Math.abs(lastVelocity));
     if(wreckNotice.hidden===physics.damage.wrecked)wreckNotice.hidden=!physics.damage.wrecked;
+    // Sidelights illuminate the lenses and tails without a fog beam. The
+    // normal automatic beams take over as soon as the car pulls away.
+    if(parkingLights&&(Math.abs(lastVelocity)>.5||film?.active||story?.locked))parkingLights=false;
     headlampLevel=engineOff||film?.active&&engineTime<0?0:THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     if(!engineOff)headlampLevel=Math.max(headlampLevel,cover*.91);
-    headlamps.setLevel(headlampLevel);
-    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps,headlampLevel);post.setBeacon(nightLighting.atmosphere);
+    if(parkingLights)headlampLevel=0;
+    headlamps.setLevel(headlampLevel,parkingLights);
+    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps,parkingLights ? .38 : headlampLevel);post.setBeacon(nightLighting.atmosphere);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     const contact=physics.audioState();
     tyreSpray.update(dt,contact,state);
@@ -692,7 +719,7 @@ try {
       renderWheels.motion=reduceMotion.matches||photography.active||drive.damage?.wrecked||recoveryTransition.active
         ?null:engineMotion(motion,engineTime,motor.rpm,contact.speed??Math.abs(lastVelocity),dt);
     }
-    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:film?.active?film.cabin:cameras.mode==='cockpit',contact,shelter:cover,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
+    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:film?.active?film.cabin:cameras.mode==='cockpit',contact,parkingLights,handbrake:renderControls.has('handbrake'),shelter:cover,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
     const valid=!paused&&!document.hidden&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked;
     if(valid&&!story?.locked&&!qaReplayController?.active&&!lab){

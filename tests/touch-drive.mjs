@@ -80,22 +80,15 @@ try {
   await centre('.pedals .touch-scale',48,295,.5,1);
   await centre('.pedals .touch-scale',48,85,.5,0);
   await centre('.steering .touch-scale',706,228,.2929,.2929);
-  await centre('[data-touch-key=boost]',122,202);
   await centre('[data-touch-key=brake]',146,280);
-  await centre('[data-touch-action=camera]',790,253);
-  await centre('[data-touch-action=reset]',746,304);
   await centre('[data-touch-action=map]',48,366);
-  await centre('#instant-camera',132,366);
   await centre('[data-touch-key=handbrake]',422,366);
-  await centre('[data-touch-action=sound]',770,366);
   await centre('[data-touch-action=settings]',820,366);
-  assert.equal(await page.locator('[data-touch-key=boost] svg').isVisible(),false);
   await page.evaluate(()=>{
     for(let i=0;i<60;i++)window.touch.meters(12,6);
     window.touch.meters(90,0);
   });
   assert.deepEqual(await page.locator('.touch-trip span').allTextContents(),['0.1','43']);
-  assert(await page.locator('[data-touch-key=boost] svg').isVisible());
   for (const [width,height] of [[844,390],[390,844],[568,320],[1024,768]]) {
     await page.setViewportSize({width,height});
     const hits = await page.evaluate(() => {
@@ -103,7 +96,7 @@ try {
       document.documentElement.style.setProperty('--safe-left','46px');
       document.documentElement.style.setProperty('--safe-right','46px');
       document.documentElement.style.setProperty('--safe-bottom','21px');
-      const buttons = [...document.querySelectorAll('.touch-drive button, #radio, #instant-camera')];
+      const buttons = [...document.querySelectorAll('.touch-drive button')];
       return buttons.filter(button => {
         const r=button.getBoundingClientRect();
         return r.width<44 || r.height<44 || r.left<0 || r.top<0 || r.bottom>innerHeight || r.right>innerWidth ||
@@ -111,7 +104,9 @@ try {
       }).map(el=>el.getAttribute('aria-label'));
     });
     assert.deepEqual(hits, [], 'reachable controls '+width+'×'+height);
-    assert(!(await page.locator('#view').isVisible()));
+    assert.equal(await page.locator('.tools button:visible').count(),0);
+    assert.equal(await page.locator('[data-touch-key=boost]').count(),0);
+    assert.deepEqual(await page.locator('[data-touch-action]').evaluateAll(a=>a.map(e=>e.dataset.touchAction)),['map','settings']);
     await send('touchStart','left','gas');
     await page.waitForFunction(()=>window.input().gas>.35 && window.input().steering<-.4);
     assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(b=>b.dataset.touchKey).sort()),['gas','left']);
@@ -151,9 +146,7 @@ try {
     const py = height>width ? ring.y+ring.height/2 : ring.y+ring.height;
     await page.touchscreen.tap(px,py);
     await input({gas});
-    await send('touchStart','boost');
-    await input({gas:1});
-    await send('touchStart','boost','brake');
+    await send('touchStart','brake');
     await input({brake:1});
     await send('touchEnd');
     await input({gas});
@@ -166,11 +159,7 @@ try {
     await send('touchEnd');
     await input();
   }
-  await page.evaluate(() => {
-    document.querySelector('.hud-radio').classList.add('is-on');
-    document.getElementById('radio-controls').hidden=false;
-  });
-  for (const id of ['#radio-previous','#radio-next']) await page.tap(id,{timeout:1800});
+  assert.equal(await page.locator('.tools:visible').count(),0);
   const setPower = async () => {
     await send('touchStart',['throttle',1]);
     await send('touchEnd');
@@ -236,15 +225,8 @@ try {
   await send('touchStart',['steering',-1],'brake');
   await input({steering:-1,brake:1});
   await send('touchEnd');
-  const resetButton=page.locator('[data-touch-action=reset]');
-  await resetButton.tap();
-  assert.deepEqual(await page.evaluate(()=>window.actions),[]);
-  const box=await resetButton.boundingBox();
-  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+26,y:box.y+26,id:1}]});
-  await page.waitForFunction(()=>window.actions.includes('reset'));
-  await send('touchEnd');
-  for (const name of ['engine','camera','map','settings','sound']) await page.tap('[data-touch-action='+name+']');
-  assert.deepEqual(await page.evaluate(()=>window.actions), ['reset','engine','camera','map','settings','sound']);
+  for (const name of ['map','settings']) await page.tap('[data-touch-action='+name+']');
+  assert.deepEqual(await page.evaluate(()=>window.actions), ['map','settings']);
   await setPower();
   await page.evaluate(()=>{document.body.dataset.uiState='paused'; window.touch.refresh()});
   assert(!(await page.locator('.touch-drive').isVisible()));

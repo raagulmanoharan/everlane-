@@ -1,0 +1,58 @@
+{
+  "rain": {
+    "author": "Brikaro",
+    "title": "Rain_insideCar by Brikaro",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/Brikaro/sounds/855678/",
+    "preview": "https://cdn.freesound.org/previews/855/855678_16235608-hq.mp3",
+    "sha256": "9184a0df852b94d8fd1c68f29538ffc8c9286a51cf1e075d41425d83ce777601"
+  },
+  "leaves": {
+    "author": "SamsterBirdies",
+    "title": "Rain on leaves by SamsterBirdies",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/584272/",
+    "preview": "https://cdn.freesound.org/previews/584/584272_5487341-hq.mp3",
+    "sha256": "98937a7ce64e973dbaa3d7879f41500d4e15e3b8b4ea30f6b927af5bf0d53977"
+  },
+  "wiper": {
+    "author": "RutgerMuller",
+    "title": "Windshield Wiper In Car.mp3 by RutgerMuller",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/RutgerMuller/sounds/50768/",
+    "preview": "https://cdn.freesound.org/previews/50/50768_179538-hq.mp3",
+    "sha256": "523c4c7296cbe1efc23e5738148a69bafa9a816bed1bf2d10bc4f3211000698f"
+  },
+  "lamp": {
+    "author": "khenshom",
+    "title": "Headlights knob in vehicle - Click and turn by khenshom",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/khenshom/sounds/504954/",
+    "preview": "https://cdn.freesound.org/previews/504/504954_6652872-hq.mp3",
+    "sha256": "117832867199960e000f0f9169f9e72a52fdf6b7e8335940b4317d2c76fe2b95"
+  },
+  "brake": {
+    "author": "launemax",
+    "title": "car hand brake while engine is running by launemax",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/launemax/sounds/250007/",
+    "preview": "https://cdn.freesound.org/previews/250/250007_389377-hq.mp3",
+    "sha256": "dc2406c7bc1516f7b94c6e1e56c0f9d672c8e3d63e2aede2788d68bfdbb217a9"
+  },
+  "idleCabin": {
+    "author": "GiocoSound",
+    "title": "SFX_Car_Engine_Inside_Idle.wav by GiocoSound",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/GiocoSound/sounds/401550/",
+    "preview": "https://cdn.freesound.org/previews/401/401550_5820033-hq.mp3",
+    "sha256": "c29188142340e0f0eb0f51efac641736ce6944d36b4867e2cb5d9747054810e8"
+  },
+  "idleExterior": {
+    "author": "GiocoSound",
+    "title": "SFX_Car_Engine_Outside_Idle.wav by GiocoSound",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/GiocoSound/sounds/401552/",
+    "preview": "https://cdn.freesound.org/previews/401/401552_5820033-hq.mp3",
+    "sha256": "b3a033013349b1886291bc30d0d76459f25aaa0f5e46015d3f2fad8fec2164b1"
+  }
+}

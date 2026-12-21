@@ -36,6 +36,9 @@ try{
       map=createCountyMap({world,position,heading:()=>position.yaw,menu:ui.menu,
         hud:document.getElementById('game-hud'),showMap:ui.showMap,knowledge:free?undefined:memory,discovered:()=>[]});
       ui.connect({journey:{free,hasJourney},onPanel:panel=>map.setPanel(panel),
+        carSettings:()=>({parked:true,camera:'Driver’s seat',photo:'Take photo',lights:'Auto',engine:'Stop',wipers:'Intermittent',
+          sound:'Mute',radio:'Turn on',previous:'Previous',tune:'Next station'}),
+        onCarAction:name=>(window.vehicleActions??=[]).push(name),
         onJourney:(mode,reset)=>window.study.selection.push([mode,reset]),canReplay:()=>true});
       ui.ready();
     }};
@@ -99,6 +102,7 @@ try{
     await fit('.menu-identity h1, .menu-navigation .menu-item');
     await snap('home-'+width);
     await menu('settings');
+    assert(await page.locator('.car-settings').isHidden());
     await fit('[data-menu-back], #setting-sound');
     await snap('settings-'+width);
     const sound=await page.locator('#setting-sound').boundingBox();
@@ -139,6 +143,14 @@ try{
     assert.equal(await page.locator('[data-map-place]').count(),18);
     await tab('controls');
     await tab('settings');
+    await snap('car-'+width);
+    const carActions=['camera','photo','engine','lights','wipers','sound','radio','previous','tune'];
+    await page.evaluate(()=>window.vehicleActions=[]);
+    for (const name of carActions) {
+      const selector='[data-car-action='+name+']';
+      await tap(selector);
+    }
+    assert.deepEqual(await page.evaluate(()=>window.vehicleActions),carActions);
     await tap('[data-setting="motion"]');
     await resume();
     assert.equal(await play(),'playing');

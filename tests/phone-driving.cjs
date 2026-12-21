@@ -49,7 +49,7 @@ async function drive() {
         const app=window.__everwild,s=app.snapshot(),el=document.querySelector('.touch-drive');
         return {ms:Math.round(performance.now()),mode:s.mode,backend:app.rendererInfo?.().backend??s.post.backend,profile:s.renderProfile,
           frames:s.frames,paused:s.paused,position:s.position,speed:s.speed,view:s.camera.mode,ui:document.body.dataset.uiState,
-          lens:s.post.lens,touch:!!el&&!el.hidden,audio:s.audio.status,keys:[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(k=>k.dataset.touchKey),
+          lens:s.post.lens,touch:!!el&&!el.hidden,audio:s.audio.status,foley:s.audio.foley,rain:s.audio.weather?.recording,engine:s.audio.engine?.status,keys:[...document.querySelectorAll('[data-touch-key][aria-pressed=true]')].map(k=>k.dataset.touchKey),
           triangles:s.render.triangles,calls:s.render.calls,tracked:s.memory.total,post:s.post.fullResolutionTargets,
           requests:performance.getEntriesByType('resource').reduce((total,v)=>total+v.encodedBodySize,0)};
       });
@@ -63,7 +63,9 @@ async function drive() {
       return {x:box.x+box.width/2,y:box.y+box.height/2,id};
     };
     const tap=async selector=>{
+      if(process.env.PHONE_PROGRESS)console.log("tap",selector);
       await page.waitForSelector(selector,{state:'visible'});
+      await page.locator(selector).scrollIntoViewIfNeeded();
       const {x,y}=await point(selector);
       await page.touchscreen.tap(x,y);
     };
@@ -88,11 +90,22 @@ async function drive() {
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     await page.waitForSelector('.storm-scene',{state:'detached'});
     const first=await capture('drive');
-    const speaker=page.locator('[data-touch-action=sound]');
-    await tap('[data-touch-action=sound]');
-    assert.equal(await speaker.getAttribute('aria-pressed'),'true');
-    await tap('[data-touch-action=sound]');
-    assert.equal(await speaker.getAttribute('aria-pressed'),'false');
+    assert.deepEqual(await page.locator('[data-touch-action]').evaluateAll(els=>els.map(e=>e.dataset.touchAction)),['map','settings']);
+    assert.equal(await page.locator('.tools button:visible, [data-touch-key=boost]').count(),0);
+    await tap('[data-touch-action=settings]');
+    if(process.env.PHONE_SHOTS){
+      await page.locator('.car-settings').waitFor({state:'visible'});
+      await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))));
+      await shot('settings');
+    }
+    const speaker=page.locator('[data-car-action=sound]');
+    await tap('[data-car-action=sound]');
+    assert.equal(await speaker.locator('span').textContent(),'Unmute');
+    await tap('[data-car-action=sound]');
+    assert.equal(await speaker.locator('span').textContent(),'Mute');
+    await tap('[data-car-action=lights]');
+    await wait(()=>window.__everwild.snapshot().audio.foley?.switch===1);
+    await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     assert(!first.paused&&first.touch);
     const cdp=await page.context().newCDPSession(page);
     const gas=await point('[data-touch-key=gas]'),left=await point('[data-touch-key=left]',2);
@@ -106,8 +119,8 @@ async function drive() {
     assert(run.speed>0);
     assert(Number(await page.locator('.touch-trip span').last().textContent())>0);
     assert.notDeepEqual(first.position,run.position);
-    if(process.env.PHONE_SHOTS&&!story){
-      await page.evaluate(()=>window.__everwild.stopNativeLoop());
+    if(process.env.PHONE_SHOTS){
+      if(!story)await page.evaluate(()=>window.__everwild.stopNativeLoop());
       await shot('steer');
     }
     await send('touchEnd',[]);
@@ -130,14 +143,17 @@ async function drive() {
     await tap('.resume-drive');
     await tap('[data-touch-action=settings]');
     await page.waitForSelector('.game-menu[data-context=pause][data-panel=settings]');
-    await tap('.resume-drive');
-    await tap('[data-touch-action=camera]');
+    assert(await page.locator('[data-car-action=lights]').isDisabled());
+    await tap('[data-car-action=camera]');
     await nextFrame(await page.evaluate(()=>window.__everwild.snapshot().frames));
     const seat=await capture('seat');
     assert.equal(seat.view,'cockpit');
     assert(!seat.paused&&seat.touch);
     assert.equal(seat.keys.length,0);
     assert.equal(seat.audio,'running');
+    assert.equal(seat.engine,'running');
+    assert(seat.foley.ready && seat.foley.switch===2);
+    assert(!seat.rain.fallback);
     if(process.env.PHONE_SHOTS&&!story){
       await page.evaluate(()=>window.__everwild.stopNativeLoop());
       await shot('seat');

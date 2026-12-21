@@ -85,8 +85,8 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
     light.name=`Fitted ${lens.id} low beam`;light.position.copy(lens.surface).addScaledVector(lens.outward,.008);
     light.target.position.copy(light.position).addScaledVector(direction,70);cabin.add(light,light.target);return light;
   });
-  const beams=lights.map(()=>({origin:new THREE.Vector3(),direction:new THREE.Vector3(),up:beamUp})),target=new THREE.Vector3();let level=0,broken=0;
-  function setBroken(mask){broken=mask;setLevel(level);}
+  const beams=lights.map(()=>({origin:new THREE.Vector3(),direction:new THREE.Vector3(),up:beamUp})),target=new THREE.Vector3();let level=0,broken=0,parking=false;
+  function setBroken(mask){broken=mask;setLevel(level,parking);}
   function updateWorld(){
     cabin.updateMatrixWorld(true);
     beamUp.set(0,1,-HEADLAMP_PROFILE.aimDrop).transformDirection(cabin.matrixWorld);
@@ -99,7 +99,7 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
       else beam.direction.subVectors(target,beam.origin).normalize();
     }
   }
-  function setLevel(value){level=THREE.MathUtils.clamp(Number.isFinite(value)?value:0,0,1);for(let i=0;i<lights.length;i++)lights[i].intensity=broken&(1<<i)?0:HEADLAMP_PROFILE.peakIntensity*level;material.emissiveIntensity=HEADLAMP_PROFILE.lensIntensity*level;}
+  function setLevel(value,parked=false){parking=parked;level=THREE.MathUtils.clamp(Number.isFinite(value)?value:0,0,1);for(let i=0;i<lights.length;i++)lights[i].intensity=broken&(1<<i)?0:HEADLAMP_PROFILE.peakIntensity*level;material.emissiveIntensity=HEADLAMP_PROFILE.lensIntensity*(parking ? .085 : level);}
   updateWorld();
-  return {lights,beams,setLevel,setBroken,updateWorld,get level(){return level;},get state(){return {level,broken,profile:HEADLAMP_PROFILE,photometry:'dipped halogen throw with soft cutoff and near-road skirt',physicalDistanceDecay:2,lightNode:'FittedLowBeamNode',lensDrawCalls:1,origins:beams.map(b=>b.origin.toArray()),directions:beams.map(b=>b.direction.toArray()),lensCenters:lenses.map(l=>l.surface.toArray()),emissiveIntensity:material.emissiveIntensity,shadowMaps:0};},dispose(){for(const light of lights)cabin.remove(light,light.target);cabin.remove(glass);geometry.dispose();material.dispose();}};
+  return {lights,beams,setLevel,setBroken,updateWorld,get level(){return level;},get parking(){return parking;},get state(){return {level,parking,broken,profile:HEADLAMP_PROFILE,photometry:'dipped halogen throw with soft cutoff and near-road skirt',physicalDistanceDecay:2,lightNode:'FittedLowBeamNode',lensDrawCalls:1,origins:beams.map(b=>b.origin.toArray()),directions:beams.map(b=>b.direction.toArray()),lensCenters:lenses.map(l=>l.surface.toArray()),emissiveIntensity:material.emissiveIntensity,shadowMaps:0};},dispose(){for(const light of lights)cabin.remove(light,light.target);cabin.remove(glass);geometry.dispose();material.dispose();}};
 }

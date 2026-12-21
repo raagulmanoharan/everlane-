@@ -1,4 +1,4 @@
-const { chromium } = require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 (async () => {
@@ -14,7 +14,7 @@ const fs = require('node:fs');
       analyser.fftSize = 4096; mute.gain.value = 0; analyser.connect(mute); mute.connect(ctx.destination);
       const compressor = ctx.createDynamicsCompressor.bind(ctx);
       ctx.createDynamicsCompressor = () => { const node = compressor(); node.connect(analyser); return node; };
-      const audio = createDrivingAudio({ contextFactory: () => ctx, seed: 'full-weather-mix' });
+      const audio = createDrivingAudio({ contextFactory: () => ctx, recordingBank: 'touring', seed: 'full-weather-mix' });
       await audio.unlock();
       const spatial = { cockpit: false, position: { x: 0, y: 0, z: 0 }, forward: { x: 0, z: -1 } };
       const weather = { elapsed: 0, seasonIndex: 1, weatherAmount: 0, wind: .4, mist: .8, daylight: .1 };
@@ -27,7 +27,7 @@ const fs = require('node:fs');
       await wait(1200); let thunderPeak = 0;
       for (let i = 0; i < 30; i++) { thunderPeak = Math.max(thunderPeak, level().peak); await wait(50); }
       audio.update(0, .016, { ...weather, weatherAmount: 1 }, {}, { ...spatial, cockpit: true }); await wait(1200); const cabin = level();
-      const state = audio.state; audio.dispose(); return { idle, rain, thunderPeak, cabin, weatherProcessor: state.weather.status, idleLevel: state.levels.idle };
+      const state = audio.state; audio.dispose(); return { idle, rain, thunderPeak, cabin, weatherProcessor: state.weather.status, idleLevel: state.recordings.levels.engine };
     });
     assert.equal(report.mix.weatherProcessor, 'running');
     assert(report.mix.idle.rms > .001 && report.mix.idleLevel > 0);

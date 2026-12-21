@@ -154,6 +154,10 @@ Original Blender housing, rubber pads, grip strips, fasteners and amber horn dif
 
 [Delaunator 5.0.1](https://github.com/mapbox/delaunator), ISC, copyright 2021 Mapbox. Used only by the offline county layout baker to establish regional adjacency; not imported into the browser game. Full notice: `public/licenses/Delaunator-LICENSE.txt`.
 
+## Rain and cabin sounds
+
+The [recording register](tools/field-audio/takes.json) lists authors, Freesound pages, CC0 licences and source hashes. The [edit script](tools/field-audio/build.py) trims and filters the cabin and exterior rain, crosses the loops, separates wiper half-strokes, and cuts the handbrake and light selector. It lengthens the idle loops from the original recordings of the same BMW. [Output hashes](tools/field-audio/receipt.json) also cover the MP3 alternatives for devices without Vorbis. Those use the existing CC0 [road](public/assets/car-audio/manifest.json) and [engine](public/assets/car-audio/matched-engine-manifest.json) recordings. The original starter credit follows.
+
 ## Sedan ignition
 
 The one-shot public/assets/ignition.mp3 is an adaptation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

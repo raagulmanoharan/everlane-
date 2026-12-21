@@ -2,7 +2,7 @@ import {uiIcon} from './ui-icons.js';
 import './touch-drive.css';
 
 const idle = 10, reverseStart = 9, reverseTravel = 23 - reverseStart;
-const inputs = ['boost', 'gas', 'brake', 'reverse', 'handbrake', 'left', 'right'];
+const inputs = ['gas', 'brake', 'reverse', 'handbrake', 'left', 'right'];
 const pedal = (source, name) => Number.isFinite(source[name]) ? source[name] : Number(source.has(name));
 
 // Same interface as the remote controller and keyboard. Physics, lamps,
@@ -33,26 +33,19 @@ export function createTouchDrive({app, action, blocked}) {
   const layer = document.createElement('div');
   layer.className = 'touch-drive';
   layer.hidden = true;
-  layer.setAttribute('data-first-drive','');
   layer.innerHTML = `<div class="touch-trip" aria-hidden="true">
     <div><span>0.0</span><small>km</small></div>
     <div><span>0</span><small>km/h</small></div>
   </div>
   <div class="touch-actions" role="group" aria-label="Driving tools">
     <button type="button" data-touch-action="map" aria-label="Map and pause menu" aria-haspopup="dialog">${uiIcon('map')}</button>
-    <button type="button" data-touch-action="engine" aria-label="Turn ignition key">${uiIcon('key')}</button>
-    <button type="button" data-touch-action="reset" aria-label="Hold to repair and reset car">${uiIcon('reset')}</button>
-    <button type="button" data-touch-action="camera" aria-label="Switch driving view">${uiIcon('view')}</button>
-    <button type="button" data-touch-action="sound" aria-label="Mute driving sounds" aria-pressed="false">${uiIcon('sound')}${uiIcon('muted')}</button>
     <button type="button" data-touch-action="settings" aria-label="Settings" aria-haspopup="dialog">${uiIcon('settings')}</button>
   </div>`;
   const [trip,speed] = layer.querySelectorAll('.touch-trip span');
-  const mute = layer.querySelector('[data-touch-action=sound]');
   let metres=0, elapsed=0;
   function meters(mps,steps) {
     if (layer.hidden) return;
     // Use time actually simulated. Map moves and recovery never add mileage.
-    if (mps > 1 && layer.hasAttribute('data-first-drive')) layer.removeAttribute('data-first-drive');
     metres += mps * steps / 60;
     elapsed += steps;
     if (elapsed < 6) return;
@@ -61,18 +54,13 @@ export function createTouchDrive({app, action, blocked}) {
     if(speed.textContent!==kph)speed.textContent=kph;
     if(trip.textContent!==km)trip.textContent=km;
   }
-  function setMuted(value) {
-    mute.setAttribute('aria-pressed',String(value));
-    mute.setAttribute('aria-label',value?'Unmute driving sounds':'Mute driving sounds');
-  }
   // A saved Minimal HUD setting makes #game-hud inert. Neither the pedals
   // nor the only way back to the menu can live under it.
   layer.append(controls);
   app.append(layer);
   const aux = document.createElement('div');
   aux.className = 'touch-aux';
-  aux.innerHTML = `<button data-control="boost" aria-label="Hold for full throttle">${uiIcon('boost')}</button>
-    <button data-control="handbrake" aria-label="Handbrake">${uiIcon('park')}</button>`;
+  aux.innerHTML = `<button data-control="handbrake" aria-label="Handbrake">${uiIcon('park')}</button>`;
   const brake = controls.querySelector('[data-control="brake"]');
   controls.append(brake, aux);
   const pads = {};
@@ -130,7 +118,7 @@ export function createTouchDrive({app, action, blocked}) {
     for (const [id, finger] of contacts) if (finger.scale === drive) contacts.delete(id);
   }
   function sync() {
-    touch.boost = touch.brake = touch.handbrake = 0;
+    touch.brake = touch.handbrake = 0;
     touch.reverse = Math.max(-power, 0);
     touch.gas = Math.max(power, 0);
     for (const finger of contacts.values()) if (!finger.scale) touch[finger.key] = 1;
@@ -155,44 +143,16 @@ export function createTouchDrive({app, action, blocked}) {
       cancelPower();
       sync();
     }
-    // Boost is a momentary full pedal on this sedan. Keep its stock torque curve.
     merged.gas = Math.max(touch.gas, pedal(base,'gas'));
     merged.reverse = Math.max(touch.reverse, pedal(base,'reverse'));
     merged.brake = Math.max(touch.brake, pedal(base,'brake'));
     merged.handbrake = Math.max(touch.handbrake, pedal(base,'handbrake'));
-    if(touch.boost&&!merged.handbrake&&!merged.reverse)merged.gas=1;
     merged.steering = steeringHeld ? touch.steering : (Number.isFinite(base.steering) ? base.steering :
       Number(base.has('right')) - Number(base.has('left')));
     merged.horn = base.has('horn');
     return brakeFirst(merged);
   }
-  // A thumb passing through the reset area must never recover the vehicle.
-  const reset = layer.querySelector('[data-touch-action=reset]');
-  let recoveryTimer;
-  function cancelReset() {
-    if(!recoveryTimer)return;
-    clearTimeout(recoveryTimer);
-    recoveryTimer=undefined;
-    reset.removeAttribute('data-holding');
-  }
-  listen(reset,'pointerdown', event=>{
-    if(event.button!==0||recoveryTimer||!refresh())return;
-    reset.setPointerCapture(event.pointerId);
-    reset.setAttribute('data-holding','');
-    recoveryTimer=setTimeout(()=>{
-      if(!refresh()||!reset.hasPointerCapture(event.pointerId))return cancelReset();
-      clear();
-      action('reset');
-    },550);
-  });
-  listen(reset,'pointermove',event=>{
-    if(!recoveryTimer||!reset.hasPointerCapture(event.pointerId))return;
-    const r=reset.getBoundingClientRect();
-    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)cancelReset();
-  });
-  for(const name of ['pointerup','pointercancel','lostpointercapture']) listen(reset,name,cancelReset);
   function clear() {
-    cancelReset();
     if (!contacts.size && !power) return;
     contacts.clear();
     steeringHeld = false;
@@ -209,7 +169,6 @@ export function createTouchDrive({app, action, blocked}) {
     const pad = event.target.closest('[data-touch-key], [data-touch-rail]');
     if (!pad || event.button !== 0 || !refresh()) return;
     event.preventDefault();
-    layer.removeAttribute('data-first-drive');
     const rail = pad.closest('[data-touch-rail]');
     const scale = rail === steering ? wheel : rail === throttle ? drive : null;
     // A second finger on the same rail must not revive a previous demand
@@ -253,8 +212,7 @@ export function createTouchDrive({app, action, blocked}) {
   listen(layer, 'click', event => {
     const name = event.target.closest('[data-touch-action]')?.dataset.touchAction;
     if (!name || !refresh()) return;
-    if (name === 'reset' && event.detail !== 0) return; // Keyboard activation remains available.
-    if (name !== 'camera' && name !== 'sound') clear();
+    clear();
     action(name);
     refresh();
   });
@@ -263,7 +221,7 @@ export function createTouchDrive({app, action, blocked}) {
   listen(document, 'visibilitychange', clear);
   refresh();
   return {
-    clear, refresh, sample, meters, setMuted,
+    clear, refresh, sample, meters,
     dispose() {
       clear();
       events.abort();

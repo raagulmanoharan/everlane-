@@ -65,26 +65,34 @@ export class WeatherSynth {
    for(let ch=0;ch<2;ch++){
     const s=this.channels[ch],noise=s.noise.next()*2-1,windNoise=s.windNoise.next()*2-1;
     s.windLow+=c.wind*(windNoise-s.windLow);s.windBody+=c.wind*(s.windLow-s.windBody);s.sub+=c.sub*(s.windBody-s.sub);
-    s.rainLow+=c.rainLow*(noise-s.rainLow);s.rainSoft+=c.rainLow*(s.rainLow-s.rainSoft);s.rainBass+=c.rainBass*(s.rainSoft-s.rainBass);s.canopy+=c.canopy*(s.windBody-s.canopy);
+    s.canopy+=c.canopy*(s.windBody-s.canopy);
     const rumble=(s.windBody-s.sub)*4.5,rustle=s.windBody-s.canopy;
-    // Gentle mid-band rain, with the brittle white-noise top rolled away.
-    // Sparse soft water contacts under the continuous rain bed. A Poisson
-    // process gives each channel fresh timing, with an 8 ms rounded attack and
-    // 42 ms tail rather than a repeating sample or a sharp metallic tick.
-    let strike=0;
-    if(s.drops.next()<(3+wet*24)/rate){
-      const mass=s.drops.next();
-      s.dropEnergy=Math.min(1,s.dropEnergy+.2+mass*.65);
-      // Rare large drops excite both the roof and windshield. The wet
-      // factor also gates the release when entering a sheltered area.
-      strike=mass*mass*wet;
+    // Normal play streams the recorded rain. Skip the drop, glass, roof
+    // and rain filters when the fallback is silent.
+    let wash=0,cabinRain=0;
+    if(wet>1e-6){
+      s.rainLow+=c.rainLow*(noise-s.rainLow);
+      s.rainSoft+=c.rainLow*(s.rainLow-s.rainSoft);
+      s.rainBass+=c.rainBass*(s.rainSoft-s.rainBass);
+      // Gentle mid-band rain, with the brittle white-noise top rolled away.
+      // Sparse soft water contacts under the continuous rain bed. A Poisson
+      // process gives each channel fresh timing, with an 8 ms rounded attack and
+      // 42 ms tail rather than a repeating sample or a sharp metallic tick.
+      let strike=0;
+      if(s.drops.next()<(3+wet*24)/rate){
+        const mass=s.drops.next();
+        s.dropEnergy=Math.min(1,s.dropEnergy+.2+mass*.65);
+        // Rare large drops excite both the roof and windshield. The wet
+        // factor also gates the release when entering a sheltered area.
+        strike=mass*mass*wet;
+      }
+      const taps=s.roof.sample(strike)*.064+s.glass.sample(strike)*.034;
+      s.dropEnergy*=this.dropDecay;s.dropBody+=(s.dropEnergy-s.dropBody)*this.dropSmooth;
+      wash=(s.rainSoft-s.rainBass)*rainGain*(.84+this.gust*.2+s.dropBody*.42);
+      cabinRain=s.rainBand.sample(wash)*.18+taps;
     }
-    const taps=s.roof.sample(strike)*.064+s.glass.sample(strike)*.034;
-    s.dropEnergy*=this.dropDecay;s.dropBody+=(s.dropEnergy-s.dropBody)*this.dropSmooth;
-    const wash=(s.rainSoft-s.rainBass)*rainGain*(.84+this.gust*.2+s.dropBody*.42);
     const atmosphere=rumble*(lowGain+voidGain)+rustle*leafGain+(ch===0?thunderL:thunderR);
     s.cabin+=c.cabin*(atmosphere-s.cabin);
-    const cabinRain=s.rainBand.sample(wash)*.18+taps;
     const sample=(atmosphere+wash)*(1-inside)+(s.cabin*.48+cabinRain)*inside+wash*(ch===0?nearDoor:farDoor);
     // Remove inaudible DC/subsonics and softly catch exceptional overlapping peaks.
     const dc=sample-s.dcIn+c.dc*s.dcOut;s.dcIn=sample;s.dcOut=dc;

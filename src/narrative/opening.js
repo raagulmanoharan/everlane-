@@ -185,14 +185,12 @@ export function createOpening({
       if (!sweeping) {
         sweeping = true;
         glass.control(true);
-        sound.fx('wipe', .66);
       }
       // Read the same crank that stamps the clearing texture. Wait for its
       // real reversal even if GPU backpressure delayed a rendered frame.
       const angle = glass.sweep;
       if (!returning && angle < previousAngle) {
         returning = true;
-        sound.fx('return', .66);
       }
       previousAngle = angle;
     }

@@ -6,9 +6,9 @@
   "files": [
     {
       "file": "engine-bmw-cabin-0.ogg",
-      "bytes": 10857,
-      "sha256": "f0a49cc5ea53f48709232051e4def7ec3048c4db28d349c94a10f1c3a389b3e1",
-      "duration": 1.25754,
+      "bytes": 15920,
+      "sha256": "d2af2482707204d7e553487f96504a282a52b0c06f10be74f2e4894330a3829a",
+      "duration": 2.723708,
       "sampleRate": 24000,
       "channels": 1,
       "license": "CC0-1.0",
@@ -17,7 +17,7 @@
       "perspective": "cabin",
       "rpm": 840,
       "rpmEstimateBasis": "Stable dominant firing harmonic of an inline four, approximate",
-      "derivation": "Filtered mono excerpt from the same recording session; period-matched loop with a short crossfade"
+      "derivation": "Long idle, 31 Hz rumble filter, phase-correlated 180 ms splice. See tools/field-audio."
     },
     {
       "file": "engine-bmw-cabin-1.ogg",
@@ -66,9 +66,9 @@
     },
     {
       "file": "engine-bmw-exterior-0.ogg",
-      "bytes": 11037,
-      "sha256": "e8ece0f8de309fac5a5a8101238ee591595a1972d8dbf82b2c332b5d25429924",
-      "duration": 1.24121,
+      "bytes": 16311,
+      "sha256": "c816bfd1fd50d28f70f6ee1dd2858d84d7eccd3811a66a7b314143d3eb894d06",
+      "duration": 2.725125,
       "sampleRate": 24000,
       "channels": 1,
       "license": "CC0-1.0",
@@ -77,7 +77,7 @@
       "perspective": "exterior",
       "rpm": 840,
       "rpmEstimateBasis": "Stable dominant firing harmonic of an inline four, approximate",
-      "derivation": "Filtered mono excerpt from the same recording session; period-matched loop with a short crossfade"
+      "derivation": "Long idle, 31 Hz rumble filter, phase-correlated 180 ms splice. See tools/field-audio."
     },
     {
       "file": "engine-bmw-exterior-1.ogg",

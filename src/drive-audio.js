@@ -1,3 +1,4 @@
+import {createCarFoley} from './field-audio.js';
 import {createIgnition} from './ignition.js';
 import {createRoadAudio} from './road-audio.js';
 import {createWeatherAudio} from './weather-audio.js';
@@ -16,6 +17,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   let heldAt=null,heldSeconds=0;
   const ignitionClock=()=>(heldAt??performance.now()/1000)-heldSeconds;
   let ignition=createIgnition(ignitionClock);
+  let foley,inside=true,handbrake=false,parking=false;
   let recordedAudio,patrol,weatherBus,vehicleBus,ambientNoise,door=0,archive=false,away=false;
   let ambienceBus,aperture=0,weatherGain=1,vehicleGain=1,ambienceGain=1,rainFloor=0;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
@@ -36,6 +38,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     weatherBus.gain.value=weatherGain;vehicleBus.gain.value=vehicleGain;ambienceBus.gain.value=ambienceGain;
     ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,ambienceBus,ambientNoise);
     weatherAudio=createWeatherAudio(context,weatherBus,{seed,noise:ambientNoise});
+    foley=createCarFoley(context,vehicleBus);
     recordedAudio=createRecordedCarAudio(context,vehicleBus,{bank:recordingBank});
     patrol=createPatrolAudio(context,master,{voiceClips});
     // Retain separate collision/terrain Foley and wind, but don't stack a
@@ -82,6 +85,15 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     levels.wind=Math.pow(Math.min(1,speed/100),1.5)*.055*(spatial.cockpit===false?1:.45);
     levels.rain=rain*(spatial.cockpit===false?.105:.019);
     if(!active||!recordedAudio)return;
+    inside=spatial.cockpit!==false;
+    if(parking!==!!spatial.parkingLights){
+      parking=!!spatial.parkingLights;
+      foley.light(parking,inside);
+    }
+    if(handbrake!==!!spatial.handbrake){
+      handbrake=!!spatial.handbrake;
+      foley.brake(handbrake,inside);
+    }
     worldAudio.update(weather,spatial);
     weatherAudio.update(rainFloor>rain?{...weather,rainIntensity:rainFloor}:weather,spatial,Math.max(door,aperture));
     roadAudio.update(spatial.contact,weather,spatial);
@@ -127,14 +139,17 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     weatherGain=weather;vehicleGain=vehicle;ambienceGain=ambience;aperture=window;rainFloor=rain;
   }
   function pause(){
-    ignition.finish();active=false;patrol?.pause();roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
+    ignition.finish();active=false;foley?.stop();handbrake=false;patrol?.pause();roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();ambienceBus?.disconnect();ambientNoise=null;
+    foley?.dispose();patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();ambienceBus?.disconnect();ambientNoise=null;
     ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,holdRecollection,setNarrativeMix,
+    wipe(back,duration){
+      if(active)foley.stroke(back,duration,(back ? .089 : .102) * (inside ? 1 : .38));
+    },
     get running(){return active;},holdOpening(){patrol?.pause();},
     echo:kind=>active?patrol.echo(kind):null,
     // Only the opening rides the vehicle fader through the key turn.
@@ -144,5 +159,5 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     // and context lifetime. This accessor never creates/unlocks audio itself.
     getBus:()=>active&&!disposed?{context,destination:master,noise:ambientNoise}:null,
     setPassengerDoor(open){door=open;},
-    setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,patrol:patrol?.state,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};
+    setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,patrol:patrol?.state,volume,speed,horn:hornOn,foley:foley?.state,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};
 }
