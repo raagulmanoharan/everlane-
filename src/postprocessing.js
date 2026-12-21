@@ -96,8 +96,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];
     for(const key of ['halation','chromatic','grain','vignette'])film.uniforms[key].value=current[key];film.uniforms.grainFrame.value=Math.floor(time*24)%65536;
   }
-  function resize(w,h,{nativePixels=false,scenePixelRatio=sceneRatio}={}){
-    sceneRatio=scenePixelRatio;
+  function resize(w,h,{nativePixels=false}={}){
     width=Math.max(1,w);height=Math.max(1,h);motionValid=false;
     capturePixels=nativePixels;
     const outputRatio=renderer.getPixelRatio(),ratio=nativePixels?outputRatio:Math.min(outputRatio,sceneRatio??outputRatio),pw=Math.round(width*ratio),ph=Math.round(height*ratio);

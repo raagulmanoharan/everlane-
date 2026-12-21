@@ -877,10 +877,12 @@ try {
     }
   }
   if(!graphicsLost)renderer.setAnimationLoop(animateGame);
-  // Safari can report many viewport sizes while its toolbar moves. The
-  // canvas fills its container via CSS during that transition. Change its
-  // backing store only once, after the final non-zero size is known.
-  let appliedViewport=v,resizeDelay;
+  // Setting canvas.width or height clears the presented WebGL frame. On a
+  // slow GPU WebKit can show black while the replacement waits in the queue.
+  // Keep the phone's drawing buffer and post targets at their launch size.
+  // CSS fills the live viewport, and the projection matches that displayed
+  // aspect so rotation or Safari toolbar motion doesn't stretch the scene.
+  let appliedViewport=v;
   function resizeDrive(){
     if(graphicsLost||photography.capturing)return;
     const next=viewport(),{width,height}=next;
@@ -889,22 +891,20 @@ try {
     appliedViewport=next;
     camera.aspect=width/height;
     camera.updateProjectionMatrix();
-    const limits=renderPixelLimits(width,height,devicePixelRatio,mobile,safe);
-    if(safe)renderer.setDrawingBufferSize(width,height,limits.baseRatio);
+    if(safe)post.resetMotion();
     else{
+      const limits=renderPixelLimits(width,height,devicePixelRatio,mobile);
       renderer.setPixelRatio(presentationPixelRatio(width,height,devicePixelRatio,mobile));
+      quality.setViewportLimits(limits.baseRatio,limits.minRatio);
       renderer.setSize(width,height);
+      post.resize(width,height);
     }
-    quality.setViewportLimits(limits.baseRatio,limits.minRatio);
-    post.resize(width,height,safe?{scenePixelRatio:limits.baseRatio}:undefined);
     photography.resize(width,height);
     quality.reset();sceneBudget.reset();previousCpuMs=null;
   }
-  window.addEventListener('resize',()=>{
-    if(!safe)return resizeDrive();
-    clearTimeout(resizeDelay);
-    resizeDelay=setTimeout(resizeDrive,180);
-  });
+  window.addEventListener('resize',resizeDrive);
+  // The toolbar may already have moved during county loading.
+  if(safe)resizeDrive();
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
     keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;

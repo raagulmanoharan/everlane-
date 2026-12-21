@@ -13,7 +13,8 @@ for(const [w,h,dpr] of [[568,320,2],[844,390,3],[915,412,3.5],[1024,768,2],[2732
 }
 for(const [w,h] of [[844,390],[1080,2340],[1920,1080]]){
   const {baseRatio,minRatio}=renderPixelLimits(w,h,3,true,true);
-  assert(w*h*baseRatio**2<=720*360+.01 && minRatio<=baseRatio);
+  assert(w*h*baseRatio**2<=720*360+.01);
+  assert.equal(minRatio,baseRatio,'A safe drive must keep its scene allocation at the launch size');
   assert.equal(presentationPixelRatio(w,h,3,true,true),baseRatio);
 }
 const scene=createSceneBudget({initialTier:2,bestTier:2,targetMs:1000/30});
