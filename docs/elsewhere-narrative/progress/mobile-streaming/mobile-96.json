@@ -1,0 +1,59 @@
+{
+  "setup": {
+    "fast": true,
+    "webgl": true,
+    "story": true,
+    "oldSpaceMiB": 96
+  },
+  "errors": [
+    "crashed"
+  ],
+  "samples": [],
+  "stages": [
+    {
+      "ms": 1183,
+      "reportedHeap": 1705294,
+      "stage": "Opening the world"
+    },
+    {
+      "ms": 1520,
+      "reportedHeap": 9946734,
+      "stage": "Preparing the world"
+    },
+    {
+      "ms": 1913,
+      "reportedHeap": 11877756,
+      "stage": "Reading the map"
+    },
+    {
+      "ms": 5229,
+      "reportedHeap": 196306204,
+      "stage": "Gathering the clouds"
+    },
+    {
+      "ms": 8431,
+      "reportedHeap": 211106711,
+      "stage": "Preparing your car"
+    },
+    {
+      "ms": 8531,
+      "reportedHeap": 200963647,
+      "stage": "Loading the landscape"
+    },
+    {
+      "ms": 9282,
+      "reportedHeap": 200824260,
+      "stage": "Connecting the roads"
+    },
+    {
+      "ms": 10341,
+      "reportedHeap": 208694450,
+      "stage": "Preparing the weather"
+    },
+    {
+      "ms": 12177,
+      "reportedHeap": 212776664,
+      "stage": "Loading nearby terrain"
+    }
+  ]
+}

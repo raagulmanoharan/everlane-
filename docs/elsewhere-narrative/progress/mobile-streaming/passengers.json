@@ -1,0 +1,156 @@
+{
+  "passes": [
+    {
+      "mobile": false,
+      "result": [
+        {
+          "id": "fisherman",
+          "images": 4,
+          "pixels": 4194304,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "hitchhiker",
+          "images": 4,
+          "pixels": 3407872,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "photographer",
+          "images": 4,
+          "pixels": 4194304,
+          "open": 0,
+          "resources": 23,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "reluctant",
+          "images": 4,
+          "pixels": 3407872,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "teacher",
+          "images": 4,
+          "pixels": 4194304,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "result": [
+        {
+          "id": "fisherman",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "hitchhiker",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "photographer",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 23,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "reluctant",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "teacher",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        }
+      ]
+    },
+    {
+      "mobile": true,
+      "result": [
+        {
+          "id": "fisherman",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "hitchhiker",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "photographer",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 23,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "reluctant",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 12,
+          "pending": 0,
+          "duplicates": 0
+        },
+        {
+          "id": "teacher",
+          "images": 4,
+          "pixels": 1048576,
+          "open": 0,
+          "resources": 16,
+          "pending": 0,
+          "duplicates": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

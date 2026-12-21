@@ -1,0 +1,239 @@
+{
+  "engine": "WebKit 26.5",
+  "profile": "iPhone 13 landscape",
+  "actions": [
+    {
+      "name": "start",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 12,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 0,
+      "position": [
+        -24380.276294010644,
+        144.68490253619203,
+        -44261.120844752375
+      ],
+      "engine": "running",
+      "graphics": 126176115,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-10",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 23,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 10.639925423829729,
+      "position": [
+        -24381.29546938716,
+        144.6432791026227,
+        -44260.80234567028
+      ],
+      "engine": "running",
+      "graphics": 127644437,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-30",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 37,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 31.212475235040113,
+      "position": [
+        -24388.923592495812,
+        144.31167763718045,
+        -44258.38628679907
+      ],
+      "engine": "running",
+      "graphics": 128715278,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "drive-50",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 55,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 50.64412563870178,
+      "position": [
+        -24408.582034254992,
+        143.38921710953716,
+        -44253.22051907402
+      ],
+      "engine": "running",
+      "graphics": 128752510,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "returned",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 62,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 53.70116491535973,
+      "position": [
+        -24417.17060708513,
+        143.01651030674992,
+        -44251.94045707974
+      ],
+      "engine": "running",
+      "graphics": 128827390,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "toolbar",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 342
+      },
+      "frames": 65,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 54.637450354227504,
+      "position": [
+        -24421.643499916758,
+        142.77845846964874,
+        -44251.304216995544
+      ],
+      "engine": "running",
+      "graphics": 128871774,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "portrait",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 68,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 53.22873418834092,
+      "position": [
+        -24426.104958619795,
+        142.59154532633994,
+        -44250.78085477432
+      ],
+      "engine": "running",
+      "graphics": 128662064,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    },
+    {
+      "name": "landscape",
+      "buffer": [
+        748,
+        346
+      ],
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "frames": 71,
+      "safe": true,
+      "backend": "WebGL2",
+      "mode": "elsewhere",
+      "speed": 52.55287515844048,
+      "position": [
+        -24430.50875507058,
+        142.40669424566076,
+        -44250.419317421896
+      ],
+      "engine": "running",
+      "graphics": 129059876,
+      "ratio": 0.8873888586809726,
+      "chunks": 49,
+      "touch": true
+    }
+  ],
+  "images": {
+    "start": {
+      "mean": 86.6566840277785,
+      "deviation": 23.425829330507405
+    },
+    "drive": {
+      "mean": 84.57783564814869,
+      "deviation": 24.096722270330076
+    },
+    "toolbar": {
+      "mean": 83.41905381944463,
+      "deviation": 24.658814921817694
+    },
+    "portrait": {
+      "mean": 83.79369212962959,
+      "deviation": 25.58453728668286
+    },
+    "landscape": {
+      "mean": 84.40198206018567,
+      "deviation": 25.597494250957073
+    }
+  },
+  "errors": [],
+  "surfaceResets": 0,
+  "passed": true
+}

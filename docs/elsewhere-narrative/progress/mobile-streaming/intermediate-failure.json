@@ -1,0 +1,11 @@
+{
+  "raster": false,
+  "goal": 80,
+  "phone": "iPhone 13 landscape",
+  "forcedSafe": false,
+  "oldSpaceMiB": 96,
+  "errors": [
+    "Tab crashed"
+  ],
+  "samples": []
+}

@@ -1,0 +1,205 @@
+{
+  "setup": {
+    "fast": true,
+    "webgl": true,
+    "story": true,
+    "oldSpaceMiB": 96
+  },
+  "stages": [
+    [
+      "Opening the world",
+      338,
+      7708128
+    ],
+    [
+      "Reading the map",
+      1191,
+      176207369
+    ],
+    [
+      "Gathering the clouds",
+      5201,
+      204952192
+    ],
+    [
+      "Preparing your car",
+      7226,
+      190249655
+    ],
+    [
+      "Loading the landscape",
+      7263,
+      190357112
+    ],
+    [
+      "Connecting the roads",
+      8081,
+      218203967
+    ],
+    [
+      "Preparing the weather",
+      8759,
+      200512893
+    ],
+    [
+      "Preparing the drive",
+      10474,
+      192775069
+    ],
+    [
+      "Loading nearby terrain",
+      10575,
+      224905302
+    ],
+    [
+      "Filling the forest",
+      24693,
+      255970687
+    ],
+    [
+      "Settling the suspension",
+      26711,
+      258919480
+    ],
+    [
+      "Preparing the view",
+      26806,
+      269539175
+    ],
+    [
+      "Checking the view",
+      46704,
+      269480649
+    ],
+    [
+      "Ready to drive",
+      46761,
+      269511709
+    ],
+    [
+      "home",
+      47465,
+      263939438
+    ],
+    [
+      "playing",
+      48203,
+      273423740
+    ]
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "tag": "drive",
+      "limit": 201326592,
+      "safe": true,
+      "t": 49981,
+      "frames": 6,
+      "profile": "mobile",
+      "state": "playing",
+      "paused": false,
+      "mode": "elsewhere",
+      "view": "third-person",
+      "speed": 0,
+      "pos": [
+        -24380.28,
+        144.68,
+        -44261.12
+      ],
+      "chunks": 49,
+      "mem": {
+        "attributes": 857,
+        "attributesSize": 40547792,
+        "geometries": 216,
+        "indexAttributes": 179,
+        "indexAttributesSize": 7300798,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 112,
+        "programsSize": 2989135,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 7,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 211,
+        "texturesSize": 73742374,
+        "uniformBuffers": 328,
+        "uniformBuffersSize": 231312,
+        "total": 124811411
+      },
+      "heap": 268694067,
+      "triangles": 503184,
+      "tier": "minimum",
+      "ratio": 0.8873888586809726,
+      "gear": "N",
+      "recovery": 0,
+      "engine": "running",
+      "strokes": 1,
+      "rain": 3302400,
+      "lost": 0,
+      "v8": {
+        "usedSize": 93824532,
+        "totalSize": 102445056,
+        "embedderHeapUsedSize": 4649248,
+        "backingStorageSize": 175563823
+      }
+    },
+    {
+      "tag": "afterGC",
+      "limit": 201326592,
+      "safe": true,
+      "t": 66843,
+      "frames": 59,
+      "profile": "mobile",
+      "state": "playing",
+      "paused": false,
+      "mode": "elsewhere",
+      "view": "third-person",
+      "speed": 59.1,
+      "pos": [
+        -24422.83,
+        142.77,
+        -44251.85
+      ],
+      "chunks": 49,
+      "mem": {
+        "attributes": 888,
+        "attributesSize": 40714320,
+        "geometries": 221,
+        "indexAttributes": 183,
+        "indexAttributesSize": 7307002,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 116,
+        "programsSize": 3061142,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 8,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 213,
+        "texturesSize": 76188702,
+        "uniformBuffers": 338,
+        "uniformBuffersSize": 236576,
+        "total": 127507742
+      },
+      "heap": 271013608,
+      "triangles": 578088,
+      "tier": "minimum",
+      "ratio": 0.8873888586809726,
+      "gear": "D3",
+      "recovery": 0,
+      "engine": "running",
+      "strokes": 4,
+      "rain": 3302400,
+      "lost": 0,
+      "v8": {
+        "usedSize": 95408436,
+        "totalSize": 101658624,
+        "embedderHeapUsedSize": 4529496,
+        "backingStorageSize": 174792476
+      }
+    }
+  ]
+}
