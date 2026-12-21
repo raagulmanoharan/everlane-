@@ -1,5 +1,7 @@
 # West Reach · From the windscreen to the road
 
+Historical captures. See the [current phone controls and Greywater title](../lowcloud/README.md).
+
 Game revision `b8c35c3` on `feat/west-reach-homecoming`. Reviewed under ART14, PERF09 and QA04. The [earlier phone review](../phone/README.md) retains its historical button layout and measurements.
 
 | West Reach home screen | Local Greywater drive with both thumbs down |

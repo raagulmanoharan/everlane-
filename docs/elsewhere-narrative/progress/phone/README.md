@@ -1,5 +1,7 @@
 # West Reach · Driving on a phone
 
+These are earlier tests. See the [current phone experience](../lowcloud/README.md).
+
 Game revisions `a38d392` and `abc0c9d` on `feat/west-reach-homecoming`. These are captures of the running game in Chromium, using touch emulation at 844 × 390 CSS pixels and device pixel ratio 3. The test machine renders in software. Hardware frame rate, battery life and long-session memory still need physical phones.
 
 | Steer and accelerate | Pause and choose a place | Resume in the cockpit |

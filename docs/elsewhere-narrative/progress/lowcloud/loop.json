@@ -1,0 +1,20 @@
+[
+  {
+    "name": "greywater-rain-mobile.mp4",
+    "bytes": 1148549,
+    "frames": 240,
+    "loop": 1.0199,
+    "adjacentMedian": 0.3471,
+    "maximum": 11.0933,
+    "maximumFrame": 63
+  },
+  {
+    "name": "greywater-rain.mp4",
+    "bytes": 2314685,
+    "frames": 240,
+    "loop": 0.7531,
+    "adjacentMedian": 0.3335,
+    "maximum": 11.0313,
+    "maximumFrame": 63
+  }
+]

@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Greywater title film
+
+The [concept](../elsewhere-narrative/progress/lowcloud/reference.webp) used the actual cabin as a reference. The [title captures](../elsewhere-narrative/progress/lowcloud/README.md) show a new Cycles render with game road samples, the sedan, a real rear reflection, articulated blades and an offline water pass. The earlier storm study is preserved below. The title film is released before the story or driving begins.
+
 ## West Reach
 
 The [ImageGen concept](west-reach/concept.webp) set the older passenger's silhouette, the wet pull-off, stone arch and quiet view across the front seat. The [in-game views and movement tests](west-reach/README.md) use a Blender-fitted avatar and the original sedan. West Reach has a single exceptional passenger. Ordinary travel through the county remains solitary.
