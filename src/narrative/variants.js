@@ -98,10 +98,14 @@ function lot({world,scene,camera,qa},point,shop){
       copies.clear();
     }else for(const part of copies.keys())part.material.opacity=strength;
   }
+  function release(){
+    if(item){fade(1);item.dispose();item=null;}
+  }
   return {
     update(position,present,strength){
       if(!point)return;
-      const near=present&&Math.abs(position.x-point.x)<470&&Math.abs(position.z-point.z)<470;
+      const range=Math.max(Math.abs(position.x-point.x),Math.abs(position.z-point.z));
+      const near=present&&range<470;
       // The first change is armed beyond the lot. Orbiting back toward
       // a receding building must not reveal the instant of restoration.
       if(!present)wait=true;
@@ -114,7 +118,11 @@ function lot({world,scene,camera,qa},point,shop){
         wait=false;
       }
       if(!near){
-        if(item){item.mesh.visible=false;if(copies.size)fade(1);}
+        // Keep a margin outside each visible area so turning around on its
+        // edge doesn't continually rebuild the same scene. Story flags live
+        // in the save, never on a resident mesh.
+        if(world.mobile&&(!present||range>590))release();
+        else if(item){item.mesh.visible=false;if(copies.size)fade(1);}
         return;
       }
       if(!item){item=restoration(world,point,shop);scene.add(item.mesh);}
@@ -125,7 +133,7 @@ function lot({world,scene,camera,qa},point,shop){
     // The fascia and red timber are the recognisable parts of the lots.
     get facade(){return !item?.mesh.visible?null:shop?item.mesh.children.at(-1):
       item.mesh.children.find(m=>m.material.vertexColors);},
-    dispose(){if(item){fade(1);item.dispose();}},
+    dispose:release,
   };
 }
 
@@ -150,6 +158,7 @@ export function createVariants(options){
     if(!turnout)return;
     const range=distance(position,turnout);
     if(range>340){left=true;since=null;}
+    if(world.mobile&&light&&range>400){light.dispose();light=null;}
     if(left&&range<265){
       if(!light){light=makeLight(world,turnout);scene.add(light.mesh);}
       if(range<165)since??=time;
@@ -163,9 +172,11 @@ export function createVariants(options){
     if(!v.pool){swam=false;pool=-1;}
     if(!v.projection){flashed=false;film=-1;}
     if(!here.cinema){crackled=false;flashed=false;}
-    if(distance(frame.position,baths)>170)swam=false;
+    const fromBaths=distance(frame.position,baths);
+    if(fromBaths>170)swam=false;
     if(!here.cinema||power<.01)film=-1;
-    if(pool>=0&&(power<.01||distance(frame.position,baths)>145))pool=-1;
+    if(pool>=0&&(power<.01||fromBaths>145))pool=-1;
+    if(world.mobile&&reflection&&fromBaths>220){reflection.dispose();reflection=null;}
     if(frame.hazard||frame.transitioning||frame.unsafe||state.sequence||state.ride) {
       if(film>=0)film=-1;
       if(pool>=0)pool=-1;
@@ -216,7 +227,8 @@ export function createVariants(options){
     photo(position,frame.daylight??.65,places.site(v.turnout),detail);
     house.update(position,v.house,detail);
     bakery.update(position,v.bakery,detail);
-    if(Math.abs(position.x-court.x)<620&&Math.abs(position.z-court.z)<620){
+    const fromCourt=Math.max(Math.abs(position.x-court.x),Math.abs(position.z-court.z));
+    if(fromCourt<620){
       if(!curtain){
         furnishing??=courtWindows(world,court);
         const batch=furnishing.next();
@@ -231,6 +243,9 @@ export function createVariants(options){
         curtain.mesh.material.opacity=.72*detail*(state.reversed?1:1-thinning);
         curtain.mesh.visible=curtain.mesh.material.opacity>.001;
       }
+    }else if(world.mobile&&fromCourt>760){
+      furnishing?.return();furnishing=null;
+      curtain?.dispose();curtain=null;
     }else if(curtain)curtain.mesh.visible=false;
     summit.update(frame,state,time,reception);
     echo(frame,state,power,stage,witness);

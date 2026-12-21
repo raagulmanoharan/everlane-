@@ -50,6 +50,12 @@ export function movableDome(group){
 
 export function meridian({world,scene,sound},plan){
   let resident=null,drive=null,puddle=null,age=-1,seen=false,angle=0,lit=false;
+  function releasePuddle(){
+    if(!puddle)return;
+    puddle.mesh.removeFromParent();
+    puddle.mesh.geometry.dispose();puddle.mesh.material.dispose();
+    puddle=null;
+  }
   function update(frame,state,time,power){
     const {position,dt,daylight,wetness,places}=frame;
     const nearby=Math.abs(position.z-plan.z)<440&&Math.abs(position.x-plan.x)<440;
@@ -63,7 +69,8 @@ export function meridian({world,scene,sound},plan){
     lit=false;
     if(!current){
       age=-1;seen=false;
-      if(puddle)puddle.mesh.visible=false;
+      if(world.mobile)releasePuddle();
+      else if(puddle)puddle.mesh.visible=false;
       return;
     }
     // At most half a degree per second, easing to a stop on each bearing.
@@ -91,7 +98,6 @@ export function meridian({world,scene,sound},plan){
     get amberSurface(){return lit&&age>.45&&age<5.65?puddle.mesh:null;},
     get state(){return {moving:!!drive,angle,puddle:!!puddle?.mesh.visible,amber:lit};},
     dispose(){
-      drive?.dispose();puddle?.mesh.removeFromParent();
-      puddle?.mesh.geometry.dispose();puddle?.mesh.material.dispose();
+      drive?.dispose();releasePuddle();
     }};
 }

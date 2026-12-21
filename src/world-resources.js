@@ -38,6 +38,7 @@ export function releaseChunk(world,chunk){
   world.scene.remove(chunk.group);
   const owned=new Set(),grass=[];
   chunk.group.traverse(object=>{
+    if(world.mobile&&object.userData.surveyClue)world.authoredRenderer.releaseBillboard(object);
     for(const geometry of object.userData.ownedGeometries||[])owned.add(geometry);
     if(object.isInstancedMesh){
       if(object.userData.grassPoolCapacity)grass.push(object);

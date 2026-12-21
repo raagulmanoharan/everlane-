@@ -143,7 +143,7 @@ try {
       touchDevice && import('./touch-drive.js'),
     ]);
     const textureDelivery=mobile
-      ?phoneTextures.createPhoneTextureDelivery()
+      ?phoneTextures.createPhoneTextureDelivery(undefined,safe)
       :createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
     await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,mobile,textureLoader:mobile?textureDelivery:undefined});

@@ -59,7 +59,7 @@ export function createPassenger(options){
           import('./character.js'),import('./passenger-encounter.js'),import('./places.js')
         ]);
         if(request!==pending)return;
-        const character=await loadCharacter(offer.id,controller.signal);
+        const character=await loadCharacter(offer.id,controller.signal,options.world?.mobile);
         if(request!==pending){character.dispose();return;}
         const next={offer,character,createEncounter,safeDoorPath};
         // A retry may finish mid-impact or in a hidden tab. Keep the actor

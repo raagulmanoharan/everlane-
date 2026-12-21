@@ -16,7 +16,7 @@ import {onRoad} from './v3-approach-path.mjs';
 const county=readAtlas(),scene=new Scene();
 const sign=new MeshStandardMaterial({opacity:.81}),roof=new MeshStandardMaterial();
 const world=Object.assign(Object.create(World.prototype),{
-  county,seed:county.manifest.seedNumber,route:createCountyRoute(county),size:64,
+  mobile:true,county,seed:county.manifest.seedNumber,route:createCountyRoute(county),size:64,
   buildingKit:{townSigns:[sign],roof}
 });
 const flags={narrative:true,passenger:true,variants:true,ending:true};
@@ -93,6 +93,7 @@ visit('orchard_screen',-66,-76,-46,-91);
 assert.ok(!tick().bakery&&frame.places.cinema&&!frame.places.screenFacing);
 v.bakery=true;
 assert.ok(tick().bakery&&!variants.state.house);
+assert.equal(cottage.parent,null,'leaving the area releases the restored lot');
 const orchard=authored.plan('orchard_screen');
 vacant({...sitePoint(orchard,-46,-94),yaw:orchard.angle},12.3,10);
 v.projection=true;
@@ -108,6 +109,7 @@ assert.equal(tick(24).pool,-1);
 assert.equal(scene.getObjectByName('Blue Hour · afternoon in the rain').visible,false);
 visit('departure_court',-175,-342,-122,-290);
 const early=tick(24).court;
+assert.equal(scene.getObjectByName('Blue Hour · afternoon in the rain'),undefined);
 state.evidence.inconsistent=true;state.elapsed=4500;
 assert.ok(tick().court<early&&early>0);
 const empty=new Group();
@@ -148,11 +150,15 @@ assert.ok(wet.amber&&wet.puddle&&sound.clarity===1);
 assert.notEqual(tick(8).angle,bearing);
 assert.ok(!tick(24).amber);
 assert.equal(effects.filter(e=>e==='drop').length,1);
+const pond=scene.getObjectByName('North Meridian · rain in the service apron');
+assert.ok(pond);
 world.authoredSiteInstances.clear();tick();
+assert.equal(pond.parent,null);
 assert.ok(zinc.visible&&parent.children.length===original);
 set(roadStation(county,RESERVOIR_ROAD,161));
 state.decline=.5;
 assert.ok(tick().house);
+assert.notEqual(scene.getObjectByName('Stillwater · the red house'),cottage);
 assert.equal(roof.opacity,1,'county roof outside the restored lot is unmodified');
 assert.equal(sign.opacity,0);
 state.decline=1;

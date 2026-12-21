@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
+import {gridKey,ROAD_GRID_LIMIT,openRoadGrid} from '../src/county-road-grid.js';
 import {COUNTY} from '../src/county-config.js';
 import {createDistrictIndex} from '../src/county-districts.js';
 import {buildPhoneManifest} from '../tools/world/phone-manifest.mjs';
@@ -16,6 +17,40 @@ await assert.rejects(openPhoneManifest(bytes.slice(0,-1)),/header/);
 const phone=await openPhoneManifest(bytes);
 const {manifest,parcelAt}=phone;
 assert.equal(phone.cachedPages,0);
+assert(phone.retainedArchiveBytes<bytes.byteLength*.65);
+assert.equal(typeof Object.getOwnPropertyDescriptor(manifest,'movements').get,'function');
+assert.throws(()=>openRoadGrid(new ArrayBuffer(4),1),/Invalid road index/);
+// Independent reference for the original 128 m segment-to-cell test.
+const file=Buffer.concat(before.buffers.roads.map(f=>gunzipSync(readFileSync(root+'/'+f))));
+const points=new Float32Array(file.buffer,file.byteOffset,file.byteLength/4);
+const junctions=new Map(before.junctions.map(j=>[j.id,j]));
+const grid=new Map(),apronGrid=new Map();
+let references=0;
+for(const r of before.roads)for(let i=r.start;i<r.start+r.count-1;i++){
+  const a=8*i,c=a+8,j=points[a+6]&32?junctions.get(r.junction):null;
+  const xs=[points[a],points[c]],zs=[points[a+2],points[c+2]];
+  if(j){xs.push(j.x);zs.push(j.z);}
+  for(let x=Math.floor((Math.min(...xs)-r.width/2)/128);x<=Math.floor((Math.max(...xs)+r.width/2)/128);x++)
+    for(let z=Math.floor((Math.min(...zs)-r.width/2)/128);z<=Math.floor((Math.max(...zs)+r.width/2)/128);z++){
+      const k=gridKey(x,z);
+      if(!grid.has(k))grid.set(k,[]);
+      grid.get(k).push(i);references++;
+      if(j){
+        if(!apronGrid.has(k))apronGrid.set(k,[]);
+        apronGrid.get(k).push(i);
+      }
+    }
+}
+for(const [table,reference] of [[phone.roadGrid.grid,grid],[phone.roadGrid.apronGrid,apronGrid]]){
+  assert.equal(table.size,reference.size);
+  assert.equal(table.cached,0);
+  for(const [cell,row] of reference)assert.deepEqual(table.get(cell),row);
+  assert.equal(table.get(gridKey(2000,-2000)),undefined);
+  assert(table.cached<=ROAD_GRID_LIMIT);
+  const first=reference.keys().next().value;
+  assert.deepEqual(table.get(first),reference.get(first));
+  table.clear();assert.equal(table.cached,0);
+}
 for(const key of Object.keys(before))if(!['pavementOffsets','districtLots'].includes(key))assert.deepEqual(manifest[key],before[key]);
 for(let i=0;i<before.pointFloats/8;i++)assert.equal(manifest.pavementOffsets[i],before.pavementOffsets[i]??-1);
 for(const [i,lot] of before.districtLots.entries()){
@@ -39,5 +74,5 @@ for(let i=0;i<before.districtLots.length;i+=109){
 assert.equal(phone.cachedPages,PARCEL_CACHE);
 const compactJSON=JSON.stringify({...manifest,pavementOffsets:undefined}).length;
 assert(compactJSON<original.length*.55);
-console.log(JSON.stringify({fullBytes:original.length,compactJSON,archiveBytes:bytes.byteLength,parcelCount:manifest.districtLots.length,
+console.log(JSON.stringify({references,cells:grid.size,apronCells:apronGrid.size,roadGridBytes:phone.roadGrid.bytes,fullBytes:original.length,compactJSON,archiveBytes:bytes.byteLength,retainedArchiveBytes:phone.retainedArchiveBytes,parcelCount:manifest.districtLots.length,
   offsetChecks:manifest.pavementOffsets.length,cacheCapacity:PARCEL_PAGE*PARCEL_CACHE,spatialChecks:checks}));

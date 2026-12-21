@@ -25,15 +25,17 @@ async function drive(){
   const points=await route();
   const retry=process.argv.includes('--retry'),raster=process.argv.includes('--render');
   const introLoss=process.argv.includes('--intro-loss');
+  const takeoff=process.argv.includes('--takeoff');
+  assert(!(takeoff&&(retry||introLoss)),'Check interruption and takeoff in separate runs');
   const phone=process.argv.includes('--android')?'Pixel 7 landscape':'iPhone 13 landscape';
   const safe=process.argv.includes('--safe');
   // V8 old space is only one component of browser memory. Exercise it on
   // constrained CI without treating it as the RAM budget of a real phone.
   const heap=Number(process.env.TEST_OLD_SPACE_MIB||0);
   assert(Number.isInteger(heap)&&heap>=0);
-  const goal=retry?135:raster&&!process.argv.includes('--kilometre')?250:1050;
+  const goal=takeoff?80:retry?135:raster&&!process.argv.includes('--kilometre')?250:1050;
   assert(!(retry&&process.argv.includes('--drive-only')),'Retry requires simulated WebGL loss');
-  const folder='artifacts/phone-road-run'+(introLoss?'/intro-loss':'')+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
+  const folder='artifacts/phone-road-run'+(takeoff?'/takeoff':'')+(introLoss?'/intro-loss':'')+(heap?'/heap-'+heap:'')+(retry?'/retry':'')+(raster?'/render':'')+(safe?'/safe':'');
   fs.mkdirSync(folder,{recursive:true});
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
@@ -63,6 +65,12 @@ async function drive(){
         'drawRangeElements','blitFramebuffer','clear','generateMipmap','clearBufferfv','clearBufferiv'])gl[key]=()=>{};
     },{safe,raster});
     const cdp=await page.context().newCDPSession(page);
+    // Sample retained JS and backing storage separately. Do not add either
+    // to renderer.info.memory, which can count some of the same resources.
+    const retained=async()=>{
+      await cdp.send('HeapProfiler.collectGarbage');
+      return cdp.send('Runtime.getHeapUsage');
+    };
     await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/'+(safe?'?graphics=safe':''));
     await page.waitForSelector('#loading',{state:'detached'});
     await page.tap('.storm-sound');
@@ -98,14 +106,19 @@ async function drive(){
     const sample=()=>page.evaluate(()=>{
       const s=window.__everwild.snapshot();
       return {safe:s.safeGraphics,backend:s.post.backend,ratio:s.quality.ratio,ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
-        camera:s.camera.position,scene:s.memory.total,heap:performance.memory.usedJSHeapSize,
+        camera:s.camera.position,scene:s.memory.total,textures:s.memory.texturesSize,heap:performance.memory.usedJSHeapSize,
         chunks:s.chunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
     });
+    // The HUD becomes interactive during the camera handoff. A capture
+    // should show the settled chase view. The non-rendered stress test
+    // still hits the gas as soon as it is available.
+    if(raster)await page.waitForFunction(()=>window.__everwild.snapshot().frames>=12);
     const start=await sample();
     report.start=start;
     assert.equal(start.safe,safe||phone==='iPhone 13 landscape');
     assert.equal(start.backend,'WebGL2');
     const shot=name=>page.screenshot({path:folder+'/'+name+'.jpg',type:'jpeg',quality:89,scale:'css'});
+    if(takeoff){report.initialMemory=await retained();save();}
     if(raster)await shot('start');
     assert(Math.hypot(points[0][0]-start.position[0],points[0][1]-start.position[2])<5);
     await send('touchStart',controls(.65,0));
@@ -144,10 +157,20 @@ async function drive(){
     if(raster)await shot('exit');
     report.final=await sample();
     report.distance=distance;
-    assert(report.final.frames>start.frames+(retry?65:raster?110:250));
+    if(takeoff){
+      report.finalMemory=await retained();
+      report.peakScene=Math.max(...[start,...report.samples,report.final].map(s=>s.scene));
+      report.peakSpeed=Math.max(...[...report.samples,report.final].map(s=>s.speed));
+      assert(report.peakSpeed>45,'failed to leave first gear');
+      if(start.safe&&!process.argv.includes('--measure-only')){
+        assert(report.peakScene<140*1024*1024,'phone scene grew beyond its coastal takeoff budget');
+        assert(report.finalMemory.usedSize<110*1024*1024,'excessive JS retained after first acceleration');
+      }
+    }
+    assert(report.final.frames>start.frames+(takeoff?40:retry?65:raster?110:250));
     assert.equal(report.final.engine,'running');
     assert(report.final.strokes>start.strokes);
-    if(!process.argv.includes('--drive-only')){
+    if(!takeoff&&!process.argv.includes('--drive-only')){
       // Trigger actual WebGL loss while the car still has set throttle.
       await disconnect();
       report.loss=await page.evaluate(()=>{

@@ -2,11 +2,41 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {deflateRawSync,gunzipSync,gzipSync} from 'node:zlib';
-import {PARCEL_PAGE,PARCEL_MAGIC} from '../../src/phone-manifest.js';
+import {PARCEL_PAGE,PARCEL_MAGIC,TABLE_ROWS,TABLES} from '../../src/phone-manifest.js';
+import {buildRoadGrid} from '../../src/county-road-grid.js';
 
-// Keep the road network, grading footprints and sign addresses ready. The
-// complete, unmodified building records are grouped by original ordinal so
-// the spatial index can resolve one street without parsing the whole county.
+// Run length encoding works because segment IDs follow each centreline.
+// No tile may rearrange these indices, even around compound junctions.
+function packGrid(table){
+  const keys=[...table.keys()].sort((a,b)=>a-b);
+  const offsets=[],runs=[];
+  for(const key of keys){
+    offsets.push(runs.length);
+    const row=table.get(key);
+    for(let i=0;i<row.length;i++){
+      const first=row[i];
+      while(i+1<row.length&&row[i+1]===row[i]+1)i++;
+      runs.push(first,row[i]);
+    }
+  }
+  offsets.push(runs.length);
+  return Buffer.from(new Int32Array([keys.length,...keys,...offsets,...runs]).buffer);
+}
+
+function roadIndex(directory,manifest){
+  const raw=Buffer.concat(manifest.buffers.roads.map(name=>{
+    const file=readFileSync(join(directory,name));
+    return name.endsWith('.gz')?gunzipSync(file):file;
+  }));
+  if(raw.length!==manifest.pointFloats*4)throw Error('Missing centreline data');
+  const points=new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
+  const junctions=new Map(manifest.junctions.map(j=>[j.id,j]));
+  const {grid,apronGrid}=buildRoadGrid(manifest.roads,points,junctions);
+  return gzipSync(Buffer.concat([packGrid(grid),packGrid(apronGrid)]));
+}
+
+// The build creates the spatial directory. Phones expand the compact tables
+// incrementally and decode a bounded number of nearby building records.
 export function buildPhoneManifest(directory) {
   const source=JSON.parse(gunzipSync(readFileSync(join(directory,'manifest.json.gz'))));
   const {pavementOffsets,districtLots,...core}=source;
@@ -19,25 +49,28 @@ export function buildPhoneManifest(directory) {
   }
   core.districtLots=districtLots.map(({id,countyDistrict,countyRoad,station,x,y,z,angle,width,depth})=>
     ({id,countyDistrict,countyRoad,station,x,y,z,angle,width,depth}));
-  const pages=Math.ceil(districtLots.length/PARCEL_PAGE);
-  const header=Buffer.alloc((6+pages)*4);
-  const body=gzipSync(JSON.stringify(core)),index=gzipSync(Buffer.from(offsets.buffer));
-  const parts=[header,body,index];
+  const tables=[],counts=[];
+  for(const field of TABLES){
+    const rows=core[field];
+    counts.push(rows.length);
+    for(let i=0;i<rows.length;i+=TABLE_ROWS)
+      tables.push(deflateRawSync(JSON.stringify(rows.slice(i,i+TABLE_ROWS))));
+    delete core[field];
+  }
+  const blocks=[gzipSync(JSON.stringify({core,counts})),gzipSync(Buffer.from(offsets.buffer)),roadIndex(directory,source),...tables];
+  for(let i=0;i<districtLots.length;i+=PARCEL_PAGE)
+    blocks.push(deflateRawSync(JSON.stringify(districtLots.slice(i,i+PARCEL_PAGE))));
+  const header=Buffer.alloc((blocks.length+4)*4);
   header.writeUInt32LE(PARCEL_MAGIC);
   header.writeUInt32LE(districtLots.length,4);
-  header.writeUInt32LE(PARCEL_PAGE,8);
-  header.writeUInt32LE(header.length,12);
-  header.writeUInt32LE(header.length+body.length,16);
-  let cursor=header.length+body.length+index.length;
-  for(let i=0;i<pages;i++){
-    header.writeUInt32LE(cursor,20+i*4);
-    const records=districtLots.slice(i*PARCEL_PAGE,(i+1)*PARCEL_PAGE);
-    const page=deflateRawSync(JSON.stringify(records));
-    parts.push(page);
-    cursor+=page.length;
+  header.writeUInt32LE(blocks.length,8);
+  let cursor=header.length;
+  for(const [i,block] of blocks.entries()){
+    header.writeUInt32LE(cursor,12+4*i);
+    cursor+=block.length;
   }
-  header.writeUInt32LE(cursor,20+pages*4);
-  const data=Buffer.concat(parts);
+  header.writeUInt32LE(cursor,12+4*blocks.length);
+  const data=Buffer.concat([header,...blocks]);
   const hash=createHash('sha256').update(data).digest('hex').slice(0,24);
   return {type:'asset',fileName:'world/transfer/'+hash+'.county.bin',source:data};
 }

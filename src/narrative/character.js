@@ -252,11 +252,11 @@ export function bindCharacter(id,{scene:man,animations}){
   return {man,pose,update,dispose};
 }
 
-export async function loadCharacter(id='photographer',signal){
+export async function loadCharacter(id='photographer',signal,mobile=false){
   if(!ids.has(id))throw new Error('Unknown passenger');
   // FileLoader shares in-flight requests by URL even across loading managers.
   // Isolate the cancellable GLB fetch so a reset cannot abort the next rider.
-  const base='/assets/narrative/people/';
+  const base=mobile?'/assets/phone/people/':'/assets/narrative/people/';
   const url=DefaultLoadingManager.resolveURL(base+id+'.glb');
   let data=Cache.get('file:'+url);
   if(data===undefined){

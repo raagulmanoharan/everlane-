@@ -3,7 +3,8 @@ import {readFileSync,statSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {readCountyParts} from '../src/county-atlas.js';
 import {COUNTY} from '../src/county-config.js';
-import {phoneTextureURL} from '../src/render/phone-textures.js';
+import {Texture} from 'three';
+import {createPhoneTextureDelivery,phoneTextureURL} from '../src/render/phone-textures.js';
 import {renderPixelLimits,presentationPixelRatio,createSceneBudget} from '../src/performance-policy.js';
 
 for(const [w,h,dpr] of [[568,320,2],[844,390,3],[915,412,3.5],[1024,768,2],[2732,2048,2]]){
@@ -61,15 +62,33 @@ for(const name of ['roads','pavement']){
   assert.equal(pos,count*4);
 }
 const sources=JSON.parse(readFileSync('src/render/phone-textures.json'));
-const sizes={original:0,phone:0};
+const sizes={original:0,phone:0,compact:0};
 assert.equal(new Set(sources).size,sources.length);
 for(const file of sources){
   const url=phoneTextureURL(file);
   assert.ok(url.startsWith('/assets/phone/'));
+  const compact=readFileSync('public'+phoneTextureURL(file,true));
+  assert.equal(compact.toString('ascii',8,12),'WEBP');
+  sizes.compact+=compact.length;
   sizes.original+=statSync('public'+file).size;
   sizes.phone+=statSync('public'+url).size;
   assert.equal(readFileSync('public'+url).toString('ascii',8,12),'WEBP');
 }
 assert.ok(sizes.phone<sizes.original*.15);
+assert.ok(sizes.compact<sizes.phone*.75);
 assert.equal(phoneTextureURL('/assets/other.jpg'),'/assets/other.jpg');
+// An older cache may lack one compact image. Sky and map already use
+// the normal level and should not retry the same missing URL.
+for(const url of ['/assets/asphalt.jpg','/assets/sky/belfast.webp']){
+  const requests=[];
+  const delivery=createPhoneTextureDelivery({async loadAsync(file){
+    requests.push(file);
+    if(requests.length===1)throw Error('cold cache');
+    return new Texture();
+  }},true);
+  const texture=await delivery.loadAsync(url);
+  assert.equal(delivery.state.concurrency,2);
+  assert.deepEqual(requests,[phoneTextureURL(url,true),url.includes('sky/')?url:phoneTextureURL(url)]);
+  texture.dispose();delivery.dispose();
+}
 console.log('Phone scene tiers, pixel limits, batched county byte equality, textures',sources.length,sizes);

@@ -1,3 +1,4 @@
+import {buildRoadGrid,gridKey as key} from './county-road-grid.js';
 import {SAW_CREEK} from './saw-creek.js';
 import {REACH,PORTAL_EAST,PORTAL_WEST} from './west-reach.js';
 import {hillGround} from './crosstown.js';
@@ -95,7 +96,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [{manifest,parcelAt}, trunk, sites, regions] = await Promise.all([
+  const [{manifest,parcelAt,roadGrid}, trunk, sites, regions] = await Promise.all([
     mobile && phoneManifestURL && delivery === transferPaths
       ? readPhoneManifest(fetcher)
       : read("manifest.json.gz").then(manifest=>({manifest})),
@@ -112,7 +113,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     read(manifest.buffers.terrain||'terrain.bin',true),
   ]);
   return createCountyAtlas({
-    manifest, parcelAt,
+    manifest, parcelAt, roadGrid,
     points,
     trunk,
     terrain,
@@ -126,7 +127,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
 /** Immutable compact geography; mutable caches hold only nearby render cells.
  * The 128 m spatial index stores segment IDs, never meshes or collider bodies. */
 export function createCountyAtlas({
-  manifest, parcelAt,
+  manifest, parcelAt, roadGrid,
   points,
   trunk,
   terrain,
@@ -153,8 +154,6 @@ export function createCountyAtlas({
     riverHills=createRiverOfHillsTerrain(manifest.riverOfHills),
     measuredLand=createMeasuredTerrain(manifest.measuredTerrain,measuredTerrain);
   const stride = 8,
-    grid = new Map(),
-    apronGrid = new Map(),
     roads = new Map(manifest.roads.map((r) => [r.id, r])),
     shoreOffsets=greywaterChart(roads).offsets,
     passes=createPassRelief(roads,points,manifest.seedNumber),
@@ -171,8 +170,7 @@ export function createCountyAtlas({
     terrainRows=Math.round((b.maxZ-b.minZ)/terrainStep)+1;
   const terrainSample=(x,z)=>terrain[clamp(z,0,terrainRows-1)*terrainColumns+clamp(x,0,terrainColumns-1)];
   const terrainRow=(ix,iz,tx)=>terrainCubic(terrainSample(ix-1,iz),terrainSample(ix,iz),terrainSample(ix+1,iz),terrainSample(ix+2,iz),tx);
-  const key = (x, z) => `${x},${z}`,
-    roadIndex = new (manifest.roads.length > 65535 ? Uint32Array : Uint16Array)(
+  const roadIndex = new (manifest.roads.length > 65535 ? Uint32Array : Uint16Array)(
       points.length / stride,
     );
   const degree = new Map();
@@ -198,38 +196,10 @@ export function createCountyAtlas({
     return (degree.get(n.id) || 0) >= 3;
   });
   trunkNodes.sort((a,b) => a.z - b.z);
-  for (let ri = 0; ri < manifest.roads.length; ri++) {
-    const r = manifest.roads[ri];
-    for (let i = r.start; i < r.start + r.count - 1; i++) {
-      roadIndex[i] = ri;
-      const a = i * stride,
-        c = a + stride;
-      const j = points[a + 6] & 32 ? junctionById.get(r.junction) : null,
-        xs = [points[a], points[c]],
-        zs = [points[a + 2], points[c + 2]];
-      if (j) {
-        xs.push(j.x);
-        zs.push(j.z);
-      }
-      for (
-        let x = Math.floor((Math.min(...xs) - r.width / 2) / 128);
-        x <= Math.floor((Math.max(...xs) + r.width / 2) / 128);
-        x++
-      )
-        for (
-          let z = Math.floor((Math.min(...zs) - r.width / 2) / 128);
-          z <= Math.floor((Math.max(...zs) + r.width / 2) / 128);
-          z++
-        ) {
-          const k = key(x, z);
-          if (!grid.has(k)) grid.set(k, []);
-          grid.get(k).push(i);
-          if (j) {
-            if (!apronGrid.has(k)) apronGrid.set(k, []);
-            apronGrid.get(k).push(i);
-          }
-        }
-    }
+  const {grid,apronGrid}=roadGrid??buildRoadGrid(manifest.roads,points,junctionById);
+  for(let ri=0;ri<manifest.roads.length;ri++){
+    const r=manifest.roads[ri];
+    roadIndex.fill(ri,r.start,r.start+r.count-1);
   }
   const gradingGrid = new Map();
   for (const j of manifest.junctions || []) {
@@ -1022,6 +992,7 @@ export function createCountyAtlas({
     get queryIndexState(){return {buckets:queryIndexes.size,bytes:queryIndexBytes,builds:queryIndexBuilds,maximumBuckets:COUNTY_QUERY_INDEX_BUDGET.buckets,maximumBytes:COUNTY_QUERY_INDEX_BUDGET.bytes};},
     clear() {
       cellCache.clear();
+      roadGrid?.grid.clear();roadGrid?.apronGrid.clear();
       sampleCache.clear();regionCursor=0;
       queryIndexes.clear();queryIndexBytes=0;
     },

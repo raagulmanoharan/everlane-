@@ -1,4 +1,4 @@
-// Offline mip selection for the two shipped GLBs, using the same sharp 0.35.5
+// Offline mip selection for the car, driver and travelling passengers, using the same sharp 0.35.5
 // toolchain as phone-mips.cjs. Never decode the full-size images on a phone.
 const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
@@ -61,6 +61,13 @@ async function pack(input, output, cap) {
   console.log(input, file.length, result.length);
 }
 (async()=>{
+  if(process.argv.includes('--passengers')){
+    await fs.mkdir('public/assets/phone/people',{recursive:true});
+    const files=await fs.readdir('public/assets/narrative/people');
+    for(const file of files.filter(name=>name.endsWith('.glb')).sort())
+      await pack('narrative/people/'+file,'people/'+file,()=>512);
+    return;
+  }
   await pack('uploaded-car.glb','sedan.glb',name=>name==='body-base'?1024:512);
   await pack('anonymous-driver/model.glb','driver.glb',()=>512);
 })().catch(error=>{console.error(error);process.exitCode=1;});

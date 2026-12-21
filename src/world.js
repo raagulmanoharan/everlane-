@@ -194,7 +194,7 @@ export class World {
     // Traffic snow/tyre masks belong only to driving lanes. Keep pedestrian
     // paving and forecourts on their shared weathered-pavement shader.
     this.residentialLaneMaterial=this.pavements.asphalt.clone();
-    this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements,architecture:this.architecture});
+    this.buildingKit=new BuildingKit({mobile,stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements,architecture:this.architecture});
     this.buildingKit.reclaimedSurfaceAt=createReclaimedSurfaceSampler(this);
     this.liminalKit=createLiminalKit(this);
 

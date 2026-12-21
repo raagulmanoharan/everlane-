@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {releaseChunk} from '../src/world-resources.js';
 import {World} from '../src/world.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {createCountyRoute} from '../src/county-route.js';
@@ -66,4 +67,28 @@ for(const reverseOrder of [false,true]){
   results.push({reverseOrder,boards:clues.length,localPrintPairs:complete.localBillboardPrints,referenceFaces:complete.referenceFaces,extraTextureCount:complete.sharedTextures-coldTextures,revisitTrips:4});
  }catch(error){renderer.dispose();throw error;}
 }
+// Drive past each local print twice, with an overlap while chunks turn over.
+world.mobile=true;
+world.scene=new THREE.Scene();
+const mobile=world.authoredRenderer=createAuthoredDiscoveryRenderer(world);
+const baseline=mobile.state;
+for(let trip=0;trip<2;trip++)for(const clue of clues){
+ const a=mobile.buildBillboard(clue),b=mobile.buildBillboard(clue);
+ const material=faces(a)[0].material;
+ const local=!isSurveyReference(clue);
+ let releases=0;
+ if(local)material.map.addEventListener('dispose',()=>releases++);
+ assert.equal(faces(b)[0].material,material);
+ releaseChunk(world,{group:new THREE.Group().add(a)});
+ mobile.releaseBillboard(a);
+ assert.equal(releases,0);
+ assert(material.map.image.width>0);
+ releaseChunk(world,{group:new THREE.Group().add(b)});
+ assert.equal(releases,Number(local));
+ assert.equal(material.map.image.width===0,local);
+ assert.equal(mobile.state.sharedTextures,baseline.sharedTextures);
+ assert.equal(mobile.state.sharedMaterials,baseline.sharedMaterials);
+ assert.equal(mobile.state.localBillboardPrints,0);
+}
+mobile.dispose();
 texture.dispose();console.log(JSON.stringify({passed:true,results}));

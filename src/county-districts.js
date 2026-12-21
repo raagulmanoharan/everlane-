@@ -207,10 +207,13 @@ export function createDistrictIndex(manifest, parcelAt) {
         regions.get(k).push(d);
       }
   const key = (x, z) => `${Math.floor(x / 128)},${Math.floor(z / 128)}`;
-  for (const l of lots) {
+  // Store parcel numbers in both indexes. The number is already the
+  // original sort order and the mobile page address.
+  for (let ordinal=0;ordinal<lots.length;ordinal++) {
+    const l=lots[ordinal];
     const b = Math.floor(l.z / 64);
     if (!bands.has(b)) bands.set(b, []);
-    bands.get(b).push(l);
+    bands.get(b).push(ordinal);
     const reach = Math.hypot(l.width, l.depth) / 2 + 20;
     for (
       let x = Math.floor((l.x - reach) / 128);
@@ -224,7 +227,7 @@ export function createDistrictIndex(manifest, parcelAt) {
       ) {
         const k = `${x},${z}`;
         if (!grid.has(k)) grid.set(k, []);
-        grid.get(k).push(l);
+        grid.get(k).push(ordinal);
       }
   }
   for (const w of works)
@@ -235,9 +238,7 @@ export function createDistrictIndex(manifest, parcelAt) {
     }
   // Index only lightweight footprints on phones. Resolve full, unchanged lot
   // data at the boundary, after sorting and deduplicating the spatial hits.
-  const lotOrder = new Map(lots.map((lot, i) => [lot, i]));
-  const resolve = lot => parcelAt(lotOrder.get(lot));
-  const details = rows => parcelAt && rows.length ? rows.map(resolve) : rows;
+  const resolve = parcelAt || (i => lots[i]);
   const near = (z, r = 64) => {
     const out = [];
     for (
@@ -245,9 +246,9 @@ export function createDistrictIndex(manifest, parcelAt) {
       b <= Math.floor((z + r + 25) / 64);
       b++
     )
-      for (const l of bands.get(b) || [])
-        if (Math.abs(l.z - z) <= r + 25) out.push(l);
-    return details(out);
+      for (const i of bands.get(b) || [])
+        if (Math.abs(lots[i].z - z) <= r + 25) out.push(resolve(i));
+    return out;
   };
   // The existing footprint grid includes every lot centre. Reuse it for local
   // chunk queries instead of visiting an entire east-west strip of cities.
@@ -264,19 +265,18 @@ export function createDistrictIndex(manifest, parcelAt) {
         iz <= Math.floor((z + reach) / 128);
         iz++
       )
-        for (const lot of grid.get(`${ix},${iz}`) || [])
-          if (Math.abs(lot.x - x) <= reach && Math.abs(lot.z - z) <= reach)
-            found.add(lot);
+        for (const i of grid.get(`${ix},${iz}`) || [])
+          if (Math.abs(lots[i].x - x) <= reach && Math.abs(lots[i].z - z) <= reach)
+            found.add(i);
     // Match the old band order so batching and plant seeds remain stable.
-    return details([...found].sort(
-      (a, b) =>
-        Math.floor(a.z / 64) - Math.floor(b.z / 64) ||
-        lotOrder.get(a) - lotOrder.get(b),
-    ));
+    return [...found].sort(
+      (a,b) => Math.floor(lots[a].z / 64) - Math.floor(lots[b].z / 64) || a-b
+    ).map(resolve);
   }
   function influence(x, z) {
     let best = null;
-    for (const l of grid.get(key(x, z)) || []) {
+    for (const i of grid.get(key(x, z)) || []) {
+      const l=lots[i];
       const c = Math.cos(l.angle),
         s = Math.sin(l.angle),
         dx = x - l.x,
@@ -291,9 +291,9 @@ export function createDistrictIndex(manifest, parcelAt) {
         t = clamp01(edge / 12),
         weight = 1 - t * t * (3 - 2 * t);
       if (weight > 0 && (!best || weight > best.weight))
-        best = { height: l.y - 0.12, weight, lot: l };
+        best = { height: l.y - 0.12, weight, lot: i };
     }
-    if (best && parcelAt) best.lot = resolve(best.lot);
+    if (best) best.lot = resolve(best.lot);
     return best;
   }
   function barriersNear(x, z, r = 96) {
@@ -327,6 +327,6 @@ export function createDistrictIndex(manifest, parcelAt) {
     within,
     influence,
     barriersNear,
-    localLots: (x, z) => details(grid.get(key(x, z)) || []),
+    localLots: (x, z) => (grid.get(key(x, z)) || []).map(resolve),
   };
 }

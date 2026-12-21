@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 const root = 'public/assets';
+const compact = process.argv.includes('--compact');
 const sources = [
   'asphalt.jpg', 'forest-floor.jpg', 'meadow-turf.jpg', 'road-gravel.jpg', 'rock-face.jpg', 'stone.jpg',
   'mere-county-atlas.png', 'forest-impostors.png', 'forest-impostor-traits.png', 'shrub-standins.png',
@@ -20,11 +21,20 @@ async function build(){
   const files=[];
   let oldBytes=0,newBytes=0,oldPixels=0,newPixels=0;
   for(const name of sources){
-    const src=path.join(root,name),output=path.join(root,'phone',name+'.webp');
+    // The small level is sourced directly from the master. Menu art has
+    // its own lifecycle and the directional sky stays at its phone level.
+    if(compact && /^(sky\/|mere-county)/.test(name))continue;
+    const src=path.join(root,name),output=path.join(root,'phone',compact?'compact':'',name+'.webp');
     const asset=sharp(src);
     const {width,height,hasAlpha}=await asset.metadata();
     // Retain the fine road relief, and power-of-two directional sky.
-    const limit=name.startsWith('road-pbr/')?768:name.startsWith('sky/')?2048:
+    const limit=compact?(
+      name.startsWith('road-pbr/')?512:
+      name.startsWith('forest-impostor')?864:
+      name.startsWith('shrub-')?576:
+      name.startsWith('crosstown/')?627:
+      name.endsWith('.png')?384:256
+    ):name.startsWith('road-pbr/')?768:name.startsWith('sky/')?2048:
       name.startsWith('forest-impostor')?1152:name.startsWith('shrub-')?768:
       name.startsWith('mere-county')?1086:name.startsWith('crosstown/')?836:512;
     const [w,h]=[width,height].map(n=>Math.round(n*limit/Math.max(width,height)));
@@ -40,7 +50,7 @@ async function build(){
     oldBytes+=(await fs.stat(src)).size;newBytes+=result.size;
     oldPixels+=width*height;newPixels+=w*h;
   }
-  await fs.writeFile('src/render/phone-textures.json',JSON.stringify(files,null,2)+'\n');
+  if(!compact)await fs.writeFile('src/render/phone-textures.json',JSON.stringify(files,null,2)+'\n');
   console.log({files:files.length,oldBytes,newBytes,oldPixels,newPixels});
 }
 build().catch(e=>{console.error(e);process.exitCode=1});

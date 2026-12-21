@@ -12,7 +12,7 @@ import {renderLandmarkGrounds} from './landmark-site-renderer.js';
 import {configureSnowMaterial} from './snow.js';
 
 /** Four offline-authored Building Tools landmarks. Shared meshes, no runtime generation. */
-export function createLandmarkKit(kit,snowUniform){
+export function createLandmarkKit(kit,snowUniform,mobile=false){
  const assets=new Map(),geometries=new Set(),materials=[],textures=[],signs=new Map();
  const material=opts=>{const m=new MeshStandardNodeMaterial(opts);materials.push(m);return m;};
  const concrete=kit.limewash.clone();concrete.color.setHex(0xa8aaa0);materials.push(concrete);
@@ -33,7 +33,17 @@ export function createLandmarkKit(kit,snowUniform){
   sourceGeometries.forEach(g=>g.dispose());sourceMaterials.forEach(m=>m.dispose());return root;
  }
  let ready;
- const preload=()=>ready??=Promise.all(Object.keys(catalog.models).map(async kind=>{const [near,far]=await Promise.all([load(kind,'near'),load(kind,'far')]);assets.set(kind,{near,far});}));
+ async function loadPair(kind){
+  const [near,far]=await Promise.all([load(kind,'near'),load(kind,'far')]);
+  assets.set(kind,{near,far});
+ }
+ async function preload(){
+  const kinds=Object.keys(catalog.models);
+  // Decode one LOD pair at a time on phones. Each loader momentarily
+  // holds the source, transformed parts and the final merged geometry.
+  if(mobile){for(const kind of kinds)await loadPair(kind);}
+  else await Promise.all(kinds.map(loadPair));
+ }
  function sign(lot){
   const {kind,variant,label}=lot.landmark,key=kind+variant;if(signs.has(key))return signs.get(key);
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=160;const c=canvas.getContext('2d');c.fillStyle='#1d2a28';c.fillRect(0,0,1024,160);c.strokeStyle='#a2966a';c.lineWidth=4;c.strokeRect(12,12,1000,136);c.textAlign='center';c.textBaseline='middle';c.fillStyle=kind==='records'?'#8bb9b5':'#d4bc83';c.font=`${kind==='church'?42:50}px Georgia`;c.fillText(label,512,80,950);
@@ -60,5 +70,5 @@ export function createLandmarkKit(kit,snowUniform){
   group.userData.landmarkColliders=catalog.models[kind].solids.map(b=>({center:[...b.center],halfExtents:[...b.halfExtents]}));
   return group;
  }
- return {get ready(){return preload();},create,cloneAsset,catalog,update(state){const dark=1-(state.daylight??1);warm.emissiveIntensity=.35+dark*2.0;for(const [key,m]of signs){const phase=key.length*.71,t=state.elapsed||0,flutter=Math.sin(t*31+phase)>.994?.72:1;m.emissiveIntensity=key.startsWith('church')?.08:(.25+dark*1.65)*flutter;}},get state(){return{types:assets.size,sharedGeometries:geometries.size,nearTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.near.triangles])),farTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.far.triangles]))};},dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());assets.clear();signs.clear();}};
+ return {get ready(){return ready??=preload();},create,cloneAsset,catalog,update(state){const dark=1-(state.daylight??1);warm.emissiveIntensity=.35+dark*2.0;for(const [key,m]of signs){const phase=key.length*.71,t=state.elapsed||0,flutter=Math.sin(t*31+phase)>.994?.72:1;m.emissiveIntensity=key.startsWith('church')?.08:(.25+dark*1.65)*flutter;}},get state(){return{types:assets.size,sharedGeometries:geometries.size,nearTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.near.triangles])),farTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.far.triangles]))};},dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());assets.clear();signs.clear();}};
 }

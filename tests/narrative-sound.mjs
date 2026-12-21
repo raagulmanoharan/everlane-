@@ -468,6 +468,9 @@ test('all original mono effects have finite, unclipped samples and a bounded cac
   let bytes = 0, peak = 0;
   try {
     for (const id of Object.keys(FOLEY)) {
+      assert.equal(f.sound.fx(id), true);
+      f.sound.stop();
+      assert(f.sound.state.cachedEffects<=8);
       const data = makeFoley(f.context, id).getChannelData(0);
       const level = data.reduce((p, v) => Math.max(p, Math.abs(v)), 0);
       assert(level > .01 && level < .5, id);

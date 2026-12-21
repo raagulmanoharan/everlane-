@@ -111,6 +111,7 @@ function makeMap(world){
 }
 
 export function createAuthoredDiscoveryRenderer(world){
+ const activePrints=new WeakMap();
  const ownedMaterials=[],textures=[],colliderCache=new Map(),templates=new Map(),billboardPrints=new Map(),referenceFaces=new Map();
  const mat=opts=>{const m=new MeshStandardNodeMaterial(opts);ownedMaterials.push(m);return m;};
  const stone=world.stoneTexture,asphalt=world.asphaltTexture;
@@ -378,7 +379,11 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly){
    const siteId=plan.siteId||plan.kind||plan.id,index=AUTHORED_DISCOVERIES.findIndex(s=>s.id===siteId);
    const reference=isSurveyReference(plan);
-   const prints=reference?null:localPrints(plan,index);
+   const entry=reference?null:localPrints(plan,index);
+   if(world.mobile&&entry){
+    entry.users++;
+    activePrints.set(root,entry);
+   }
    root.traverse(mesh=>{
     const face=mesh.material?.userData.surveyFace;if(face===undefined)return;
     if(reference){
@@ -390,7 +395,7 @@ export function createAuthoredDiscoveryRenderer(world){
       referenceFaces.set(mesh.geometry,g);
      }
      mesh.geometry=referenceFaces.get(mesh.geometry);mesh.material=art;
-    }else mesh.material=prints[face];
+    }else mesh.material=entry.faces[face];
    });
    root.userData.surveyClue={id:plan.id,kind:reference?'reference':'local',siteId};
   }
@@ -400,16 +405,30 @@ export function createAuthoredDiscoveryRenderer(world){
  function localPrints(plan,index){
   // Immutable authored clue addresses bound this cache. Position is part of the
   // key so even two local boards for one destination cannot inherit each other's
-  // instructions. Repeated streaming visits reuse the same texture pair.
+  // instructions. Overlapping chunks share their pair until the last unload.
   const key=JSON.stringify([plan.siteId||plan.kind||plan.id,plan.id,plan.x,plan.z]);
-  if(!billboardPrints.has(key))billboardPrints.set(key,[0,1].map(face=>{
+  if(!billboardPrints.has(key))billboardPrints.set(key,{key,users:0,faces:[0,1].map(face=>{
    const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;
    drawSurveyBillboard(canvas.getContext('2d'),world,world.authored().plan(plan.siteId||plan.kind||plan.id),plan.z,atlas.image,index,face?1:-1);
    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
    const m=mat({map:texture,roughness:.9});m.userData.surveyPrint=true;m.userData.surveyFace=face;
    configureMaterialRelief(m,'print',world.surfaceUniforms?.surfaceWetness);return m;
-  }));
+  })});
   return billboardPrints.get(key);
+ }
+ function releaseBillboard(root){
+  const entry=activePrints.get(root);
+  if(!entry)return;
+  activePrints.delete(root);
+  if(--entry.users||!billboardPrints.delete(entry.key))return;
+  // Release both GPU storage and the 2D backing stores on WebKit.
+  for(const material of entry.faces){
+   const texture=material.map;
+   material.dispose();texture.dispose();
+   ownedMaterials.splice(ownedMaterials.indexOf(material),1);
+   textures.splice(textures.indexOf(texture),1);
+   texture.image.width=texture.image.height=0;
+  }
  }
  function build(plan){return instance(plan,false);}
  function* buildSteps(plan){yield* templateSteps(plan,false);return instance(plan,false);}
@@ -432,7 +451,7 @@ export function createAuthoredDiscoveryRenderer(world){
  // Synchronous helpers remain for explicit asset inspection/tests. Normal
  // gameplay builds through buildSteps under the approach streaming deadline.
  function prepareKeeper(){return templateFor(world.authored().plan('keeper_pier'));}
- return {build,buildSteps,cancelBuild,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
+ return {build,buildSteps,cancelBuild,buildBillboard,releaseBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
   let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
   for(const g of referenceFaces.values()){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
   return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,localBillboardPrints:billboardPrints.size,referenceFaces:referenceFaces.size,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,pendingTemplates:[...templates.values()].filter(t=>!t.ready).length,geometryBytes,instanceBytes};

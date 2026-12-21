@@ -52,7 +52,7 @@ function canvasTexture(width,height,paint){const canvas=document.createElement('
 
 /** Shared materials; a site becomes one mesh per material, with no live DOM. */
 export class BuildingKit{
-  constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform,architecture}){
+  constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform,architecture,mobile=false}){
     this.architecture=architecture;
     this.wetnessUniform=wetnessUniform;
     this.materials=[];this.textures=[];
@@ -156,7 +156,7 @@ export class BuildingKit{
       architecture.apply(this.townTrim,'concrete');
     }
     this.neonSigns=createNeonSigns(this);
-    this.landmarks=createLandmarkKit(this,snowUniform);
+    this.landmarks=createLandmarkKit(this,snowUniform,mobile);
   }
 
   *build(lot){
