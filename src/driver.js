@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {localizeSkin} from './local-skin.js';
 
 /** A fitted, licensed character. The face stays visible from outside and in mirrors. */
-export const loadDriverAsset=()=>new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=2.0.0');
+export const loadDriverAsset=(mobile=false)=>new GLTFLoader().loadAsync(mobile ? '/assets/phone/driver.glb' : '/assets/anonymous-driver/model.glb?v=2.0.0');
 export async function createDriver({cabin,camera,steering,asset}){
   const {scene:root}=asset||await loadDriverAsset();
   root.name='Crosstown driver';cabin.add(root);

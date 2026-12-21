@@ -13,10 +13,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)/.test(url)||(/\/assets\/ui\//.test(url)&&!mobileArtwork.has(new URL(url).pathname));
   try{
     // Verify both direct launch paths before exercising the fallback screen.
-    for (const backend of ['webgpu','webgl2']){
+    for (const backend of ['webgpu','webgl2','retry']){
       const page=await browser.newPage({...devices['Pixel 7'],ignoreHTTPSErrors:!!process.env.GAME_URL});
       await page.addInitScript(backend=>{
-        Object.defineProperty(navigator,'gpu',{value:backend==='webgpu'?{}:undefined});
+        Object.defineProperty(navigator,'gpu',{value:backend!=='webgl2'?{}:undefined});
+        if(backend==='retry')sessionStorage.setItem('elsewhere.phone.webgl-retry','1');
         const get=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(type,...args){
           if(type==='webgl2')return {getExtension:name=>name==='EXT_color_buffer_half_float'};
@@ -29,7 +30,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       await page.goto(base+'/?mode=free&route=greywater');
       await page.waitForFunction(()=>window.__phoneEntry);
       assert.equal(await page.locator('#mobile-entry').count(),0);
-      assert.equal(await page.locator('#mobile-surface').count(),backend==='webgl2'?1:0);
+      assert.equal(await page.locator('#mobile-surface').count(),backend==='webgpu'?0:1);
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.device),'mobile');
       assert(!requests.some(url=>new URL(url).pathname===imagePath));
       checks.push(backend+' phone enters the game and keeps the shared address');

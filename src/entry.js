@@ -1,5 +1,5 @@
 import './entry.css';
-import {isMobileDevice} from './entry-device.js';
+import {isMobileDevice,tryPhoneWebGL} from './entry-device.js';
 import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
 
 initializeUsageAnalytics();
@@ -21,7 +21,9 @@ function compatibleCanvas() {
   } catch {}
   return false;
 }
-if (mobile && !navigator.gpu && !compatibleCanvas()) {
+const probeGL = mobile && (!navigator.gpu || tryPhoneWebGL());
+const useGL = probeGL && compatibleCanvas();
+if (mobile && !navigator.gpu && !useGL) {
   document.getElementById('app').remove();
   document.body.dataset.uiState = 'mobile';
   document.getElementById('mobile-entry').hidden = false;

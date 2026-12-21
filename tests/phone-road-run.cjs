@@ -1,0 +1,133 @@
+// Motion and resource test for software-only CI. Uses the shipping mobile
+// game with real touch input, Jolt, streaming, audio and saves. Skip WebGL
+// rasterisation only, so this is NOT an FPS, GPU memory or visual benchmark.
+// Pair with the full-render tests/phone-driving.cjs on the same build.
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+
+async function route(){
+  const {COUNTY}=await import('../src/county-config.js');
+  const {gunzipSync}=require('node:zlib');
+  const read=f=>gunzipSync(fs.readFileSync('public'+COUNTY.assetRoot+'/'+f));
+  const manifest=JSON.parse(read('manifest.json.gz'));
+  const road=manifest.roads.find(r=>r.id==='coast-feeder-88');
+  const b=Buffer.concat(manifest.buffers.roads.map(read));
+  const p=new Float32Array(b.buffer,b.byteOffset,b.length/4);
+  return Array.from({length:420},(_,n)=>{
+    const i=(road.start+776-n)*8;
+    return [p[i],p[i+2]];
+  });
+}
+
+async function drive(){
+  const {preview}=await import('vite');
+  const points=await route();
+  const folder='artifacts/phone-road-run';
+  fs.mkdirSync(folder,{recursive:true});
+  const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
+    args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-watchdog','--enable-precise-memory-info']});
+  const report={raster:false,errors:[],samples:[]};
+  const file=folder+'/run.json';
+  const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
+  try{
+    const page=await browser.newPage({...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:3});
+    page.setDefaultTimeout(150000);
+    page.on('pageerror',e=>report.errors.push(e.message));
+    page.on('crash',()=>report.errors.push('Tab crashed'));
+    page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
+    page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,140))});
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'gpu',{value:undefined});
+      const gl=WebGL2RenderingContext.prototype,extension=gl.getExtension;
+      gl.getExtension=function(name){
+        const ext=extension.call(this,name);
+        if(ext&&name==='WEBGL_multi_draw')for(const key of ['multiDrawElementsWEBGL','multiDrawArraysWEBGL',
+          'multiDrawArraysInstancedWEBGL','multiDrawElementsInstancedWEBGL'])ext[key]=()=>{};
+        return ext;
+      };
+      for(const key of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced',
+        'drawRangeElements','blitFramebuffer','clear','generateMipmap','clearBufferfv','clearBufferiv'])gl[key]=()=>{};
+    });
+    const cdp=await page.context().newCDPSession(page);
+    await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/');
+    await page.waitForSelector('#loading',{state:'detached'});
+    await page.tap('.storm-sound');
+    await page.tap('.menu-navigation [data-menu-action=drive]');
+    await page.tap('.recollection-skip');
+    await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
+    const bounds=key=>page.locator('.touch-drive .'+key+' .touch-scale').boundingBox();
+    const wheel=await bounds('steering'),gas=await bounds('pedals');
+    const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    function controls(power,steer){
+      const r=wheel.height,a=Math.PI/4+(steer?(12/r+Math.abs(steer)*(Math.PI/4-12/r))*Math.sign(steer):0);
+      return [{x:gas.x+gas.width/2,y:gas.y+(gas.height-10)*(1-power),id:1},
+        {x:wheel.x+r-r*Math.cos(a),y:wheel.y+r-r*Math.sin(a),id:2}];
+    }
+    const sample=()=>page.evaluate(()=>{
+      const s=window.__everwild.snapshot();
+      return {ms:Math.round(performance.now()),frames:s.frames,position:s.position,speed:s.speed,
+        camera:s.camera.position,scene:s.memory.total,heap:performance.memory.usedJSHeapSize,
+        chunks:s.chunks,engine:s.audio.engine?.status,strokes:s.audio.foley?.out,recovery:s.recovery.count};
+    });
+    const start=await sample();
+    report.start=start;
+    assert(Math.hypot(points[0][0]-start.position[0],points[0][1]-start.position[2])<5);
+    await send('touchStart',controls(.65,0));
+    let current=0,prev=start,heading=0,progress=start.ms,distance=0,last=-2000;
+    while(distance<1050){
+      await page.waitForTimeout(100);
+      const s=await sample();
+      const [x,,z]=s.position;
+      const dx=x-prev.position[0],dz=z-prev.position[2];
+      const step=Math.hypot(dx,dz);
+      if(step>.14){heading=Math.atan2(dz,dx);prev=s;progress=s.ms;distance+=step}
+      assert(s.ms-progress<8500,'vehicle stalled');
+      assert(s.ms-start.ms<210000,'route timeout');
+      assert.equal(s.recovery,0);
+      assert.deepEqual(report.errors,[]);
+      const dist=i=>Math.hypot(points[i][0]-x,points[i][1]-z);
+      while(current<points.length-2&&dist(current+1)<dist(current))current++;
+      const speed=s.speed/3.6;
+      let aim=current;
+      while(aim<points.length-1&&dist(aim)<Math.max(13,speed*1.45))aim++;
+      const angle=Math.atan2(points[aim][1]-z,points[aim][0]-x)-heading;
+      const turn=clamp(Math.sin(angle)*2*speed*speed/(9*dist(aim))*1.25,-.83,.83);
+      const power=clamp((65-s.speed)*.035,0,.75);
+      await send('touchMove',controls(power,s.speed>6?turn:0));
+      if(s.ms-last>2000){
+        last=s.ms;
+        report.samples.push({...s,distance,current});
+        console.log(s.frames,Math.round(distance),Math.round(s.speed),current,Math.round(s.heap/1e6),Math.round(s.scene/1e6));
+        save();
+      }
+    }
+    await send('touchEnd',[]);
+    report.final=await sample();
+    report.distance=distance;
+    assert(report.final.frames>start.frames+250);
+    assert.equal(report.final.engine,'running');
+    assert(report.final.strokes>start.strokes);
+    if(!process.argv.includes('--drive-only')){
+      // Trigger actual WebGL loss while the car still has set throttle.
+      await page.evaluate(()=>document.getElementById('mobile-surface').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+      await page.waitForSelector('#error:not([hidden])');
+      report.loss=await page.evaluate(()=>{
+        const s=window.__everwild.snapshot();
+        return {paused:s.paused,hidden:document.querySelector('.touch-drive').hidden,audio:s.audio.status,
+          hint:document.querySelector('#error h1').textContent,
+          saved:Object.keys(localStorage).some(k=>k.endsWith('elsewhere.position.v1'))};
+      });
+      assert.deepEqual(report.loss,{paused:true,hidden:true,audio:'disposed',hint:'Graphics connection lost',saved:true});
+    }
+    assert.deepEqual(report.errors,[]);
+    report.passed=true;
+  }finally{
+    save();
+    await browser.close();
+    await new Promise(r=>local.httpServer.close(r));
+  }
+}
+drive().catch(e=>{console.error(e);process.exitCode=1});

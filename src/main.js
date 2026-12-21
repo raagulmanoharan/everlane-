@@ -63,6 +63,7 @@ import {readyAt,startRPM} from './ignition.js';
 import {roadSedanConfig} from './vehicle-handling.js';
 import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
+import {rememberGPUFailure} from './entry-device.js';
 import { createDrivingAudio } from './drive-audio.js';
 import {boardingControls,createBoardingCamera} from './narrative/boarding-shot.js';
 import { createDrivingCameras, COCKPIT_VIEW } from './cameras.js';
@@ -89,7 +90,19 @@ try {
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
   detailedFoliageView(camera);
   const pixelLimits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile);
-  const renderer=await createGameRenderer({width:v.width,height:v.height,mobile,canvas:$('mobile-surface')??undefined,pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile),onLost(){ui.fail();const detail=document.querySelector('#error p');if(detail)detail.textContent='The graphics device disconnected. Reload to continue; saved photographs are kept.';}});
+  let graphicsLost=false, stopDrive;
+  const renderer=await createGameRenderer({
+    width:v.width,height:v.height,mobile,canvas:$('mobile-surface')??undefined,
+    pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile),
+    onLost(_info,webGPU){
+      graphicsLost=true;
+      if(mobile&&webGPU)rememberGPUFailure();
+      ui.fail();
+      document.querySelector('#error h1').textContent='Graphics connection lost';
+      document.querySelector('#error p').textContent='Reload to continue from your last save.';
+      stopDrive?.();
+    }
+  });
   $('game').appendChild(renderer.domElement);
 
   // These assets are required at every start and do not depend on the county.
@@ -560,7 +573,7 @@ try {
         });
         Promise.race([unlock,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
           openingPending=false;
-          if(ui.active)return;
+          if(ui.active||graphicsLost)return;
           paused=false;rollingStart=false;engineOff=false;engineTime=-1;
           padHeld=pressed();resetInputTiming();film.start({replay});
         });
@@ -634,6 +647,21 @@ try {
       else if(name==='settings')ui.open('pause','settings');
     }
   }):null;
+  // The renderer has stopped, so a later frame cannot clear held throttle
+  // or pause sound. Reuse the safe lane checkpoint, never the broken frame.
+  stopDrive=()=>{
+    paused=true;
+    keys.clear();
+    remoteInput.setBlocked(true);
+    touch?.refresh();
+    recoveryCurtain.hidden=true;
+    saveJourney();
+    window.removeEventListener('pagehide',saveJourney);
+    story?.interrupt();
+    cockpit.radio.suspend();
+    film?.dispose();
+    drivingAudio.dispose();
+  };
   async function openPhoneController(){
     if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
     try{
@@ -825,7 +853,7 @@ try {
       if(qaNativeFrames.length>360)qaNativeFrames.shift();
     }
   };
-  renderer.setAnimationLoop(animateGame);
+  if(!graphicsLost)renderer.setAnimationLoop(animateGame);
   window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();const limits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile);renderer.setPixelRatio(presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile));quality.setViewportLimits(limits.baseRatio,limits.minRatio);renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);quality.reset();sceneBudget.reset();previousCpuMs=null;});
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
@@ -1048,6 +1076,6 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{
     ui:()=>ui.state,mapState:()=>countyMap.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
-  ui.ready({autoStart:(automaticEntry||modeEntry)&&(journey.free||!journey.blocked)});
+  if(!graphicsLost)ui.ready({autoStart:(automaticEntry||modeEntry)&&(journey.free||!journey.blocked)});
   usageEvent('game_loaded');
 }catch(error){console.error(error);ui.fail();if(error.code==='WEBGPU_UNAVAILABLE'){const detail=document.querySelector('#error p');if(detail)detail.textContent=error.message;}}

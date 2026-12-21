@@ -11,14 +11,15 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     throw error;
   }
   const renderer = new WebGPURenderer({antialias: false, alpha: false, powerPreference: 'high-performance',
-    forceWebGL: mobile && !platform?.gpu, ...(canvas ? {canvas} : {})});
+    // The phone entry code only supplies a canvas after a WebGL 2 probe.
+    forceWebGL: mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
   let disposed = false, lost = null;
   const errors = [];
   renderer.onDeviceLost = info => {
     if (disposed || lost) return;
     lost = {reason: info.reason || 'unknown', message: info.message || 'Graphics device disconnected.'};
     renderer.setAnimationLoop(null);
-    onLost({...lost});
+    onLost({...lost},renderer.backend.isWebGPUBackend === true);
   };
   try {
     await renderer.init();

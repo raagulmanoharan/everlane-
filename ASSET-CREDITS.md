@@ -1,5 +1,9 @@
 # Asset credits
 
+## Phone vehicle textures
+
+The phone sedan and driver use the same source models, geometry, rigging, materials and licences as the desktop versions. [The offline packaging script](tools/assets/phone-vehicle.cjs) reduces the largest embedded images for smaller displays.
+
 ## Greywater coastal pilot
 
 [Leonxlnx and Strada contributors](https://github.com/Leonxlnx/Strada/tree/49c6e860c5370dbeac152e8b1a59f57cb88c219a/src), 2026. The [MIT notice](public/assets/STRADA-LICENSE.txt) ships with the game. `src/render/road-surface.js` adapts moisture, puddle roughness and rain distance weighting from Strada's `surface.js` to Three.js nodes. `src/greywater.js` adapts the rock contact falloff from `soil.js` to the existing terrain vertices. Strada's `fidelity.js` informed the order of quality adjustments. The road, scenery, vehicle, audio and textures come from Elsewhere and its existing licensed sources.

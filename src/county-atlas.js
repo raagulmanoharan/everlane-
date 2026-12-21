@@ -35,8 +35,19 @@ const smooth = (a, b, v) => {
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
 // Vite provides smaller, bit-identical encodings of selected buffers.
 const transferPaths = typeof __COUNTY_DELIVERY__ === 'undefined' ? null : __COUNTY_DELIVERY__;
-// Mobile unpacking keeps at most two decoded parts per stream alongside
-// the final typed arrays. Road and pavement streams still run in parallel.
+const phonePavementURL = typeof __PHONE_PAVEMENT__ === 'undefined' ? null : __PHONE_PAVEMENT__;
+
+// Only built mobile clients use compressed paging. Source checkouts and
+// callers supplying alternate releases retain the original file reader.
+async function readPhonePavement(fetcher, length) {
+  const [response, {openPhonePavement}] = await Promise.all([
+    fetcher(phonePavementURL), import('./phone-pavement.js'),
+  ]);
+  if (!response.ok) throw Error("County map unavailable");
+  return openPhonePavement(await response.arrayBuffer(), length);
+}
+
+// Bound the temporary decoded road and legacy paving buffers on mobile.
 export async function readCountyParts(names, length, read, mobile) {
   if (names.length === 1) return read(names[0], true);
   const batchSize = mobile && Number.isSafeInteger(length) ? 2 : names.length;
@@ -64,17 +75,14 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
       const bytes = new Uint8Array(await r.arrayBuffer());
       // Static hosts may already send Content-Encoding: gzip; fetch then
       // returns decoded bytes. Accept both that and an ordinary gzip file.
-      const data =
-        bytes[0] === 0x1f && bytes[1] === 0x8b
-          ? await new Response(
-              new Blob([bytes])
-                .stream()
-                .pipeThrough(new DecompressionStream("gzip")),
-            ).arrayBuffer()
-          : bytes.buffer;
-      return binary
-        ? decodeCountyFloatsAsync(data,{packed:url.endsWith('.df32.gz')})
-        : JSON.parse(new TextDecoder().decode(data));
+      const body = bytes[0] === 0x1f && bytes[1] === 0x8b
+        ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")))
+        : new Response(bytes);
+      // Let the browser parse the manifest directly. Avoid retaining both
+      // a 66 MB expanded byte buffer and a JS copy of the entire text.
+      if (!binary) return body.json();
+      const data = await body.arrayBuffer();
+      return decodeCountyFloatsAsync(data,{packed:url.endsWith('.df32.gz')});
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
@@ -86,7 +94,9 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
   ]);
   const [points, pavement, measuredTerrain, terrain] = await Promise.all([
     readCountyParts(manifest.buffers.roads, manifest.pointFloats, read, mobile),
-    readCountyParts(manifest.buffers.pavement, manifest.pavementFloats, read, mobile),
+    mobile && phonePavementURL && delivery === transferPaths
+      ? readPhonePavement(fetcher, manifest.pavementFloats)
+      : readCountyParts(manifest.buffers.pavement, manifest.pavementFloats, read, mobile),
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
     read(manifest.buffers.terrain||'terrain.bin',true),
   ]);
@@ -561,8 +571,8 @@ export function createCountyAtlas({
     // Each appended batch has its own local cutter dictionary.
     const origin=offset>=manifest.peninsula?.pavingOrigin
       ? manifest.peninsula.pavingOrigin : manifest.crosstown?.origin;
-    const cuts = v.splitInside!==undefined ? null : offset>=origin ? decodePavement(pavement.subarray(origin),offset-origin)
-      : decodePavement(pavement,offset);
+    const cuts = v.splitInside!==undefined ? null :
+      decodePavement(pavement,offset,offset>=origin ? origin : 0);
     const pad=crossings.get(r);
     if(pad && v.toS>=pad.from-5 && v.fromS<=pad.to+5){
       v.crossing=true;

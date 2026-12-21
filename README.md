@@ -65,7 +65,9 @@ Open the game in your phone browser and turn it sideways. Choose **New Journey**
 
 The bottom row has **Map**, **Handbrake** and **Settings**. Open Settings to switch views, take a photo, cycle the wipers, tune the radio or mute sound. Stop first to turn the engine or parking lights on or off. Driving away restores automatic lighting. On a keyboard, press **O** to switch the parking lights at a stop. Use **Game → Repair and reset car** for recovery. Saves stay on that device.
 
-The phone profile uses the same roads and handling. It reduces vegetation detail with distance, caps scene pixels and mirror updates, and uses smaller prefiltered materials. It trades dynamic shadows and desktop screen effects for lower memory and graphics load. A first visit still downloads the county, so use Wi-Fi for the first drive. Browsers without either supported graphics path show a copy-link screen.
+The phone profile uses the same roads and handling. It reduces vegetation detail with distance, caps scene pixels and mirror updates, and uses smaller prefiltered materials on the vehicle and scenery. The built phone game keeps pavement compressed and unpacks nearby road and collision data into a 4 MiB cache. It trades dynamic shadows and desktop screen effects for lower memory and graphics load. A first visit still downloads the county, so use Wi-Fi for the first drive. Browsers without either supported graphics path show a copy-link screen.
+
+If the game reports **Graphics connection lost**, tap **Try again**. The game tries to save the last safe lane position. After a WebGPU disconnect, the same phone tab prefers WebGL 2 on reload if the device supports it.
 
 ### Use a phone as a remote
 

@@ -2,38 +2,39 @@
 // Keeping all polygon objects in the JSON manifest makes a dense city expensive
 // to load even when the player is on the other side of the county.
 const SHARED_CUTTERS = -987654;
-export function decodePavement(data, offset) {
+export function decodePavement(data, offset, dictionary = 0) {
   if (offset === undefined) return null;
+  const read = data.read ?? (index => data[index]);
   let i = offset;
-  const origin = [data[i++], data[i++], data[i++]];
+  const origin = [read(i++), read(i++), read(i++)];
   const polygons = () => {
     const out = [],
-      count = data[i++];
+      count = read(i++);
     for (let n = 0; n < count; n++) {
       const face = [],
-        vertices = data[i++];
+        vertices = read(i++);
       for (let v = 0; v < vertices; v++)
         face.push([
-          data[i++] + origin[0],
-          data[i++] + origin[1],
-          data[i++] + origin[2],
+          read(i++) + origin[0],
+          read(i++) + origin[1],
+          read(i++) + origin[2],
         ]);
       out.push(face);
     }
     return out;
   };
   const faces = polygons();
-  if (data[0] !== SHARED_CUTTERS)
+  if (read(dictionary) !== SHARED_CUTTERS)
     return { faces, cutters: polygons().map((points) => ({ points })) };
   const cutters = [],
-    count = data[i++];
+    count = read(i++);
   for (let n = 0; n < count; n++) {
-    const start = 2 + data[i++] * 15,
-      o = data.subarray(start, start + 3),
+    const start = dictionary + 2 + read(i++) * 15,
+      x = read(start), y = read(start+1), z = read(start+2),
       points = [];
     for (let v = 0; v < 4; v++) {
       const p = start + 3 + v * 3;
-      points.push([data[p] + o[0], data[p + 1] + o[1], data[p + 2] + o[2]]);
+      points.push([read(p) + x, read(p + 1) + y, read(p + 2) + z]);
     }
     cutters.push({ points });
   }

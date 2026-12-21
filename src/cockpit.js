@@ -105,9 +105,9 @@ function tailLenses(cabin){
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
 export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(mobile ? '/assets/phone/sedan.glb' : '/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
-    loadDriverAsset(),
+    loadDriverAsset(mobile),
   ]);
   const {fits:mirrorFits,anchor:mirrorAnchor}=fitVehicleMirrors(metadata);
   const cabin=new THREE.Group();cabin.name='Uploaded weathered sedan';scene.add(cabin);

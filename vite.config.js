@@ -3,6 +3,7 @@ import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
 import {defineConfig} from 'vite';
 import {buildCountyDelivery} from './tools/world/county-delivery.mjs';
+import {buildPhonePavement} from './tools/world/phone-pavement.mjs';
 
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
@@ -15,14 +16,17 @@ export default defineConfig(({command, mode}) => {
     resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
   };
   const portable=mode==='game';
-  const delivery=buildCountyDelivery(resolve('public','.'+COUNTY_ASSET_ROOT));
+  const countyDir=resolve('public','.'+COUNTY_ASSET_ROOT);
+  const delivery=buildCountyDelivery(countyDir);
+  const pavement=buildPhonePavement(countyDir);
   return {
-    define:{__COUNTY_DELIVERY__:JSON.stringify(delivery.paths)},
+    define:{__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
       buildStart(){
         for(const asset of delivery.assets)this.emitFile(asset);
+        this.emitFile(pavement);
       },
       writeBundle(options) {
         const publicDir = resolve('public');
