@@ -62,7 +62,7 @@ function listen(name){
 }
 for(const name of process.argv.slice(2)){
   if(['listening','wr-listening','wr-rides','wr2-rides'].includes(name)){listen(name);continue;}
-  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf','wrprev','wrnext','wrrepeat','wr2perf','wr2repeat'].includes(name)){
+  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf','wrprev','wrnext','wrrepeat','wr2perf','wr2repeat','wr2control','wr2after'].includes(name)){
     const {profile,browser,start,frames,resources,loadMs,errors,noRaster}=load(name,'run');
     assert(!noRaster);
     evidence(name,{profile,browser,start,resources,loadMs:round(loadMs),errors,frames:frames.map(f=>({

@@ -4,6 +4,84 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## West Reach second review
+
+[Phone edition](WEST_REACH_REVIEW.md) · [Annotated PDF](West-Reach-Field-Report.pdf) · [Open work by ID](PROGRESS.md#second-field-review) · [Changes since the first cast](https://github.com/raagulmanoharan/everlane-/compare/e0a3300741e6ec3637468a35ed339a5bb3ab689a...12a80aa1a53acf4392f5294d0626673100a84225)
+
+The changes at `12a80aa` retain the script, five Pocket TTS voices, Touring Jolt and existing route. There are two distinct ways the review can fail. Automated tests can catch a false cue, a broken grip constraint or a missed start. They cannot tell us that a passenger feels alive. The camera and listening reviews below used individual samples. No new realism score is assigned.
+
+### Driving and continuity
+
+- [Automatic pickup and keyboard return](evidence/wr2final.json) used the browser QA driver at 47.5 km/h on the coast, 55 km/h requested thereafter and a deliberate late stop. It clocked 58 min 23 s of simulated time. Both riders were offered automatically with zero player brake at 9.505 km and 26.836 km. The bend reply came at 5.159 km. All 18 states completed. All 15 opening and 107 subsequent lines appeared in order with 122 unique successful requests. Speed stayed at 52.36 km/h and position was identical across the map handoff after restart. The keyboard and navigation checks include rejected early input.
+- [Alternate route](evidence/wr2solo.json) skipped the opening and continued past both passengers. No forced ride, 67 unique recordings fetched, no failed requests. Optional cues expired. The touch restart, ending and continued driving still ran.
+- [Picture run](evidence/wr2shot.json) repeated the automatic approach with touch restart. All 18 events, 122 recordings, 25 captured frames and [continued play](evidence/wr2-continued.jpg) passed on the selected cast.
+- The driver advances the actual simulation in accelerated steps. Keyboard and alternate tests suppressed rasterisation. The picture run rendered at selected marks. Screenshots of local architecture also use fixed camera positions. The resulting timestamps measure active story time. They do not measure GPU throughput, the length of a real play session or voice intelligibility.
+- The [first capture attempt](evidence/wr2-capture-interruption.json) on an intermediate cast failed while collecting the last frame. The host recorded a memory kill while several browser, build and test processes shared it. The run is excluded. We reduced concurrent work and repeated the route. This does not establish a cause for crashes on a physical iPhone.
+
+### Decisions from blind review
+
+Eleven independent AI reviewers saw anonymous alternatives without revision labels. They judged short sequences of still frames and listened to audio excerpts separately. The panel saw candidate revisions. Later conservative adjustments are recorded below. Nobody watched a continuous hour or supplied a new whole-game score.
+
+- **WR01–02.** All three entry reviewers preferred the revised photographer pickup. [Transfer](evidence/wr2-photographer-handoff.jpg), [grip](evidence/wr2-photographer-middle.jpg), [footwell](evidence/wr2-photographer-ground.jpg), [release](evidence/wr2-photographer-release.jpg) and [seated](evidence/wr2-photographer-settled.jpg) show more of the step and separate the hands. The wider shot trades away his face. Seat occlusion limits the read on case contact and the buckle. The [rig tests](../../tests/story-v6-riders.mjs) check both levels of detail. Another three critics found little difference in the Stranger’s reaction. The collar and fixed stare were recurring concerns. We retained the previous exit gaze, reduced the shoulder motion and kept the new finger timing. Compare [page](evidence/wr2-paper-cabin.jpg), [last look](evidence/wr2-stranger-last.jpg) and [vacant seat](evidence/wr2-stranger-vacant.jpg).
+- **WR03–04.** In round one, two of three listeners preferred the existing Stranger passage over seed 643 and two preferred the earlier revelation over 540. All three preferred the final researcher calls from take 540. Two fresh listeners preferred the existing Stranger over 4341 and found no clear gain in another second “June?” during the revelation. The softer release on June’s last word divided them. We used take 4821 after the first listeners flagged the abrupt ending. The four replacements are `loss05–08`. The script and identities are unchanged. [Mix log](evidence/wr2-rides.json) covers 122 cues in 738.12 seconds, retaining passenger silences and the 7.6 s silent interior. Long idle gaps elsewhere are shortened. Mock car states drive this offline mixer. Real speakers in a moving car still need a listening pass.
+- **WR05–07.** All three cinema critics recognised the updated [screen](evidence/wr2-cinema-lane.jpg). The seats look blocky up close. The three entry reviewers preferred the new [research entrance](evidence/wr2-meridian.jpg) but preferred the earlier backdrop at the [red house](evidence/wr2-cottage.jpg). We restored the two nearest lots and recaptured both plot states. The property must be out of view including cabin mirrors before it changes. [Empty plot](evidence/wr2-empty.jpg) and occupied plot are fixed return states. Natural discovery in traffic-free play remains open.
+
+### Road, sound and control checks
+
+- [Geography tests](../../tests/story-v6-geography.mjs) cover film screen occlusion and signs, reverse approach, the jetty, the hidden lot and forward return after a save. Four cockpit and three chase positions qualified at the cinema, zero in reverse. The research sign cleared a 64 × 6 px test at three speeds in both directions and camera views. Real-time reading still needs a person. The changes to eleven mill lots reduced 63,062 triangles to 60,080 with 106 material groups and the same collision boundaries. The cinema and facility test meshes use 688 and 226 triangles. [Fixed captures](evidence/wr2-views.json) include preload work in the counters. The [geography microbenchmark](../../tests/story-v6-geography.mjs) ran 168,036 queries per setting. Median, p95 and p99 were 0.13, 3.38 and 6.34 μs with V6 on and 0.13, 2.88 and 5.11 μs off.
+- **WR08–09.** The [reply](evidence/wr2-bend.jpg) depends on the camera and direction when due. Driving out of the eligible stretch during the prediction cancels it. Brief stops allow a forward restart within 24 seconds. [Sequence tests](../../tests/story-v6-sequence.mjs) exercised missed roads, reverse, stops, timeout and 140 coastal combinations. Twelve stations were checked at 25, 50 and 75 km/h. The tree cards vary with existing instance orientation. We checked two offsets, three headings and two rain settings. See the [near dry](evidence/wr2-trees-dry-0--15.jpg), [near wet](evidence/wr2-trees-rain-0--15.jpg), [far dry](evidence/wr2-trees-dry-42--15.jpg) and [far wet](evidence/wr2-trees-rain-42--15.jpg) views. The [continued coast](evidence/wr2-continued.jpg) has an apparently detached crown just right of the vanishing point, also visible on the [previous build](evidence/wr-continued.jpg). Inspect the ground and tree fade together during continuous pans before attributing it to placement or mist. Streaming seams and popping still require motion.
+- **WR10–11.** [Audio interruptions](evidence/wr2-audio.json) in emulated Chromium and WebKit recovered from suspended and rejected starts with real input, one context, one start of the first line and zero repeated requests for the eight engine samples. Background transitions were simulated. [Second ignition](evidence/wr2-second-key.jpg) now uses the same local light nearer the hand. The 126 × 100 px crop at x=222, y=188 measured mean decoded luma 29.19 earlier and 36.57 revised (+25.3%). The sample measures image brightness. Grip quality and outdoor readability require separate review.
+
+### WR12–13 validation
+
+[Group results](evidence/wr2-checks.json) include 23/23 narrative, 12/12 exploration and 31/32 phone checks on first run. Clear route exceeded the 3500 ms touch limit. A standalone retry of the unchanged phone layout test passed every size with the same limit. The 22 overlapping focused checks are listed separately. The fresh game build passed with the existing large chunk warning. All 122 bundled audio files matched the source inventory, 1,741,432 bytes against 1,742,776 earlier. No voice model weights, listening tests, tracker or report ship with the game.
+
+Matched landscape iPhone 13 emulation in Chromium 156, software WebGL2 on Linux, 1080 × 499 output. Each run starts in a fresh profile and advances 16 identical throttle frames. Load includes compilation. CPU here is wall time to submit the frame. The next timing includes synchronous pixel readback. Neither predicts a physical GPU frame rate. Graphics bytes are the game's estimate. Transfer bytes come from the browser’s Resource Timing entries.
+
+| Measure | [Archived](evidence/wrrepeat.json) | [Earlier, rerun](evidence/wr2control.json) | [First](evidence/wr2perf.json) | [Repeat](evidence/wr2repeat.json) | [After control](evidence/wr2after.json) |
+|---|---:|---:|---:|---:|---:|
+| Load (s) | 62.18 | 64.46 | 94.50 | 94.67 | 63.28 |
+| Submit median (ms) | 46.2 | 62.2 | 65.5 | 56.2 | 50.6 |
+| Submit max (ms) | 153.4 | 247.7 | 295.7 | 172.1 | 215.6 |
+| Submissions above 100 ms | 2 | 4 | 2 | 3 | 3 |
+| With readback, median (ms) | 850.0 | 914.7 | 1170.3 | 913.0 | 878.1 |
+| Median draws | 188 | 188 | 189 | 189 | 189 |
+| Median triangles | 412,047 | 412,047 | 412,047 | 412,047 | 412,047 |
+| Peak graphics (bytes) | 135,594,795 | 135,674,667 | 135,315,847 | 135,428,231 | 135,792,775 |
+| Resources (bytes) | 62,537,721 | 62,537,721 | 62,539,144 | 62,539,144 | 62,539,144 |
+| Passenger files at start | 0 | 0 | 0 | 0 | 0 |
+
+Both candidate runs loaded slowly. We then ran the earlier West Reach QA build with the previous cast and immediately repeated the candidate. That pair loaded in 64.46 s and 63.28 s. The slow starts did not repeat in the last run. These are separate browser profiles on shared CPU hardware. There is insufficient evidence to assign the variance to either shader compilation or other host work. Keep startup variability open. All three candidate samples show one more median draw (189 vs 188), unchanged median triangles, 1,423 additional transferred bytes, the same 133 resource entries and zero startup passenger downloads. Peak graphics estimates varied from 135.32 to 135.79 MB. The median CPU sample moved in both directions relative to the control. The run does not demonstrate a speedup. Both builds had spikes over 100 ms. The comparison covers the opening throttle only.
+
+**Acceptance remains open** for three first-time humans, continuous normal-speed performance and animation, natural alternate approaches, hearing all roles in context and repeated cold, warm and sustained tests on iPhone Safari and Intel Mac Chrome. Test physical speaker interruptions, thermal behaviour and recovery through the restart and continued drive. Retain the earlier scores until paired whole-journey reviews exist.
+
+### Repeating the tests
+
+Use the existing QA build and a fresh profile per run. Set `GAME_DIST` to that build and `EARLIER_QA_BUILD` to the previous West Reach QA build with cast `19448080cd46`. The browser driver also accepts a marks filter to limit rendered screenshots. The picture run recorded 33 state snapshots. The marks filter below saved pictures of 25 of them, from the bend through continued play. Use the release build separately for the shipped voice checks.
+
+```sh
+node tests/story-v6-riders.mjs
+node tests/story-v6-geography.mjs --bench
+node tests/story-v6-sequence.mjs --coasts
+node tests/phone-audio-lifecycle.mjs
+node tests/phone-audio-lifecycle.mjs --webkit
+node tests/phone-layout.mjs
+FULL_RIDES=1 OUT=artifacts/wr2/hear node tools/narrative/v6-listen.mjs
+LISTEN_DIR=artifacts/wr2/hear node tools/narrative/v6-evidence.mjs wr2-rides
+node tests/story-v6-props.cjs cinema-lane cinema meridian trees cottage empty
+NO_SHOTS=1 KEY_RETURN=1 WATCH_OPENING=1 COAST_KPH=47.5 KPH=55 STOP_AT=2520 EXPECT_BEND=done END_AT=3600 OUT=artifacts/v6/wr2final node tests/story-v6-browser.cjs --road
+NO_SHOTS=1 KPH=52.75 EXPECT_BEND=expired END_AT=3600 OUT=artifacts/v6/wr2solo node tests/story-v6-browser.cjs --road --pass
+WATCH_OPENING=1 COAST_KPH=47.5 KPH=55 STOP_AT=2520 EXPECT_BEND=done END_AT=3600 MARKS='photographer-(glass|handoff|middle|contact|lean|ground|release|latch|settled)|bend|house01|cinema01|paper-.*cabin|stranger-(last|vacant)|meridian02|loss05|second-key|wake-2|return|continued' OUT=artifacts/v6/wr2shot node tests/story-v6-browser.cjs --road
+EXPECT_FULL_CAST=1 node tools/narrative/v6-evidence.mjs wr2final wr2shot
+node tools/narrative/v6-evidence.mjs wr2solo
+TEST_FRAMES=16 node tests/phone-motion.cjs wr2perf --reference
+TEST_FRAMES=16 node tests/phone-motion.cjs wr2repeat --reference
+GAME_DIST="$EARLIER_QA_BUILD" TEST_FRAMES=16 node tests/phone-motion.cjs wr2control --reference
+TEST_FRAMES=16 node tests/phone-motion.cjs wr2after --reference
+node tools/narrative/v6-evidence.mjs wr2perf wr2repeat wr2control wr2after
+python3 tools/narrative/west-reach-report.py
+```
+
 ## West Reach cast
 
 **Revision 19448080cd46** · [One recipe](../../tools/narrative/voice/v6.py) · [Recording inventory](../../tools/narrative/voice/v6-cast.json) · [Running decisions](PROGRESS.md#west-reach-cast-revision) · [Checks](evidence/wr-checks.json)

@@ -1,0 +1,125 @@
+{
+  "note": "QA relocation, fixed cameras, render counters include preload passes. Pans at three headings per weather and offset omit cumulative counters. See the throttle measurements for normal frames.",
+  "views": {
+    "cinema-lane": {
+      "position": [
+        -29806.500379721096,
+        93.40461645908735,
+        -30131.730526186806
+      ],
+      "road": "coast-feeder-68",
+      "house": true,
+      "chunks": 49,
+      "draws": 398,
+      "triangles": 860734
+    },
+    "cinema": {
+      "position": [
+        -29799.97635464446,
+        93.69774058743486,
+        -30127.243706586738
+      ],
+      "road": "coast-feeder-68",
+      "house": true,
+      "chunks": 49,
+      "draws": 384,
+      "triangles": 830628
+    },
+    "meridian": {
+      "position": [
+        -22355.931605760285,
+        115.35785699859791,
+        -41237.38942959654
+      ],
+      "road": "belt--24-4/part-7-2",
+      "house": true,
+      "chunks": 49,
+      "draws": 315,
+      "triangles": 804010
+    },
+    "trees-dry-0--26": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-dry-0--15": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-dry-0--4": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-dry-42--26": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-dry-42--15": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-dry-42--4": {
+      "rain": 0,
+      "weather": "Overcast",
+      "chunks": 49
+    },
+    "trees-rain-0--26": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "trees-rain-0--15": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "trees-rain-0--4": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "trees-rain-42--26": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "trees-rain-42--15": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "trees-rain-42--4": {
+      "rain": 0.9,
+      "weather": "Rain",
+      "chunks": 49
+    },
+    "cottage": {
+      "position": [
+        -30686.806318024912,
+        70.12826958149545,
+        -30742.38132549521
+      ],
+      "road": "coast-feeder-68",
+      "house": true,
+      "chunks": 49,
+      "draws": 558,
+      "triangles": 1022577
+    },
+    "empty": {
+      "position": [
+        -30686.806299854106,
+        70.12826197033692,
+        -30742.38134961661
+      ],
+      "road": "coast-feeder-68",
+      "house": false,
+      "chunks": 49,
+      "draws": 556,
+      "triangles": 1024897
+    }
+  }
+}

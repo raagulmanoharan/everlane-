@@ -29,6 +29,8 @@ The fixed reference is [c5d1411](https://github.com/raagulmanoharan/everlane-/co
 
 ### Second West Reach review
 
+[Phone review](WEST_REACH_REVIEW.md) · [Captured results](QA_REPORT.md#west-reach-second-review) · [Follow-up by owner and ID](PROGRESS.md#second-field-review)
+
 Use the existing thirteen IDs in [the scene register](PROGRESS.md#west-reach-open-work). Compare against the last deployed build, `e0a3300`, including its cast `19448080cd46`. Keep the original four ratings as historical estimates.
 
 1. **Hands and eyelines · WR01, WR02.** Sample the transfer, first step, lean, footwell contact, release, latch and clear hand in that order. Check the page turn before and after the head follows. Review the same instants from the previous drive alongside the candidate. Keep cinema framing separate from evidence of physical contact.

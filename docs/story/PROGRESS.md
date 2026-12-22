@@ -6,33 +6,37 @@
 
 ## West Reach open work
 
-[Phone report with marked frames](Elsewhere-Realism-Review.pdf) · [Execution order and review method](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores) · [Original blind findings](QA_REPORT.md#blind-review)
+[Phone review](WEST_REACH_REVIEW.md) · [Annotated PDF](West-Reach-Field-Report.pdf) · [Original findings](Elsewhere-Realism-Review.pdf) · [Execution order and review method](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores) · [Original blind findings](QA_REPORT.md#blind-review)
 
 **13 open items at [c5d1411](https://github.com/raagulmanoharan/everlane-/commit/c5d14114136fd36f8e7b832676248b8a6d905835)** · 5 priority fixes, 2 further fixes, 4 findings to reproduce in motion and 2 verification tasks. Scope is V6 only. The archived chapter counts are unchanged. The PDF is a dated snapshot. Change status here and add a revision, evidence and a reviewer result when work passes. Hardware and human checks stay open until performed.
 
 ### Second field review
 
+**Game revision [12a80aa](https://github.com/raagulmanoharan/everlane-/commit/12a80aa1a53acf4392f5294d0626673100a84225)** · [Checks and cost](QA_REPORT.md#west-reach-second-review) · [Keyboard](evidence/wr2final.json) · [Touch and images](evidence/wr2shot.json) · [Missed rides](evidence/wr2solo.json) · [Cast 7b0e2bb1004e](../../tools/narrative/voice/v6-cast.json)
+
+**Two fixes still need visual work. Eleven items await verification.** Compare the same shots at normal speed before closing the two visual issues. Next run the device checks together on a fresh save, including speaker interruptions, and collect three independent human accounts before publishing scores. Earlier issue descriptions and plan targets are preserved below.
+
 **Scope** · The previous West Reach preview was `e0a3300`. This pass keeps all identifiers and the approved script. Review samples are from automated runs and independent AI critics. The targets below remain targets. The project has no new full-game score or physical handset result.
 
-| ID | Change and evidence | Remaining acceptance |
-|---|---|---|
-| WR01 | The Stranger now varies pressure at the knuckles and follows his eyes with a lighter shoulder movement. Both rig levels passed [rider checks](../../tests/story-v6-riders.mjs). | Watch “Wait” through the empty seat at normal speed, including reflected movement. |
-| WR02 | Photographer grip, transfer, case support and step framing revised. Three of three blind reviewers preferred the new entry. | The case bottom and buckle remain partly hidden. Review hand clearance in motion, including the portrait insert. |
-| WR03 | Rehearsed two variants of the three reflective Stranger lines. The previous performance won both blind comparisons. Kept its recordings and breath. | Listen to the whole conversation on phone speakers. The pause can still sound rehearsed. |
-| WR04 | [Four replacement lines](../../tools/narrative/voice/v6-cast.json) in the final loss sequence. Three blind votes for the firmer call. The earlier revelation performance won out. [Full mixer check](evidence/wr2-rides.json) passed. | Full live cabin, headphones and phone transcription. June’s last word divided the second panel. |
-| WR05 | Framed the court screen, added raked seating and broke up the concrete beneath it. Forward cockpit and chase, reverse, pier and sign-only tests in [geography](../../tests/story-v6-geography.mjs). | Human recognition of the screen through the full approach. |
-| WR06 | Hold the empty site in cabin mirrors. Reverse and saved returns passed. Eleven mills changed. The two behind the house keep their original windows after three reviewers preferred the quieter background. | Observe both revisits without QA positioning. |
-| WR07 | Three reviewers preferred Meridian’s revised entrance. Title projection passed in 12 speed, direction and view combinations. | Timed reading by an unfamiliar driver and tile time on hardware. |
-| WR08 | A reply now requires a current view with forward motion. Departures while the prediction plays invalidate it. Stops, reverse, direction change, missed road and timeout pass in [sequence](../../tests/story-v6-sequence.mjs). | Unscripted turnoffs and reversals on the road. |
-| WR09 | Tree rotation now seeds distant crown variation in the existing [card shader](../../src/render/forest-nodes.js). No extra sample, texture or draw. | Check continuous pans through the detail transitions on both target GPUs. |
-| WR10 | [WebKit and Chromium](evidence/wr2-audio.json) passed the gesture, visibility and suspended-start tests. No new sample requests on return. | Physical lock screen, speaker, Bluetooth and call interruptions during a drive. |
-| WR11 | The existing cabin light now follows the key and the phone prompt is larger. | Hand contact and outdoor contrast on hardware. |
-| WR12 | Fixed WebGL input and matched renderer measurements remain separate from hardware approval. | Cold and warm loads, heat and timing with both passengers on iPhone and Intel Mac. |
-| WR13 | The V6 script, focused regression checks and anonymised excerpts remain distinct from the full experience. | Three first-time human accounts, uninterrupted full-speed drives, matched scores and both devices. |
+| ID | State | Change and evidence | Remaining acceptance |
+|---|---|---|---|
+| [WR01](evidence/wr2-paper-cabin.jpg) | Fix | The Stranger now varies pressure at the knuckles and follows his eyes with a lighter shoulder movement. Both rig levels passed [rider checks](../../tests/story-v6-riders.mjs). | Soften the collar and stare. Watch “Wait” through the empty seat at normal speed, including reflected movement. |
+| [WR02](evidence/wr2-photographer-middle.jpg) | Verify | Photographer grip, transfer, case support and step framing revised. Three of three blind reviewers preferred the new entry. | The case bottom and buckle remain partly hidden. Review hand clearance in motion, including the portrait insert. |
+| WR03 | Verify | Rehearsed two variants of the three reflective Stranger lines. The previous performance won both blind comparisons. Kept its recordings and breath. | Listen to the whole conversation on phone speakers. The pause can still sound rehearsed. |
+| WR04 | Verify | [Four replacement lines](../../tools/narrative/voice/v6-cast.json) in the final loss sequence. Three blind votes for the firmer call. The earlier revelation performance won out. [Full mixer check](evidence/wr2-rides.json) passed. | Full live cabin, headphones and phone transcription. June’s last word divided the second panel. |
+| [WR05](evidence/wr2-cinema-lane.jpg) | Verify | Framed the court screen, added raked seating and broke up the concrete beneath it. Forward cockpit and chase, reverse, pier and sign-only tests in [geography](../../tests/story-v6-geography.mjs). | Human recognition of the screen through the full approach. |
+| [WR06](evidence/wr2-cottage.jpg) | Verify | Hold the empty site in cabin mirrors. Reverse and saved returns passed. Eleven mills changed. The two behind the house keep their original windows after three reviewers preferred the quieter background. | Observe both revisits without QA positioning. |
+| [WR07](evidence/wr2-meridian.jpg) | Verify | Three reviewers preferred Meridian’s revised entrance. Title projection passed in 12 speed, direction and view combinations. | Timed reading by an unfamiliar driver and tile time on hardware. |
+| [WR08](evidence/wr2-bend.jpg) | Verify | A reply now requires a current view with forward motion. Departures while the prediction plays invalidate it. Stops, reverse, direction change, missed road and timeout pass in [sequence](../../tests/story-v6-sequence.mjs). | Unscripted turnoffs and reversals on the road. |
+| [WR09](evidence/wr2-trees-rain-0--15.jpg) | Fix | Tree rotation now seeds distant crown variation in the existing [card shader](../../src/render/forest-nodes.js). No extra sample, texture or draw. | Check the [detached treetop](evidence/wr2-continued.jpg) seen in [both builds](evidence/wr-continued.jpg), plus crown clumps during continuous movement through both levels of detail on device. |
+| WR10 | Verify | [WebKit and Chromium](evidence/wr2-audio.json) passed the gesture, visibility and suspended-start tests. No new sample requests on return. | Physical lock screen, speaker, Bluetooth and call interruptions during a drive. |
+| [WR11](evidence/wr2-second-key.jpg) | Verify | The existing cabin light now follows the key and the phone prompt is larger. Early key, keyboard restart, touch restart and map handoff at 52.36 km/h checked. | Hand contact and outdoor contrast on hardware. |
+| WR12 | Verify | [First](evidence/wr2perf.json) and [second](evidence/wr2repeat.json) starts took 94.5/94.7 s. The [earlier build](evidence/wr2control.json) and [immediate retest](evidence/wr2after.json) took 64.5/63.3 s. Same 16-frame throttle in software WebGL. | Trace startup variability, one extra draw, heat and timing with both passengers on iPhone and Intel Mac. |
+| [WR13](evidence/wr2-return.jpg) | Verify | [Regression results](evidence/wr2-checks.json) include one layout retry. Full route and both missed rides reached continued play. Anonymous comparisons covered excerpts. | Three first-time human accounts, uninterrupted full-speed drives, matched scores and both devices. |
 
 ### West Reach cast revision
 
-[Current evidence, frames and blind comparisons](QA_REPORT.md#west-reach-cast) · [Test register](evidence/wr-checks.json) · [Cast 19448080cd46](../../tools/narrative/voice/v6-cast.json)
+[Previous evidence, frames and blind comparisons](QA_REPORT.md#west-reach-cast) · [Test register](evidence/wr-checks.json) · [Cast 19448080cd46](https://github.com/raagulmanoharan/everlane-/blob/e0a3300741e6ec3637468a35ed339a5bb3ab689a/tools/narrative/voice/v6-cast.json)
 
 Every item below has an implementation or a targeted check. Acceptance still requires human or device work. The original issue descriptions, targets, owners and closing criteria below remain the baseline.
 
@@ -149,7 +153,7 @@ The [accelerated passes](QA_REPORT.md#verification-boundaries) establish reachab
 
 ## Scene direction
 
-Historical baseline at c5d1411. For current cast decisions and checks, see [West Reach cast revision](#west-reach-cast-revision).
+Historical baseline at c5d1411. For current cast decisions and checks, see [the second field review](#second-field-review).
 
 [Review, scores and frames](QA_REPORT.md#scene-direction) · [Checks](evidence/direction-checks.json) · [Listening test](evidence/listening.json)
 

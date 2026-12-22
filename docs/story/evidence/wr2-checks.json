@@ -1,0 +1,139 @@
+{
+  "narrative": {
+    "cases": [
+      "story-v6-foundation",
+      "story-v6-sequence",
+      "story-v6-geography",
+      "story-v6-turnout-clearance",
+      "story-v6-riders",
+      "story-v6-pull-in",
+      "narrative-session",
+      "narrative-continuity",
+      "narrative-opening",
+      "narrative-key",
+      "narrative-sound",
+      "narrative-places",
+      "narrative-approach",
+      "narrative-driving",
+      "narrative-passenger",
+      "photographer-cut",
+      "coachwork",
+      "narrative-director",
+      "narrative-foundations",
+      "narrative-ride-retry",
+      "narrative-variants",
+      "narrative-trip",
+      "narrative-perf-harness"
+    ],
+    "failedFirstRun": []
+  },
+  "exploration": {
+    "cases": [
+      "v3-modes",
+      "v3-knowledge",
+      "v3-save-history",
+      "v3-map",
+      "v3-navigation",
+      "v3-world",
+      "v3-approaches",
+      "v3-approach-court",
+      "v3-presentation",
+      "v3-narrative",
+      "v3-journey",
+      "v3-mode-drive"
+    ],
+    "failedFirstRun": []
+  },
+  "phone": {
+    "cases": [
+      "stream-arrival-budget",
+      "stream-publication-budget",
+      "understory-batches",
+      "vegetation-upload-ranges",
+      "entry-device",
+      "phone-performance",
+      "phone-driving-memory",
+      "phone-county",
+      "county-streaming",
+      "mobile-world",
+      "texture-delivery",
+      "cloud-cache",
+      "mobile-weather",
+      "billboard-navigation",
+      "phone-maps",
+      "phone-audio",
+      "narrative-sound",
+      "narrative-variants",
+      "narrative-passenger",
+      "terrain-sectors",
+      "postprocessing",
+      "gpu-frame-queue",
+      "performance-policy",
+      "render-budget",
+      "phone-controller",
+      "vehicle-controls",
+      "photography",
+      "touch-drive",
+      "phone-layout",
+      "storm-splash",
+      "splash-audio",
+      "lens-glare"
+    ],
+    "failedFirstRun": [
+      "phone-layout"
+    ],
+    "retry": {
+      "name": "phone-layout",
+      "firstFailure": "3500 ms timeout tapping Clear route on shared host",
+      "sameLimit": true,
+      "passed": true,
+      "result": "Touch menu, protected restart, map navigation, route clearing, discovery and return passed at all phone sizes."
+    }
+  },
+  "rechecks": {
+    "cases": [
+      "story-v6-sequence",
+      "narrative-sound",
+      "cabin-displays",
+      "camera-transitions",
+      "driving-cameras",
+      "crash-damage",
+      "driver-asset",
+      "driver-pose-cache",
+      "vehicle-handling",
+      "vehicle-fit",
+      "handbrake-clutch",
+      "engine-mounts",
+      "headlamps",
+      "wipers",
+      "occupant-posture",
+      "mirror-clearing",
+      "tyre-contact-surfaces",
+      "driving-surfaces",
+      "forest-reserve",
+      "forest-stream-progress",
+      "render-motion",
+      "webgpu-render-counters"
+    ],
+    "failedFirstRun": []
+  },
+  "focused": {
+    "coastCombinations": 140,
+    "millLots": 11,
+    "materialGroups": 106,
+    "triangles": [
+      63062,
+      60080
+    ],
+    "cinemaTriangles": 688,
+    "meridianTriangles": 226,
+    "bendStations": 12,
+    "meridianProjections": 12,
+    "greyhavenClearanceM": 0.91
+  },
+  "audio": {
+    "revision": "7b0e2bb1004e",
+    "files": 122,
+    "bytes": 1741432
+  }
+}
