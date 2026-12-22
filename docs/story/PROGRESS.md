@@ -4,6 +4,107 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## West Reach open work
+
+[Phone report with marked frames](Elsewhere-Realism-Review.pdf) · [Execution order and review method](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores) · [Original blind findings](QA_REPORT.md#blind-review)
+
+**13 open items at [c5d1411](https://github.com/raagulmanoharan/everlane-/commit/c5d14114136fd36f8e7b832676248b8a6d905835)** · 5 priority fixes, 2 further fixes, 4 findings to reproduce in motion and 2 verification tasks. Scope is V6 only. The archived chapter counts are unchanged. The PDF is a dated snapshot. Change status here and add a revision, evidence and a reviewer result when work passes. Hardware and human checks stay open until performed.
+
+| Review measure | Previous / 10 | Proposed next median / 10 | Work to review |
+| --- | ---: | ---: | --- |
+| Character performances | 5 | 7 | WR01, WR02, WR03 |
+| Visual realism | 5 | 7 | WR01, WR02, WR05, WR06, WR07, WR09, WR11 |
+| Sound realism | 6.5 | 7.5 | WR03, WR04, WR10, WR11 |
+| Story clarity | 8.5 | 9 | WR04, WR05, WR06, WR08, WR13 |
+
+The earlier combined scores came from one unbriefed AI reviewer of audio excerpts and sampled images. Keep the other reviewers’ scene scores separate. These are planning targets. A fresh paired baseline is required for a comparison.
+
+**Owners** · A handles narrative timing, B world and sightlines, C character animation, D voice and sound, E independent testing. Lead owns integration and acceptance. Begin with [matched captures](#verification-across-scenes) before editing.
+
+### Priority fixes
+
+#### WR01 · Stranger at the page turn
+
+*P0 · Fix · C with D · 30–40 min · PDF 03*
+
+The [listening pose](evidence/direction-page.jpg) and [last look](evidence/direction-last.jpg) show wide eyes, lifted shoulders and similar fingers. Record the existing reaction first. In [character](../../src/narrative/character.js) and [passenger performance](../../src/passenger-performance.js), direct the eyes before the head, let one hand relax into the knee and vary the blink with the line. Use the existing seated rig. Sync after WR03 selects a take. **Close** with continuous cabin, exterior and mirror views from “Wait” through the [vacant seat](evidence/direction-vacant.jpg). A listener must read the reaction with sound off. No visible pop, collar penetration or rigid hand hold through the turn.
+
+#### WR02 · Photographer and case
+
+*P0 · Fix · C · 10–20 min · PDF 04*
+
+The [case](evidence/direction-case.jpg) still looks pinched after the measured wrist change from 99° to 36°. Fit the thumb opposite the fingers, angle the elbow under the load and release only when supported. Retain the [buckle shot](evidence/direction-latch.jpg) and separate the camera strap from the coat. Reuse the [cabin rig](../../src/narrative/passenger-cabin.js). **Close** with [rig checks](../../tests/story-v6-riders.mjs), fine samples across release, normal playback and a slow replay at both detail levels. Show continuous handle contact to release, no lid or console intersection and no visible foot slide or coat snag. Recheck boarding and the later shutter from inside and outside.
+
+#### WR03 · Stranger’s delivery
+
+*P0 · Fix · D · 30–40 min · PDF 05*
+
+The accent shifts on “Where did you start?” The later questions have similar spacing. Direct [stranger03, 06, 07 and 13](../../src/narrative/v6-lines.js) as a conversation, then edit within the existing silences and test the page cue. Use [offline takes](../../tools/narrative/voice/v6.py). Preserve the Photographer quoting his wife as a reference. **Close** when an unbriefed majority prefers the retake to the original in a level-matched comparison, hears one consistent speaker and can transcribe all four lines on phone speakers. Verify captions, exact words and no overlap with the driver. No runtime synthesis.
+
+#### WR04 · Researcher and driver
+
+*P0 · Fix · D with A · 00–01 and 50–57 min · PDF 06*
+
+The first listener confused the two men. [“June” was restored](../../public/audio/story-v6/reveal13.mp3) and heard correctly on recheck. Compare the opening and reveal with the interviewer a little further into the room and the driver dry and close. Rehearse the researcher's next question after [“Yes”](evidence/direction-yes.jpg) in the [mix](../../src/narrative/sound.js). **Close** when fresh listeners identify the person who answered, hear both questions to June and catch “Leave it running” on phone and headphones. Keep five seconds of the car alone, anonymous subtitles, live steering and no new explanation. Verify all 122 cues after edits.
+
+#### WR05 · Cinema sightline
+
+*P0 · Fix · B with A · 23–27 min · PDF 07*
+
+[The sign](evidence/direction-cinema.jpg) can satisfy [screenFacing](../../src/narrative/places.js) without a view of a screen. Survey the road, check occlusion and frame an existing screen edge through a credible opening. Otherwise defer or expire this optional cue. Keep the footprint and road clear. **Close** with cockpit and chase passes in both directions. A captured approach must show how the film could be watched from the road before cinema03. Sign-only and obstructed passes must stay quiet. Add positive and negative [geography tests](../../tests/story-v6-geography.mjs). Check only on the relevant approach.
+
+### Environment and playback
+
+#### WR06 · Red house and Greyhaven
+
+*P1 · Fix · B · 20–23 min · PDF 08*
+
+[Same gate](evidence/direction-empty.jpg), [restored house](evidence/direction-house.jpg). Break the uniform panes and repeated blocks with sky response, varied reveals, recessed sills and a damp footing. Keep the gate fixed. Reuse [local batches](../../src/narrative/v6-clues.js) and existing materials. **Close** with an unprompted return from both sides, a held look, a mirror check and a reload. The site may stay empty. Any restoration must happen off camera. Show that a viewer recognises the site and that no gap in collision or new persistent draw pass appears.
+
+#### WR07 · North Meridian approach
+
+*P1 · Fix · B · 40–50 min · PDF 09*
+
+The [research entrance](evidence/direction-facility.jpg) recedes into the facade, with the same wall rhythm as the cinema. After WR05, distinguish the side door, service access, sign contrast and contact shade in the existing batch. Keep the facility dark. **Close** at slow, normal and fast approaches with readable identity before passing, no compulsory zoom or marker, unchanged collision and no line on a missed approach. Compare loaded tiles, draws and triangles at the same station.
+
+#### WR08 · “Like that?”
+
+*P1 · Reproduce · A with B · 07–09 min · PDF 10*
+
+The [road appears straight](evidence/direction-bend.jpg). [sampleBend](../../src/narrative/v6-route.js) uses signed distance to a station. Capture the approach, heading, speed, sightline and the actual onset of familiarity02. Correct suspect stations or defer the line if the turn is obscured. **Close** with both directions at 25, 50 and 75 km/h, a stop, a reversal and a missed turn. Each played response needs a visible bend and suppressed passes must leave later cues eligible. Do not force the camera or scan the county.
+
+#### WR09 · Distant weather and trees
+
+*P1 · Reproduce · B with E · 50–57 min · PDF 11*
+
+[Blue hills](evidence/direction-yes.jpg), [solid crowns](evidence/direction-loss.jpg) and [returning coast](evidence/direction-continue.jpg) need matched moving checks. Isolate atlas coverage, height variation, fog and lamp spill one at a time. If confirmed, vary the crown gaps and soften the transition between distance bands inside the current detail budget. **Close** with a slow pan and continuous dry and wet driving at two render scales. Show stable edges, no atlas streaks or visible swaps and a legible road through loss. Preserve WR12 costs.
+
+#### WR10 · Changing vehicle sound
+
+*P1 · Reproduce · D with E · 40–50 min · PDF 12*
+
+[Stopped](evidence/direction-stop.jpg) and [moving](evidence/direction-moving.jpg) responses work. The [offline mix](evidence/listening.json) uses representative speed and RPM. Compare live sound with speed, load, surface and wiper telemetry before adjusting [recorded car](../../src/recorded-car-audio.js), [road](../../src/road-audio.js) or [weather](../../src/weather-audio.js) levels. **Close** with rain, idle, roll, acceleration and a no-stop control in cockpit and chase. Blind listeners can distinguish idle from pulling away with the picture hidden. Check phone unlock, background and resume, first line audibility and pause recovery. No missing lines, false stop reaction or extra always-on loops.
+
+#### WR11 · Second ignition and touch controls
+
+*P1 · Reproduce · Lead with C · 55–60 min · PDF 13*
+
+The [key](evidence/direction-key.jpg) now reads in stills. [Driver checks](../../tests/driver-pose-cache.mjs) cover 31 poses. Verify actual glove contact at speed, gauge exposure, wiper sweep and rain clearing. Check whether the faint parking control reads as a warning while moving. Refine [contrast and layout](../../src/narrative/story.css) only as needed. **Close** on small and large phone layouts and desktop. Observe one start, natural hand return, no clipped sleeve or accidental input, eight seconds black, the matching [window](evidence/direction-window.jpg), sea, credits and steering after restart. Preserve the tap area and physical wiper timing.
+
+### Verification across scenes
+
+#### WR12 · Matched device captures
+
+*P0 · Verify · E · Before edits and after each batch · PDF 14*
+
+[The 16-frame repeat](evidence/directionrepeat.json) peaked at 626.8 ms on a software renderer without riders. Obtain baseline traces on iPhone Safari and Intel MacBook Pro Chrome, then retest the same path and a sustained drive with both passengers. Follow the [test protocol](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores). **Close** with raw comparison traces, memory and transfer figures, an explanation or bounded non-reproduction of the spike, and no new black screen, lost context, audio dropout or repeatable stall. Hardware remains unverified.
+
+#### WR13 · Full journey and blind re-score
+
+*P0 · Verify · E with Lead · All scenes · PDF 15*
+
+The [accelerated passes](QA_REPORT.md#verification-boundaries) establish reachability. After WR01–WR12, compare full-speed playback and collect independent, unprompted summaries before discussing the story. **Close** with the [acceptance matrix](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores), actual device runs, score distributions, first-time human feedback and a timestamped decision for each issue. Keep unresolved items open. Do not mark all of V6 approved from the existing 18 completed events.
+
 ## Scene direction
 
 [Review, scores and frames](QA_REPORT.md#scene-direction) · [Checks](evidence/direction-checks.json) · [Listening test](evidence/listening.json)

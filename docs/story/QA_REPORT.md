@@ -8,6 +8,12 @@ Internal review. Includes spoilers. The rehearsals use the branch starting at `c
 
 **West Reach only.** This pass builds on `7c2f439`. The [V6 scene register](PROGRESS.md) lists eligibility, fallbacks and remaining checks. V6 has two physical passengers. June and the researcher are heard from the interview room. The island stays in view through the revelation.
 
+[Open fixes and retests](PROGRESS.md#west-reach-open-work) · [Portrait review with annotated game frames](Elsewhere-Realism-Review.pdf) · [Proposed comparison protocol](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores)
+
+The report uses images from this review cycle, including the [bend from the skipped-opening test](evidence/direction-bend.jpg) and the [driver moving again](evidence/direction-moving.jpg) after a voluntary stop. Gold corners are editorial annotations. The two cottage states and the institutional frontages are fixed test views. The gap between a station-based bend check and a visible turn needs investigation. The town marquee can satisfy the cinema trigger. The absence of an obvious sightline in one view does not establish visibility from every angle.
+
+The accompanying 80-second listening review pairs stills with extracts from the offline mixer. The six sections start at approximately 00:00, 00:12, 00:22, 00:31, 00:55 and 01:08, using excerpts 05, 06, 10, 12, 16–17 and the corrected 23. The captions follow the spoken lines. The stills illustrate the scenes and cannot establish lip sync or continuous motion. The dialogue uses edited [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) renders, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These materials include spoilers. No new gameplay, hardware or blind-review results were added in the planning pass.
+
 ### What the player sees and hears
 
 | Story time on the full route | Direction | What changed after review |
