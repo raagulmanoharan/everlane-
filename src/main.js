@@ -174,7 +174,7 @@ try {
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   foliageShadowView(environment.sun.shadow.camera);
-  const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,mobile,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;
+  const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,mobile,reduced,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;
   post.setReflectionSource(world);
   post.setScenePixelRatio(pixelLimits.baseRatio);
   const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>post.setScenePixelRatio(ratio),{minRatio:pixelLimits.minRatio,targetMs});
@@ -700,7 +700,8 @@ try {
     }
     cameras.update(dt,car,position,gaze?.yaw??lookYaw,gaze?.pitch??lookPitch,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel(),physics.drivetrain.handling);
     pickupCamera.frame(car);
-    photography.updateView();
+    photography.updateView(mobile&&cameras.mode==='third-person'&&!cameras.transitioning&&
+      !story?.pickup&&!story?.locked&&!film?.active&&Math.abs(lookYaw)<.45&&camera.position.distanceToSquared(position)>25);
     const steer=pose.wheels[0]?.steering||0;cockpit.wheel.rotation.z=THREE.MathUtils.damp(cockpit.wheel.rotation.z,THREE.MathUtils.clamp(steer*5.5,-1.6,1.6),8,dt);
   }
   let openingPass;

@@ -5,6 +5,7 @@ import {createWorldBackdrop} from '../src/world-backdrop.js';
 
 const boundary=createWorldBoundary(42),scene=new THREE.Scene(),texture=new THREE.Texture();
 const world={scene,boundary:()=>boundary,heightAt:boundary.heightAt,rockTexture:texture,grassTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}},farTerrain:{position:new THREE.Vector3()}};
+world.mobile=process.argv.includes('--phone');
 const backdrop=createWorldBackdrop(world),used=new Set();
 let maxWater=0,maxJoinError=0;
 function checkJoins(meshes){

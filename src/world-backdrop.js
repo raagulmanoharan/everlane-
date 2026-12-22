@@ -15,6 +15,9 @@ export function createWorldBackdrop(world){
  const ownsWeathering=!world.rockWeatheringTexture,weathering=world.rockWeatheringTexture||createRockWeatheringTexture(world.seed||0);
  const cutouts=Array.from({length:3},()=>new THREE.Vector4()),snow={value:0},clock={value:0};
  const levels=[{size:8192,segments:256,snap:1024,drop:2},{size:24576,segments:192,snap:4096,drop:6},{size:65536,segments:256,snap:4096,drop:12}];
+ // Projected height error is roughly a pixel or less at normal driving
+ // distances. Preserve every vertex along the finer layer's snap lines.
+ const reduction=world.mobile?[{error:1.2,seam:8},{error:4,seam:8},{error:14,seam:16}]:[];
  // Visible and staging geometry are allocated once. More resolution is kept
  // on the first ridgeline (32 m cells), matching the finer county atlas and
  // connected erosion relief. The far range uses 256 m rather than 341 m
@@ -103,7 +106,7 @@ export function createWorldBackdrop(world){
   }
   g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5000,0),Math.hypot(settings.size*.72,15000));
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
-  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index]));
+  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index]));
   const sector=sectors.get(g);yield* sector.updateBounds();
   const mesh=sector.group;mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }

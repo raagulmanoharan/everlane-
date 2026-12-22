@@ -2,7 +2,7 @@ import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraP
 import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
-export function configureForestCards(material,u){
+export function configureForestCards(material,u,mobile=false){
   // Per-render camera state, never a mutation of the shared readiness buffers.
   const proxyView=uniform(0).onRenderUpdate(({camera})=>camera.userData.foliageProxy?1:0);
   const root=attribute('treeRoot','vec3'),shape=attribute('treeShape','vec4'),ready=attribute('treeReady','float'),born=attribute('treeBorn','vec2'),tint=attribute('treeTint','float'),tier=attribute('treeTier','float'),transition=attribute('treeTransition','float');
@@ -19,6 +19,16 @@ export function configureForestCards(material,u){
     p.xz.addAssign(vec2(1,.39).mul(lean).mul(elevation));
     const flex=max(0,positionGeometry.y.add(.5)).pow(2),wave=sin(live(u.vegTime).mul(.92).add(root.x.mul(.037)).add(root.z.mul(.029)));
     p.xz.addAssign(vec2(.92,.39).mul(wave).mul(flex).mul(live(u.vegWind)).mul(.4));
+    if(mobile){
+      // Collapse fully covered quads before rasterization. The card used
+      // to shade the pixels behind its own tree and discard them later.
+      // Mirrors and the paint probe can require the proxy even nearby.
+      const native=ready.greaterThan(1.5).and(live(u.vegRevealTime).sub(born.y).greaterThanEqual(.65))
+        .and(dist.lessThanEqual(live(u.vegFadeRange,'vec2').x)).and(proxyView.lessThan(.5));
+      const invisible=select(tier.greaterThan(.5),dist.lessThanEqual(560).or(dist.greaterThanEqual(1750)),dist.greaterThanEqual(650).or(native));
+      const retired=transition.greaterThanEqual(-1.5).and(transition.lessThan(-.5));
+      return select(retired.or(invisible),root,p);
+    }
     return p;
   })();
   material.maskNode=transition.lessThan(-1.5).or(transition.greaterThanEqual(-.5));

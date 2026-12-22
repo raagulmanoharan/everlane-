@@ -16,7 +16,7 @@ export function createForestImpostors(world){
  const uniforms={vegRetention:{value:1},...vegetation.uniforms,atlas:{value:null},forestTraits:{value:null},forestBlend:{value:1}};
  const material=new MeshBasicNodeMaterial({fog:true,side:THREE.DoubleSide});
  material.defines={PERSISTENT_SCENERY:1,SURFACE_FOG_CARD:1};
- configureForestCards(material,uniforms);
+ configureForestCards(material,uniforms,world.mobile);
  function buffer(){
   const g=new THREE.InstancedBufferGeometry(),plane=new THREE.PlaneGeometry();g.index=plane.index.clone();for(const key of ['position','uv'])g.setAttribute(key,plane.attributes[key].clone());plane.dispose();
   // One shared stream for immutable tree traits. WebGPU guarantees eight

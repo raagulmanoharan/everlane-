@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createFrameQueue} from '../src/render/frame-queue.js';
+import {createFrameQueue,webGLFences} from '../src/render/frame-queue.js';
 const fences=[],errors=[];
 const queue=createFrameQueue({onSubmittedWorkDone:()=>new Promise((resolve,reject)=>fences.push({resolve,reject}))},{onError:e=>errors.push(e.message)});
 for(let i=0;i<2;i++){assert(queue.available());queue.submitted();}
@@ -37,3 +37,44 @@ assert.deepEqual(timeouts,['Graphics queue stopped responding']);
 complete();await Promise.resolve();
 assert(!mobile.available(158000));
 console.log('PASS single-frame queue, background pause and unresolved graphics fence.');
+
+// A 60 Hz refresh falls between two 8 ms timer polls after an expensive
+// callback. Device work completed by the refresh must be drawable now.
+{
+ const signals=[],released=[],lost=[];
+ let now=0;
+ const gl={
+   SYNC_GPU_COMMANDS_COMPLETE:1,WAIT_FAILED:2,TIMEOUT_EXPIRED:3,ALREADY_SIGNALED:4,
+   fenceSync(kind,flags){
+     assert.equal(kind,1);assert.equal(flags,0);
+     const fence={done:now+10};signals.push(fence);return fence;
+   },
+   clientWaitSync(fence,flags,timeout){
+     assert.equal(flags,0);assert.equal(timeout,0);
+     return fence.fail?2:now>=fence.done?4:3;
+   },
+   flush(){},deleteSync(sync){assert(!released.includes(sync));released.push(sync);}
+ };
+ const run=createFrameQueue(webGLFences(gl),{limit:1,onError:e=>lost.push(e)});
+ for(let i=0;i<120;i++){
+   now=i*1000/60;
+   assert(run.available(now));
+   now+=5;
+   run.submitted();
+ }
+ assert.equal(run.state.skipped,0);assert.equal(run.state.peak,1);
+ assert(!run.available(now+1));
+ assert(run.consumeBackpressure());
+ signals.at(-1).fail=true;
+ assert(!run.available(now+5));
+ assert.equal(lost.length,1);
+ run.dispose();
+ assert.deepEqual(released,signals);
+ const pair=createFrameQueue(webGLFences(gl));
+ pair.submitted();pair.submitted();
+ assert(!pair.available(now));
+ now+=12;assert(pair.available(now));assert.equal(pair.state.completed,2);
+ pair.submitted();pair.dispose();pair.dispose();
+ assert.deepEqual(released,signals);
+ console.log('PASS WebGL ready on refresh, slow GPU, failed fence and disposal',released.length);
+}

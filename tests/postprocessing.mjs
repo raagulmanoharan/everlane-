@@ -1,5 +1,35 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {phonePresentation} from '../src/render/phone-presentation.js';
+
+for(const temporal of [true,false]){
+  const target=new THREE.RenderTarget(1080,499);
+  const display={renderTarget:new THREE.RenderTarget(1080,499)};
+  const phone=phonePresentation(target,{temporal});
+  const identity=new THREE.Matrix4();
+  const begin=()=>phone.begin(display,identity,identity,true);
+  phone.resize(1);
+  const first=display.renderTarget;
+  begin();
+  assert.equal(display.renderTarget,first);
+  begin();
+  const next=display.renderTarget;
+  assert.equal(first!==next,temporal);
+  assert.equal(phone.bytes,temporal?1080*499*4:0);
+  begin();
+  assert.equal(display.renderTarget,first);
+  phone.resize(.8);
+  begin();
+  assert.equal(display.renderTarget,first,'a viewport change invalidates the previous image');
+  begin();
+  assert.equal(display.renderTarget,next);
+  let disposals=0;
+  for(const buffer of new Set([first,next]))buffer.addEventListener('dispose',()=>disposals++);
+  phone.dispose();
+  display.renderTarget.dispose();
+  assert.equal(disposals,temporal?2:1);
+  target.dispose();
+}
 import { createPostProcessing, deriveFilmSettings, BLOOM_RADIANCE_LIMIT } from '../src/postprocessing.js';
 
 const checks = [];

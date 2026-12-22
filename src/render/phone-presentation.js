@@ -1,5 +1,5 @@
-import {Vector2} from 'three/webgpu';
-import {Fn, dot, max, min, smoothstep, texture, uniform, uv, vec2, vec3, vec4} from 'three/tsl';
+import {Matrix4, RenderTarget, UnsignedByteType, Vector2} from 'three/webgpu';
+import {Fn, abs, dot, float, max, min, mix, smoothstep, texture, uniform, uv, vec2, vec3, vec4} from 'three/tsl';
 
 // Resize the shaded rectangle, never its storage. Equal margins keep the
 // transform identical for WebGPU and WebGL despite opposite texture origins.
@@ -9,12 +9,22 @@ export function phoneViewport(width,height,scale) {
   return {x,y,width:width-2*x,height:height-2*y};
 }
 
-export function phonePresentation(target) {
+export function phonePresentation(target,{temporal=false,webgl=true}={}) {
   const scale=uniform(new Vector2(1,1)),extent=uniform(new Vector2(.5,.5));
   const texel=uniform(new Vector2(1,1));
+  // Keep just the previous *unfiltered* colour. This avoids accumulating
+  // ghost trails on the moving sedan, rain, wipers and passing rail posts.
+  let spare=temporal?new RenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false,stencilBuffer:false}):null;
+  const history=spare?texture(spare.texture):null;
+  const reprojection=uniform(new Matrix4()),weight=uniform(0);
+  let valid=false;
   function resize(fraction) {
     const {width:w,height:h}=target;
     const v=phoneViewport(w,h,fraction);
+    if(spare){
+      if(target.viewport.z!==v.width||target.viewport.w!==v.height||spare.width!==w||spare.height!==h)valid=false;
+      spare.setSize(w,h);
+    }
     target.viewport.set(v.x,v.y,v.width,v.height);
     scale.value.set(v.width/w,v.height/h);
     // Clamp to the centres of the outer shaded pixels. Otherwise a bilinear
@@ -25,19 +35,59 @@ export function phonePresentation(target) {
   const project=p=>p.sub(.5).mul(scale).clamp(extent.negate(),extent).add(.5);
   const source=texture(target.texture,project(uv())).rgb;
 
-  // A bounded luminance correction in the existing FXAA draw. Protect
-  // high-contrast silhouettes and subpixel leaves, and avoid colour fringes.
+  // Rotate the two RGBA8 buffers before the existing grade draw. Compose
+  // matrices in JS double precision, as the island can be 44 km from zero.
+  function begin(display,previous,inverse,continuous) {
+    if(!spare)return;
+    if(valid){
+      const old=display.renderTarget;
+      display.renderTarget=spare;
+      spare=old;
+      history.value=spare.texture;
+    }
+    weight.value=valid&&continuous ? .46 : 0;
+    reprojection.value.multiplyMatrices(previous,inverse);
+    valid=true;
+  }
   function resolve(display,antialiased) {
+    if(!history)return antialiased;
     return Fn(()=>{
-      const weights=vec3(.2126,.7152,.0722);
-      const value=antialiased.rgb.toVar();
-      const luma=(x,y)=>dot(display.sample(uv().add(texel.mul(vec2(x,y)))).rgb,weights).toVar();
-      const n=luma(0,1),s=luma(0,-1),w=luma(-1,0),e=luma(1,0);
-      const range=max(max(n,s),max(w,e)).sub(min(min(n,s),min(w,e)));
-      const detail=dot(value,weights).sub(n.add(s).add(w).add(e).mul(.25));
-      const amount=smoothstep(.12,.34,range).oneMinus().mul(.42);
-      return vec4(value.add(detail.mul(amount).clamp(-.024,.024)).saturate(),1);
+      const q=uv(),current=display.rgb.toVar();
+      // A five-tap cross supplies both the spatial edge estimate and the
+      // colour envelope for clipping the previous frame. Do not sharpen
+      // isolated samples on a moving wire, leaf tip or specular highlight.
+      const tap=(x,y)=>display.sample(q.add(texel.mul(vec2(x,y)))).rgb.toVar();
+      const n=tap(0,-1),s=tap(0,1),w=tap(-1,0),e=tap(1,0);
+      const lo=min(current,min(min(n,s),min(w,e))).toVar();
+      const hi=max(current,max(max(n,s),max(w,e))).toVar();
+      const luma=vec3(.2126,.7152,.0722);
+      const range=dot(hi.sub(lo),luma);
+      const mean=n.add(s).add(w).add(e).mul(.25).toVar();
+      const edge=abs(dot(current.sub(mean),luma)).div(max(.025,range));
+      // A single dark LOD stipple against cloud has a ratio near one.
+      // A real continuous edge shares its colour with two or three taps,
+      // so it gets only the lighter spatial pass.
+      const isolated=smoothstep(.66,.98,edge);
+      const spatial=mix(current,mean,smoothstep(.065,.6,edge).mul(.34).add(isolated.mul(.38)));
+
+      // WebGL has signed NDC depth. Texture UVs are top-left on both
+      // backends. Scene depth lives in the shaded sub-rectangle, whereas
+      // previous colour is already in full presentation coordinates.
+      const depth=texture(target.depthTexture,project(q)).x;
+      const clip=vec4(q.x.mul(2).sub(1),float(1).sub(q.y.mul(2)),webgl?depth.mul(2).sub(1):depth,1);
+      const prior=reprojection.mul(clip).toVar();
+      const prev=prior.xy.div(max(.001,prior.w)).mul(vec2(.5,-.5)).add(.5).toVar();
+      const old=history.sample(prev.clamp()).rgb.toVar();
+      const jump=abs(old.sub(current));
+      const reject=smoothstep(.055,.22,max(jump.r,max(jump.g,jump.b)));
+      const pixels=prev.sub(q).div(texel);
+      const moving=smoothstep(12*12,32*32,dot(pixels,pixels));
+      const inside=prev.x.greaterThan(0).and(prev.y.greaterThan(0)).and(prev.x.lessThan(1)).and(prev.y.lessThan(1)).and(prior.w.greaterThan(0));
+      const trust=inside.select(weight.mul(float(1).sub(max(isolated,max(reject,moving)))),0);
+      return vec4(mix(spatial,old.clamp(lo.sub(.008),hi.add(.008)),trust),1);
     })();
   }
-  return {resize,project,source,resolve};
+  return {resize,project,source,resolve,begin,temporal,
+    get bytes(){return spare?spare.width*spare.height*4:0;},
+    dispose(){spare?.dispose();}};
 }

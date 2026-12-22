@@ -1,7 +1,7 @@
 import {WebGPURenderer, AgXToneMapping, SRGBColorSpace, PCFShadowMap, UnsignedByteType} from 'three/webgpu';
 
 import {createFrameTiming} from './frame-timing.js';
-import {createFrameQueue} from './frame-queue.js';
+import {createFrameQueue,webGLFences} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
 export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, safe = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
@@ -52,7 +52,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     const lostGL = () => renderer.onDeviceLost({reason:'context lost'});
     if (gl) renderer.domElement.addEventListener('webglcontextlost', lostGL);
     const timing = createFrameTiming(renderer);
-    const frameQueue = createFrameQueue(device?.queue ?? glQueue(gl,()=>disposed||lost),{limit:safe?1:2,stallMs:safe?20000:Infinity,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
+    const frameQueue = createFrameQueue(device?.queue ?? webGLFences(gl),{limit:safe?1:2,stallMs:safe?20000:Infinity,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);
@@ -98,31 +98,6 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
   }
 }
 
-// Keep at most two frames in flight on either backend. Poll each fence
-// without a blocking client wait. Never call gl.finish() in the drive loop.
-function glQueue(gl,closed=()=>false) {
-  return {onSubmittedWorkDone() {
-    return new Promise((resolve, reject) => {
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      if (!sync) return reject(Error('WebGL fence unavailable'));
-      gl.flush();
-      function poll() {
-        if(closed()||gl.isContextLost()){
-          gl.deleteSync(sync);
-          reject(Error('WebGL context disconnected'));
-          return;
-        }
-        const status = gl.clientWaitSync(sync, 0, 0);
-        if (status === gl.TIMEOUT_EXPIRED) return setTimeout(poll, 8);
-        gl.deleteSync(sync);
-        if (status === gl.WAIT_FAILED) reject(Error('WebGL context disconnected'));
-        else resolve();
-      }
-      setTimeout(poll, 8);
-    });
-  }};
-}
-
 export function rendererDiagnostics(renderer) {
   return renderer.userData?.runtime?.state || {backend: 'uninitialized'};
 }
@@ -131,7 +106,16 @@ export function rendererDiagnostics(renderer) {
 // first scene has completed on the GPU. No PNG encoding or ordinary-frame wait.
 export async function finishOpeningFrame(renderer){
   if (renderer.backend.device) await renderer.backend.device.queue.onSubmittedWorkDone();
-  else await glQueue(renderer.backend.gl).onSubmittedWorkDone();
+  else {
+    const fence=webGLFences(renderer.backend.gl);
+    try {
+      fence.submitFence();
+      do {
+        await new Promise(resolve=>setTimeout(resolve,8));
+        if(renderer.backend.gl.isContextLost())throw Error('WebGL context disconnected');
+      }while(!fence.pollFence());
+    }finally{fence.disposeFences();}
+  }
   const state=renderer.userData.runtime.state;
   if(state.lost||state.disposed)throw Error('The graphics device is unavailable.');
 }

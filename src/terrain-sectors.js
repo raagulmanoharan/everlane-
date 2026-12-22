@@ -4,10 +4,10 @@ import * as THREE from 'three';
 // the terrain pool. Reorder whole rows of cells once. Disjoint draw ranges
 // let Three test each sector separately for the player and each mirror.
 const divisions=4;
-export function terrainSectors(grid, material) {
+export function terrainSectors(grid, material, reduction=null) {
   const {widthSegments:n}=grid.parameters;
   if (n%divisions) throw Error('Terrain grid must divide evenly into sectors');
-  const cells=n/divisions, src=grid.index.array, ordered=new src.constructor(src.length);
+  const cells=n/divisions, src=grid.index.array, ordered=reduction?null:new src.constructor(src.length);
   const group=new THREE.Group(), sectors=[];
   group.geometry=grid;
   let cursor=0;
@@ -16,7 +16,7 @@ export function terrainSectors(grid, material) {
     for(const [name,attribute] of Object.entries(grid.attributes))view.setAttribute(name,attribute);
     view.setIndex(grid.index);
     const start=cursor;
-    for(let row=z;row<z+cells;row++){
+    if(ordered)for(let row=z;row<z+cells;row++){
       const offset=(row*n+x)*6;
       ordered.set(src.subarray(offset,offset+cells*6),cursor);
       cursor+=cells*6;
@@ -27,10 +27,12 @@ export function terrainSectors(grid, material) {
     group.add(mesh);
     sectors.push({x,z,view});
   }
-  src.set(ordered);
+  if(ordered)src.set(ordered);
+  const rebuild=reduction?adaptiveIndices(grid,sectors,cells,reduction):null;
   // The views and their shared attributes always retire together.
   grid.addEventListener('dispose',()=>{for(const sector of sectors)sector.view.dispose();});
   function* updateBounds(){
+    if(rebuild)yield* rebuild();
     const p=grid.attributes.position;
     for(const {x,z,view} of sectors){
       let low=Infinity,high=-Infinity;
@@ -50,4 +52,63 @@ export function terrainSectors(grid, material) {
     }
   }
   return {group, updateBounds};
+}
+
+// Thin only the distant display mesh, using the original elevations, normals
+// and coarse-grid joins. Classification depends on terrain, never on a frame
+// or a view angle. Each two-by-two patch keeps the original eight triangles
+// when a ridge or hollow would move too far. A transition patch keeps every
+// edge midpoint shared with a detailed neighbour, including across sectors.
+function adaptiveIndices(grid,sectors,cells,{error,seam}){
+  const n=grid.parameters.widthSegments,row=n+1,blocks=n/2;
+  if(cells%2||!(seam>0)||seam%2||n%seam||!(error>0))throw Error('Invalid mountain reduction grid');
+  const detail=new Uint8Array(blocks*blocks);
+  const p=grid.attributes.position,out=grid.index.array;
+  const bent=(a,b,c)=>Math.abs(p.getY(b)-(p.getY(a)+p.getY(c))*.5)>error;
+  let cursor;
+  function face(a,b,c){out[cursor++]=a;out[cursor++]=b;out[cursor++]=c;}
+  function cell(a){
+    face(a,a+row,a+1);
+    face(a+row,a+row+1,a+1);
+  }
+  function side(center,a,b,c,split){
+    if(split){face(center,a,b);face(center,b,c);}
+    else face(center,a,c);
+  }
+  return function* rebuild(){
+    for(let z=0;z<n;z+=2){
+      yield;
+      for(let x=0;x<n;x+=2){
+        const a=z*row+x,b=a+row*2,c=b+2,d=a+2;
+        detail[(z/2)*blocks+x/2]=Number(bent(a,a+row,b)||bent(b,b+1,c)||
+          bent(d,d+row,c)||bent(a,a+1,d)||bent(b,a+row+1,d));
+      }
+    }
+    cursor=0;
+    for(const {x,z,view} of sectors){
+      const start=cursor;
+      for(let j=z;j<z+cells;j+=2){
+        if(j%8===0)yield;
+        for(let i=x;i<x+cells;i+=2){
+          const a=j*row+i,b=a+row*2,c=b+2,d=a+2,k=j/2*blocks+i/2;
+          if(detail[k]){
+            cell(a);cell(a+1);cell(a+row);cell(a+row+1);
+            continue;
+          }
+          // Pin outer edges and every possible cutout of the next finer
+          // ring. An independently streaming neighbour may snap here.
+          const left=i%seam===0||detail[k-1],right=(i+2)%seam===0||detail[k+1];
+          const top=j%seam===0||detail[k-blocks],bottom=(j+2)%seam===0||detail[k+blocks];
+          if(!(left||right||top||bottom)){face(a,b,d);face(b,c,d);continue;}
+          const m=a+row+1;
+          side(m,a,a+row,b,left);side(m,b,b+1,c,bottom);
+          side(m,c,c-row,d,right);side(m,d,a+1,a,top);
+        }
+      }
+      view.setDrawRange(start,cursor-start);
+    }
+    grid.index.clearUpdateRanges();
+    grid.index.addUpdateRange(0,cursor);
+    grid.index.needsUpdate=true;
+  };
 }

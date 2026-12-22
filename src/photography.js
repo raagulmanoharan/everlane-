@@ -31,13 +31,16 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
   let uiTimer,printTimer;ui.tabIndex=-1;
   function inform(text,duration=5000,visible=false){clearTimeout(uiTimer);status.textContent=text;status.classList.toggle('visible',visible);if(duration)uiTimer=setTimeout(()=>status.classList.remove('visible'),duration);}
   const gallery=createPhotoGallery({host:ui,button:$('.photo-gallery-button'),onStatus:text=>inform(text,0,true)});
-  function sync(){
+  function sync(behindSeat=false){
+    // From the distant rear chase camera this 10k-triangle prop sits
+    // below the seat back. Bring it back for every closer view or cut.
+    root.visible=!active&&!behindSeat;
     if(active){camera.fov=finderFov(focalLength);camera.updateProjectionMatrix();post.setPhoto({focusDistance,focalLength,fStop,finder:1,frame:finder.aperture});}
   }
   function resize(w,h){finder.resize(w,h);const r=finder.aperture;Object.assign(frame.style,{left:`${r.x*100}%`,top:`${r.y*100}%`,width:`${r.width*100}%`,height:`${r.height*100}%`});if(active)sync();}
   function enter(){if(active||capturing||!canEnter())return;onEnter();active=true;root.visible=false;ui.hidden=false;prompt.hidden=true;document.getElementById('app').classList.add('photo-active');const surface=renderer.domElement;resize(surface.clientWidth,surface.clientHeight);sync();ui.focus({preventScroll:true});}
   function exit(){if(!active||capturing)return;if(gallery.openState)gallery.close();active=false;root.visible=true;ui.hidden=true;clearTimeout(uiTimer);clearTimeout(printTimer);preview.hidden=true;post.setPhoto(null);document.getElementById('app').classList.remove('photo-active');onExit();renderer.domElement.focus({preventScroll:true});}
-  function pick(ndc){if(active||capturing)return false;cockpit.cabin.updateMatrixWorld(true);camera.updateMatrixWorld(true);ray.setFromCamera(ndc,camera);return ray.intersectObject(root,true).length>0;}
+  function pick(ndc){if(!root.visible||active||capturing)return false;cockpit.cabin.updateMatrixWorld(true);camera.updateMatrixWorld(true);ray.setFromCamera(ndc,camera);return ray.intersectObject(root,true).length>0;}
   function point(ndc){hover=pick(ndc);prompt.hidden=!hover;renderer.domElement.style.cursor=hover?'pointer':active?'crosshair':'';return hover;}
   function focusAt(ndc=new THREE.Vector2()){
     if(!active||capturing||gallery.openState)return false;
