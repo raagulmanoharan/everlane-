@@ -76,7 +76,7 @@ export function closedVergeGate(cell,wall,gate,stone,materials,quad,box){
   const height=top-y;
   piece(0,-.13,width,.43,.58,materials.concrete,.5);
   // Bridge the last strip of verge behind the sill. The cottage path
-  // meets the road at an angle and the little cinema has a raised stoop.
+  // meets the road at an angle. The outdoor cinema opens onto grass.
   const {landing,depth}=gate,offset=middle-gate.s;
   const tx=landing.x+Math.sin(landing.yaw)*depth+Math.cos(yaw)*offset;
   const tz=landing.z+Math.cos(landing.yaw)*depth-Math.sin(yaw)*offset;

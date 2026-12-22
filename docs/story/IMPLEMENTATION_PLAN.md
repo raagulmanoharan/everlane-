@@ -27,6 +27,25 @@ The fixed reference is [c5d1411](https://github.com/raagulmanoharan/everlane-/co
 | 3 · Listen and restart on the device | D owns WR10. Lead and C own WR11. E repeats WR12 throughout. | Compare the live phone mix with the same engine state. Check the ignition by touch and keyboard, first and last window in sequence, camera handoff, mobile map and controls after restart. Link every confirmed defect to a retest. |
 | 4 · Re-run without a brief | E owns WR13. Lead records release decisions. | Compare anonymised cuts and complete journeys only when the relevant fixes have passed their technical checks. Record response and score before revealing the premise. A failed criterion goes back to its original owner. |
 
+### Desktop review of the story
+
+Use the main desktop graphics path for creative review. Keep phone testing for handheld reliability when requested. A report can still be read on a phone. Opening, ride and end stills are camera samples. Treat observations of movement, pacing and acting as unresolved until seen at their real speed.
+
+1. **B · WR05.** Move the cinema onto open ground at Greyhaven. Verify the sightline from cockpit and chase cameras, the passing lane, the field entrance and the reverse approach before accepting the scene. Preserve the time window and the option to miss it.
+2. **A and D · WR13.** Put the same cues, actions and imagery in driving order. Ask reviewers for an account before revealing any names or backstory. Record their early guesses separately from their conclusions. Keep an alternate path with both rides missed.
+3. **Lead · WR12 and WR13.** Compare the findings with an uninterrupted desktop test. Preserve the script. Address confusion first through camera, room acoustics and the timing of environmental detail. Require independent human play before narrative sign-off.
+
+#### First drive protocol
+
+Give three new players a clean story slot and an ordinary desktop keyboard or controller. Give neither directions nor story context. Let them choose to stay on the coast, turn, pause and pass a passenger. Record the path each took and the actual screen and sound together with consent. Do not interrupt quiet stretches with questions. Use the following prompts after the drive, before any explanation.
+
+- What happened, in your own words?
+- What did you think you were doing at the beginning? When did your interpretation change?
+- Which moments, sounds or places stayed with you? Did you ever stop paying attention?
+- Which decisions felt like yours? What did the last drive mean to you?
+
+Compare those accounts with the actual clues available on each route. Score whether the player describes a relationship, a choice and a reversal, with a concrete moment supporting each. Keep other plausible readings. Exact knowledge of the experiment or a medical diagnosis is never a comprehension test. A reviewer who saw a clip can evaluate that clip only.
+
 ### Second West Reach review
 
 [Phone review](WEST_REACH_REVIEW.md) · [Captured results](QA_REPORT.md#west-reach-second-review) · [Follow-up by owner and ID](PROGRESS.md#second-field-review)

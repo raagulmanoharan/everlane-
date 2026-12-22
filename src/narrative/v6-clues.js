@@ -4,7 +4,7 @@ import {countyBuildingElevation} from '../county-building-massing.js';
 import {MeshStandardNodeMaterial} from '../render/materials.js';
 import {configureMaterialRelief} from '../material-relief.js';
 import {weatherSignPrint,wornSignFace} from '../sign-wear.js';
-import {COURT_SCREEN,MERIDIAN,SHELTER,TOWN_ROAD} from './v6-route.js';
+import {FIELD,MERIDIAN,SHELTER,TOWN_ROAD} from './v6-route.js';
 import {roadStation} from './turnouts.js';
 import {restoration} from './restorations.js';
 
@@ -69,12 +69,12 @@ function fenwick(c){
 }
 
 function marquee(c){
-  c.fillStyle='#d4c9aa';c.fillRect(0,0,W,128);
+  c.fillStyle='#d4c9aa';c.fillRect(0,0,W,264);
   c.fillStyle='#796e5c77';
-  for(let y=8;y<128;y+=28)c.fillRect(0,y,W,1);
+  for(let y=12;y<264;y+=32)c.fillRect(0,y,W,2);
   c.textAlign='center';c.shadowColor='#493b31a1';c.shadowOffsetY=2;c.shadowBlur=2;
-  lettering(c,'THE LONG AFTERNOON','bold 52px Arial,sans-serif',384,61,712,ink);
-  lettering(c,'Last showing 8:30','bold 34px Arial,sans-serif',384,105,612,ink);
+  lettering(c,'THE LONG AFTERNOON','bold 67px Arial,sans-serif',384,102,692,ink);
+  lettering(c,'Last showing 8:30','bold 56px Arial,sans-serif',384,212,594,ink);
 }
 
 // No caption on the little contact print. Only the wet road and the car.
@@ -162,7 +162,7 @@ export function printAddress(county,ad){
 // Reuse the Crosstown civic doors, architraves and rail finishes in the
 // existing support draw. Each approach runs along the inside of the verge
 // wall, with no suggestion of a drive through the stonework.
-const iron=0x373633,brass=0xc4a474,oxide=0x793328,cream=0xbfb398,glass=0x233034;
+const iron=0x373633,oxide=0x694a3f,cream=0xbfb398;
 // BoxGeometry groups in local coordinates. Drop concealed faces from
 // inset plates, abutting treads and the deep lintels against the wall.
 const right=0,left=1,top=2,bottom=3,front=4,back=5;
@@ -178,94 +178,91 @@ function darkenBase(g,mid,shade){
   for(let i=0;i<position.count;i++)if(position.getY(i)<mid)
     color.setXYZ(i,color.getX(i)*shade,color.getY(i)*shade,color.getZ(i)*shade);
 }
-function cinemaFront(box){
-  // Local +Z faces the street. The loft's centre brick pier stands
-  // across the old door at z=-.51. Bring the pair forward of the pier
-  // and set them back between the two glazed ticket windows.
-  box(0,1.48,-.51,7.94,2.65,.42,iron);
-  for(const side of [-1,1]){
-    box(.63*side,1.43,-.21,1.24,2.4,.20,oxide);
-    box(.63*side,1.72,-.10,1.04,1.53,.04,cream,flush);
-    box(.63*side,1.72,-.07,.95,1.43,.04,glass,flush);
-    box(.21*side,1.49,.035,.075,.68,.11,brass);
-    for(const y of [1.19,1.79])box(.21*side,y,-.025,.075,.07,.15,brass,[right,left,top,bottom]);
-    const x=2.62*side;
-    box(x,1.43,-.16,2.58,2.45,.49,oxide);
-    box(x,1.89,.10,1.68,1.34,.08,cream,flush);
-    box(x,1.89,.15,1.51,1.19,.055,glass,flush);
-    box(x,1.89,.19,.07,1.19,.065,brass,upright);
-    box(x,1.22,.21,1.91,.11,.4,cream);
-    box(1.41*side,1.49,.025,.22,2.58,.38,cream);
-    box(3.75*side,1.42,.89,.24,2.62,.25,oxide,[right,left,front,back]);
-    box(3.75*side,1.42,1.02,.085,2.61,.04,cream,flush);
-    box(3.75*side,2.60,.89,.44,.22,.43,cream);
-  }
-  // A level soffit spans the full frontage under the splayed letterboard.
-  box(0,2.76,.31,9.37,.24,2.22,iron);
-  box(0,2.78,1.44,9.43,.17,.12,oxide);
-  box(0,2.67,1.45,9.48,.055,.15,cream);
-  box(0,.20,.24,3.24,.11,.98,cream);
-  for(let i=-3;i<=3;i++)box(i*3,-.21,.22,3,.68,1.83,i%2?0x847f72:0x8c887d,
-    i===-3?[top,front,left]:i===3?[top,front,right]:[top,front]);
-}
-
-// The Picture Field's 82:42 screen scaled to the mill court. The braced
-// steel legs sit on separate footings, clear of both existing buildings.
-function courtScreen(box,metal,p,world){
-  const {x,y,z,width:w,height:h}=COURT_SCREEN;
-  const level=y-3.68;
-  box(x-.14,level,z,.2,h+.42,w+.42,0,0x252423,[left,right]);
-  for(const side of [-1,1]){
-    const u=x-.21,v=z+side*(w/2-.32),s=Math.sin(p.yaw),c=Math.cos(p.yaw);
-    const foot=world.groundHeightAt(p.x+c*u+s*v,p.z-s*u+c*v)-p.y-3.68;
-    const head=level+h/2+.36;
-    box(u,(foot+head)/2,v,.2,head-foot,.21,0,iron,[left,right,front,back]);
-    box(u-.76,foot-.09,v,2.22,.64,.54,0,0x847f72,[left,right,top,front,back]);
-    const rise=level-foot;
-    box(u-.76,foot+rise/2,v,.13,Math.hypot(rise,1.52),.14,-Math.atan2(1.52,rise),0x625a4c,[left,right,front,back]);
-    // Repeat the ticket canopy's red returns and pale piping on the
-    // projection opening. The two wings frame the full unlit cloth.
-    const wing=z+side*(w/2+.5);
-    darkenBase(box(x-.07,level-.58,wing,.76,h+1.76,.75,0,oxide),level-.58,.52);
-    box(x+.34,level-.58,wing,.08,h+1.76,.12,0,cream,[right]);
-  }
-  box(x-.12,level-h/2-.85,z,.25,1.6,w+.3,0,0x433a34,[left,right,bottom]);
-  box(x+.1,level+h/2+.34,z,1.26,.26,w+2.14,0,oxide);
-  box(x+.74,level+h/2+.24,z,.06,.065,w+2.14,0,cream,[right]);
-  // The ground falls away from the screen. Set the existing civic bench
-  // sections on three stepped concrete risers with an aisle up the middle.
-  for(let i=0;i<3;i++){
-    const u=x+4.8+1.21*i,seat=-3.27+i*.21;
-    // Rain-dark footing, capped steps and iron ties across the high
-    // retaining face. Only the final tier exposes its back to the road.
-    const steps=box(u,seat-1.72,z,1.21,2.52,7.52,0,i===1?0x535448:0x606156,
-      i===2?[left,right,front,back]:[left,front,back]);
-    darkenBase(steps,seat-1.72,.075);
-    const tread=i===2?1.29:1.21;
-    box(u+(tread-1.21)/2,seat-.46,z,tread,.11,7.63,0,0x777669,
-      i===2?[left,right,top,front,back]:[left,top,front,back]);
-    for(const side of [-1,1]){
-      const v=z+1.98*side;
-      if(i===2)box(u+.61,seat-1.74,v,.04,2.49,.11,0,iron,[right]);
-      box(u,seat-.22,v,.39,.45,2.74,0,0x45433b,[left,right,front,back]);
-      box(u,seat,v,.52,.085,3.02,0,0x986858,[left,top,front,back]);
-      const slats=box(u+.28,seat+.23,v,.09,.54,3.02,-.09,i===1?oxide:0x994737,[left,right,top,front,back]);
-      darkenBase(slats,seat+.23,.18);
-      box(u+.33,seat+.19,v,.04,.62,.075,-.09,iron,[right]);
-    }
-  }
-  // Bake rain streaks and the dark lip under the top channel into 36
-  // vertices of the existing support draw. The cloth never emits light.
-  const face=tint(new PlaneGeometry(w,h,8,3),0xd2cfbf);
+// An open hillside theatre. Local +X faces the incoming lane, +Z the sea.
+// Load everything with the existing roadside board and merge the hardware
+// into one shadow receiver. Air and hillside show through beneath the cloth.
+function openAirScreen(box,metal,p,world){
+  const {x,y,z,width:w,height:h,signY}=FIELD;
+  const level=y-signY,head=level+h/2,low=level-h/2;
+  const s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+  const foot=(u,v)=>world.groundHeightAt(p.x+c*u+s*v,p.z-s*u+c*v)-p.y-signY;
+  const channel=0x4e4c44,steel=0x55544c,fixing=0x694c3b;
+  const vertical=[left,right,front,back],slat=[left,right,top,front,back];
+  // The sheet is unlit. Colour differences along the head and bottom
+  // channels give rain a path down from each fixing without a second map.
+  const nx=42;
+  const face=tint(new PlaneGeometry(w,h,nx,5),0xc7c3b1);
   const {position,color}=face.attributes;
+  const heights=[.5,.477,.37,-.31,-.458,-.5];
   for(let i=0;i<position.count;i++){
-    const row=Math.floor(i/9),u=i%9;
-    const fade=[.54,.98,.9,.61][row]*(u===0||u===8?.64:1)*(1-.024*((u*7+row)%6));
-    position.setY(i,h*[.5,.40,-.37,-.5][row]);
-    color.setXYZ(i,color.getX(i)*fade,color.getY(i)*fade,color.getZ(i)*fade);
+    const row=Math.floor(i/(nx+1)),u=i%(nx+1);
+    const drip=(.5+.5*Math.sin(19.72*u+4.2*Math.sin(8.7*u)))**2;
+    const fade=[.48,.8,.985,.98,.83,.6][row]-drip*[.21,.32,.085,.021,.22,.26][row];
+    position.setY(i,h*heights[row]);
+    const k=fade*(u===0||u===nx?.67:1)*(u%7===0?.935:1);
+    color.setXYZ(i,color.getX(i)*k,color.getY(i)*k,color.getZ(i)*k*.98);
   }
   metal.push(face.rotateY(Math.PI/2).translate(x,level,z));
+  box(x-.09,level,z,.14,h,w,0,0x74756b,[left]);
+  for(const height of [low,head])box(x-.02,height,z,.31,.13,w+.54,0,channel);
+  for(const f of [-1,-.5,0,.5,1]){
+    const v=z+f*(w/2+.12),u=x-.19,b=foot(u,v);
+    const end=Math.abs(f)===1;
+    const size=end?.22:.15;
+    const col=box(u,(head+b)/2,v,size,head-b+.32,size,0,steel,vertical);
+    darkenBase(col,(head+b)/2,.37);
+    box(u,b-.08,v,.73,.7,.76,0,0x807969,slat);
+    if(!end)continue;
+    const backFoot=foot(u-3.6,v);
+    const rise=head-backFoot;
+    box(u-1.8,backFoot+rise/2,v,.16,Math.hypot(3.6,rise),.16,-Math.atan2(3.6,rise),0x564c40,vertical);
+    box(u-3.6,backFoot-.05,v,.8,.72,.74,0,0x797363,slat);
+    for(const a of [.18,.45,.72]){
+      const run=(1-a)*3.6;
+      box(u-run/2,backFoot+a*rise,v,run,.09,.11,0,channel);
+    }
+    for(const at of [low,head])box(u+.21,at,v,.06,.41,.27,0,fixing,[right,front,back]);
+  }
+
+  // Six rows in two banks. Gaps beneath the boards, missing slats, a
+  // central aisle and narrow iron feet keep the grass visible between rows.
+  for(let row=0;row<6;row++)for(const side of [-1,1]){
+    const u=8.4+row*1.58,v=z+side*3.28;
+    const ground=foot(u,v),seat=ground+.48;
+    const wood=[0x756453,0x706453,0x675d50,0x837364,0x706557,0x68594a][(row+side+1)%6];
+    const slope=-.026;
+    function board(dx,dy,thickness,depth,tilt,tone){
+      const g=box(u+dx,seat+dy,v,thickness,depth,4.82,tilt,tone,slat);
+      const attr=g.attributes.position;
+      for(let i=0;i<attr.count;i++)attr.setY(i,attr.getY(i)+slope*(attr.getZ(i)-v));
+      darkenBase(g,seat+dy-.028,.69);
+    }
+    board(0,0,.43,.083,0,wood);
+    board(.245,.27,.064,.16,-.15,wood);
+    if(!(row===3&&side<0))board(.28,.48,.064,.17,-.15,wood);
+    for(const offset of [-2,0,2]){
+      const at=v+offset,b=foot(u,at),edge=seat+slope*offset;
+      box(u+.15,(b+edge)/2-.049,at,.099,edge-b+.15,.086,0,steel,vertical);
+      box(u+.33,edge+.24,at,.06,.62,.065,-.15,iron,vertical);
+    }
+  }
+  // Short post-and-rail fence interrupted by a path from the road gate.
+  for(const [lo,hi] of [[-4.8,FIELD.gateOffset-1.56],[FIELD.gateOffset+1.56,30.5]]){
+    const spans=Math.ceil((hi-lo)/3.45),v=-.42;
+    let prev;
+    for(let i=0;i<=spans;i++){
+      const u=lo+(hi-lo)*i/spans,b=foot(u,v);
+      box(u,b+.34,v,.142,1.13,.14,.011*Math.sin(i*9),0x594f42,slat);
+      if(prev){
+        const dx=u-prev.u,dy=b-prev.b;
+        for(const dy0 of [.35,.72])
+          box(u-dx/2,b+dy0-dy/2,v,.035+Math.hypot(dx,dy),.108,.064,Math.atan2(dy,dx),0x726658,[top,front,back]);
+      }
+      prev={u,b};
+    }
+  }
 }
+
 
 function cottageFront(root,kit){
   // Keep the sill, reveals and path in the restored trim batch. Bake
@@ -338,11 +335,11 @@ function campaign(world,ad,p){
   const root=new Group(),w=ad.width,metal=[];
   const film=ad.id==='cinema',notice=ad.id==='photograph',
     shelter=ad.id==='recruitment',lab=ad.id==='meridian';
-  const h=film?w/6:lab?w*.3:notice||shelter?w*280/512:w*H/W;
+  const h=film?w/2.9:lab?w*.3:notice||shelter?w*280/512:w*H/W;
   root.name='Mere County / '+ad.id;
   root.rotation.y=p.yaw;
   const ground=world.groundHeightAt(p.x,p.z);
-  const center=film?p.y+3.68:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
+  const center=film?p.y+FIELD.signY:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
   root.position.set(p.x,center,p.z);
   function box(x,y,z,w,h,d,tilt=0,tone=0x45544f,faces){
     const g=new BoxGeometry(w,h,d);
@@ -353,40 +350,30 @@ function campaign(world,ad,p){
     }
     g.rotateZ(tilt);g.translate(x,y,z);
     if(film||lab)tint(g,tone);
-    if(film&&tone===glass){
-      // Sky above, street below, with the ticket counter in shadow.
-      const {position,color}=g.attributes;
-      for(let i=0;i<position.count;i++){
-        const upper=position.getY(i)>y;
-        const k=(upper?2.45:.49)*(x<0?.87:1);
-        color.setXYZ(i,color.getX(i)*k,color.getY(i)*k,color.getZ(i)*k);
-      }
-    }
     metal.push(g);
     return g;
   }
-  // The marquee projects from the existing masonry. Only the freestanding
-  // boards need props, each seated independently into the sloping verge.
-  const depth=film?2.55:shelter?.06:lab?.73:.22;
+  // A low freestanding letterboard, well clear of the projection path.
+  const depth=film?.16:shelter?.06:lab?.73:.22;
   box(0,0,-depth/2,w+.12,h+.12,depth,0,film?oxide:0x45544f);
-  box(0,h/2+.08,.01,w+.21,.09,notice?.42:.22,0,film?cream:0x45544f);
+  box(0,h/2+.08,.01,w+.21,.09,notice?.42:.22,0,film?iron:0x45544f);
   if(!notice&&!film&&!shelter&&!lab)box(.34*w,-h/2-.06,0,w*.29,.09,.14,-.035);
-  if(!film&&!lab&&!shelter)for(const side of [-1,1]){
+  if(!lab&&!shelter)for(const side of [-1,1]){
     const x=w*.34*side;
-    const foot=world.groundHeightAt(p.x+x*Math.cos(p.yaw),p.z-x*Math.sin(p.yaw))-root.position.y;
-    box(x,(h*.35+foot-.4)/2,-.3,.16,h*.35-foot+.4,.16);
-    box(x,foot,-.3,.4,.62,.4);
+    const u=film?FIELD.signX+x*Math.cos(FIELD.signYaw):x;
+    const v=film?FIELD.signZ-x*Math.sin(FIELD.signYaw):0;
+    const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+    const foot=world.groundHeightAt(p.x+u*c+v*s,p.z-u*s+v*c)-root.position.y;
+    box(x,(h*.35+foot-.4)/2,-.26,.16,h*.35-foot+.4,.16);
+    box(x,foot,-.26,.4,.62,.4);
     box(x,0,-.46,.11,h*.88,.12);
   }
   const owned=[];
-  const splay=.224,projection=.61,endWidth=5.98,endHeight=2.04;
+  const endWidth=5.98,endHeight=2.04;
   if(film){
-    // Only the letterboard turns towards the approaching lane. The
-    // doors, rain cover and pavement follow the original brickwork.
     box(0,-h/2-.08,0,w+.14,.11,.18,0,oxide);
-    for(const g of metal)g.rotateY(splay).translate(0,0,projection);
-    cinemaFront((x,y,z,w,h,d,tone,faces=ledge)=>box(x,y-3.68,z,w,h,d,0,tone,faces));
-    courtScreen(box,metal,p,world);
+    for(const g of metal)g.rotateY(FIELD.signYaw).translate(FIELD.signX,0,FIELD.signZ);
+    openAirScreen(box,metal,p,world);
   }else if(lab){
     // Adapt the existing flat-roof civic building. Replace its default shop
     // plate only on this instance. The bank takes the back of the building.
@@ -444,14 +431,14 @@ function campaign(world,ad,p){
   const frame=mergeGeometries(metal);
   for(const g of metal)g.dispose();
   const support=new Mesh(frame,film||lab?world.utilityMaterial:world.roadsideMetal);
-  const board=film?printMaterial(marquee,W,128):
+  const board=film?printMaterial(marquee,W,264):
     notice?printMaterial(photograph,512,280,'/assets/story/greywater.webp'):
     shelter?printMaterial(recruitment,512,280):
     lab?printMaterial(meridian,640,192):
     ad.id==='tourism'?printMaterial(tourism,W,H,'/assets/headlands/light.webp'):
     printMaterial(fenwick,W,H);
   let face=wornSignFace(w,h,ad.index).translate(0,0,.018);
-  if(film)face.rotateY(splay).translate(0,0,projection);
+  if(film)face.rotateY(FIELD.signYaw).translate(FIELD.signX,0,FIELD.signZ);
   if(lab){
     const ends=[-1,1].map(side=>wornSignFace(endWidth,endHeight,ad.index+side)
       .rotateY(side*Math.PI/2).translate(side*8.118,-.35,-3.5));
@@ -517,7 +504,7 @@ export function createClues(world,scene,town,camera,cockpit){
   if(kit){kit.storyWall=finish;kit.storyElevation=millElevation;}
   const ads=storyPrints.map(ad=>({ad,p:printAddress(world.county,ad)}));
   ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
-    {ad:{id:'cinema',index:599,width:9.1},p:town.cinema},
+    {ad:{id:'cinema',index:FIELD.index,width:5.4},p:town.cinema},
     {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
     {ad:{id:'meridian',index:MERIDIAN.index,width:5.36},p:town.meridian});
   let house,story,emptySeen=false;

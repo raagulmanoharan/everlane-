@@ -12,7 +12,7 @@ try{
   browser=await chromium.launch({
     executablePath:process.env.CHROMIUM_PATH??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
   });
-  for(const mobile of [false,true]){
+  for(const mobile of process.argv.includes('--desktop')?[false]:[false,true]){
     const viewport=mobile?{width:844,height:390}:{width:1440,height:900};
     const page=await browser.newPage({viewport,hasTouch:mobile});
     const errors=[];

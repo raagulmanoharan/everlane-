@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Greyhaven open-air theatre
+
+The [ImageGen study](west-reach/open-air-study.webp) preceded the new theatre. The large pale panel stands on steel supports with daylight beneath it. Two banks of empty benches share one grassy slope. A small timber board faces passing drivers. The hillside replaces the close shopfront backdrop. The [game geometry](../../src/narrative/v6-clues.js) uses the existing roadside material batch. The study is a visual target only. It never appears on screen or in a runtime texture.
+
 ## Greywater title film
 
 The [concept](../elsewhere-narrative/progress/lowcloud/reference.webp) used the actual cabin as a reference. The [title captures](../elsewhere-narrative/progress/lowcloud/README.md) show a new Cycles render with game road samples, the sedan, a real rear reflection, articulated blades and an offline water pass. The earlier storm study is preserved below. The title film is released before the story or driving begins.

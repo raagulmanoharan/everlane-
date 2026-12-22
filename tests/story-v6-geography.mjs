@@ -17,7 +17,7 @@ import {countyProxyOwner} from '../src/county-silhouettes.js';
 import {BuildingKit} from '../src/buildings.js';
 import {createPlaces,safeDoorPath} from '../src/narrative/places.js';
 import {roadStation,brakingDistance} from '../src/narrative/turnouts.js';
-import {V6_START,V6_COAST,storyRoute,TOWN_ROAD,townAddresses,MERIDIAN,COURT_SCREEN,sampleBend} from '../src/narrative/v6-route.js';
+import {V6_START,V6_COAST,storyRoute,TOWN_ROAD,townAddresses,MERIDIAN,FIELD,sampleBend} from '../src/narrative/v6-route.js';
 import {createDirector} from '../src/narrative/v6-director.js';
 import {storyPrints,printAddress} from '../src/narrative/v6-clues.js';
 
@@ -59,11 +59,13 @@ assert.deepEqual(free.update(frame),{});
 assert.equal(world.narrativeBays,undefined);
 assert.equal(world.storySigns,undefined);
 assert.equal(world.storyGate,undefined);
+assert.equal(world.storyField,undefined);
 free.dispose();
 const legacy=createPlaces({world});
 assert.equal(world.storyGate,undefined);
 assert.equal(legacy.update(frame).seaCanStart,false);
 assert.equal(legacy.site('greyhaven-bluff'),undefined);
+assert.equal(world.storyField,undefined);
 legacy.dispose();
 const places=createPlaces({world,flags});
 const shared=countySigns(county),signs=world.storySigns();
@@ -155,7 +157,7 @@ const town=townAddresses(county);
 // The stone is cut only in the renderer. Every original collision face
 // remains closed, even on a tile boundary or a second generation.
 for(const [road,first,last,side,width] of [
-  [TOWN_ROAD,462,462,0,1.62],[TOWN_ROAD,598,598,1,2.76],
+  [TOWN_ROAD,462,462,0,1.62],[TOWN_ROAD,634,634,1,2.76],
   [MERIDIAN.road,137,138,0,2.38]
 ]){
   let opening=0,rails=0;
@@ -202,7 +204,24 @@ const edge=roadStation(county,TOWN_ROAD,460,1,12);
 const trees=world.treesAt(Math.round(edge.x/64),Math.round(edge.z/64));
 assert.ok(trees.filter(t=>Math.hypot(t.wx-edge.x,t.wz-edge.z)<24).length>=3);
 assert.equal(world.buildingLotsNear(town.house.z,25).some(l=>Math.hypot(l.x-town.house.x,l.z-town.house.z)<28),false);
-assert.ok(world.buildingLotsNear(town.cinema.z,25).some(l=>l.id==='greyhaven:lot:6934'));
+// No proscenium against a mill. Check both sides of the sightline,
+// including the closest walls and the old lobby location.
+assert.ok(county.districts.lots.every(l=>Math.hypot(l.x-town.cinema.x,l.z-town.cinema.z)>
+  60+Math.hypot(l.width,l.depth)/2));
+assert.equal(world.storyGate(county.roadCell(TOWN_ROAD,598),1),undefined);
+// The benches, aisle and projection plane must stay clear of tree trunks as
+// neighbouring tiles stream. Survey the actual seeded population, not proxies.
+{
+  const {x,z,yaw}=town.cinema,c=Math.cos(yaw),s=Math.sin(yaw);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    const trees=world.treesAt(Math.round(x/64)+i,Math.round(z/64)+j);
+    for(const tree of trees){
+      const dx=tree.wx-x,dz=tree.wz-z,u=c*dx-s*dz,v=s*dx+c*dz;
+      assert.ok(u< -5||u>21||Math.abs(v-FIELD.z)>FIELD.width/2+1,
+        'tree in the theatre at '+u+', '+v);
+    }
+  }
+}
 const townInput=i=>{
   const position=roadStation(county,TOWN_ROAD,i,1,1.8);
   return {...frame,position,heading:position.yaw};
@@ -221,12 +240,13 @@ assert.ok(treeInFront(456)&&!treeInFront(461));
 assert.ok(places.update(townInput(440)).houseAhead);
 places.interrupt();
 assert.equal(places.update(townInput(510)).housePassed,false);
-const cine=places.update(townInput(592));
+assert.equal(!!places.update(townInput(592)).screenFacing,false);
+const cine=places.update(townInput(631));
 assert.ok(cine.cinema&&cine.screenFacing);
-const signOnly=places.update(townInput(589));
+const signOnly=places.update(townInput(626));
 assert.ok(signOnly.cinema&&!signOnly.screenFacing);
-assert.equal(places.update(townInput(604)).screenFacing,false);
-assert.equal(places.update({...townInput(594),speed:-3}).screenFacing,false);
+assert.equal(places.update(townInput(642)).screenFacing,false);
+assert.equal(places.update({...townInput(631),speed:-3}).screenFacing,false);
 function facilityAt(i,direction=1,speed=14){
   const position=roadStation(county,MERIDIAN.road,i,direction,1.8);
   return places.update({...frame,position,heading:position.yaw,speed}).meridianApproach;
@@ -239,7 +259,7 @@ assert.equal(facilityAt(142,-1),true);
 assert.equal(places.update(frame).meridianApproach,false);
 // Enter each live cue window at a range of speeds. Crossing town in the
 // opposite direction shows only the sign. Meridian is bidirectional.
-for(const [id,road,centre,elapsed] of [['cinema',TOWN_ROAD,594,1430],['meridian',MERIDIAN.road,138,2690]]){
+for(const [id,road,centre,elapsed] of [['cinema',TOWN_ROAD,631,1430],['meridian',MERIDIAN.road,138,2690]]){
   for(const d of [-1,1])for(const kph of [25,50,75]){
     places.interrupt();
     const director=createDirector({flags}),speed=kph/3.6,dt=.2;
@@ -469,7 +489,7 @@ const story={variants:{house:false}};
 props.setStory(story);
 props.update(townInput(462));
 assert.equal(scene.children.length,0);
-props.update(townInput(595));
+props.update(townInput(631));
 assert.ok(copy.includes('THE LONG AFTERNOON')&&copy.includes('Last showing 8:30'));
 // Test the oncoming lane, not a posed, square-on photograph. The
 // projected width of the title must improve without crossing the wall.
@@ -482,7 +502,7 @@ function printFromLane(prop,eye,expectedClearance){
     const {position,normal:ns}=mesh.geometry.attributes;
     for(let i=0;i<position.count;i++){
       point.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
-      const q=county.nearest(point.x,point.z,{radius:24});
+      const q=county.nearest(point.x,point.z,{radius:40});
       // The cornice may project over the wall. Keep all ground-level
       // steps, paving and posts beyond its 1.81 m outer toe.
       const clearance=point.y<q.surfaceY+1.25?Math.max(1.81,expectedClearance):expectedClearance;
@@ -516,14 +536,13 @@ function supportBudget(prop,max){
   console.log(prop.name,'support triangles',triangles);
 }
 const cinema=scene.children[0];
-assert.ok(printFromLane(cinema,townInput(594).position,1.2)>.4);
-supportBudget(cinema,700);
+assert.ok(printFromLane(cinema,townInput(631).position,1.2)>.4);
+supportBudget(cinema,2500);
 const level=town.cinema.y;
-// Test the centre ray against the neighbouring mill, the cinema, and the
-// completed hardware from the actual chase and cockpit rigs. A sign-only
-// approach, the return lane and a glance away must not count as a screen.
+// Use the desktop lens. The sign has its own posts and cannot
+// substitute for a clear screen, even from the return lane.
 {
-  const lens=new PerspectiveCamera(58,844/390,.1,600),car=new Group();
+  const lens=new PerspectiveCamera(70,16/9,.1,600),car=new Group();
   const views=createDrivingCameras(lens,world,{setViewMode(){}});
   const sight=createPlaces({world:Object.create(world),camera:lens,flags});
   const bend='greywater-coast/part-85-1';
@@ -556,38 +575,33 @@ const level=town.cinema.y;
   const old=chaseDeflection('greywater-coast/part-83-1',3),next=chaseDeflection(bend,27);
   assert.ok(old<15&&next>48);
   console.log('Chase bend deflection at ~80 m, pixels',{old,next});
-  const buildings=[6932,6934].map(id=>{
-    const building=kit.create(county.districts.lots.find(lot=>lot.id==='greyhaven:lot:'+id));
-    building.updateMatrixWorld(true);
-    return building;
-  });
-  const target=cinema.localToWorld(new Vector3(COURT_SCREEN.x,
-    level+COURT_SCREEN.y-cinema.position.y,COURT_SCREEN.z));
-  // Even the braced rear feet clear the existing sills and window trim.
-  const local=cinema.matrixWorld.clone().invert(),point=new Vector3();
-  function boundary(root,sign){
-    let limit=-Infinity;
-    root.traverse(mesh=>{
-      if(!mesh.isMesh)return;
-      const matrix=local.clone().multiply(mesh.matrixWorld),v=mesh.geometry.attributes.position;
-      for(let i=0;i<v.count;i++)limit=Math.max(limit,sign*point.fromBufferAttribute(v,i).applyMatrix4(matrix).x);
-    });
-    return sign*limit;
+  const target=cinema.localToWorld(new Vector3(FIELD.x,
+    level+FIELD.y-cinema.position.y,FIELD.z));
+  assert.ok(FIELD.width>14&&FIELD.height>7);
+  // The hill remains visible between the posts. The back is braced,
+  // not a second luminous screen. Verify the gap on either side of the centre post.
+  const direct=new Vector3(1,0,0).transformDirection(cinema.matrixWorld);
+  direct.negate();
+  for(const offset of [-1.8,1.8]){
+    const below=cinema.localToWorld(new Vector3(4,0,FIELD.z+offset));
+    below.y=level+1.9;
+    assert.equal(new Raycaster(below,direct,0,5).intersectObject(cinema).length,0);
   }
-  const wall=boundary(buildings[1],1),mill=boundary(buildings[0],-1);
-  const support=cinema.children[0].geometry.attributes.position;
-  let clearance=Infinity;
-  for(let i=0;i<support.count;i++){
-    const x=support.getX(i);
-    if(x>11)clearance=Math.min(clearance,x-wall,mill-x);
+  const field=world.storyField;
+  for(const u of [0,8,20])for(const v of [-FIELD.width/2,0,FIELD.width/2]){
+    const p=cinema.localToWorld(new Vector3(u,0,FIELD.z+v));
+    const clearance=level+FIELD.y-FIELD.height/2-world.groundHeightAt(p.x,p.z);
+    assert.ok(clearance>(u===0?1.6:0),'screen must stand free of the bank');
   }
-  assert.ok(clearance>.6&&Number.isFinite(clearance),'court hardware overlaps brickwork');
-  console.log('Screen to facade clearance',clearance.toFixed(2),'m');
+  for(let i=627;i<643;i++){
+    const p=townInput(i).position;
+    assert.equal(field.grade(p.x,p.z,421),421,'terrace must not touch the lane');
+  }
   for(const mode of ['cockpit','third-person'])for(const direction of [1,-1]){
     views.setMode(mode,{immediate:true});
     let visible=0;
     for(let i=0;i<17;i++){
-      const index=direction===1?587+i:603-i;
+      const index=direction===1?624+i:640-i;
       const position=roadStation(county,TOWN_ROAD,index,direction,1.8);
       const pose={...frame,position,heading:position.yaw};
       car.position.set(position.x,position.y+.27,position.z);
@@ -595,22 +609,19 @@ const level=town.cinema.y;
       views.reset();
       views.update(.1,car,car.position,0,mode==='cockpit'?COCKPIT_VIEW.pitch:.025,frame.speed);
       const ray=new Raycaster(lens.position,target.clone().sub(lens.position).normalize());
-      const [hit]=ray.intersectObjects([...buildings,cinema]);
+      const [hit]=ray.intersectObjects([cinema]);
       const result=sight.update(pose);
-      if(direction===1&&index<=589){
-        assert.ok(result.cinema&&!result.screenFacing);
-        if(index===587)assert.ok(hit?.object.parent===buildings[0],'centre blocked by the mill');
-      }
+      if(direction===1&&index<=626)assert.equal(result.screenFacing,false);
       if(!result.screenFacing)continue;
       assert.ok(result.cinema);
       assert.ok(hit?.point.distanceTo(target)<.01,'centre of screen visible at '+mode+' '+index);
-      // Check a patch across the image. The court seats and proscenium
-      // must not leave only a slit visible through the earlier mill.
+      // Check a patch across the image. The letterboard and
+      // benches must not mask the screen at the moment of the line.
       for(const u of [-.28,.28])for(const v of [-.28,.28]){
-        const {x,y,z,width,height}=COURT_SCREEN;
+        const {x,y,z,width,height}=FIELD;
         const sample=cinema.localToWorld(new Vector3(x,level+y+v*height-cinema.position.y,z+u*width));
         ray.set(lens.position,sample.clone().sub(lens.position).normalize());
-        const [first]=ray.intersectObjects([...buildings,cinema]);
+        const [first]=ray.intersectObjects([cinema]);
         assert.ok(first?.point.distanceTo(sample)<.01,'screen occluded at '+mode+' '+index);
       }
       visible++;
@@ -620,16 +631,7 @@ const level=town.cinema.y;
     console.log('Greyhaven screen',mode,direction,visible,'stations');
     assert.ok(direction===1?visible>=2:visible===0);
   }
-  for(const b of buildings)for(const g of b.userData.ownedGeometries)g.dispose();
   sight.dispose();
-}
-for(const side of [-1,1]){
-  const leaf=surface(cinema,level,.6*side,1,[0,0,-1]);
-  const grip=surface(cinema,level,.21*side,1,[0,0,-1]);
-  assert.ok(leaf>1&&leaf<1.25&&grip<leaf-.1);
-  assert.ok(surface(cinema,level,7*side,.6)<1.5);
-  const soffit=surface(cinema,level,side,1.32,[0,1,0]);
-  assert.ok(soffit>1&&soffit<1.5);
 }
 story.variants.house=true;
 props.update(townInput(462));

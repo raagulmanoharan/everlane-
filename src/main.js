@@ -997,7 +997,7 @@ try {
     window.__everwild.narrative=story.qa;
     if(params.has('roadTest')){
       const {createRoadTest}=await import('../tests/story-v6-driver.js');
-      window.__everwild.roadTest=createRoadTest({story,county,car,world,physics,poses,cockpit,touch,
+      window.__everwild.roadTest=createRoadTest({story,film,county,car,world,physics,poses,cockpit,touch,
         camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,
         engine:()=>{engineTime=engineOff?-1:drivingAudio.ignitionTime();return engineTime>=readyAt;},view:toggleCamera,look:(yaw,pitch)=>{lookYaw=yaw;lookPitch=pitch;}});
     }

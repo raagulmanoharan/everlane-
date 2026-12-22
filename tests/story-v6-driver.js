@@ -7,7 +7,7 @@ import {safeDoorPath} from '../src/narrative/places.js';
 import {storyRoute} from '../src/narrative/v6-route.js';
 import {boardingControls} from '../src/narrative/boarding-shot.js';
 
-export function createRoadTest({story,county,car,world,physics,poses,cockpit,
+export function createRoadTest({story,film,county,car,world,physics,poses,cockpit,
   camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,engine,view,look,touch}){
   const path=[],a=county.points;
   let metres=0;
@@ -228,5 +228,17 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     story.qa.jump(seconds);
     return p;
   }
-  return {run,draw,section,engine,inspect:()=>({i,seconds,peak,here:path[i],position,stop,phase:story.riderPhase})};
+  // Still studies on adapters slower than the soundtrack. The host first
+  // suspends the native animation loop while the menu is up. Walk the real
+  // opening clock forward only, including the audio/caption and finish hooks.
+  function studyOpening(time,drawFrame){
+    if(!film?.active||film.held||time<film.time||time>45)throw Error('Invalid opening sample '+time);
+    for(let n=0;film.active&&time-film.time>1e-6&&n<3000;n++)
+      film.advance(Math.min(1/60,time-film.time));
+    if(time===45&&film.active)film.advance(1/60);
+    if(film.active&&Math.abs(film.time-time)>.001)throw Error('Opening did not advance');
+    if(drawFrame){post.resetMotion();render(0,1);}
+    return film.state;
+  }
+  return {run,draw,section,engine,studyOpening,inspect:()=>({i,seconds,peak,here:path[i],position,stop,phase:story.riderPhase})};
 }

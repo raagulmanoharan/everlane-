@@ -70,7 +70,7 @@ for(const name of process.argv.slice(2)){
     }))});
     continue;
   }
-  const {trace,frames,errors,audio,section,speed,cast,profile,secondIgnition,mapReturn}=load(name);
+  const {trace,frames,errors,audio,section,speed,cast,profile,secondIgnition,mapReturn,desktop,shots,captions,openingClock}=load(name);
   if(name.startsWith('replay-')){
     assert(speed>3);
     evidence(name,{run:name,errors,speed,operation:'Seen opening, touch replay from title, skip, ignition and keyboard throttle',audio});
@@ -91,15 +91,18 @@ for(const name of process.argv.slice(2)){
     assert.deepEqual(spoken,Object.keys(LINES).slice(OPENING_LINES.length));
     const loaded=new Set(audio.filter(([,status])=>status===200).map(([file])=>file));
     for(const cue of Object.values(LINES))assert(loaded.has(cue.file.split('/').pop()),cue.id);
-    fullCast={opening:OPENING_LINES.length,orderedAfterOpening:spoken.length,uniqueFiles:loaded.size};
+    if(desktop)assert.deepEqual(captions,Object.values(LINES).map(line=>line.text));
+    fullCast={opening:OPENING_LINES.length,orderedAfterOpening:spoken.length,uniqueFiles:loaded.size,
+      captionsInOrder:desktop?captions.length:undefined};
   }
   const events=trace?.filter(t=>t.mark).map(t=>[round(t.at),round(t.km),t.mark,t.phase]);
   const approaches=trace?.flatMap(t=>t.log.filter(l=>l.automatic));
-  evidence(name,{run:name,errors,section,speed,profile,approaches,cast,secondIgnition,mapReturn,fullCast,uniqueAudio:new Set(audio.map(([name])=>name)).size,
+  evidence(name,{run:name,errors,section,speed,profile,approaches,cast,secondIgnition,mapReturn,fullCast,desktop,shots,openingClock,uniqueAudio:new Set(audio.map(([name])=>name)).size,
     interpretation:trace?'Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.':'Live browser menu, opening and accelerator input',
     end:final&&{active:round(final.at),phase:final.phase,completed:final.completed,effects:final.effects,rides:final.rides},
     responses:audio.length,missing:audio.filter(([,s])=>s!==200),
-    frames:frames.map(f=>({id:f.id,elapsed:round(f.elapsed),speed:round(f.speed),off:f.off,window:f.window?.open,caption:f.voice?.caption,contactEdit:f.voice?.boarding||undefined})),
+    frames:frames.map(f=>({id:f.id,elapsed:round(f.elapsed),speed:round(f.speed),off:f.off,window:f.window?.open,
+      draw:f.graphics&&{calls:f.graphics.draws,tier:f.graphics.tier,scene:f.graphics.presentation.scenePixels},caption:f.voice?.caption,contactEdit:f.voice?.boarding||undefined})),
     events,active
   });
 }

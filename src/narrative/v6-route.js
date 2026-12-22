@@ -8,9 +8,23 @@ export const V6_COAST=Object.freeze({road:V6_START.road,index:62,direction:-1});
 export const TOWN_ROAD='coast-feeder-68';
 export const SHELTER=Object.freeze({road:'belt--24-4/part-1-2',index:28});
 export const MERIDIAN=Object.freeze({road:'belt--24-4/part-7-2',index:138});
-// Greyhaven's summer screen stands in the courtyard beside lot 6934.
-// Local coordinates in metres from the ticket entrance. +X faces the court.
-export const COURT_SCREEN=Object.freeze({x:16.1,y:3.98,z:-5.1,width:6.58,height:3.37});
+// The last loft ends at 4824 m. The summer field occupies the open bank
+// beyond the town. Local +X points up the approach, +Z towards the road.
+export const FIELD=Object.freeze({index:637,x:0,y:6.84,z:-12.4,width:15.6,height:7.9,
+  signX:4.8,signZ:-1.85,signYaw:1.18,signY:1.65,gateOffset:19.8});
+
+// Fit the old seating terrace into the hill. Blend out before the shoulder
+// and the natural crest, preserving both the road and the bank under the feet.
+export function summerField(p){
+  const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+  return {x:p.x,z:p.z,grade(x,z,base){
+    const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
+    const distance=Math.max(Math.abs(u-10)-10,Math.abs(v-FIELD.z)-6.8);
+    if(distance>=5.4)return base;
+    const k=Math.max(0,distance/5.4),target=p.y+.54+u*.069-(v-FIELD.z)*.026;
+    return target+(base-target)*k*k*(3-2*k);
+  }};
+}
 
 // Six decisions where following the straightest lane can miss the next
 // settlement. Use real road names on the existing county boards. Keep the
@@ -45,11 +59,7 @@ export function townAddresses(county){
   // white window frames slide clear before the driver draws level.
   const house=roadStation(county,TOWN_ROAD,463,1,13);
   house.yaw+=Math.PI/2-.42;
-  // Greyhaven lot 6934. Its front door is 4.5 m back from the lot centre.
-  const cinema=roadStation(county,TOWN_ROAD,599,1,-6.9);
-  cinema.x+=4.5*Math.sin(cinema.yaw);
-  cinema.z+=4.5*Math.cos(cinema.yaw);
-  cinema.s-=4.5;
+  const cinema=roadStation(county,TOWN_ROAD,FIELD.index,1,-8);
   cinema.yaw-=Math.PI/2;
   const photograph=roadStation(county,'greywater-coast/part-84-1',61,-1,7.55);
   photograph.yaw+=Math.PI/2-.58;

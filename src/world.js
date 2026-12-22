@@ -442,7 +442,9 @@ export class World {
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
     const base=THREE.MathUtils.lerp(this.county.grade(x,z,h,distant),h,this.authored().groundRoadWeight(x,z));
-    return worksGrade(this.county,x,z,civicGrade(this.county,x,z,base));
+    const grade=worksGrade(this.county,x,z,civicGrade(this.county,x,z,base));
+    const field=this.storyField;
+    return field&&Math.abs(field.x-x)<38&&Math.abs(field.z-z)<38?field.grade(x,z,grade):grade;
   }
   legacyHeightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);

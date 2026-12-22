@@ -4,6 +4,18 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## Desktop story review
+
+**Current pass** · [Open-air theatre and blind readings](OPEN_AIR.md) · [Test record](QA_REPORT.md#desktop-approach) · [First drive protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol)
+
+| ID | State | What changed | What would close it |
+| --- | --- | --- | --- |
+| WR05 · B | Verify | At 19.716 km a freestanding outdoor screen and open benches replace the Greyhaven court. Tested both directions, both cameras, sightlines, trees, supports and cue gating. | An unfamiliar driver sees a film field from the road at normal speed and understands the line without a prompt. |
+| WR12 · Lead | Verify | Review desktop rendering and keyboard control independently of the earlier phone work. | Benchmark an uninterrupted drive on a physical desktop GPU. Keep iPhone reliability as its own test. |
+| WR13 · A and D | Verify | Review the whole story in order and compare a path that misses two rides. Early voice distinction, long stretches without dialogue and the last recognition need attention. | Three first drives and unprompted accounts. Verify who speaks at the end and what the last window means. |
+
+The two previous field reports retain the findings at those revisions. Their court shots have been superseded.
+
 ## West Reach open work
 
 [Phone review](WEST_REACH_REVIEW.md) · [Annotated PDF](West-Reach-Field-Report.pdf) · [Original findings](Elsewhere-Realism-Review.pdf) · [Execution order and review method](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores) · [Original blind findings](QA_REPORT.md#blind-review)
@@ -188,7 +200,7 @@ The [check register](evidence/checks.json) covers 66 passing groups. Both [decli
 | 10–20 | Photographer · A, B, C | Automatic coastal arrival on a safe approach. Hold two seconds before boarding. Allow a miss. | Raised hand, tracking camera, SLR at wet glass, dashboard cut, visible belt and shutter. 14 lines. | Driven both paths. Glass and dash inspected. Revised roadside site driven at 12:20 and departure at 15:17. Parked and unseen exits tested separately. |
 | 12+ | 03 Second photograph · A, D | At least 120 s after departure, alone and quiet. Cancel after subsequent boarding. | Same shutter once. No camera effect. | Driven with and without passenger. Save/restore tested. |
 | 20–23 | 04 Red house · A, B | Only if trees and suitable empty plot. Restore when out of sight or stay absent. | Four lines, muted red cottage. | Driven at 22:02 on the focused middle pass. [Empty](evidence/empty.jpg) and [remembered](evidence/cottage.jpg) are posed comparisons. |
-| 23–27 | 05 Cinema · A, B | Visible screen required. Skip if missed. | Three lines. The Long Afternoon marquee and a screen in the court. | Driven at 23:31 and correctly skipped on an early arrival. [Marquee](evidence/cinema.jpg). |
+| 23–27 | 05 Cinema · A, B | Require the screen from the approaching lane. Skip when missed. | Three lines. Outdoor screen and The Long Afternoon board on the bank beyond the mills. | [Desktop review](OPEN_AIR.md). [Field sightlines](../../tests/story-v6-geography.mjs) and script gates passed. |
 | 27–30 | 06 Driver · A, D | Quiet driving with engine running. Leave radio unchanged. | Four lines and existing motor. | Driven with motor running in both middle passes. |
 | 30–40 | Stranger · A, B, C, D | Automatic upland arrival. Wait 30 s of driving. Miss or leave unseen. | Dedicated voice in the shared cast. 19 lines across two roles, same page after Wait. | Driven both branches. First simulated stop correctly vetoed near junction. Departures at 38:26 on the focused drive and 37:59 on the complete run. |
 | 40–50 | 07–10 Observation · A, B | New road, voluntary stop, facility approach. Only destination essential. | Road, stop, North Meridian and destination takes. | Driven through unfamiliar road, Meridian and destination. [Voluntary stop](evidence/scene-b.json) and pull away triggered at 42:06 and 42:17 in the accelerated drive. [Facility](evidence/meridian.jpg). |

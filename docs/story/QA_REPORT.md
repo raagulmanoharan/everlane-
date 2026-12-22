@@ -4,6 +4,16 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## Desktop approach
+
+[Greyhaven and the complete story](OPEN_AIR.md) · [Protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol) · [Scene status](PROGRESS.md#desktop-story-review)
+
+The previous phone report concerned the iPhone failures and controls. Use the desktop renderer and the normal keyboard for creative approval. The new approach is on the same route, 300.62 m beyond the former court. It requires no move of an existing road or building. The ground blend has a quick coordinate bound and changes only the bank in V6. The screen, benches and supports add 1,254 local triangles relative to the old 688. No extra material pass, downloaded image, film, light or renderer. Verify physical GPU cost separately.
+
+**Regression checks.** The geography test surveyed 83 road sections, both directions at 25, 50 and 75 km/h, the original shopfront, sign alone, an averted camera, a nine-tile tree sample, 16 road heights and the projection plane from the two desktop cameras. Six stations qualified in each forward view and none coming back. At the qualifying stations rays reached the centre and four off-centre patches. Added a check after an early placement obscured the lower corner. Tested the projection gap under both sides and confirmed no district lot within 60 m. The places microbenchmark sampled 168,036 calls, with 5.76 µs at p95 on this host. It measures cue evaluation only.
+
+The foundation, rider, pull-in, sequence with 140 coastal speed combinations, streamed turnout clearance with 513 door paths and desktop chart tests passed. The UI test covers a read-only story map, visit and preview loss, plus unrestricted Free Roam controls. This does not establish sustained frame rate, hardware audio behaviour or first-time story comprehension.
+
 ## West Reach second review
 
 [Phone edition](WEST_REACH_REVIEW.md) · [Annotated PDF](West-Reach-Field-Report.pdf) · [Open work by ID](PROGRESS.md#second-field-review) · [Changes since the first cast](https://github.com/raagulmanoharan/everlane-/compare/e0a3300741e6ec3637468a35ed339a5bb3ab689a...12a80aa1a53acf4392f5294d0626673100a84225)

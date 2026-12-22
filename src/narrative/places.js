@@ -4,7 +4,7 @@ import {coastDistance} from '../county-coast.js';
 import {receivingCell} from '../authored-road-surfaces.js';
 import {vergeWalls,ROAD_SHOULDER} from '../road-corridor.js';
 import {brakingDistance,createTurnouts,cottageAddress,roadStation,RESERVOIR_ROAD} from './turnouts.js';
-import {V6_COAST,TOWN_ROAD,MERIDIAN,COURT_SCREEN,townAddresses,sampleBend,storySigns} from './v6-route.js';
+import {V6_COAST,TOWN_ROAD,MERIDIAN,FIELD,summerField,townAddresses,sampleBend,storySigns} from './v6-route.js';
 import {createClues} from './v6-clues.js';
 
 // Station intervals where the coast is still on the far side of a crest,
@@ -207,7 +207,11 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     // The cottage is canted to the road. Project its front path onto
     // the nearside wall. The laboratory doors straddle a station seam.
     const house={s:town.house.s-3.46,width:1.62,landing:town.house,depth:6.25};
-    const cinema={s:town.cinema.s,width:2.76,landing:town.cinema,depth:1.10};
+    const origin=town.cinema;
+    world.storyField=summerField(origin);
+    const landing={...origin,x:origin.x+FIELD.gateOffset*Math.cos(origin.yaw),
+      z:origin.z-FIELD.gateOffset*Math.sin(origin.yaw)};
+    const cinema={s:origin.s-FIELD.gateOffset,width:2.76,landing,depth:.2};
     const lab={s:town.meridian.s,width:2.38,landing:town.meridian,depth:.71,service:true};
     world.storyGate=gatePlan;
     function gatePlan(cell,side){
@@ -216,7 +220,7 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
       if(gate&&cell.fromS<gate.s+gate.width/2&&cell.toS>gate.s-gate.width/2)return gate;
     }
   }
-  const gates=v6?world.storyGate:null;
+  const gates=v6?world.storyGate:null,field=v6&&world.storyField;
   const clues=v6&&scene?createClues(world,scene,town,camera,cockpit):null;
   const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment);
   const house=town?.house??cottageAddress(county);
@@ -227,30 +231,27 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
   // available. Passing the screening field establishes familiarity alone.
   const screenFace=sitePoint(cinema,0,81),puddle=sitePoint(dome,0,-64);
   const pool=sitePoint(baths,0,-39),shop=sitePoint(cinema,-46,-94);
-  const courtBase=v6&&{...town.cinema,c:Math.cos(town.cinema.yaw),s:Math.sin(town.cinema.yaw)};
-  const courtFace=v6&&sitePoint(courtBase,COURT_SCREEN.x,COURT_SCREEN.z);
+  const site=v6&&{...town.cinema,c:Math.cos(town.cinema.yaw),s:Math.sin(town.cinema.yaw)};
+  const screenCentre=v6&&sitePoint(site,FIELD.x,FIELD.z);
   function faces(position,heading,target,minimum=.57){
     const dx=target.x-position.x,dz=target.z-position.z;
     if(camera?.getWorldDirection)camera.getWorldDirection(look);
     else look.set(-Math.sin(heading),0,-Math.cos(heading));
     return dx*look.x+dz*look.z>minimum*Math.hypot(dx,dz);
   }
-  function courtVisible(position,heading){
-    const p=courtBase,{s,c}=p;
-    const eye=camera?.position??position,dx=eye.x-p.x,dz=eye.z-p.z;
-    const x=dx*c-dz*s,z=dx*s+dz*c,screen=COURT_SCREEN;
-    // The front pier of 6932 is at X=34.81. Its side wing is set back
-    // 5.4 m. Require most of the image to clear that pier and its trim,
-    // rather than counting a sliver of the screen beside the marquee.
-    if(x-screen.x<.7*Math.abs(z-screen.z)||x<=screen.x)return false;
-    const edge=screen.z-.35*screen.width;
-    if(x>34.81&&edge+(z-edge)*(34.81-screen.x)/(x-screen.x)<.1)return false;
+  // The low letterboard sits beside the screen. Its text alone
+  // never starts the memory. Require a front view and a useful image size.
+  function fieldVisible(position,heading){
+    const eye=camera?.position??position;
+    const dx=eye.x-screenCentre.x,dz=eye.z-screenCentre.z;
+    const approach=dx*site.c-dz*site.s,cross=dx*site.s+dz*site.c;
+    if(approach<1.15*Math.abs(cross)||approach>77||approach<=0)return false;
     if(camera?.isPerspectiveCamera){
       camera.updateWorldMatrix(true,false);
-      look.set(courtFace.x,p.y+screen.y,courtFace.z).project(camera);
-      return Math.abs(look.x)<.9&&Math.abs(look.y)<.9&&Math.abs(look.z)<1;
+      look.set(screenCentre.x,site.y+FIELD.y,screenCentre.z).project(camera);
+      return Math.abs(look.x)<.81&&Math.abs(look.y)<.88&&Math.abs(look.z)<1;
     }
-    return faces(eye,heading,courtFace);
+    return faces(eye,heading,screenCentre);
   }
   const ready=plan=>!world.authoredSiteInstances||world.authoredSiteInstances.has(plan.id);
   let previous=null,x=Infinity,z=Infinity,until=0,lastHeading,lastSpeed,lastValid,pass;
@@ -294,7 +295,7 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     const inTown=v6&&forward&&q.edge===TOWN_ROAD&&q.structure==='ground';
     const frontage=inTown&&Math.abs(town.cinema.s-q.s)<92;
     const marquee=frontage&&faces(position,heading,town.cinema);
-    const inCourt=frontage&&courtVisible(position,heading);
+    const inField=frontage&&direction===1&&fieldVisible(position,heading);
     // This survey is for the roadside facility, not the distant dome.
     // The last few metres count as passing even with a sideways glance.
     const approaching=v6&&forward&&q.edge===MERIDIAN.road&&q.structure==='ground'?
@@ -321,9 +322,9 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
       // The earlier script takes 10 seconds before the same motion.
       seaCanStart:hidden>=(v6?18.5:13.75)*speed&&hidden>=0,
       seaCanOpen:hidden>=3.25*speed&&hidden>=0,
-      cinema:screen<300||!!marquee||!!inCourt,
+      cinema:screen<300||!!marquee||!!inField,
       bakeryFacing:!!cinemaPos&&distance(position,shop)<92&&faces(position,heading,shop),
-      screenFacing:!!inCourt||!!cinemaPos&&cinemaPos.z<12&&cinemaPos.z>-146&&
+      screenFacing:!!inField||!!cinemaPos&&cinemaPos.z<12&&cinemaPos.z>-146&&
         Math.abs(cinemaPos.x)<118&&ready(cinema)&&faces(position,heading,screenFace),
       baths:!!bathsPos&&Math.abs(bathsPos.x)<18&&bathsPos.z> -99&&bathsPos.z< -47&&
         ready(baths)&&faces(position,heading,pool),
@@ -346,5 +347,6 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
       interrupt();turnouts.dispose();clues?.dispose();nearby.delete(world);
       if(world.storySigns===signPlan)delete world.storySigns;
       if(gates&&world.storyGate===gates)delete world.storyGate;
+      if(field&&world.storyField===field)delete world.storyField;
     }};
 }
