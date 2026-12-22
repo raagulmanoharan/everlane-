@@ -4,14 +4,62 @@
 // This is an offline listening rehearsal. It supplies movement, weather and
 // passenger cues, not a recording of Jolt, a hardware speaker or a live drive.
 import {createRequire} from 'node:module';
-import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'vite';
 const {chromium}=createRequire(import.meta.url)('playwright');
 
-async function rehearse(){
+// Optional companion test. Use measured drivetrain inputs on the production
+// mixer at 10 Hz. The second pair replays the same path in simulated rain.
+// The brake trace comes from story-v6-driver.js in a QA build.
+async function roadAudio({frames,cockpit,wet,number}){
+  const {createDrivingAudio}=await import('/src/drive-audio.js');
+  const {createWiperDrive}=await import('/src/wiper-drive.js');
+  const wiper=createWiperDrive();
+  const rate=44100,ctx=new OfflineAudioContext(2,frames.length*(rate/10),rate);
+  Object.defineProperty(ctx,'state',{value:'running'});
+  ctx.resume=async()=>{};
+  const audio=createDrivingAudio({contextFactory:()=>ctx,recordingBank:'touring'});
+  if(!await audio.unlock()||audio.state.recordings.status!=='running')throw Error('No vehicle samples');
+  delete ctx.resume;
+  audio.finishIgnition();
+  let rendering,peak=0;
+  const wheels=Array.from({length:4},()=>({contact:true}));
+  for(let i=0;i<frames.length;i++){
+    if(i){
+      const paused=ctx.suspend(i/10);
+      if(i===1)rendering=ctx.startRendering();
+      else await ctx.resume();
+      await paused;
+    }
+    const {speed,rpm,load,surface,gear,rain,wetness}=frames[i];
+    for(const w of wheels){w.surface=surface;w.roll=speed;}
+    const weather={rainIntensity:wet?.62:rain,wetness:wet?1:wetness,weatherAmount:wet?.8:rain};
+    audio.update(speed*3.6,.1,weather,{rpm,load,displayGear:gear,idleGain:1},
+      {cockpit,contact:{speed,wheels,epoch:1,sampleTime:i/10}});
+    wiper.advance(.1,weather.rainIntensity,speed*3.6,weather.wetness,(back,t)=>audio.wipe(back,t));
+  }
+  await ctx.resume();
+  const buffer=await rendering;
+  const pcm=buffer.getChannelData(0),right=buffer.getChannelData(1);
+  const levels=[];
+  for(let i=0;i<pcm.length;i++){
+    pcm[i]=(pcm[i]+right[i])/2;
+    peak=Math.max(peak,Math.abs(pcm[i]));
+    const sec=Math.floor(i/rate);
+    levels[sec]=(levels[sec]||0)+pcm[i]**2/rate;
+  }
+  if(!(peak>0&&peak<1)||levels.some(v=>v<=0))throw Error('Invalid road audio');
+  const bytes=new Uint8Array(pcm.buffer);
+  let data='';
+  for(let i=0;i<bytes.length;i+=32768)data+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  await window.encode(number+'.mp3',btoa(data),rate);
+  return {number,cockpit,wet,peak,wiperCycles:wiper.cycles,dbBySecond:levels.map(v=>+(10*Math.log10(v)).toFixed(2))};
+}
+
+async function rehearse(fullRides){
   const {createDirector}=await import('/src/narrative/v6-director.js');
   const {createOpening}=await import('/src/narrative/opening.js');
   const {createEnding}=await import('/src/narrative/ending.js');
@@ -109,7 +157,11 @@ async function rehearse(){
   const intervals=[];
   for(const e of events){
     const last=intervals.at(-1);
-    if(!last||e.t-last.end>5)intervals.push({begin:Math.max(0,e.t-1),end:e.t+e.seconds});
+    // For a pacing review keep both passenger conversations in real
+    // time, including the long stretch after the photographer's quote.
+    const holdRide=fullRides&&last&&['photographer','stranger'].some(role=>
+      e.scene===role&&spoken.some(c=>c.scene===role&&c.t>=last.begin&&c.t<e.t));
+    if(!last||(!holdRide&&e.t-last.end>5))intervals.push({begin:Math.max(0,e.t-1),end:e.t+e.seconds});
     else last.end=Math.max(last.end,e.t+e.seconds);
   }
   let length=0;
@@ -237,7 +289,7 @@ async function rehearse(){
     start=end;
   }
   return {count,length,bank:bank.bank,thread:bank.thread,weather:audio.state.weather.status,
-    method:'Offline game mixer, all cues in order. Mock boarding, asphalt at 14 m/s and 1750 rpm or idle, story weather targets. Pauses over 5 s reduced to 2 s except blackout. Each cue has story time t and edited time at in seconds.',
+    method:'Offline game mixer, all cues in order. Mock boarding, asphalt at 14 m/s and 1750 rpm or idle, story weather targets. Pauses over 5 s reduced to 2 s except blackout'+(fullRides?' and passenger conversations':'')+'. Each cue has story time t and edited time at in seconds.',
     surface:audio.state.surface.status,intervals,clips};
 }
 
@@ -261,9 +313,23 @@ try{
     execFileSync('ffmpeg',['-loglevel','error','-y','-f','f32le','-ar',String(rate),'-ac','1','-i','pipe:0',
       '-codec:a','libmp3lame','-b:a','64k','-map_metadata','-1',join(out,name)],{input:Buffer.from(data,'base64')});
   });
-  const report=await page.evaluate(rehearse);
-  writeFileSync(join(out,'cues.json'),JSON.stringify(report,null,2)+'\n');
-  console.log(report.count,'lines in',report.clips.length,'files,',report.length.toFixed(2),'seconds');
+  if(process.env.MOTOR_TRACE){
+    const trace=JSON.parse(readFileSync(process.env.MOTOR_TRACE,'utf8'));
+    const frames=trace.trace.flatMap(t=>t.engine);
+    if(!trace.passed||frames.length<370||!frames.every(f=>Number.isFinite(f.rpm+f.speed+f.load)))
+      throw Error('Expected full 10 Hz drive trace');
+    const results=[];
+    for(const wet of [false,true])for(const cockpit of [true,false]){
+      const result=await page.evaluate(roadAudio,{frames,cockpit,wet,number:results.length+1});
+      results.push(result);
+      console.log(result.number,cockpit,wet,result.peak,result.wiperCycles);
+    }
+    writeFileSync(join(out,'motor.json'),JSON.stringify({frames,results},null,2)+'\n');
+  }else{
+    const report=await page.evaluate(rehearse,process.env.FULL_RIDES==='1');
+    writeFileSync(join(out,'cues.json'),JSON.stringify(report,null,2)+'\n');
+    console.log(report.count,'lines in',report.clips.length,'files,',report.length.toFixed(2),'seconds');
+  }
 }finally{
   await browser?.close();
   await server.close();

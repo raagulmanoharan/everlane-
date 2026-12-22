@@ -88,7 +88,7 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
       eyes.update(frame.dt,cabin,cabin.position,gaze?.yaw??frame.yaw??0,gaze?.pitch??-.248);
     }
     host.frame(cabin);
-    if(id==='photographer'&&status.phase==='entry'&&status.entry>=1.84&&status.entry<4.47)
+    if(id==='photographer'&&status.phase==='entry'&&status.entry>=1.84&&status.entry<4.6)
       checkCase(man,status.entry);
     if(host.shot==='profile'){
       const eye=man.getObjectByName('Bip01_LEyeBlinkTop').getWorldPosition(V()).project(camera);
@@ -176,18 +176,42 @@ function checkConsole(man){
 
 function checkCase(man,t){
   const bag=man.getObjectByName('Case');
-  if(t>=3.76){
+  man.updateWorldMatrix(true,true);
+  if(t>=3.69){
     const rest=cabin.worldToLocal(bag.getWorldPosition(V()));
     assert.ok(rest.distanceTo(V(-.665,.475,-.59))<.002,'case missed the footwell');
-  }else if(t<=3.56){
+  }
+  if(t<=3.7){
     const bone=name=>bag.worldToLocal(man.getObjectByName('Bip01_R_'+name).getWorldPosition(V()));
     const wrist=bone('Hand'),tip=bone('Finger22'),middle=bone('Finger21');
+    assert.ok(middle.z<-.008&&bone('Finger02').z>.008,'thumb on wrong side of case grip at '+t);
     const bend=wrist.clone().sub(bone('Forearm')).angleTo(bone('Finger2').sub(wrist));
     assert.ok(bend<Math.PI/4,'case wrist folded at '+t);
     // The handle lies along local X at y=.098 above a .070 m lid.
     assert.ok(Math.abs(tip.x)<.052&&Math.abs(tip.z)<.023&&tip.y>.072&&tip.y<.098&&
       middle.y>.098&&middle.y<.12,'hand left handle at '+t);
   }
+  // The joint centres alone miss the loose thumb and the outer edge
+  // of the boot sweeping through the case after the wrist has moved on.
+  const mesh=man.getObjectByName('Mesh'),{skinIndex}=mesh.geometry.attributes;
+  const intoBag=bag.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+  const v=V(),contacts=Array(5).fill(Infinity);
+  for(let i=0;i<skinIndex.count;i++){
+    const name=mesh.skeleton.bones[skinIndex.getX(i)].name;
+    if(name.startsWith('Bip01_R_Finger')){
+      mesh.getVertexPosition(i,v).applyMatrix4(intoBag);
+      const digit=Number(name[14]);
+      const dx=Math.max(0,Math.abs(v.x)-.052),dz=Math.max(0,Math.abs(v.z)-.008);
+      const dy=Math.max(0,Math.abs(v.y-.098)-.003);
+      contacts[digit]=Math.min(contacts[digit],Math.hypot(dx,dy,dz));
+      if(Math.abs(v.x)<.071&&Math.abs(v.z)<.037)assert.ok(v.y>.07,'finger through case lid at '+t);
+    }else if(/_(Foot|Calf)$/.test(name)){
+      mesh.getVertexPosition(i,v).applyMatrix4(intoBag);
+      assert.ok(Math.abs(v.x)>.083||Math.abs(v.y)>.07||Math.abs(v.z)>.043,'boot in case at '+t);
+    }
+  }
+  if(t<=3.7)assert.ok(contacts.every(gap=>gap<.005),'loose case grip at '+t+' '+contacts);
+  if(t>=3.95)assert.ok(contacts.every(gap=>gap>.018),'case still held after release');
 }
 
 function checkGrip(man,clasp){
@@ -224,6 +248,80 @@ function checkRestingHands(man){
     }
     for(const [name,gap] of gaps)assert.ok(gap>-.005&&gap<.007,name+' gap to lap '+gap);
   }
+}
+
+function checkCollar(man){
+  // A corner of the inner lapel can still poke through the jaw even
+  // when the knitted trim clears it. Check the deformed triangle edges.
+  man.updateWorldMatrix(true,true);
+  function faces(part,match,low,high){
+    const mesh=man.getObjectByName(part),{index,attributes:{skinIndex,position}}=mesh.geometry;
+    const points=[],result=[];
+    for(let i=0;i<position.count;i++){
+      if(position.getY(i)<low||position.getY(i)>high)continue;
+      if(match.test(mesh.skeleton.bones[skinIndex.getX(i)].name))
+        points[i]=mesh.getVertexPosition(i,V()).applyMatrix4(mesh.matrixWorld);
+    }
+    for(let i=0;i<index.count;i+=3){
+      const a=points[index.getX(i)],b=points[index.getX(i+1)],c=points[index.getX(i+2)];
+      if(a&&b&&c)result.push([a,b,c]);
+    }
+    assert.ok(result.length,'missing collar test geometry '+part);
+    return result;
+  }
+  const jaw=faces('Mesh_1',/Jaw|Head|Masseter/,1.44,1.55);
+  const bounds=new T.Box3().setFromPoints(jaw.flat()),ray=new T.Ray(),hit=V();
+  for(const part of ['Mesh','Details'])for(const triangle of faces(part,/Spine2|Clavicle|Neck/,1.33,1.5)){
+    // A hem sewn to the back instead of the front of the neck can
+    // miss the jaw entirely while leaving a visible strip across it.
+    if(part==='Details')for(let i=0;i<3;i++)
+      assert.ok(triangle[i].distanceTo(triangle[(i+1)%3])<.10,'knit stitched through throat');
+    if(!bounds.intersectsBox(new T.Box3().setFromPoints(triangle)))continue;
+    for(let i=0;i<3;i++){
+      const a=triangle[i],b=triangle[(i+1)%3];
+      ray.set(a,b.clone().sub(a).normalize());
+      for(const [d,e,f] of jaw)if(ray.intersectTriangle(d,e,f,false,hit))
+        assert.ok(a.distanceTo(hit)>a.distanceTo(b),'collar through jaw '+part);
+    }
+  }
+}
+
+function checkPageActing(p){
+  // Observe the actual skinned rig with the cue clock advanced in sync.
+  // Looking only at a frame after the turn misses a simultaneous snap.
+  const bone=name=>p.man.getObjectByName('Bip01_'+name);
+  const head=()=>bone('Head').getWorldQuaternion(new T.Quaternion());
+  const hand=()=>bone('R_Hand').getWorldPosition(V());
+  const lidGap=()=>bone('REyeBlinkTop').getWorldPosition(V()).distanceTo(bone('REyeBlinkBottom').getWorldPosition(V()));
+  const eyes=[bone('LEye'),bone('REye')];
+  p.run(2.2,{look:'window',passengerLine:'stranger16',speaking:false});
+  checkRestingHands(p.man);
+  const face=head(),palm=hand(),original=eyes.map(eye=>eye.quaternion.clone());
+  let blink=0;
+  for(let i=0;i<130;i++){
+    p.frame.pageAge=i*p.frame.dt;
+    p.frame.passengerLine=i>37?'stranger17':null;
+    p.tick();
+    if(i===5){
+      assert.ok(eyes.every((eye,j)=>original[j].angleTo(eye.quaternion)>.15),'eyes missed the paper');
+      assert.ok(head().angleTo(face)<.1,'head moved before fixation');
+    }
+    if(i===22)blink=lidGap();
+    if(i===28)assert.ok(blink-lidGap()>.006,'no listening blink');
+    if(i===36){
+      assert.ok(head().angleTo(face)>.5,'no head follow-through');
+      assert.ok(hand().distanceTo(palm)>.02,'palm stuck through turn');
+      checkRestingHands(p.man);
+      checkSeat(p.man);
+      checkCollar(p.man);
+    }
+  }
+  assert.ok(eyes.every((eye,j)=>original[j].angleTo(eye.quaternion)<.01),'eye drift');
+  p.run(1.5,{passengerLine:'stranger19',speaking:true});
+  checkRestingHands(p.man);
+  checkSeat(p.man);
+  checkCollar(p.man);
+  Object.assign(p.frame,{passengerLine:null,pageAge:-1});
 }
 
 function checkSeat(man){
@@ -343,7 +441,7 @@ for(const mobile of [false,true]){
   assert.equal(p.host.shot,null);
   p.run(.15);assert.equal(p.host.shot,'glass');
   p.frame.speaking=true;
-  let duration=0,opened=false,buckled=false;
+  let duration=0,opened=false,buckled=false,releaseSamples=0;
   while(p.host.shot&&duration<9){
     if(p.host.shot==='glass'){
       if(Math.round(duration*30)%8===0)checkFraming(p.man);
@@ -355,14 +453,18 @@ for(const mobile of [false,true]){
       assert.equal(p.host.shot,'dashboard');p.frame.speaking=false;
       if(p.passenger.status.angle>.2)opened=true;
     }
+    const t=p.passenger.status.entry;
+    p.frame.dt=t>=3.25&&t<4.55?1/240:1/30;
+    if(t>=3.64&&t<=3.92)releaseSamples++;
     duration+=p.frame.dt;p.tick();
   }
+  assert.ok(releaseSamples>=20,'insufficient release coverage');
   assert.ok(opened&&buckled&&p.state.checkedBelt&&duration>5&&duration<=8);
   assert.equal(p.passenger.status.phase,'riding');
   assert.equal(p.state.restores,1);assert.equal(p.state.kg,71);assert.ok(belt());
   assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
   assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);
-  p.run(5);checkSeat(p.man);
+  p.run(5);checkSeat(p.man);checkCase(p.man,Infinity);
   p.run(3,{exit:true,driving:true});
   checkExitPose(p);
   p.run(1.9,{driving:false});assert.equal(p.host.shot,null);
@@ -473,6 +575,7 @@ for(const mobile of [false,true]){
   assert.ok(p.state.checkedBelt);
   assert.equal(p.state.kg,76);assert.ok(belt());
   p.run(4,{speed:13,look:'driver',speaking:true,yaw:1.5});
+  checkPageActing(p);
   p.run(3,{speaking:false,exit:true});assert.equal(p.passenger.status.phase,'riding');
   p.run(6,{speed:0,driving:false});assert.equal(p.passenger.status.exitStyle,'cut');
   assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);p.close();
@@ -528,7 +631,7 @@ for(const mobile of [false,true]){
   for(let i=0;i<2000;i++){
     p.tick();
     if(!before&&p.frame.pageAge>=0)before=head();
-    if(!after&&p.frame.pageAge>1.1)after=head();
+    if(!after&&p.frame.pageAge>1.1){after=head();checkRestingHands(p.man);}
   }
   assert.ok(before&&after&&before.angleTo(after)>.5,'no listening turn after page');
   assert.equal(p.passenger.status.phase,'riding');

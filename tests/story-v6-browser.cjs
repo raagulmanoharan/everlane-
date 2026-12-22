@@ -11,6 +11,8 @@ const out=process.env.OUT||'artifacts/v6/'+(course?pass?'ignored':'accepted':pro
 const report={errors:[],audio:[],frames:[]};
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
+  const {CAST_VERSION}=await import('../src/narrative/v6-lines.js');
+  report.cast=CAST_VERSION;
   const {preview}=await import('vite');
   const local=await preview({build:{outDir:process.env.GAME_DIST||'dist-game'},preview:{host:'127.0.0.1',port:0}});
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
@@ -114,9 +116,13 @@ const report={errors:[],audio:[],frames:[]};
         report.section=await page.evaluate(([s,k])=>__everwild.roadTest.section(s,k),[seconds,km]);
       }
       report.trace=[];
+      const speed=Number(process.env.KPH||55);
+      const coastSpeed=Number(process.env.COAST_KPH||speed);
+      report.profile={coastSpeed,speed,stopAt:Number(process.env.STOP_AT||0),noRaster:!!process.env.NO_SHOTS};
       let step,limit=0;
       do {
-        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:Number(process.env.KPH||55),pauseAt:Number(process.env.STOP_AT||0)});
+        const kph=(step?.at??0)<530?coastSpeed:speed;
+        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:kph,pauseAt:Number(process.env.STOP_AT||0)});
         report.trace.push(step);
         if(step.log.length||step.mark||step.at>limit){
           console.log(Math.round(step.at), step.km.toFixed(1),step.mark||'-',step.rider,step.log.map(l=>l.line||l.rider).join(','));
@@ -162,13 +168,21 @@ const report={errors:[],audio:[],frames:[]};
       }
       if(end>=1200&&!report.section){
         assert.equal(step.completed.window,'done');
-        assert.equal(step.completed.familiarity,'done');
+        // Optional under V6. The fast coastal trace passes the strong
+        // turns before 07:00, and must not claim the straight is a bend.
+        if(process.env.EXPECT_BEND)assert.equal(step.completed.familiarity,process.env.EXPECT_BEND);
+        else assert(['done','expired'].includes(step.completed.familiarity));
+        if(step.completed.familiarity==='expired')assert(!report.trace.some(s=>s.mark==='bend'));
         assert.equal(step.completed.photographer,pass===true||pass==='photographer'?'missed':'done');
         if(pass===true||pass==='photographer')assert(!step.effects.echo);
         else assert(step.effects.echo-step.rides.photographer>=120);
       }
     }
     assert.deepEqual(report.errors,[]);
+    for(const [file,status] of report.audio){
+      assert.equal(status,200,file);
+      assert(file.endsWith('.mp3?cast='+CAST_VERSION),file);
+    }
     if(!probe&&!course)assert.equal(new Set(report.audio.filter(([,code])=>code===200).map(([id])=>id)).size,15);
     report.passed=true;
   }finally{

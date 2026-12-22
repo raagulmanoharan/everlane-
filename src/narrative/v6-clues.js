@@ -1,9 +1,9 @@
-import {BoxGeometry,BufferAttribute,CanvasTexture,Color,Group,Mesh,SRGBColorSpace,Vector3} from 'three';
+import {BoxGeometry,BufferAttribute,CanvasTexture,Color,Group,Mesh,PlaneGeometry,SRGBColorSpace,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshStandardNodeMaterial} from '../render/materials.js';
 import {configureMaterialRelief} from '../material-relief.js';
 import {weatherSignPrint,wornSignFace} from '../sign-wear.js';
-import {MERIDIAN,SHELTER} from './v6-route.js';
+import {COURT_SCREEN,MERIDIAN,SHELTER,TOWN_ROAD} from './v6-route.js';
 import {roadStation} from './turnouts.js';
 import {restoration} from './restorations.js';
 
@@ -114,12 +114,13 @@ function recruitment(c){
   }
 }
 function meridian(c){
-  c.fillStyle='#25413e';c.fillRect(0,0,640,192);
+  // Dark enamel on weathered ivory reads in the shade of the eaves.
+  c.fillStyle='#d8d5bd';c.fillRect(0,0,640,192);
   c.textAlign='center';
-  lettering(c,'NORTH MERIDIAN','bold 49px Georgia,serif',320,65,586);
-  lettering(c,'Research Facility','39px Arial,sans-serif',320,112,590);
-  c.fillStyle='#c0bfac';c.fillRect(15,130,610,47);
-  lettering(c,'Authorised access only','26px Arial,sans-serif',320,163,560,ink);
+  lettering(c,'NORTH MERIDIAN','bold 55px Arial,sans-serif',320,66,588,ink);
+  lettering(c,'Research Facility','39px Arial,sans-serif',320,112,590,ink);
+  c.fillStyle='#25413e';c.fillRect(11,127,618,55);
+  lettering(c,'Authorised access only','29px Arial,sans-serif',320,164,560);
 }
 
 function printMaterial(draw,width,height,src){
@@ -194,10 +195,39 @@ function cinemaFront(box){
   box(0,2.78,1.44,9.43,.17,.12,oxide);
   box(0,2.67,1.45,9.48,.055,.15,cream);
   box(0,.20,.24,3.24,.11,.98,cream);
-  for(let i=-7;i<=7;i++)box(i*1.4,-.21,.22,1.38,.68,1.83,i%2?0x847f72:0x8c887d);
+  for(let i=-3;i<=3;i++)box(i*3,-.21,.22,2.98,.68,1.83,i%2?0x847f72:0x8c887d);
 }
 
-function cottageFront(root){
+// The Picture Field's 82:42 screen scaled to the mill court. The braced
+// steel legs sit on separate footings, clear of both existing buildings.
+function courtScreen(box,metal,p,world){
+  const {x,y,z,width:w,height:h}=COURT_SCREEN;
+  const level=y-3.68;
+  box(x-.14,level,z,.2,h+.42,w+.42,0,iron);
+  for(const side of [-1,1]){
+    const u=x-.21,v=z+side*(w/2-.32),s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+    const foot=world.groundHeightAt(p.x+c*u+s*v,p.z-s*u+c*v)-p.y-3.68;
+    const top=level+h/2+.36;
+    box(u,(foot+top)/2,v,.2,top-foot,.21,0,iron);
+    box(u-.76,foot-.09,v,2.22,.64,.54,0,0x847f72);
+    const rise=level-foot;
+    box(u-.76,foot+rise/2,v,.13,Math.hypot(rise,1.52),.14,-Math.atan2(1.52,rise),0x625a4c);
+    box(x-.09,level+(h/2+.155)*side,z,.34,.1,w+.65,0,0x635f55);
+  }
+  // Bake rain streaks and the dark lip under the top channel into 36
+  // vertices of the existing support draw. The cloth never emits light.
+  const face=tint(new PlaneGeometry(w,h,8,3),0xb7b3a1);
+  const {position,color}=face.attributes;
+  for(let i=0;i<position.count;i++){
+    const row=Math.floor(i/9),u=i%9;
+    const fade=[.54,.98,.9,.61][row]*(u===0||u===8?.64:1)*(1-.024*((u*7+row)%6));
+    position.setY(i,h*[.5,.40,-.37,-.5][row]);
+    color.setXYZ(i,color.getX(i)*fade,color.getY(i)*fade,color.getZ(i)*fade);
+  }
+  metal.push(face.rotateY(Math.PI/2).translate(x,level,z));
+}
+
+function cottageFront(root,kit){
   // Keep the sill, reveals and path in the restored trim batch. Bake
   // the eave shade into the top courses of clapboard on this house only.
   const timber=root.children.find(mesh=>mesh.geometry.hasAttribute('color'));
@@ -205,19 +235,22 @@ function cottageFront(root){
   const {position,color}=timber.geometry.attributes;
   for(let i=0;i<position.count;i++){
     const y=position.getY(i);
-    if(y<3.14||y>4.3||position.getZ(i)<3.46)continue;
-    const light=Math.max(.22,1-(y-3.14)*.87);
+    if(position.getZ(i)<3.46||y>4.3)continue;
+    // Rain splash darkens the courses above the low brick footing.
+    const light=y<.9?Math.min(1,.32+.77*y):Math.max(.22,Math.min(1,1-(y-3.14)*.87));
     color.setXYZ(i,color.getX(i)*light,color.getY(i)*light,color.getZ(i)*light);
   }
   function box(x,y,z,w,h,d,tone){
     parts.push(tint(new BoxGeometry(w,h,d).translate(x,y,z),tone));
   }
   box(0,3.95,3.65,10.29,.13,.29,0x353431);
+  box(0,.397,3.63,10.21,.081,.12,0x49463c);
   for(const side of [-1,1]){
     const x=2.83*side;
     for(const edge of [-1,1])box(x+.92*edge,1.89,3.79,.15,1.84,.29,0xbebba7);
     box(x,2.80,3.82,2.01,.13,.27,0xa7a18c);
     box(x,2.94,3.80,2.17,.14,.43,0xbebba7);
+    box(x,.99,3.82,2.06,.085,.39,0x857f6b);
     box(.83*side,1.61,3.82,.16,2.56,.33,0xbebba7);
   }
   box(0,2.87,3.83,1.82,.13,.34,0x999783);
@@ -228,8 +261,37 @@ function cottageFront(root){
   // Stop the rail short of the front steps and the gate in the wall.
   for(let i=0;i<5;i++)box(-.91-1.75*i,.54,6.24,.11,1.12,.11,0x49514d);
   for(const y of [.54,1.05])box(-4.41,y,6.24,7.16,.095,.10,0x74786b);
+  // Recess the common backing and reglaze each sash within the existing
+  // muntins. Keep the lower panes on the existing environment glass.
+  const glazing=root.children.find(m=>m.material===kit?.townGlass);
+  if(glazing)reglaze(glazing,parts);
   timber.geometry=mergeGeometries(parts);
   for(const g of parts)g.dispose();
+}
+
+function reglaze(glazing,trim){
+  const panes=[glazing.geometry],vertices=glazing.geometry.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    if(Math.abs(vertices.getX(i))>1.8&&vertices.getZ(i)>3.74)vertices.setZ(i,3.72);
+  }
+  const levels=[1.045,1.586,2.211,2.735];
+  for(const side of [-1,1])for(let i=0;i<3;i++)for(let j=-1;j<=1;j++){
+    const pitch=.018*side+.014*(i-1)+.008*j;
+    const pane=new PlaneGeometry(1.69/3,levels[i+1]-levels[i])
+      .rotateX(pitch).rotateY(.015*j).translate(side*2.83+j*1.69/3,(levels[i]+levels[i+1])/2,3.77);
+    if(i!==2){panes.push(pane);continue;}
+    // The upper lights face the open sky above the opposing mill roofs.
+    // Bake the horizon falloff into the trim draw so even reduced mobile
+    // reflections keep the upper sash distinct from the dark room below.
+    const color=tint(pane,side<0?0x74868b:0x637881).attributes.color;
+    for(let k=0;k<4;k++){
+      const fade=(k<2?.92:.14)*(1+.16*j*side);
+      color.setXYZ(k,color.getX(k)*fade,color.getY(k)*fade,color.getZ(k)*fade);
+    }
+    trim.push(pane);
+  }
+  glazing.geometry=mergeGeometries(panes);
+  for(const g of panes)g.dispose();
 }
 
 function campaign(world,ad,p){
@@ -246,8 +308,7 @@ function campaign(world,ad,p){
     const g=new BoxGeometry(w,h,d);g.rotateZ(tilt);g.translate(x,y,z);
     if(film||lab)tint(g,tone);
     if(film&&tone===glass){
-      // Sky above, street below, with the ticket counter and canopy in
-      // shadow. Keep the broad change in value in the existing batch.
+      // Sky above, street below, with the ticket counter in shadow.
       const {position,color}=g.attributes;
       for(let i=0;i<position.count;i++){
         const upper=position.getY(i)>y;
@@ -278,6 +339,7 @@ function campaign(world,ad,p){
     box(0,-h/2-.08,0,w+.14,.11,.18,0,oxide);
     for(const g of metal)g.rotateY(splay).translate(0,0,projection);
     cinemaFront((x,y,z,w,h,d,tone)=>box(x,y-3.68,z,w,h,d,0,tone));
+    courtScreen(box,metal,p,world);
   }else if(lab){
     // Adapt the existing flat-roof civic building. Replace its default shop
     // plate only on this instance. The bank takes the back of the building.
@@ -302,8 +364,11 @@ function campaign(world,ad,p){
     box(0,-.84,-.02,2.99,.16,1.42);
     for(const side of [-1,1]){
       box(1.16*side,-2.41,.41,.18,3.04,.19,0,cream);
-      box(.68*side,-2.32,-.14,.12,2.39,.33,cream);
+      box(.68*side,-2.32,-.14,.12,2.39,.33,0,cream);
     }
+    // Dead steel service leaves in the shadow under the concrete lintel.
+    box(0,-1.02,.03,2.55,.21,.73,0,0x272f2d);
+    for(const side of [-1,1])box(.32*side,-2.34,.07,.61,2.32,.085,0,side<0?0x374946:0x46544d);
     // On the falling side the footway turns around the end of the lab.
     box(4,-3.83,.21,10.42,.61,1.10,0,0x8c887d);
     box(8.51,-3.84,-3.53,1.4,.61,6.35,0,0x8c887d);
@@ -329,9 +394,6 @@ function campaign(world,ad,p){
     lab?printMaterial(meridian,640,192):
     ad.id==='tourism'?printMaterial(tourism,W,H,'/assets/headlands/light.webp'):
     printMaterial(fenwick,W,H);
-  // The recessed research sign receives almost no sky at dusk.
-  // Use the faded, reflective lettering on its existing print only.
-  if(lab)board.material.color.setScalar(1.58);
   let face=wornSignFace(w,h,ad.index).translate(0,0,.018);
   if(film)face.rotateY(splay).translate(0,0,projection);
   if(lab){
@@ -361,9 +423,16 @@ function waterfront(kit){
     [-34500,wharf,plaster],[-33500,brick,wharf],[-33000,plaster,wharf],
   ];
   return lot=>{
-    if(lot.countyDistrict!=='greyhaven'||lot.architectureFamily!=='loft'||
-        !lot.countyRoad?.startsWith('greywater-coast/'))return;
+    if(lot.countyDistrict!=='greyhaven'||lot.architectureFamily!=='loft')return;
     const x=Math.floor((lot.x+32)/64),z=Math.floor((lot.z+32)/64);
+    if(lot.countyRoad===TOWN_ROAD){
+      // Interrupt the uniform row of mills with patches of render in the
+      // older blocks only. Leave the original bricks between repairs.
+      const neighbours=lot.station>3650&&lot.station<3810;
+      if(neighbours||lot.station>3350&&Math.abs(3*x+z)%7<2)return x%2?plaster:wharf;
+      return;
+    }
+    if(!lot.countyRoad?.startsWith('greywater-coast/'))return;
     if(z*64< -41500)return;
     const repaired=Math.abs(3*x+z)%7<2;
     for(const [end,original,repair] of rows)if(z*64<end)return repaired?repair:original;
@@ -412,7 +481,7 @@ export function createClues(world,scene,town,camera){
         }
         emptySeen=false;
         house=restoration(world,town.house);
-        cottageFront(house.mesh);
+        cottageFront(house.mesh,kit);
         scene.add(house.mesh);
       }
     },

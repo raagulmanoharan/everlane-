@@ -60,7 +60,7 @@ export function createTouchDrive({app, action, blocked}) {
   app.append(layer);
   const aux = document.createElement('div');
   aux.className = 'touch-aux';
-  aux.innerHTML = `<button data-control="handbrake" aria-label="Handbrake">${uiIcon('park')}</button>`;
+  aux.innerHTML = `<button data-control="handbrake" aria-label="Handbrake"><span aria-hidden="true">Handbrake</span>${uiIcon('park')}</button>`;
   const brake = controls.querySelector('[data-control="brake"]');
   controls.append(brake, aux);
   const pads = {};

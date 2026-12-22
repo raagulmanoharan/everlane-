@@ -92,10 +92,13 @@ export function closedVergeGate(cell,wall,gate,stone,materials,quad,box){
     piece(post,height+.118,.295,.08,.535,materials.concrete,.5);
    }
   }
-  const count=Math.round(width/.16);
+  // The research yard has a wider steel grille and a low kick plate,
+  // fitted inside the same gate and wall envelope as the village gates.
+  if(gate.service)piece(0,.265,width-.28,.21,.056);
+  const count=Math.round(width/(gate.service?.24:.16));
   for(let i=1;i<count;i++){
    const u=(i/count-.5)*width;
-   if(Math.abs(u)<width/2-.21)piece(u,height/2+.04,.043,height-.09,.045);
+   if(Math.abs(u)<width/2-.21)piece(u,height/2+.04,gate.service?.075:.043,height-.09,.045);
   }
   for(const level of [.18,height-.04])piece(0,level,width-.066,.079,.09);
   piece((middle<gate.s?1:-1)*(width/2-.18),height-.155,.18,.048,.123);

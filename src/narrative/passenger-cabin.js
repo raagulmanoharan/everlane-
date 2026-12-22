@@ -77,7 +77,7 @@ export function passengerSight(cabin,camera,mirrors){
 // The covered cabin has no direct sun to cast a contact shadow. On the
 // first seated pose, shade just the fabric facing the cushion and back.
 // Use the passenger's existing hand-contact colours, never the car mesh.
-export function shadeSeatContact(man,cabin){
+export function shadeSeatContact(man,cabin,restingHands=false){
   man.updateWorldMatrix(true,true);
   const suit=man.getObjectByName('Mesh');
   const {color,skinIndex}=suit.geometry.attributes;
@@ -87,6 +87,14 @@ export function shadeSeatContact(man,cabin){
   for(let i=0;i<skinIndex.count;i++){
     if(!cloth[skinIndex.getX(i)])continue;
     const {x,y,z}=suit.getVertexPosition(i,point).applyMatrix4(local);
+    // Only the Stranger rests both palms here. A soft patch on the
+    // trousers under each hand covers the short slide along the knee.
+    if(restingHands&&y>.64&&z<-.13){
+      const left=x<-.4;
+      const dx=(x+(left?.54:.263))/.107,dz=(z+(left?.25:.311))/.155;
+      const shade=color.getX(i)*(1-.49*ease(.64,.72,y)*(1-ease(0,1,dx*dx+dz*dz)));
+      color.setXYZ(i,shade,shade,shade);
+    }
     if(z<-.32||y>1.05)continue;
     // Fitted to the surveyed rake and raised edges of the front seat.
     const side=Math.min(1,Math.abs(x+.405)/.21)**2;

@@ -3,7 +3,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {LINES} from '../../src/narrative/v6-lines.js';
+import {CAST_VERSION, LINES, OPENING_LINES} from '../../src/narrative/v6-lines.js';
 const round=n=>Number(n.toFixed(3));
 const load=(name,file='result')=>{
   assert(/^[a-z0-9-]+$/.test(name));
@@ -15,7 +15,7 @@ const load=(name,file='result')=>{
 const evidence=(name,value)=>writeFileSync('docs/story/evidence/'+name+'.json',JSON.stringify(value,null,2)+'\n');
 // Verify what the listeners received, including MP3 priming and padding.
 // Peaks here are decoded mono sample peaks. They are not speaker levels.
-function listen(){
+function listen(name){
   const base=process.env.LISTEN_DIR||'artifacts/direction/final-mix';
   const {count,length,method,clips}=JSON.parse(readFileSync(base+'/cues.json'));
   const seen=new Set(),rate=24000;
@@ -46,14 +46,23 @@ function listen(){
     }
     return {name,start:round(start),end:round(end),peak:round(peak),speech};
   });
+  if(name==='wr-rides'){
+    for(const role of ['photographer','stranger']){
+      const ride=clips.flatMap(c=>c.cues).filter(c=>c.kind==='say'&&c.id.startsWith(role));
+      assert.deepEqual(ride.map(c=>c.id),Object.keys(LINES).filter(id=>id.startsWith(role)));
+      for(const cue of ride){
+        assert(Math.abs(cue.at-ride[0].at-(cue.t-ride[0].t))<.002,'shortened ride near '+cue.id);
+      }
+    }
+  }
   assert.equal(seen.size,count);
   assert.equal(count,Object.keys(LINES).length);
   assert(silence);
-  evidence('listening',{count,seconds:round(length),method,verifiedSilentInteriorSeconds:silence,clips:output});
+  evidence(name,{count,seconds:round(length),method,verifiedSilentInteriorSeconds:silence,clips:output});
 }
 for(const name of process.argv.slice(2)){
-  if(name==='listening'){listen();continue;}
-  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf'].includes(name)){
+  if(['listening','wr-listening','wr-rides'].includes(name)){listen(name);continue;}
+  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf','wrprev','wrnext','wrrepeat'].includes(name)){
     const {profile,browser,start,frames,resources,loadMs,errors,noRaster}=load(name,'run');
     assert(!noRaster);
     evidence(name,{profile,browser,start,resources,loadMs:round(loadMs),errors,frames:frames.map(f=>({
@@ -61,7 +70,7 @@ for(const name of process.argv.slice(2)){
     }))});
     continue;
   }
-  const {trace,frames,errors,audio,section,speed}=load(name);
+  const {trace,frames,errors,audio,section,speed,cast,profile}=load(name);
   if(name.startsWith('replay-')){
     assert(speed>3);
     evidence(name,{run:name,errors,speed,operation:'Seen opening, touch replay from title, skip, ignition and keyboard throttle',audio});
@@ -69,9 +78,24 @@ for(const name of process.argv.slice(2)){
   }
   const final=trace?.at(-1);
   const active=trace?.flatMap(t=>t.log.map(l=>[l.at,l.km,l.road,l.station,l.rider,l.line]));
+  // A successful ending may omit optional encounters. When the full
+  // survey was requested, require every later cue in script order and
+  // an HTTP 200 for every role, including all 15 opening recordings.
+  let fullCast;
+  if(process.env.EXPECT_FULL_CAST==='1'){
+    assert.equal(cast,CAST_VERSION);
+    assert.equal(final.phase,'continued');
+    assert.equal(Object.keys(final.completed).length,18);
+    assert(Object.values(final.completed).every(state=>state==='done'));
+    const spoken=active.map(row=>row[5]).filter(Boolean);
+    assert.deepEqual(spoken,Object.keys(LINES).slice(OPENING_LINES.length));
+    const loaded=new Set(audio.filter(([,status])=>status===200).map(([file])=>file));
+    for(const cue of Object.values(LINES))assert(loaded.has(cue.file.split('/').pop()),cue.id);
+    fullCast={opening:OPENING_LINES.length,orderedAfterOpening:spoken.length,uniqueFiles:loaded.size};
+  }
   const events=trace?.filter(t=>t.mark).map(t=>[round(t.at),round(t.km),t.mark,t.phase]);
   const approaches=trace?.flatMap(t=>t.log.filter(l=>l.automatic));
-  evidence(name,{run:name,errors,section,speed,approaches,
+  evidence(name,{run:name,errors,section,speed,profile,approaches,cast,fullCast,uniqueAudio:new Set(audio.map(([name])=>name)).size,
     interpretation:trace?'Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.':'Live browser menu, opening and accelerator input',
     end:final&&{active:round(final.at),phase:final.phase,completed:final.completed,effects:final.effects,rides:final.rides},
     responses:audio.length,missing:audio.filter(([,s])=>s!==200),

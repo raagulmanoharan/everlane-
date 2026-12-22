@@ -245,11 +245,10 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
         away ? -.19 : line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
       // First hail is through the side window. Inside the sedan the voice
       // moves to the seat, then leans closer for the final warning.
-      const roomVoice=['Woman','Man','June'].includes(line.speaker);
-      const cutoff=atDoor ? 2650 : !radio&&roomVoice ? away ? 3800
-        : /^(opening|window|familiarity)/.test(line.id) ? 4550
-        : /^(house|cinema|driver)/.test(line.id) ? 6200
-        : /^(road|stop|meridian|destination)/.test(line.id) ? 8300 : 0 : 0;
+      // The same room and microphones across the interview, even after
+      // June is named. Only an actual change of position changes the filter.
+      const roomHz=line.voice==='researcher' ? 8600 : line.voice==='june' ? 9500 : 0;
+      const cutoff=atDoor ? 2650 : radio ? 0 : away ? 3800 : roomHz;
       const trim = atDoor ? .76 : aside ? .79 : line.id==='photographer10' ? .87 :
         away ? .83 : line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
       cue.voice = player(take.clip, channel, radio ? .94 : trim, pan, {

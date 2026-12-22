@@ -10,6 +10,28 @@
 
 **13 open items at [c5d1411](https://github.com/raagulmanoharan/everlane-/commit/c5d14114136fd36f8e7b832676248b8a6d905835)** · 5 priority fixes, 2 further fixes, 4 findings to reproduce in motion and 2 verification tasks. Scope is V6 only. The archived chapter counts are unchanged. The PDF is a dated snapshot. Change status here and add a revision, evidence and a reviewer result when work passes. Hardware and human checks stay open until performed.
 
+### West Reach cast revision
+
+[Current evidence, frames and blind comparisons](QA_REPORT.md#west-reach-cast) · [Test register](evidence/wr-checks.json) · [Cast 19448080cd46](../../tools/narrative/voice/v6-cast.json)
+
+Every item below has an implementation or a targeted check. Acceptance still requires human or device work. The original issue descriptions, targets, owners and closing criteria below remain the baseline.
+
+| Item | Completed and tested | Open acceptance |
+| --- | --- | --- |
+| WR01 | Stranger gaze precedes the head, collar refitted and hand lowered to knee. [Page](evidence/wr-paper-cabin.jpg) and [exit](evidence/wr-stranger-last.jpg) preferred in a blind still review. | Loosen the fingers. Verify the shoulder, mirror and silent reaction through continuous footage. |
+| WR02 | Grip follows weight into the footwell. [Lean](evidence/wr-photographer-lean.jpg), [release](evidence/wr-photographer-release.jpg) and [belt](evidence/wr-photographer-settled.jpg) recaptured after a camera revision. Two rig levels checked. | A brief overlap near the door reads as an extra hand. Inspect the transfer, side mirror and latch at normal speed and in slow motion. |
+| WR03 | Recast the whole Stranger role. All three final paired listeners preferred the questions. [Full-pace rides](evidence/wr-rides.json) retain the silences. | Two reflective lines still sound rehearsed. Retest stress and timing on a phone. |
+| WR04 | Fixed one shared identity for June, one for the researcher and one for the driver. 122 new recordings. Three listeners distinguished the answer. | Compare the second call to June on phone and headphones. Check full conversations in a live cabin. |
+| WR05 | [Actual court screen](evidence/wr-cinema-lane.jpg) required in view. Forward and reverse camera, pier and signage tests passed. | The screen can still read as a billboard. Check legibility from both moving views. |
+| WR06 | [Fixed gate](evidence/wr-empty.jpg) and [restored cottage](evidence/wr-cottage.jpg) captured separately. New glazing, sill and damp edge. | Check both natural returns, reload and mirror. Nearby housing still repeats. |
+| WR07 | [Entrance and posts](evidence/wr-meridian.jpg) updated in the local batch. Facility lines heard on valid routes only in the tested cases. | Matched passes at three speeds, sign recognition and streamed tile cost. |
+| WR08 | [Bend](evidence/wr-bend.jpg) now measures 59 px instead of 7. Twelve stations checked at three speeds. Both positive and expiry runs passed. | Recheck stops, wrong turns and reversals in live driving. |
+| WR09 | Distance-based atlas coverage, moderated late mist and running lamps. [Road](evidence/wr-loss05.jpg) and [continued drive](evidence/wr-continued.jpg) inspected. | Distant crowns still clump. Inspect moving seams, rain and dry pans at two scales. |
+| WR10 | [Touring mixer tests](evidence/wr-motor.json) with measured Jolt telemetry, stop and no-stop paths, two views, ordinary weather and rain. No base engine retune. | Confirm mobile audio unlock, idle cues, background and resume. |
+| WR11 | [Second key](evidence/wr-second-key.jpg) touched, instruments and hand relit, less intrusive inactive handbrake. [Return](evidence/wr-return.jpg) and credits passed. | Real-phone contrast, hand contact, keyboard and map handoff at speed. |
+| WR12 | [Software baseline](evidence/wrprev.json) and [repeat](evidence/wrnext.json) on the same input. No hardware rating inferred. | Repeated cold and warm loads, sustained iPhone Safari and Intel Mac Chrome, both passengers, heat and frame spikes. |
+| WR13 | [All 18 events and 122 clips](evidence/wrplay.json), [two riders](evidence/wrfinal.json), [other lane](evidence/wrlone.json), [release replay](evidence/replay-wr.json), automated regressions and AI excerpt panels. | Uninterrupted normal-speed journey, independent human summaries, repeatable full-game scores. |
+
 | Review measure | Previous / 10 | Proposed next median / 10 | Work to review |
 | --- | ---: | ---: | --- |
 | Character performances | 5 | 7 | WR01, WR02, WR03 |
@@ -107,6 +129,8 @@ The [accelerated passes](QA_REPORT.md#verification-boundaries) establish reachab
 
 ## Scene direction
 
+Historical baseline at c5d1411. For current cast decisions and checks, see [West Reach cast revision](#west-reach-cast-revision).
+
 [Review, scores and frames](QA_REPORT.md#scene-direction) · [Checks](evidence/direction-checks.json) · [Listening test](evidence/listening.json)
 
 - **Built** · The Photographer's request, camera and belt lead the first encounter. The Stranger waits in a fixed composition. A page turns. He looks up. A glance at the road separates matching occupied and empty profiles. The driver looks toward the Stranger as he boards. At the second ignition the left glove grips the key. The console, hand and case now have contact tests.
@@ -140,9 +164,9 @@ The [check register](evidence/checks.json) covers 66 passing groups. Both [decli
 | 10–20 | Photographer · A, B, C | Automatic coastal arrival on a safe approach. Hold two seconds before boarding. Allow a miss. | Raised hand, tracking camera, SLR at wet glass, dashboard cut, visible belt and shutter. 14 lines. | Driven both paths. Glass and dash inspected. Revised roadside site driven at 12:20 and departure at 15:17. Parked and unseen exits tested separately. |
 | 12+ | 03 Second photograph · A, D | At least 120 s after departure, alone and quiet. Cancel after subsequent boarding. | Same shutter once. No camera effect. | Driven with and without passenger. Save/restore tested. |
 | 20–23 | 04 Red house · A, B | Only if trees and suitable empty plot. Restore when out of sight or stay absent. | Four lines, muted red cottage. | Driven at 22:02 on the focused middle pass. [Empty](evidence/empty.jpg) and [remembered](evidence/cottage.jpg) are posed comparisons. |
-| 23–27 | 05 Cinema · A, B | Screen or adapted frontage in view. Skip if missed. | Three lines. The Long Afternoon marquee. | Driven at 23:31 and correctly skipped on an early arrival. [Marquee](evidence/cinema.jpg). |
+| 23–27 | 05 Cinema · A, B | Visible screen required. Skip if missed. | Three lines. The Long Afternoon marquee and a screen in the court. | Driven at 23:31 and correctly skipped on an early arrival. [Marquee](evidence/cinema.jpg). |
 | 27–30 | 06 Driver · A, D | Quiet driving with engine running. Leave radio unchanged. | Four lines and existing motor. | Driven with motor running in both middle passes. |
-| 30–40 | Stranger · A, B, C, D | Automatic upland arrival. Wait 30 s of driving. Miss or leave unseen. | Separate synthetic voice, 19 lines, same page after Wait. | Driven both branches. First simulated stop correctly vetoed near junction. Departures at 38:26 on the focused drive and 37:59 on the complete run. |
+| 30–40 | Stranger · A, B, C, D | Automatic upland arrival. Wait 30 s of driving. Miss or leave unseen. | Dedicated voice in the shared cast. 19 lines across two roles, same page after Wait. | Driven both branches. First simulated stop correctly vetoed near junction. Departures at 38:26 on the focused drive and 37:59 on the complete run. |
 | 40–50 | 07–10 Observation · A, B | New road, voluntary stop, facility approach. Only destination essential. | Road, stop, North Meridian and destination takes. | Driven through unfamiliar road, Meridian and destination. [Voluntary stop](evidence/scene-b.json) and pull away triggered at 42:06 and 42:17 in the accelerated drive. [Facility](evidence/meridian.jpg). |
 | 50–55 | Reveal · A, D | After quiet driving. | First use of June, returning room, five seconds of car alone. | Recorded and driven on both complete passes, including the driver's reply. The [review](QA_REPORT.md#scene-direction) covers the mixed cues and silence. Live device speakers still need checking. |
 | 55–57 | Last memory · A, D | No progression tasks. | Distant fog and map fade, quiet loss, eight seconds black. | Driven on both full passes. [Blackout](evidence/black.jpg) and [second key](evidence/second-key.jpg) inspected. The silent interval and held actor are covered by tests. |

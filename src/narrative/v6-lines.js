@@ -124,8 +124,13 @@ const script = [
   ["loss07","Man",2.23,"June, can you hear me?"],
   ["loss08","Man",1.71,"We've lost her."]
 ];
+// The interview uses anonymous script names. Identity never depends on the
+// cue prefix (the driver speaks in both rides) or changes when June is named.
+const CAST = Object.freeze({Man:'researcher', Woman:'june', June:'june',
+  Photographer:'photographer', Stranger:'stranger', Driver:'driver'});
+export const CAST_VERSION = '19448080cd46';
 export const LINES = Object.fromEntries(script.map(([id,speaker,seconds,text,start]) =>
   [id, { id, speaker, seconds, text, start, end:start == null ? undefined : start+seconds,
-    recorded:true, file:'/audio/story-v6/'+id+'.mp3' }]));
+    voice: CAST[speaker], recorded:true, file:'/audio/story-v6/'+id+'.mp3?cast='+CAST_VERSION }]));
 export const OPENING_LINES = Object.values(LINES).filter(c=>c.start != null);
 export const isPassengerLine = cue => cue?.speaker==='Photographer' || cue?.speaker==='Stranger';

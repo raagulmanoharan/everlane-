@@ -39,10 +39,10 @@ body:not([data-ui-state="playing"]) .afterimage,
   opacity:.46; transition:opacity 1.6s;
 }
 #app.quiet-view .touch-drive .controls {opacity:.64; transition:opacity 1.6s;}
-/* Keep the brake where fingers expect it. Dim the P when the
+/* Keep the brake where fingers expect it. Dim the label when the
    passenger is in view, lift immediately on press or keyboard focus. */
 #app.quiet-view .touch-drive [data-touch-key=handbrake] {
-  opacity:.18; transition:opacity .55s;
+  opacity:.4; transition:opacity .55s;
 }
 #app.quiet-view .touch-drive [data-touch-key=handbrake]:is(:active,:focus-visible,[aria-pressed=true]),
 #app.quiet-view :is(.controls,.touch-actions):is(:active,:focus-within) {

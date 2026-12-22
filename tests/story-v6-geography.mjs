@@ -1,7 +1,8 @@
 // Run the actual atlas, survey and director over a continuous lane sample.
 // This is independent of steering, rendering and the passenger model.
 import assert from 'node:assert/strict';
-import {Scene,MeshStandardMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three';
+import {Scene,Group,MeshStandardMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three';
+import {createDrivingCameras,COCKPIT_VIEW} from '../src/cameras.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
@@ -13,7 +14,7 @@ import {countyProxyOwner} from '../src/county-silhouettes.js';
 import {BuildingKit} from '../src/buildings.js';
 import {createPlaces,safeDoorPath} from '../src/narrative/places.js';
 import {roadStation,brakingDistance} from '../src/narrative/turnouts.js';
-import {V6_START,V6_COAST,storyRoute,TOWN_ROAD,townAddresses,MERIDIAN} from '../src/narrative/v6-route.js';
+import {V6_START,V6_COAST,storyRoute,TOWN_ROAD,townAddresses,MERIDIAN,COURT_SCREEN,sampleBend} from '../src/narrative/v6-route.js';
 import {createDirector} from '../src/narrative/v6-director.js';
 import {storyPrints,printAddress} from '../src/narrative/v6-clues.js';
 
@@ -161,6 +162,7 @@ for(const [road,first,last,side,width] of [
     assert.equal(world.storyGate(cell,1-side),undefined);
     assert.equal(!!gate,index>=first&&index<=last);
     if(!gate)continue;
+    assert.equal(!!gate.service,road===MERIDIAN.road);
     const wall=vergeWalls(world,cell).find(w=>w.side===side);
     const original=structuredClone(wall);
     function build(){
@@ -218,7 +220,10 @@ places.interrupt();
 assert.equal(places.update(townInput(510)).housePassed,false);
 const cine=places.update(townInput(592));
 assert.ok(cine.cinema&&cine.screenFacing);
+const signOnly=places.update(townInput(589));
+assert.ok(signOnly.cinema&&!signOnly.screenFacing);
 assert.equal(places.update(townInput(604)).screenFacing,false);
+assert.equal(places.update({...townInput(594),speed:-3}).screenFacing,false);
 function facilityAt(i,direction=1,speed=14){
   const position=roadStation(county,MERIDIAN.road,i,direction,1.8);
   return places.update({...frame,position,heading:position.yaw,speed}).meridianApproach;
@@ -229,7 +234,84 @@ assert.equal(facilityAt(130,1,-11),false);
 assert.equal(facilityAt(141),false);
 assert.equal(facilityAt(142,-1),true);
 assert.equal(places.update(frame).meridianApproach,false);
-for(const opening of [0,45])for(const kph of [45,50,55,60,65,80,85,88,90,95,100,110,120]){
+// Enter each live cue window at a range of speeds. Crossing town in the
+// opposite direction shows only the sign. Meridian is bidirectional.
+for(const [id,road,centre,elapsed] of [['cinema',TOWN_ROAD,594,1430],['meridian',MERIDIAN.road,138,2690]]){
+  for(const d of [-1,1])for(const kph of [25,50,75]){
+    places.interrupt();
+    const director=createDirector({flags}),speed=kph/3.6,dt=.2;
+    director.openingComplete();
+    Object.assign(director.state,{started:true,elapsed});
+    let started=false;
+    for(let j=-15;j<9;j+=dt*speed/8){
+      const i=centre+j*d,lo=Math.floor(i),a=roadStation(county,road,lo,d,1.8),b=roadStation(county,road,lo+1,d,1.8);
+      const position=new Vector3(a.x,a.y,a.z).lerp(b,i-lo);
+      const sample={position,heading:a.yaw,speed,dt,engineOn:true};
+      const where=places.update(sample),state=director.update({...sample,places:where});
+      if(!started&&state.sequence?.key===id){
+        assert.ok(id==='cinema'?where.screenFacing:where.meridianApproach);
+        started=true;
+      }
+    }
+    assert.equal(started,id==='meridian'||d>0,id+' approach '+d+' at '+kph);
+    director.dispose();
+  }
+}
+// At the former 6.525 km cue the road moved only 9 px from the tangent
+// by 80 m in the 844 x 390 chase frame. Test projected displacement before
+// the fog, including the chase setback, and reject turns hidden by a crest.
+{
+  const coast=part=>'greywater-coast/part-'+part+'-1';
+  const focalLength=195/Math.tan(59.25*Math.PI/360);
+  function curveInView(part,index,d){
+    const samples=[];
+    for(let i=0;i<=10;i++,index+=d){
+      let road=county.roads.get(coast(part));
+      if(index<0||index>=road.count){
+        part+=d;
+        road=county.roads.get(coast(part));
+        index=d>0?1:road.count-2;
+      }
+      const n=(road.start+index)*8;
+      samples.push({x:a[n],y:a[n+1],z:a[n+2],tx:a[n+4],tz:a[n+5]});
+    }
+    const p=samples[0];
+    return samples.some((q,j)=>{
+      const drift=(q.z-p.z)*p.tx-(q.x-p.x)*p.tz;
+      const forward=d*((q.x-p.x)*p.tx+(q.z-p.z)*p.tz);
+      if(Math.abs(drift)*focalLength/(forward+6.82)<28||Math.abs(q.tz*p.tx-q.tx*p.tz)<.14)return false;
+      for(let i=1;i<j;i++)if(samples[i].y>(p.y+1.35)*(1-i/j)+q.y*i/j)return false;
+      return true;
+    });
+  }
+  const checked=new Set();
+  for(let part=76;part<=99;part++)for(const d of [-1,1]){
+    const edge=coast(part),road=county.roads.get(edge);
+    if(!road)continue;
+    for(const kph of [25,50,75]){
+      let ahead=false;
+      for(let i=d===1?1:road.count-2;i>0&&i<road.count-1;i+=d){
+        const q={edge,road,s:a[8*(road.start+i)+3],structure:'ground'};
+        const cue=sampleBend(county,q,d,kph/3.6);
+        if(!cue)continue;
+        assert.equal(sampleBend(county,q,d,0),null);
+        assert.equal(sampleBend(county,q,d,-14),null);
+        assert.equal(sampleBend(county,q,-d,14),null);
+        assert.equal(sampleBend(county,{...q,structure:'deck'},d,14),null);
+        if(cue.bendAhead)ahead=true;
+        else{
+          assert.ok(ahead&&cue.bendVisible===edge);
+          assert.ok(curveInView(part,i,d),'no visible turn at '+edge+':'+i);
+          checked.add(edge);
+        }
+      }
+    }
+  }
+  assert.equal(checked.size,12);
+  assert.ok(!curveInView(83,3,-1)&&curveInView(85,27,-1));
+  console.log('Greywater bends',checked.size,'surveyed at 25, 50, 75 km/h');
+}
+for(const opening of [0,45])for(const kph of [43,45,50,52.75,55,60,65,75,80,85,88,90,95,100,110,120]){
   places.interrupt();
   const speed=kph/3.6,dt=.25,events=[],director=createDirector({
     flags,passenger:{update(f){return {phase:f.offer?'waiting':'idle'};}},
@@ -248,7 +330,7 @@ for(const opening of [0,45])for(const kph of [45,50,55,60,65,80,85,88,90,95,100,
     const state=director.update(input);
     if(state.sequence?.key==='window')startTime??=state.elapsed;
     if(state.completed.window==='done')lower??=state.elapsed;
-    if(kph>65&&lower)break;
+    if(kph>75&&lower)break;
     if(state.sequence?.key==='familiarity'){
       bend??=state.elapsed;
       if(state.sequence.seen)seen??=state.elapsed;
@@ -263,10 +345,12 @@ for(const opening of [0,45])for(const kph of [45,50,55,60,65,80,85,88,90,95,100,
   console.log({opening,kph,startTime,lower,bend,seen,bay,offered});
   assert.ok(startTime>=180&&startTime<=300);
   assert.ok(lower-startTime>=13&&lower-startTime<18);
-  if(kph<=65){
-    assert.ok(bend>=420&&bend<540&&seen-bend>=3&&seen-bend<26);
+  if(kph<=75){
+    const reachesTurn=kph===43||kph===45&&opening===45;
+    if(reachesTurn)assert.ok(bend>=420&&bend<540&&seen-bend>=3&&seen-bend<26);
+    else assert.equal(bend,undefined,'no false claim after the last headland turn');
     assert.ok(offered>=600&&offered<1200);
-    assert.equal(director.state.completed.familiarity,'done');
+    assert.equal(director.state.completed.familiarity,reachesTurn?'done':'expired');
   }
   assert.equal(events.filter(e=>e.id==='window').length,1);
   const {entry,approach,coast}=director.state.memories.window;
@@ -303,6 +387,7 @@ const kit=world.buildingKit=Object.assign(Object.create(BuildingKit.prototype),{
   townWalls:Array.from({length:3},()=>new MeshStandardMaterial()),
   brick:new MeshStandardMaterial(),roof:new MeshStandardMaterial(),townGlass:new MeshStandardMaterial()
 });
+for(const material of ['townTrim','trim','dark','metal','wood','townCivic','townDamp'])kit[material]=new MeshStandardMaterial();
 const waterfront=county.districts.lots.filter(lot=>lot.countyDistrict==='greyhaven'&&
   lot.countyRoad?.startsWith('greywater-coast/')&&lot.z>=-41500&&lot.z< -33000);
 assert.ok(waterfront.length>300);
@@ -319,6 +404,9 @@ for(const lot of waterfront){
   samples.set(finish,lot);
 }
 assert.deepEqual(new Set(samples.keys()),new Set(kit.townWalls));
+const besideHouse=county.districts.lots.filter(lot=>lot.countyRoad===TOWN_ROAD&&
+  lot.station>3650&&lot.station<3810);
+assert.deepEqual(new Set(besideHouse.map(lot=>frontageWall(kit,lot))),new Set(kit.townWalls.slice(1)));
 for(const [finish,lot] of samples){
   // The detailed mesh and the skyline lookup must agree even if the
   // parcel was evicted from the mobile cache and decoded again.
@@ -395,6 +483,101 @@ const cinema=scene.children[0];
 assert.ok(printFromLane(cinema,townInput(594).position,1.2)>.4);
 supportBudget(cinema,700);
 const level=town.cinema.y;
+// Test the centre ray against the neighbouring mill, the cinema, and the
+// completed hardware from the actual chase and cockpit rigs. A sign-only
+// approach, the return lane and a glance away must not count as a screen.
+{
+  const lens=new PerspectiveCamera(58,844/390,.1,600),car=new Group();
+  const views=createDrivingCameras(lens,world,{setViewMode(){}});
+  const sight=createPlaces({world:Object.create(world),camera:lens,flags});
+  const bend='greywater-coast/part-85-1';
+  function aroundBend(index,glance=0,road=bend){
+    const position=roadStation(county,road,index,-1,1.8);
+    lens.position.copy(position);
+    lens.position.y+=1.35;
+    lens.rotation.set(0,position.yaw+glance,0);
+    return sight.update({...frame,position,heading:position.yaw});
+  }
+  assert.equal(aroundBend(3,0,'greywater-coast/part-83-1').bendVisible,undefined,'old response on straight');
+  assert.equal(aroundBend(27,.8).bendVisible,undefined,'looking to the side');
+  assert.equal(aroundBend(27).bendVisible,bend);
+  // Recreate the chase frame at the old and new replies. Measure the
+  // actual lane centre against a straight extrapolation at the same depth.
+  function chaseDeflection(road,index){
+    const i=points.findIndex(p=>p.road===road&&p.index===index);
+    const p=points[i],q=points[i+10],lane=roadStation(county,road,index,-1,1.8);
+    views.setMode('third-person',{immediate:true});
+    car.position.set(lane.x,lane.y+.27,lane.z);
+    car.rotation.y=lane.yaw;
+    views.reset();
+    views.update(.1,car,car.position,0,.025,43/3.6);
+    const along=(q.x-p.x)*p.tx+(q.z-p.z)*p.tz;
+    const tangent=new Vector3(p.x+p.tx*along,q.y,p.z+p.tz*along).project(lens);
+    const actual=new Vector3(q.x,q.y,q.z).project(lens);
+    assert.ok(Math.abs(actual.x)<1&&Math.abs(actual.y)<1&&Math.abs(actual.z)<1);
+    return Math.round(422*Math.abs(tangent.x-actual.x));
+  }
+  const old=chaseDeflection('greywater-coast/part-83-1',3),next=chaseDeflection(bend,27);
+  assert.ok(old<15&&next>48);
+  console.log('Chase bend deflection at ~80 m, pixels',{old,next});
+  const buildings=[6932,6934].map(id=>{
+    const building=kit.create(county.districts.lots.find(lot=>lot.id==='greyhaven:lot:'+id));
+    building.updateMatrixWorld(true);
+    return building;
+  });
+  const target=cinema.localToWorld(new Vector3(COURT_SCREEN.x,
+    level+COURT_SCREEN.y-cinema.position.y,COURT_SCREEN.z));
+  // Even the braced rear feet clear the existing sills and window trim.
+  const local=cinema.matrixWorld.clone().invert(),point=new Vector3();
+  function boundary(root,sign){
+    let limit=-Infinity;
+    root.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      const matrix=local.clone().multiply(mesh.matrixWorld),v=mesh.geometry.attributes.position;
+      for(let i=0;i<v.count;i++)limit=Math.max(limit,sign*point.fromBufferAttribute(v,i).applyMatrix4(matrix).x);
+    });
+    return sign*limit;
+  }
+  const wall=boundary(buildings[1],1),mill=boundary(buildings[0],-1);
+  const support=cinema.children[0].geometry.attributes.position;
+  let clearance=Infinity;
+  for(let i=0;i<support.count;i++){
+    const x=support.getX(i);
+    if(x>11)clearance=Math.min(clearance,x-wall,mill-x);
+  }
+  assert.ok(clearance>.6&&Number.isFinite(clearance),'court hardware overlaps brickwork');
+  console.log('Screen to facade clearance',clearance.toFixed(2),'m');
+  for(const mode of ['cockpit','third-person'])for(const direction of [1,-1]){
+    views.setMode(mode,{immediate:true});
+    let visible=0;
+    for(let i=0;i<17;i++){
+      const index=direction===1?587+i:603-i;
+      const position=roadStation(county,TOWN_ROAD,index,direction,1.8);
+      const pose={...frame,position,heading:position.yaw};
+      car.position.set(position.x,position.y+.27,position.z);
+      car.rotation.y=position.yaw;
+      views.reset();
+      views.update(.1,car,car.position,0,mode==='cockpit'?COCKPIT_VIEW.pitch:.025,frame.speed);
+      const ray=new Raycaster(lens.position,target.clone().sub(lens.position).normalize());
+      const [hit]=ray.intersectObjects([...buildings,cinema]);
+      const result=sight.update(pose);
+      if(direction===1&&index<=589){
+        assert.ok(result.cinema&&!result.screenFacing);
+        if(index===587)assert.ok(hit?.object.parent===buildings[0],'centre blocked by the mill');
+      }
+      if(!result.screenFacing)continue;
+      assert.ok(result.cinema);
+      assert.ok(hit?.point.distanceTo(target)<.01,'centre of screen visible at '+mode+' '+index);
+      visible++;
+      lens.rotateY(Math.PI);
+      assert.equal(sight.update(pose).screenFacing,false);
+    }
+    console.log('Greyhaven screen',mode,direction,visible,'stations');
+    assert.ok(direction===1?visible>=2:visible===0);
+  }
+  for(const b of buildings)for(const g of b.userData.ownedGeometries)g.dispose();
+  sight.dispose();
+}
 for(const side of [-1,1]){
   const leaf=surface(cinema,level,.6*side,1,[0,0,-1]);
   const grip=surface(cinema,level,.21*side,1,[0,0,-1]);
@@ -420,6 +603,13 @@ assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Research Facility','Authorise
 assert.ok(printFromLane(facility,roadStation(county,MERIDIAN.road,133,1,1.8),2.8)>.92);
 supportBudget(facility,260);
 const labBase=world.groundHeightAt(town.meridian.x,town.meridian.z);
+// Both uprights must be vertical and the steel leaves stand forward of
+// the old shop opening. A colour passed as a roll angle used to cant them.
+for(const side of [-1,1]){
+  const hit=x=>surface(facility,labBase,side*x,.32,[0,0,-1]);
+  assert.ok(Math.abs(hit(.32)-.2075)<.01);
+  assert.ok(Math.abs(hit(.68)-.295)<.01);
+}
 for(const [x,z] of [[0,.6],[4,.3],[8.5,.3],[8.5,-3]])
   assert.ok(surface(facility,labBase,x,z)<1.5);
 props.dispose();
@@ -457,8 +647,13 @@ assert.equal(scene.children.length,1);
 const returned=scene.children[0];
 assert.equal(returned.position.x,town.house.x);
 assert.equal(returned.children.length,4,'shared timber, roof, brick and glazing draws');
-for(const x of [0,-3,-6.6])assert.ok(surface(returned,returned.position.y,x,5.7)<1.5);
+const paneNormals=returned.children.find(m=>m.material===kit.townGlass).geometry.attributes.normal;
+assert.equal(paneNormals.count,3*24+12*4,'lower panes and the door');
+assert.ok(new Set(Array.from({length:paneNormals.count},(_,i)=>paneNormals.getY(i))).size>10);
 const trim=returned.children.find(m=>m.material.vertexColors).geometry;
+const topSash=trim.attributes.color;
+for(let i=topSash.count-24;i<topSash.count;i+=4)assert.ok(topSash.getZ(i)>topSash.getZ(i+2)*4);
+for(const x of [0,-3,-6.6])assert.ok(surface(returned,returned.position.y,x,5.7)<1.5);
 const vertex=new Vector3(),vertices=trim.attributes.position;
 for(let i=0;i<vertices.count;i++){
   if(vertices.getZ(i)<4.4)continue;

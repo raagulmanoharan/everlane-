@@ -114,18 +114,21 @@ export function createBoardingCamera({camera,cut,begin,restore}){
     }else if(shot==='dashboard'){
       // Follow his case past the hinge to the footwell as the seat
       // takes weight. Then pick up his hand on the shoulder belt.
-      const settle=ease(age,3.49,4.52),up=ease(age,4.9,5.97);
-      fov=42-2*settle;
-      gaze.yaw=1.255-.158*settle+.24*up;
-      gaze.pitch=-.067-.419*settle+.115*up;
+      // Pan with the case under the pillar. Widen to include his feet
+      // and the sill, then let him lean into frame before following the
+      // handle down. The buckle stays a separate, tighter shot.
+      const cross=ease(age,2.53,3.88),settle=ease(age,3.69,4.55),up=ease(age,4.9,5.97);
+      fov=49-6*cross-3*settle;
+      gaze.yaw=1.738-.503*cross-.138*settle+.24*up;
+      gaze.pitch=-.28+.088*cross-.294*settle+.115*up;
       return gaze;
     }else if(shot==='buckle'){
       // An insert on the real belt. Follow the hand down the jacket
       // and hold on the latch as he releases it beside the camera.
       const draw=ease(age,6.08,6.91);
       fov=camera.aspect<1?54:43;
-      lean=.033;
-      gaze.yaw=1.73+.093*draw;
+      lean=.033+.039*draw;
+      gaze.yaw=1.73+.225*draw;
       gaze.pitch=-.373-.561*draw;
       return gaze;
     }else if(shot==='parked'){

@@ -236,7 +236,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
       // Retain the actual brake exposure against the darker dusk drive.
       rearLampMaterial.emissiveIntensity=brakeLamps?15:headlamps.parking?3.2:
-        1.32+(vehicleState.storyDusk?1.15:3.1)*headlamps.level;
+        vehicleState.storyDusk ? 1.03+.76*headlamps.level : 1.32+3.1*headlamps.level;
       if(displayGear!==previousGear)paintDisplays();
       // Cool diffuse bounce through the roofline. Keep the same physical
       // light in both views, fading with available daylight.
@@ -244,14 +244,14 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // Reuse the warm cabin fill as the courtesy lamp while the
       // passenger door swings. Never add or switch lights mid-shot.
       const courtesy=vehicleState.doorLight?THREE.MathUtils.smoothstep(vehicleState.doorLight,0,.35)*.49:0;
-      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1))+.98*returning+courtesy;
+      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1))+1.27*returning+courtesy;
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
       for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.set(0,w.steering,0);if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       mountBody(cabin,wheelRoots,vehicleState.motion);
       const power=caretaker.update(dt,vehicleState,camera,speed);
-      for(const face of gaugeFaces)face.emissiveIntensity=((plain?.26:.14)+.37*returning)*power+.05*returning;
+      for(const face of gaugeFaces)face.emissiveIntensity=((plain?.26:.14)+.37*returning)*power+.107*returning;
       if(plain)radioScreen.mesh.material.color.setScalar(.02+.98*power);
       speedScreen.mesh.material.color.setScalar(.18+.82*power);
       cabin.updateMatrixWorld(true);

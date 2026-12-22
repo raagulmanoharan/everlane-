@@ -1,0 +1,1030 @@
+{
+  "model": "english_2026-04",
+  "steps": 4,
+  "runtime": "4381a4396ba08b2626a25a87001e3c51dbacd136e1022d2d40a8cefb14b44be0",
+  "weights": {
+    "bos_before_voice.npy": "f46edf4f7007b7ba4ea58831f49d003e59e167b4641c44bb3addfe9231a780b1",
+    "flow_lm_flow.onnx": "085d239f68897e28fb06e95c743738ad8b8c092ee6dc55f5491313e81ff08062",
+    "flow_lm_main.onnx": "6d18315e2c33ca3e3aa4a4e3dca22f56d007fd823127e24948b37695bf54190f",
+    "mimi_decoder.onnx": "86f038caa02a96a0ff9c25526a0ff43a4906c418197ed72d3e30f720ac7ce802",
+    "mimi_encoder.onnx": "853e2ca623b8782d94c3745ec6133bfdff7ce33d9b11128bd29ea03f28d76e3d",
+    "text_conditioner.onnx": "4ecee995fb69f85c7a7493d11f7b5ee15d9950facc7ab3f5c9c49ef1e03847bb",
+    "tokenizer.model": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+  },
+  "roles": {
+    "researcher": {
+      "reference": "Researcher",
+      "sha256": "fcd1e937ad7f9cc8fdb00df24362e1bbb3871635f18bfe70694dd8cfeff79278",
+      "register": 1.17,
+      "temperature": 0.73,
+      "speed": 0.965
+    },
+    "driver": {
+      "reference": "Driver",
+      "sha256": "d202f8fa029749aaa3daeeba7fa31507ecb1f131a68f9ca126c98351bec1cdad",
+      "register": 1.07,
+      "temperature": 0.73,
+      "speed": 0.976
+    },
+    "june": {
+      "reference": "Mere",
+      "sha256": "29eda64a24979c01a74c846e87b3093bb2ff12d038dd1953b947ea5c4df4c8f4",
+      "register": 0.973,
+      "temperature": 0.77,
+      "speed": 0.952
+    },
+    "stranger": {
+      "reference": "Stranger",
+      "sha256": "b6bc3fdb9362438f00aa62663caeced62ea8ab4fa6ef3e217aba34cc12203cf9",
+      "register": 0.976,
+      "temperature": 0.795,
+      "speed": 0.949
+    },
+    "photographer": {
+      "reference": "West",
+      "sha256": "ababccd98ff3376713e2deebb5679a4a3df6a75df65003648ef4e802e31ec781",
+      "register": 1.01,
+      "temperature": 0.8,
+      "speed": 0.975
+    }
+  },
+  "clips": {
+    "opening01": {
+      "role": "researcher",
+      "text": "Take your time.",
+      "seed": 540,
+      "source": "383d795d7f9cfdb34dff3463861690271807d85a05989d34a99c5bac199b42dc",
+      "seconds": 1.0934,
+      "sha256": "039f5d0efeaff8a7abba80a73475120652213c12a958e8c4c950b9f51c3d9ed3"
+    },
+    "opening03": {
+      "role": "researcher",
+      "text": "What's the first thing you remember?",
+      "seed": 540,
+      "source": "383d795d7f9cfdb34dff3463861690271807d85a05989d34a99c5bac199b42dc",
+      "seconds": 1.5486,
+      "sha256": "bb4e8ba7dcd6076461c7840c0bb669b47141125f75fe67c4b86517e0c4587aba"
+    },
+    "opening05": {
+      "role": "researcher",
+      "text": "What else?",
+      "seed": 201408,
+      "source": "373ea94cd6830dc80ff9bb98434b2400963db231c4ee05357c04956becd52461",
+      "seconds": 0.6993,
+      "sha256": "bdd2d52eab95311dcf0b9dc04da4773bcee7581d88861e9a7c8b49a87df72c55"
+    },
+    "opening07": {
+      "role": "researcher",
+      "text": "What colour?",
+      "seed": 4262,
+      "source": "f6c2d7662c7698d750226c3a980ed924f22476e735f20b915e251f8449492bec",
+      "seconds": 0.7793,
+      "sha256": "a5c05dd34ed4efba6d7f29c03725e39abf0cb86a1dd35013df367dbd82f4db46"
+    },
+    "opening10": {
+      "role": "researcher",
+      "text": "Were you driving?",
+      "seed": 176788,
+      "source": "891b27b5ac0364795c7e1fb2119059c9955fceacd8d1474893413a15143ec3a8",
+      "seconds": 0.9199,
+      "sha256": "0d6418812b2b48e4e6c6801179e85f5958093379fb62c2ea68f57bb692015707"
+    },
+    "opening13": {
+      "role": "researcher",
+      "text": "Where were you going?",
+      "seed": 843782,
+      "source": "08545d46651a6dac109bdb98dac5f8434a021cede93f2920a81e07a8fb78f631",
+      "seconds": 1.0185,
+      "sha256": "047d1696170a95e95443db17541993e928a878874809a2c87af6e012f9ba9bfc"
+    },
+    "window02": {
+      "role": "researcher",
+      "text": "What happens here?",
+      "seed": 21250,
+      "source": "046a4cae5aa81e8def31f60406b29f91f37d3e1fdd528c3c8e9bb12644ab4176",
+      "seconds": 1.0429,
+      "sha256": "6b3d80a1d3bf5dc9b488db3bfe3ca143ac21c1bd7dd85246fd054e45d87efecb"
+    },
+    "familiarity02": {
+      "role": "researcher",
+      "text": "Like that?",
+      "seed": 693587,
+      "source": "a7e26ab37fdea5d43b97ec02741a6b28ce31c985bf55de04d140a01ad4d57f90",
+      "seconds": 0.6169,
+      "sha256": "d06e16d9677c2c4ce9d0de7ccc5747c533a0a1e6407103fe27b10bec546fccc2"
+    },
+    "house02": {
+      "role": "researcher",
+      "text": "Where?",
+      "seed": 785185,
+      "source": "ff6f620346a60e06f5dd09b6a10e57771d32b2760a060a1a663dc1452fcfaf98",
+      "seconds": 0.5504,
+      "sha256": "5a9703cbba47819e525ca801eab67710e42828f62801b9fd0078ec2638b3d1ec"
+    },
+    "cinema02": {
+      "role": "researcher",
+      "text": "Why only the last ten minutes?",
+      "seed": 9741,
+      "source": "b1a15eb7ca46dbe2d4d1cf5df492044f16db5e9136583a5a2cfc55f034b56855",
+      "seconds": 1.8296,
+      "sha256": "4565a59ca3c3756f47b718a4a59f918781138692074d4894296f95da44d1bb25"
+    },
+    "driver02": {
+      "role": "researcher",
+      "text": "Why?",
+      "seed": 746611,
+      "source": "dd95db8f5e321174e9bdefbfc219f74d87ba2ae98ab3b430e3eb29f6eb2877d9",
+      "seconds": 0.588,
+      "sha256": "28c70b2a580a6f0a810986b86edf8fe47f29a85e78dd3aba25fa0ca5f20dcb2f"
+    },
+    "road01": {
+      "role": "researcher",
+      "text": "Do you remember this road?",
+      "seed": 453157,
+      "source": "235063f69d0d6c7d78177011c55ff590bed56c5fd7ca5f5b3ab9ff90bba63c6b",
+      "seconds": 1.17,
+      "sha256": "04069816f98e12d0cecf700b9b833221eb05a0bb55c617cd9b83f6654a0fb713"
+    },
+    "road03": {
+      "role": "researcher",
+      "text": "Are you sure?",
+      "seed": 19536,
+      "source": "0c6242f4d403d8eb5cf65eab6557bd2c1aee7c9db96f2df908ccadb1ad265d40",
+      "seconds": 0.8219,
+      "sha256": "086c1fcac17a89bca9418a19a624c3e2a56ac42f40d6d316bdcafefc79646d77"
+    },
+    "road05": {
+      "role": "researcher",
+      "text": "Then why are we here?",
+      "seed": 59871,
+      "source": "933fa6ea1ed58e9c2a730e907e5871822b169a517740839de1bda2e56f45a6cd",
+      "seconds": 2.15,
+      "sha256": "71502d83a644a0f107576fd793eb667c67053df641642c49336ddcbf28c657d2"
+    },
+    "stop02": {
+      "role": "researcher",
+      "text": "Did you ask him to?",
+      "seed": 359190,
+      "source": "19e717bab124170f267bfd696147ca31c2ac6f84cf6511271857c966d6d28ee5",
+      "seconds": 1.1087,
+      "sha256": "7752341551156aa088638ef7f0a93d1d90c86f35dfdefd7c94ed35223b685f92"
+    },
+    "meridian02": {
+      "role": "researcher",
+      "text": "What is it?",
+      "seed": 466319,
+      "source": "726d985a0937078197f21c7454123aebd8d5768138f625cb6770b47c303cc3f3",
+      "seconds": 0.6861,
+      "sha256": "e32882770d42a9fdfd89e249e2680b49529f51dafc7dd1c8c7b99d8e3d8a9868"
+    },
+    "meridian04": {
+      "role": "researcher",
+      "text": "Is this where you were going?",
+      "seed": 483668,
+      "source": "eb20925541a87423f7735622bb4ec20cc063742c6db816d45b0531fb3127fc49",
+      "seconds": 1.3,
+      "sha256": "2842ad5289de7372df32ce459a70a40ad2293971c22b02d9b091630df842adb7"
+    },
+    "destination01": {
+      "role": "researcher",
+      "text": "Do you remember where you were going?",
+      "seed": 176926,
+      "source": "83e1f6c3cc8986a0a47e9f94fa6ecfe670f12358f3551b3375fe8f4e13c2ac83",
+      "seconds": 1.4577,
+      "sha256": "3516f1e60a63e0b4d764afaf5d9bbc3b560a42ad160aad6be3317b3e2c5e7e29"
+    },
+    "destination03": {
+      "role": "researcher",
+      "text": "Nowhere?",
+      "seed": 650568,
+      "source": "ea377418e8367ca745927a84d4ff21e9919198f82a210325c3aea74e8e774199",
+      "seconds": 0.7093,
+      "sha256": "dd0cb02980cb72b09a64209e9ec31df5f33542d2254b67defdcd2153d47a5954"
+    },
+    "destination06": {
+      "role": "researcher",
+      "text": "Did you do that often?",
+      "seed": 663794,
+      "source": "b8b4b6e5f1ebd3ec619783a030d4155498fcab5f32b93bc23b1d6ea8c3c58c5c",
+      "seconds": 1.1225,
+      "sha256": "2045fb42d34cc70ad256eae509a9523dbf28bca5aa752b6edba74b44be1b72e9"
+    },
+    "reveal01": {
+      "role": "researcher",
+      "text": "June?",
+      "seed": 4262,
+      "source": "36d8ed3d6468d7ed2280f8ee30491d087e4067c514970c1461a2c3e151ee593f",
+      "seconds": 0.6565,
+      "sha256": "563ba955fcdc12c7c4c2c238730ff70b13ac41b38595aa398e38ae85e16cf38b"
+    },
+    "reveal02": {
+      "role": "researcher",
+      "text": "We're going to end the reconstruction shortly.",
+      "seed": 456710,
+      "source": "b90e654aa27ae3abf680f0d13e1b4717b40abb431df16dbc6b191bfbcd0c5395",
+      "seconds": 2.0609,
+      "sha256": "255d20efbf050c304c621c22f40579d0e637d8905e296bb1ab76a2ecbe6f86a1"
+    },
+    "reveal03": {
+      "role": "researcher",
+      "text": "There's something I'd like to check first.",
+      "seed": 939747,
+      "source": "10fb72a35e7a5d20e2caeb14831211f967efad7439ad2d32dfd7c0e0a0a468f6",
+      "seconds": 1.9192,
+      "sha256": "f532ad7dedfd6d3e26be86f8868b6ed80045b337c6f50e297d53fe23082ab77a"
+    },
+    "reveal04": {
+      "role": "researcher",
+      "text": "Whose memory is this?",
+      "seed": 346173,
+      "source": "e34d5c113850260828fe63a91a6caebaf0daa6651b68ba698ce19918a425785f",
+      "seconds": 1.3396,
+      "sha256": "5cdee1ec5650a15091eb64eebf685427719f3c2047020608168b331d571b16c5"
+    },
+    "reveal06": {
+      "role": "researcher",
+      "text": "Where are you sitting?",
+      "seed": 603653,
+      "source": "5291dd57b402a0d3a66cc1555d673262c2303cf357d31425ad3394528a4d1908",
+      "seconds": 1.0023,
+      "sha256": "e35e323a0735b74e2ea0e2bc47b5c3f2018adc00f7835f533d837d3f4ae70d69"
+    },
+    "reveal08": {
+      "role": "researcher",
+      "text": "And who's driving?",
+      "seed": 50809,
+      "source": "e1a0d8f24684fa0aad44dbbb309e3a9a00e708843c601026ae53887d14f9fd25",
+      "seconds": 1.107,
+      "sha256": "4f4daf189a63f1a834543ff6e9a0cc5b8620d79b4e48ae6f074e082db7194133"
+    },
+    "reveal10": {
+      "role": "researcher",
+      "text": "When did you last see him?",
+      "seed": 659338,
+      "source": "bf48100d20580f3f70aa39f5ce1c1bdeed4aad9c8b37a5fbbe2aaffc0ef3f589",
+      "seconds": 1.394,
+      "sha256": "4e91c5d87f349f07036c7a2937736f077e5848403be9ad62f5920f5acd0c6717"
+    },
+    "reveal13": {
+      "role": "researcher",
+      "text": "June, can you hear me?",
+      "seed": 4263,
+      "source": "d34e460af448faedfc58a04b8d45fd5b587aa97db2b2dd1504085cdef27f1054",
+      "seconds": 1.8317,
+      "sha256": "3151eaa2f30e46e9d14f91f754eeb3c5d69113fe6f7d007a5f3bf7c3a82117c2"
+    },
+    "reveal15": {
+      "role": "researcher",
+      "text": "June?",
+      "seed": 323552,
+      "source": "977c0ccfe394072b80d052f9327af46dd3a3abd6740d868f942b1fd9cc63b3fd",
+      "seconds": 0.6127,
+      "sha256": "733e5d1e704106e16ec6fe14e11d16768acad0c9328ed6732f675629bd6770f9"
+    },
+    "reveal17": {
+      "role": "researcher",
+      "text": "Can you hear us?",
+      "seed": 4262,
+      "source": "90591b17d4878f8507e9e13d487201dc1a6e372beea623bbf6f93e6dae98567c",
+      "seconds": 0.9709,
+      "sha256": "edc07aaad4f58b0d06dfe775aeaa246208b858ff92cc6054bc606a8af06d9982"
+    },
+    "reveal21": {
+      "role": "researcher",
+      "text": "June, did you remember him saying that?",
+      "seed": 4263,
+      "source": "a7c8cd5b1a643cc4ed833f71a55b3e44ae400404db3e9da4000aca37dfd1e9f2",
+      "seconds": 2.3323,
+      "sha256": "baa5277da3ae8af98b147d7a626bffbadbc70dcf32f21eb6ec015229a2ec2c81"
+    },
+    "reveal23": {
+      "role": "researcher",
+      "text": "Leave it running.",
+      "seed": 502623,
+      "source": "69ee866eaee6b8520f601a0b1389293a4595b558547ce86e2c7f241a29b24695",
+      "seconds": 1.1255,
+      "sha256": "253d102cc487c466dc0e3cb2135872d64259fda13eb1bbf60f87278096861271"
+    },
+    "loss03": {
+      "role": "researcher",
+      "text": "Take your time.",
+      "seed": 133114,
+      "source": "e9c0a08109b050dee493e0e94948c00164ab76753729c3f47f6a9bdaa0a53ede",
+      "seconds": 0.907,
+      "sha256": "6256b110fae9d1d81275750e65f9dc15f8ef474ca1740bc4f20711c04277bf20"
+    },
+    "loss06": {
+      "role": "researcher",
+      "text": "June?",
+      "seed": 24242,
+      "source": "87331787be17f99c98e0bbc9f769ce797d8617129b5a3fa7a2fa54e3c04b4f5a",
+      "seconds": 0.659,
+      "sha256": "3974507087324ecdeaa5de712a7622a3ba24578f42042d73d0dfccc2e9ef0d75"
+    },
+    "loss07": {
+      "role": "researcher",
+      "text": "June, can you hear me?",
+      "seed": 654736,
+      "source": "3af9fb003d602828620af83052d4d0d8029c30a2a116268b2933526960c48c6f",
+      "seconds": 1.891,
+      "sha256": "8ab9fe3366c206c4fc3317b7622a626cfbbfe40183a06830e5864742c1bbbd3c"
+    },
+    "loss08": {
+      "role": "researcher",
+      "text": "We've lost her.",
+      "seed": 4263,
+      "source": "cf83425968f6835480dfca0b91b0dcc9f4ca12bbb99d51027b3b37ec3e90d938",
+      "seconds": 0.9294,
+      "sha256": "0cc56527d3fca906b3bdcbed4623c4406d5765968fd807d3a2a716e4dbd5e910"
+    },
+    "photographer11": {
+      "role": "driver",
+      "text": "I think so.",
+      "seed": 655942,
+      "source": "9ba42188a2d685fc26bebb6bcf84fdc140be03d188980dfffe33d243d918884a",
+      "seconds": 0.746,
+      "sha256": "773f9844944dae0e8f8f8396e00fe6618ef53385445418775fbc04493de2e208"
+    },
+    "stranger02": {
+      "role": "driver",
+      "text": "I don't know.",
+      "seed": 4262,
+      "source": "f7c7a0e36bed5466f0615abfeb2e5ff01558089cd96d67c0e91d626024dd217e",
+      "seconds": 0.6985,
+      "sha256": "034b3a43f9b9017f7acdb4a31734f64e4f1c269b19a6abd1ac3b545ccd234432"
+    },
+    "stranger04": {
+      "role": "driver",
+      "text": "I can't remember.",
+      "seed": 274539,
+      "source": "e81ff9aeae210ae39ab0416c3ced347715fe541c371e7b5cacfd40fa7281fbad",
+      "seconds": 1.0506,
+      "sha256": "bd6efc44cdbebcbd58fd678d6f477b7c7358232dedaf9057837c5efd46822b4a"
+    },
+    "stranger08": {
+      "role": "driver",
+      "text": "What do you mean?",
+      "seed": 224310,
+      "source": "8b9b6ac377d4a5615b2b89013b7996e08264758cc8afd7675e73707cfd631111",
+      "seconds": 0.8044,
+      "sha256": "06493f55cba7478bdf94efa15c10be7f33fdd6e16903f8c4a2917f08a1f5d361"
+    },
+    "stranger12": {
+      "role": "driver",
+      "text": "I suppose.",
+      "seed": 671273,
+      "source": "39b4c09835cbd7f358348c9ea6e4560c918ddc819d492b1eca9745f224a966db",
+      "seconds": 0.8984,
+      "sha256": "e311b499869d458aba52556a19317b2f1c0d1fb91d8e84c5478501b04e96ac22"
+    },
+    "stranger15": {
+      "role": "driver",
+      "text": "Who?",
+      "seed": 321026,
+      "source": "a7f15b0603016b8f57f6a56c71cc0f233092f985d194aa1b45c050e8f1af50a7",
+      "seconds": 0.386,
+      "sha256": "c25c373ad6a97698c746a6ef8d68db78730207f36a33afdb78cb635e99efc8f9"
+    },
+    "reveal14": {
+      "role": "driver",
+      "text": "Yes.",
+      "seed": 4263,
+      "source": "cd72527ef368d27c6bfeee3b084311b82310e4e3cb0f28ae14c3abfda5b03076",
+      "seconds": 0.6131,
+      "sha256": "cdfe3c78b695e57f90d548c7482a7655f3d3f384019dd2d5cb3fcd5e08ff8447"
+    },
+    "reveal18": {
+      "role": "driver",
+      "text": "Is she alright?",
+      "seed": 4264,
+      "source": "42da604d282a209c1433943d50b7f287e285504175c448d76716c85caf6bdb17",
+      "seconds": 0.9477,
+      "sha256": "989e31ed9da2745849dbc44a8f0acaa7a588c52fad4933b8a14de404ca1ae378"
+    },
+    "opening02": {
+      "role": "june",
+      "text": "I don't know where to start.",
+      "seed": 4262,
+      "source": "19010bd1d817ae42f4c729c8af2ee4719ca37088ba747188fa5d2d87e8e7a622",
+      "seconds": 2.1641,
+      "sha256": "e71e5c9d8bb220b980d25aac58eeaa6cee5bef5c5cf3e7888187ed44ddecb7db"
+    },
+    "opening04": {
+      "role": "june",
+      "text": "The rain.",
+      "seed": 4262,
+      "source": "cc8ad85863614ee35a5027651d3469a93bcb0bbef5515fa42263b93e8e734b94",
+      "seconds": 1.0512,
+      "sha256": "bc0b96e386e14a1f79079c0421058502989b49522e50e38cdcd2aaab4ef5f49a"
+    },
+    "opening06": {
+      "role": "june",
+      "text": "There was a car.",
+      "seed": 964244,
+      "source": "91b4ddcb5fcf612da9c0acdceede03583ddf5f7fe474f54b18a71914ed1410c5",
+      "seconds": 1.3745,
+      "sha256": "b4c01b302674ee29b052f0230239f887b2ac69fd29c493a18569ad8d975d57cc"
+    },
+    "opening08": {
+      "role": "june",
+      "text": "White.",
+      "seed": 245259,
+      "source": "e87305211b2af031a173c3cbec6fafb376c21a298dac28b95d6e4bb6ad0da8ba",
+      "seconds": 0.8045,
+      "sha256": "14ab6e65f4311a52878dbc199c2cfc4aa8d2837a24717020dcc193ca558b79ec"
+    },
+    "opening09": {
+      "role": "june",
+      "text": "Well, almost white.",
+      "seed": 203020,
+      "source": "14044dbc5d80e93c5b262257454d093df18724e6dff10211f4d409680b6ae7c1",
+      "seconds": 2.0607,
+      "sha256": "6436be5132d767ac613e665a58ab4498d5453285a24f1bc4af1a1a4a1504a8aa"
+    },
+    "opening11": {
+      "role": "june",
+      "text": "No.",
+      "seed": 1002591,
+      "source": "5356b3dce6d1937eac0b8bca634c8b7b211b3d82efb219dea485249a7da8e55e",
+      "seconds": 0.791,
+      "sha256": "79f75fac768a06754455d7aed4cd6de7b1db9d4c5e77b34c15b0c960186de4b6"
+    },
+    "opening12": {
+      "role": "june",
+      "text": "He was.",
+      "seed": 8271,
+      "source": "efdcfc64256bba4b8e5fbc4c4f97ba07fbd23dec41c070d6b9b038390eaafc5d",
+      "seconds": 1.1672,
+      "sha256": "531980eef7eb852713473c144d37783328ecd6acd5863718a6b905dee00ee49c"
+    },
+    "opening14": {
+      "role": "june",
+      "text": "I can't remember.",
+      "seed": 683375,
+      "source": "d8c7c2181a7e8d34d3422bbed1ffc5989ea0e6aef2dce0c4e37a8db58ec29092",
+      "seconds": 1.4024,
+      "sha256": "61642b9fc00e26dbdbd35cac1a46c1f13e6571a545c4ebe46098d3e8aee78628"
+    },
+    "opening15": {
+      "role": "june",
+      "text": "I think I'd recognise it if I saw it.",
+      "seed": 4263,
+      "source": "2a85c1e58d06918ab7ec5dd870a936bd15a4f1a3541415d84705a984e229029a",
+      "seconds": 2.8268,
+      "sha256": "5be4ed79e22c69f18525ced1d5e1669a0ba4aa22ef4dfe7848052970e5c8c956"
+    },
+    "window01": {
+      "role": "june",
+      "text": "Somewhere around here.",
+      "seed": 655879,
+      "source": "2a1b67bffd0591d384c610ec6dd4bbf65b23513015bd5523fc40facbe4744fb5",
+      "seconds": 1.73,
+      "sha256": "61e48ceee0d962d3f026e9e6616f4a0cc68d88726e11e2448813908fc98ed670"
+    },
+    "window03": {
+      "role": "june",
+      "text": "I used to wind the window down.",
+      "seed": 218454,
+      "source": "842ab92683c8b6062a38281d99697e003fc0a14202388d938690513e45a07f92",
+      "seconds": 2.2675,
+      "sha256": "d4cc446ab358d8b04a09f2b1bb56156ac14963cac4782c039acfe9c3a5d0f245"
+    },
+    "window04": {
+      "role": "june",
+      "text": "You could hear the sea before you could see it.",
+      "seed": 1013331,
+      "source": "46b01d54d2fb6391463e338b7c2acda65614488285b43626e5c1308049b23763",
+      "seconds": 3.674,
+      "sha256": "d7e23784754e2c796c503f5fea64acd579e2af03c4c61675385f2b093cf4d92d"
+    },
+    "familiarity01": {
+      "role": "june",
+      "text": "There should be a bend just up ahead.",
+      "seed": 605407,
+      "source": "cf51d81a6f59cce9c483502d9146889a3b43487bb824e1075233d8e5b57d2309",
+      "seconds": 2.8223,
+      "sha256": "184ea9a3a92f8638772704b77ce90f549f2b1c7bd00f61bcf1cfc210a24cc381"
+    },
+    "familiarity03": {
+      "role": "june",
+      "text": "Yes.",
+      "seed": 1026912,
+      "source": "4d0c3a9ea2c010605fe70636bb7b805c980f248d9b57858d486e1a13e4e271e6",
+      "seconds": 0.6571,
+      "sha256": "3e2817994836779792365b11ab96e3a76b6d440243400160553b8e2224e5ef15"
+    },
+    "familiarity04": {
+      "role": "june",
+      "text": "Exactly like that.",
+      "seed": 274972,
+      "source": "8c69411d67d8b7131ff6181a85dce4b67755de4061c1c2141affa6df337f015e",
+      "seconds": 1.7132,
+      "sha256": "de402e03bffb0275f6fe0d4cd1f0b9f6c2b8954f17186c59b9e09891002d065d"
+    },
+    "house01": {
+      "role": "june",
+      "text": "There used to be a little red house here.",
+      "seed": 689272,
+      "source": "b38d3c5c55632374da4f2862bebb4d60bb686fd79468bf7c3bf8910166a5188e",
+      "seconds": 2.5975,
+      "sha256": "ffc057dd0f2e789d304b337ce331a3070bf6fe630634be1c8bc731f359718259"
+    },
+    "house03": {
+      "role": "june",
+      "text": "Just past those trees.",
+      "seed": 626529,
+      "source": "285999c68e7ea0de90e98dd69cff9cff5c3cc170919bc4e3f8774035a66502dd",
+      "seconds": 2.23,
+      "sha256": "5f97007e12b504d9ba0dcada5ff16b88862d909be74532229f422985d6bad996"
+    },
+    "house04": {
+      "role": "june",
+      "text": "Or perhaps I'm thinking of somewhere else.",
+      "seed": 1034694,
+      "source": "a24821cca8710d510f661b98786a813ad3c2e54417a56352a995982a1885a95b",
+      "seconds": 3.645,
+      "sha256": "2f2ec5fc1d16fcd3a38f77c302d97d9e4fef0b023596ce773194f8d0e7f2193e"
+    },
+    "cinema01": {
+      "role": "june",
+      "text": "We used to watch the last ten minutes of whatever was playing.",
+      "seed": 565895,
+      "source": "95dad77be9cdc7298772ceb387185377bbab84e758020f2f653a7b9ea07ceee6",
+      "seconds": 3.859,
+      "sha256": "42baedb0e96776d23491c0e3c6b068a51360ec208fc38d57a75eccef532cc1f8"
+    },
+    "cinema03": {
+      "role": "june",
+      "text": "Because you could see the screen from the road.",
+      "seed": 286382,
+      "source": "36a269abce6e4b5136a3b1ef6c601e45324ccde79e54e458e8c19330d333d611",
+      "seconds": 3.4252,
+      "sha256": "7670dfed1f7b9332fedc88335f6bc5cd12737484f256f3b35d3d47a122dcbd79"
+    },
+    "driver01": {
+      "role": "june",
+      "text": "He never liked having the radio on.",
+      "seed": 343589,
+      "source": "4753eb7b9ac27daa06274c66611d7d79b2d7ae08223a203bdacecc9d451c58df",
+      "seconds": 2.4587,
+      "sha256": "a7b835fc6900b30c5f52065164435df7d7b4ef3656e55346a40a08aa22859d2f"
+    },
+    "driver03": {
+      "role": "june",
+      "text": "He said he liked listening to the car.",
+      "seed": 1000700,
+      "source": "8c15ff7dba81f0ca97bbb9a33774cd02889be50933c0828c5b0bd53d0d979144",
+      "seconds": 2.282,
+      "sha256": "5f89845e7f145d4da43dc766776453e63d8be2b1bec3b981ac8b76141df3794c"
+    },
+    "driver04": {
+      "role": "june",
+      "text": "I always thought that was strange.",
+      "seed": 902873,
+      "source": "0cf57850275576ee60b5ecd3445886318d1175a80640214b20669628d2fd1c80",
+      "seconds": 2.81,
+      "sha256": "323fe119b3dacf479bb5591630434aec58ea44eb09b147d9d3ae89219eaeb90d"
+    },
+    "road02": {
+      "role": "june",
+      "text": "No.",
+      "seed": 278122,
+      "source": "26212e767379f9dc85ba562a4ae9edaa1db3e14ea9b4dcde10a23d78a9dbccda",
+      "seconds": 0.7709,
+      "sha256": "b8d097e85197df36c7c6fcdbe975a4405d2bbb50ad059fc713e8474e74bd2db3"
+    },
+    "road04": {
+      "role": "june",
+      "text": "We never came this way.",
+      "seed": 676863,
+      "source": "485746b7160a13ad3b547975412598d53b097deb1b0f65f65e268370d772441f",
+      "seconds": 1.9419,
+      "sha256": "5b9c54b92e7acab413f2d363fa3ca420bdb01b161d28136dd61e4ff0cc8a95f2"
+    },
+    "stop01": {
+      "role": "june",
+      "text": "He's stopped.",
+      "seed": 825280,
+      "source": "875f4b81c22813f17c32e3e4573d9e7c57683d9312fad349df292fdedc97f1e5",
+      "seconds": 1.048,
+      "sha256": "270d5844f0b6bc9f8f838a4f2b219e08b1a1f28f9b2c5c04f933a712cca03dba"
+    },
+    "stop03": {
+      "role": "june",
+      "text": "No.",
+      "seed": 540280,
+      "source": "74b2d71ac9c7c97cf8b6a783aac33095408e1235f9df1a6f356923e187fb9cbd",
+      "seconds": 0.794,
+      "sha256": "c117c5b8ab17de7919b51f231a15c54ec59b57bf6809e7d44a4c61e470ce5386"
+    },
+    "stop04": {
+      "role": "june",
+      "text": "There he goes.",
+      "seed": 348649,
+      "source": "ab5dff78ab40853b741512fa0ea8ea7471532a5024b5fe3786d0e6631759b38d",
+      "seconds": 1.5113,
+      "sha256": "006a77407a77cf78d9f9aeb3f8d1063f19e6785d60d93ad22f876881255b0d52"
+    },
+    "meridian01": {
+      "role": "june",
+      "text": "Oh.",
+      "seed": 495333,
+      "source": "38f16f6c316fd6a7dda56b6d3f72318c42343b3b8f7d767572205e813eb5e565",
+      "seconds": 0.5404,
+      "sha256": "8306acba52bed0730617c061c9eb4e9f90ed7a79047c4178fe363ddcb4fee691"
+    },
+    "meridian03": {
+      "role": "june",
+      "text": "I remember this place.",
+      "seed": 775475,
+      "source": "6156be396c627a0da9f4745be5f9872d932354b469deca491e33ae4169641031",
+      "seconds": 2.0561,
+      "sha256": "d913dfa9c7b1e6dd3fce10483e9e291d1e85200fa37a31940a4fc3f84d2b514e"
+    },
+    "meridian05": {
+      "role": "june",
+      "text": "No.",
+      "seed": 984964,
+      "source": "37edb892b2941d5a068884c53901fff0151a781bf3458d0b045e2bbb44c58652",
+      "seconds": 0.6829,
+      "sha256": "0ce39b8c2bac90fe2427efc46882e96533eaeed15d4196133564531e4e214d18"
+    },
+    "meridian06": {
+      "role": "june",
+      "text": "We never actually went inside.",
+      "seed": 992480,
+      "source": "65103ff42bf36dce1553e1abfede23155bf54f8d30bfbc7e4a1b1fba7646ea2f",
+      "seconds": 2.2471,
+      "sha256": "997088a6d56d0439954a4034f652849cba86fd5f0983dc45ef13b442404e868e"
+    },
+    "destination02": {
+      "role": "june",
+      "text": "Nowhere.",
+      "seed": 941089,
+      "source": "53c77d03f174549bfb80fddff8c5cd87b12f9025b2d5b9315f1a45bd2e9b80be",
+      "seconds": 1.0427,
+      "sha256": "1d1c392b30639cdf338c688cc87bacfda9cec8c05921b1651f2a07bf3258a9cb"
+    },
+    "destination04": {
+      "role": "june",
+      "text": "We'd just get in the car.",
+      "seed": 222130,
+      "source": "499731f27b863c8c883cc43715708745da37b5e2a3d32e42a4011a5b4824f138",
+      "seconds": 2.0467,
+      "sha256": "358f906bf98ba804f6e6883d3a9ebca99634b588fda8d986bf7051121a8b71e2"
+    },
+    "destination05": {
+      "role": "june",
+      "text": "Sometimes we'd drive for hours.",
+      "seed": 184219,
+      "source": "4d5af83d40c0682ad18ec3880afcd1d468fe51fbd3ccecefb30c6f20fbff20b2",
+      "seconds": 2.8723,
+      "sha256": "368bbaa59355bce7d77a2498d27fc6ae095b8d0c4c9bff091daccd58d58f5cb2"
+    },
+    "destination07": {
+      "role": "june",
+      "text": "Whenever he had the afternoon off.",
+      "seed": 306677,
+      "source": "0e7969df78477a68f0f61893cb96e5e018ce3dd62d81f104f39d18a45e2decc8",
+      "seconds": 2.2585,
+      "sha256": "5f4c7aef20803875e73097373fad82cb38766790a497f309fa15378828b00a67"
+    },
+    "destination08": {
+      "role": "june",
+      "text": "I can't remember a single thing we talked about.",
+      "seed": 657061,
+      "source": "4addbfba880cd46358e71dbef94da50a079d82bedaec81585e232c3d3587b1c3",
+      "seconds": 2.9459,
+      "sha256": "8f1949681edf508b7f39697ae11bcf40bc64410856d417893d30d09965a00afa"
+    },
+    "destination09": {
+      "role": "june",
+      "text": "I remember being very happy.",
+      "seed": 641430,
+      "source": "59c67cbeb7ebe15d662acdc261a91581a3ed69e05e98c0131ab829ae398a20e7",
+      "seconds": 3.573,
+      "sha256": "48b05a330ad2f4d9a1c02196c17604feac4445c24268d5df024e1b9e876d0f88"
+    },
+    "reveal05": {
+      "role": "june",
+      "text": "Mine.",
+      "seed": 346698,
+      "source": "3b21ba89b4da7d3107322c6bd2aa31ac676931a035a70a5495467d43865ae1a3",
+      "seconds": 0.8945,
+      "sha256": "3fb07fe1d960b8e442f551d24a93da6779a9121f99a47804ee646d3024a7edaa"
+    },
+    "reveal07": {
+      "role": "june",
+      "text": "In the passenger seat.",
+      "seed": 598826,
+      "source": "155ff059eab0c779cca02ef17e0579a1eba09332ab2fc095786a6b89a1b0aa43",
+      "seconds": 1.5489,
+      "sha256": "c130027f8f56900bb89c89e9a578a8b07e24900b930469cc3f8942d3adfa004d"
+    },
+    "reveal09": {
+      "role": "june",
+      "text": "My brother.",
+      "seed": 246702,
+      "source": "56e0d01d165eebc1b3afb50169cded2fee276849605d7eb7613f4315eedcffff",
+      "seconds": 1.0458,
+      "sha256": "cfea67d83d875ae2be7c9ce21aa7758952cf2b83040167edf741bbbea3d7eb72"
+    },
+    "reveal11": {
+      "role": "june",
+      "text": "Oh...",
+      "seed": 178292,
+      "source": "ceca1a27a497fa02510313c7f59d90fbcca42470c305ae252ba9e2b5a0138a0e",
+      "seconds": 0.495,
+      "sha256": "d23f63689e18de925cc4e9991efcffc1400307d83722c21b2b6e42d508b5fd76"
+    },
+    "reveal12": {
+      "role": "june",
+      "text": "He's been gone nearly forty years.",
+      "seed": 4263,
+      "source": "55f0dec7d170f6002624018b857f2556c563e01c656372f05965c6fd8bf44728",
+      "seconds": 3.0525,
+      "sha256": "462fd03508e8439554e145908a83602e512079f277c5613c53b26d54960166ee"
+    },
+    "reveal16": {
+      "role": "june",
+      "text": "That wasn't me.",
+      "seed": 53561,
+      "source": "6142a335ee9aaedc678ab098777f9f09df4ee87c7b6ebb477ed7ccfe01520e45",
+      "seconds": 1.503,
+      "sha256": "a024b320784f6bf2931708b54c7229a26b7ef416f6df33bdfeeb3ec753437b65"
+    },
+    "reveal19": {
+      "role": "june",
+      "text": "Oh.",
+      "seed": 1048,
+      "source": "59f7067e792f234526ee0ecfdd841a5e60a46bcd3189e5f40a83d145f29ebd00",
+      "seconds": 1.6248,
+      "sha256": "956e1c75e5a791d8005103d79dc4e120d5cd9795a3915b393b684c7e8b9abe8c"
+    },
+    "reveal20": {
+      "role": "june",
+      "text": "That's his voice.",
+      "seed": 1048,
+      "source": "59f7067e792f234526ee0ecfdd841a5e60a46bcd3189e5f40a83d145f29ebd00",
+      "seconds": 1.8163,
+      "sha256": "327c5e386accc30a1ac19a0bf954612678f2b462c037b24cc0a37e37a4956cbe"
+    },
+    "reveal22": {
+      "role": "june",
+      "text": "No.",
+      "seed": 281972,
+      "source": "251d9b4dc6767444d217f1ff99994619a274026113ae9e004517303c2b728522",
+      "seconds": 0.7846,
+      "sha256": "d993013e6ddf9dfe0b8cbc190fd79085b180e025fd63d0a768fb114fb63f4c09"
+    },
+    "loss01": {
+      "role": "june",
+      "text": "I remember the rain.",
+      "seed": 758670,
+      "source": "60e6587ad49d1a18e7bd004e1a3b17656a08707a188f351c2c5d9fdac2f63b3f",
+      "seconds": 1.5417,
+      "sha256": "b0243536b40d3ec3f259597fd792a2bd3b61177cb1cbb09a426d8aecfee84015"
+    },
+    "loss02": {
+      "role": "june",
+      "text": "I remember the sea.",
+      "seed": 187809,
+      "source": "d87829dd84673ebae03e1e529450657b4072419fe10a45bfc490f74b4351a8cd",
+      "seconds": 1.7452,
+      "sha256": "81b38ecfb8b1f0dd553a3fba0dbc84f90b6a081a8f96324e673f8b3b5bedf8ee"
+    },
+    "loss04": {
+      "role": "june",
+      "text": "There was someone with me.",
+      "seed": 539827,
+      "source": "38c3f326818082163544c77f8d7704f9a60c3f0b392a5de8062cdd82b1c55d35",
+      "seconds": 3.231,
+      "sha256": "c5a8c32e859f65844b96488f913931dff4873196f1a48002319b6d5f64060943"
+    },
+    "loss05": {
+      "role": "june",
+      "text": "I can't remember who.",
+      "seed": 935503,
+      "source": "65e5b8da2fc2de52614eb75b80d83787f1788382cd56b4b595757dddf4ba787f",
+      "seconds": 2.45,
+      "sha256": "7e3fb1533ce406049931666485a2e28eb425a3ae15a09cb273c2c220be998d6b"
+    },
+    "stranger01": {
+      "role": "stranger",
+      "text": "How long have you been driving?",
+      "seed": 4262,
+      "source": "51631ef49e89884459ce54222369fb74b1e6e67b8d8838b5c5b3891fdcc598de",
+      "seconds": 1.6455,
+      "sha256": "fd6ce294c9b903f4eb0a34eb608caed6706c8d2bc452ccea5cdb88b4081db55a"
+    },
+    "stranger03": {
+      "role": "stranger",
+      "text": "Where did you start?",
+      "seed": 4262,
+      "source": "51631ef49e89884459ce54222369fb74b1e6e67b8d8838b5c5b3891fdcc598de",
+      "seconds": 1.1465,
+      "sha256": "4db4c56aeca66bf8349f39fa705bc79512f1960344f09cfbecf5065d89e9afb9"
+    },
+    "stranger05": {
+      "role": "stranger",
+      "text": "Yeah.",
+      "seed": 888347,
+      "source": "385def8831946eb7ac710b54d5f48c559f8d7c90fd9ab8ec23943919b83eb289",
+      "seconds": 0.7025,
+      "sha256": "84fef1308de280663629d6dbd62e4f723d5caaf78e79d7a1717fd65d1cc76a90"
+    },
+    "stranger06": {
+      "role": "stranger",
+      "text": "Took me a while to notice that, too.",
+      "seed": 4828,
+      "source": "06c178c1df1b9672d6ba5b0f5d22f2d99b79aafc3b091bec415a407576efbc98",
+      "seconds": 1.9492,
+      "sha256": "855c724eec6ee87c1a7f1a2be55c4458071fbb360d2d849381ff0c2ebcb4bc22"
+    },
+    "stranger07": {
+      "role": "stranger",
+      "text": "Do you ever wonder what happens to you when nobody's thinking about you?",
+      "seed": 4262,
+      "source": "bac2732b7f3c126b905df325a30d275aeb5f4aca35b3ae530dee8f789d08b549",
+      "seconds": 3.401,
+      "sha256": "c224e0db5508e50527b213857cacbbbf8bb264d2263da4de828172a72525ccf5"
+    },
+    "stranger09": {
+      "role": "stranger",
+      "text": "Somewhere, someone remembers you as a child.",
+      "seed": 457244,
+      "source": "c9797e8b4285d8fb79b51a59ab14d28bfc324c6ef95d8840c3c82e01729f666a",
+      "seconds": 3.4236,
+      "sha256": "ce8fa98182f420837ceecfe964c4659d1ebbfe68cbb28f5893c5653d39e6ce4c"
+    },
+    "stranger10": {
+      "role": "stranger",
+      "text": "Somewhere else, someone remembers you as an old friend.",
+      "seed": 4264,
+      "source": "2289df75288e75f3e3f8d1758f187c9956283f07bad90e68f75c7823d1b5cddc",
+      "seconds": 2.9907,
+      "sha256": "3fa2e7d7509d89a94e0abef583fc8eb67a7b2529418a81e127c96cf3c389637b"
+    },
+    "stranger11": {
+      "role": "stranger",
+      "text": "There must be hundreds of versions of you walking around inside other people's heads.",
+      "seed": 822880,
+      "source": "914fcad01033be6bdc8e712f94aa44ddb56b4d9c39a22445639e72e303ef48d8",
+      "seconds": 5.7525,
+      "sha256": "068b5598da85387cbece1a875e9bc93661ffd1df3ad7d208e2189050ab972265"
+    },
+    "stranger13": {
+      "role": "stranger",
+      "text": "What happens to all those people when the last person remembers them for the last time?",
+      "seed": 4263,
+      "source": "e12545066030e52d0424dd3ced9eda85544f5f84446e21dd12eb8e7ddd5bbc51",
+      "seconds": 4.7205,
+      "sha256": "68dec934050a8d71753a2e4039b312f5078c52b0e7a051aca0036de965fb06db"
+    },
+    "stranger14": {
+      "role": "stranger",
+      "text": "Can you hear him?",
+      "seed": 492335,
+      "source": "4fbbc9b4b54ba2be117d27dc84005d90bb2a6e3807fd35b17c5ca39ea89b8341",
+      "seconds": 1.1023,
+      "sha256": "60dc41951db9c6588af7fbf87dc49b389e25cae4233f8eafc29d12aae3ca266c"
+    },
+    "stranger16": {
+      "role": "stranger",
+      "text": "Wait.",
+      "seed": 873369,
+      "source": "74f7e8583fe2edc584115309219ba62a097f60678482031cc63b260390179491",
+      "seconds": 0.5968,
+      "sha256": "706590fc3d2e75b7a69a5b1b92c1d6fe1123eabc805331813e6635e4311fa675"
+    },
+    "stranger17": {
+      "role": "stranger",
+      "text": "There.",
+      "seed": 218221,
+      "source": "4f84c50e774bb87d957981f5054a52a49b63fa2fcb43df157207718a6bd88d9b",
+      "seconds": 0.6661,
+      "sha256": "ce65914633542254357ae5dcad266133591cc379e995cffc0f9d2bd20f67721c"
+    },
+    "stranger18": {
+      "role": "stranger",
+      "text": "The man who keeps asking her questions.",
+      "seed": 115996,
+      "source": "326f91a8b6ccb81afd6c3f3a596697303fb2931656d15933af4e58ab9268584c",
+      "seconds": 2.41,
+      "sha256": "019c5f54527ccf8e643f398b06b3f4c3979dd4a568de94ac7cc109003a423c22"
+    },
+    "stranger19": {
+      "role": "stranger",
+      "text": "I wouldn't let him know you can hear him.",
+      "seed": 4262,
+      "source": "6cbdd6508086ec1a47967a146e5ce3b412eb0f96517dc52cd4b83bae98e6a9b3",
+      "seconds": 2.0679,
+      "sha256": "7d81aecada13ab91f9737bff7a3ae93a5cb8961af67b74a429b2ce24ac9339e0"
+    },
+    "photographer01": {
+      "role": "photographer",
+      "text": "Going that way?",
+      "seed": 477969,
+      "source": "dcc4ba97631e9325370fb8ef41c58f5ed83167a580b38643809cd79a7a999007",
+      "seconds": 1.146,
+      "sha256": "d835e5fc2367867d2bb0fb508290503358b0939cf6629030110a899a35862f9d"
+    },
+    "photographer02": {
+      "role": "photographer",
+      "text": "Lovely.",
+      "seed": 485189,
+      "source": "5b4a8fe561c4c1a93471d64f938ebe8f9b8d2af25adcbe7aee475f5ccb7be493",
+      "seconds": 0.86,
+      "sha256": "96509e63515482737f12eeff7101123e96ef3671b2935b5e57c095cf3a949392"
+    },
+    "photographer03": {
+      "role": "photographer",
+      "text": "Beautiful light today.",
+      "seed": 876779,
+      "source": "a42268983335b2ee693dd18201e25a3ef4178281c14bba85a4ab0a639da08c8a",
+      "seconds": 1.5158,
+      "sha256": "9d02b55448fb9b4fda8b4ffd35f74e7afe5c0bc687adf1843e42ea260cfbc5df"
+    },
+    "photographer04": {
+      "role": "photographer",
+      "text": "I used to photograph absolutely everything.",
+      "seed": 879,
+      "source": "dd181e3aa195f4bba4a7180c751b1094432984405d259d2ae5e4850297b625a2",
+      "seconds": 3.3265,
+      "sha256": "ff0b3bdce2d5a62a9c1107b998c0598469e5418e1f073ca25659bb7fea489f47"
+    },
+    "photographer05": {
+      "role": "photographer",
+      "text": "My wife hated it.",
+      "seed": 912,
+      "source": "6fe3b89e0b20bfea295ccfc955e6f617265c1c279e792402485895aa29960114",
+      "seconds": 1.8568,
+      "sha256": "0f8decd8b6a8639f4283a1129dd9babe5914cddeff525666d3932d798a811d26"
+    },
+    "photographer06": {
+      "role": "photographer",
+      "text": "She'd say, put that thing down. You're missing the whole thing.",
+      "seed": 912,
+      "source": "6fe3b89e0b20bfea295ccfc955e6f617265c1c279e792402485895aa29960114",
+      "seconds": 4.25,
+      "sha256": "195f1081d346505e36f2336a126e4994c7f2fa285726702670350e3d069a3c8c"
+    },
+    "photographer07": {
+      "role": "photographer",
+      "text": "Funny thing is, when I think of her now...",
+      "seed": 192045,
+      "source": "8e2ab712e1f2d62d711a0eee54dce4ea631a5e3d780de2a6a16181c06779d648",
+      "seconds": 3.3169,
+      "sha256": "6a7ce482625f6c24ab0c5b8aa9c4ab459a3a4c23ff5353be48d287b843ad4ee2"
+    },
+    "photographer08": {
+      "role": "photographer",
+      "text": "I can only remember the photographs.",
+      "seed": 963094,
+      "source": "ee7406eb0830ea45d92a70030ce3e58b66d5af78ddcbfd1b9cd6a1cb386231fe",
+      "seconds": 3.2356,
+      "sha256": "a8c6f5b70a3e17c02c3dc57456b93c2b0e15cf437ec4bf06572ec10462b49e36"
+    },
+    "photographer09": {
+      "role": "photographer",
+      "text": "I can't remember what she looked like between them.",
+      "seed": 771,
+      "source": "dc8e17fc0e273fb851c165f68c1071c26d2595ec52fcb3cfec78e913d400b61e",
+      "seconds": 3.4631,
+      "sha256": "895b4780a7aaf07dffdb95b9aae08cc26353fb9ea31f82da419155673a1fbe7d"
+    },
+    "photographer10": {
+      "role": "photographer",
+      "text": "Does that make sense?",
+      "seed": 771,
+      "source": "dc8e17fc0e273fb851c165f68c1071c26d2595ec52fcb3cfec78e913d400b61e",
+      "seconds": 1.5209,
+      "sha256": "4c56aff75a2fcf12327b04bb92f07e7c33bbc25e31c162f3778f3d7b5da93ee4"
+    },
+    "photographer12": {
+      "role": "photographer",
+      "text": "Sorry.",
+      "seed": 22330,
+      "source": "a47115838c5c8d416cb6b15f80bace8973060818260d4c6f1897890a0d935446",
+      "seconds": 0.8137,
+      "sha256": "f6170cb97793a51ed99e156f9911776bcd126d192e2609be9d13f0c9b5c05e7c"
+    },
+    "photographer13": {
+      "role": "photographer",
+      "text": "Couldn't resist.",
+      "seed": 108734,
+      "source": "fa716d862d7026b5706e0baf4ed00e3f09dd5c54f9f5a9696c4b0d7c3a963cd6",
+      "seconds": 1.1623,
+      "sha256": "e527cdf89d078ab3fb47e78a34a457ecd99742efd51d7a5686951b1cd4f8936b"
+    },
+    "photographer14": {
+      "role": "photographer",
+      "text": "Anywhere around here will do.",
+      "seed": 642616,
+      "source": "535c0190f2efd7fd00c129d88de07e4988cb0077369baf959fee8b3915d1612d",
+      "seconds": 1.9515,
+      "sha256": "4b942970eede7ce6924cd970e213547cfe40e4f5159091ec0cd257748ac311f4"
+    }
+  },
+  "revision": "19448080cd46"
+}

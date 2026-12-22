@@ -1,4 +1,28 @@
-# Voice session for the opening and first ride
+# West Reach dialogue
+
+## Current Story Mode V6
+
+Use [the story script](../../../src/narrative/v6-lines.js), [offline recipe](v6.py) and [master sheet](v6-cast.json) together. Every spoken line uses the same pinned Kyutai Pocket TTS English April 2026 FP32 network with four flow steps and ONNX Runtime 1.32.0. Five pre-existing fictional reference recordings define the five voices. The earlier VoiceDesign sessions described below supplied those references. The V6 build uses Pocket for all dialogue and performs no inference in the browser.
+
+| Script role | Reference in [session.json](session.json) | Cues |
+| --- | --- | ---: |
+| Woman and June | Mere | 51 |
+| Man | Researcher | 36 |
+| Driver | Driver | 8 |
+| Photographer | West | 13 |
+| Stranger | Stranger | 14 |
+
+Use the pinned [runtime and weights](../../../public/assets/homecoming/voice.json) and the Python dependencies below. The old West Reach manifest documents the original three-step audition. The new recipe verifies the same underlying files and selects four steps for the whole cast. Run from the repository root.
+
+```sh
+python3 tools/narrative/voice/v6.py /path/to/pocket-tts-onnx --cache /tmp/elsewhere-takes
+node tests/narrative-sound.mjs
+OUT=artifacts/v6/listening FULL_RIDES=1 node tools/narrative/v6-listen.mjs
+```
+
+A build replaces the complete bank after validation. Commit the 122 MP3s, manifest and updated script revision together. Compare matched, neutral recordings before accepting another change. Include both complete conversations. See [current evidence and limits](../../../docs/story/QA_REPORT.md#west-reach-cast).
+
+## Archived opening and first ride
 
 The browser needs only the mono MP3s in `public/audio/narrative/`. Run the commands below from the repository root. The weights, source recordings, review scenery and generated video never enter the game build.
 

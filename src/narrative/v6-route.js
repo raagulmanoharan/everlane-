@@ -8,6 +8,9 @@ export const V6_COAST=Object.freeze({road:V6_START.road,index:62,direction:-1});
 export const TOWN_ROAD='coast-feeder-68';
 export const SHELTER=Object.freeze({road:'belt--24-4/part-1-2',index:28});
 export const MERIDIAN=Object.freeze({road:'belt--24-4/part-7-2',index:138});
+// Greyhaven's summer screen stands in the courtyard beside lot 6934.
+// Local coordinates in metres from the ticket entrance. +X faces the court.
+export const COURT_SCREEN=Object.freeze({x:16.1,y:3.98,z:-5.1,width:6.58,height:3.37});
 
 // Six decisions where following the straightest lane can miss the next
 // settlement. Use real road names on the existing county boards. Keep the
@@ -63,8 +66,12 @@ export function townAddresses(county){
 // unmasking of a turn, along the lane in which it was surveyed. The
 // straights by the port and the crossings are deliberately absent.
 const curves=new Map();
-for(const [part,index] of [[87,13],[86,51],[85,31],[83,9],[82,17],[81,7],[80,13],[79,43],
-  [89,30],[91,28],[92,38],[94,32],[95,31],[96,32],[97,31],[98,39],[99,36]]){
+// A long-radius curve on the map can still read as a straight through
+// windscreen rain. Only keep turns with a clear swing in the near 80 m
+// of the chase view. If a driver has already passed the last headland
+// switchback before 07:00, let this optional exchange expire in town.
+for(const [part,index] of [[87,20],[86,62],[85,27],
+  [89,22],[91,24],[92,40],[94,23],[95,22],[96,22],[97,21],[98,48],[99,45]]){
   curves.set('greywater-coast/part-'+part+'-1',{index,direction:part<88?-1:1});
 }
 
@@ -72,8 +79,8 @@ export function sampleBend(county,q,direction,speed){
   const turn=curves.get(q.edge);
   if(!turn||turn.direction!==direction||q.structure!=='ground'||speed<2)return null;
   const metres=(county.points[(q.road.start+turn.index)*8+3]-q.s)*direction;
-  if(metres>=-18&&metres<32)return {bendVisible:q.edge};
-  if(metres>=32+speed*4&&metres<Math.min(235,32+speed*12))return {bendAhead:q.edge};
+  if(metres>=-13&&metres<9)return {bendVisible:q.edge};
+  if(metres>=9+speed*4&&metres<Math.min(235,9+speed*12))return {bendAhead:q.edge};
   return null;
 }
 

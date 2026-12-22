@@ -4,7 +4,9 @@
 
 Speaker labels are private. The opening uses absolute seconds. Later lines wait for the preceding delivery and the conditions in [the sequence](../../src/narrative/v6-sequence.js). The [cue table](../../src/narrative/v6-lines.js) is the playback copy.
 
-Phase 5 keeps the 122 approved speaker and text pairs. The [take sheet](../../tools/narrative/voice/v6.py) selects performances by ID. The two parts of the photographer's apology and the two parts of June's recognition each come from a continuous recording split between subtitles. The recognition and the final calls belong to the quiet room. Both riders sit on the near side, with a distinct driver at the answering position. Long pauses remain on the active story clock.
+The [cast sheet](../../tools/narrative/voice/v6-cast.json) locks 122 approved speaker and text pairs to five synthetic references. The researcher has 36 cues, June 51, the Driver 8, the Photographer 13 and the Stranger 14. “Woman” and “June” refer to the same voice. The two rides include lines spoken by the driver.
+
+The [take sheet](../../tools/narrative/voice/v6.py) uses one offline Pocket TTS checkpoint. The opening invitation and question, the Photographer quoting his wife, the two halves of his question, the Stranger’s opening questions and June’s recognition use linked performances cut at subtitle boundaries. The apology uses separate takes. The room microphones stay consistent throughout, the driver sounds close and the two passengers occupy the near seat. Long pauses remain on the active story clock. [Playback tests and review](QA_REPORT.md#west-reach-cast).
 
 The [scene pass](QA_REPORT.md#scene-direction) changes delivery only. The first hail is muffled by glass. The Stranger leans towards the driver on his warning. The researcher turns away on “Leave it running.” The gap after the driver's “Yes” drops the room only. The short catch in June's voice runs into the second half of the same read. Keep the silent hold and the restarted window free of speech.
 

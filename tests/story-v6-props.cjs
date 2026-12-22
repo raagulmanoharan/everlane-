@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
   const {readAtlas}=await import('../tools/world/read-atlas.mjs');
   const county=readAtlas(),a=county.points;
   const {storyPrints,printAddress}=await import('../src/narrative/v6-clues.js');
-  const {TOWN_ROAD,townAddresses,SHELTER,MERIDIAN}=await import('../src/narrative/v6-route.js');
+  const {TOWN_ROAD,townAddresses,SHELTER,MERIDIAN,COURT_SCREEN}=await import('../src/narrative/v6-route.js');
   const town=townAddresses(county);
   const {readNarrativeState,STORY_KEY}=await import('../src/narrative/v6-director.js');
   const save=readNarrativeState();
@@ -42,11 +42,15 @@ const assert=require('node:assert/strict');
     await page.waitForFunction(()=>!__everwild.snapshot().paused);
     assert.ok(await page.evaluate(()=>{__everwild.stopNativeLoop();return __everwild.narrative.inspect().variants.house;}));
     console.log('Loaded QA story with a restored house.');
-    async function frame(name,road,index,p,range,skew,eyeY,aimY){
+    async function frame(name,road,index,p,range,skew,eyeY,aimY,aim){
       if(process.argv.length>2&&!process.argv.slice(2).includes(name))return;
       const r=county.roads.get(road),i=(r.start+index)*8;
       const s=Math.sin(p.yaw),c=Math.cos(p.yaw),x=p.x-a[i],y=p.y-a[i+1],z=p.z-a[i+2];
       const shot={x:x+s*range+c*skew,y:y+eyeY,z:z+c*range-s*skew,targetX:x,targetY:y+aimY,targetZ:z};
+      if(aim){
+        shot.targetX+=c*aim.x+s*aim.z;
+        shot.targetZ+=c*aim.z-s*aim.x;
+      }
       const station=index/(r.count-1);
       console.log('Rendering',name);
       const result=await page.evaluate(({name,road,station})=>{
@@ -69,6 +73,8 @@ const assert=require('node:assert/strict');
     }
     for(const ad of storyPrints)await frame(ad.id,ad.road,ad.index+5,printAddress(county,ad),14,1,2.65,4.1);
     await frame('photograph','greywater-coast/part-84-1',64,town.photograph,3.35,-.5,1.45,1.45);
+    // A fixed roadside eye, separate from actual in-motion cue tests.
+    await frame('cinema-lane',TOWN_ROAD,594,town.cinema,8.7,34,1.58,COURT_SCREEN.y,COURT_SCREEN);
     await frame('cinema',TOWN_ROAD,595,town.cinema,11,-2,2.12,2.7);
     await frame('recruitment',SHELTER.road,SHELTER.index,town.recruitment,3.2,.24,1.69,1.42);
     await frame('meridian',MERIDIAN.road,MERIDIAN.index,town.meridian,12,3,2.39,2.52);

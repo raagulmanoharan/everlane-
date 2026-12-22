@@ -53,8 +53,8 @@ function leather(strap,slr){
   return frame=>{
     for(let side=0;side<2;side++){
       const sign=side?1:-1;
-      start.set(sign*.083,1.443,.02).applyMatrix4(frame);
-      shoulder.set(sign*.089,1.425,-.137).applyMatrix4(frame);
+      start.set(sign*.083,1.469,.02).applyMatrix4(frame);
+      shoulder.set(sign*.089,1.415,-.147).applyMatrix4(frame);
       chest.set(sign*.088,1.279,-.161).applyMatrix4(frame);
       end.set(sign*.039,.027,.022).applyQuaternion(slr.quaternion).add(slr.position);
       for(let row=0;row<=14;row++){
@@ -69,12 +69,18 @@ function leather(strap,slr){
   };
 }
 
-function expression(man){
+function expression(man,trackEyes){
   // Speech refreshes the mouth corners on every pose. The cheek bones
   // have no other driver and therefore use the original bind every frame.
-  const points=[];
+  const points=[],eyes=[],turn=new Quaternion();
   for(const s of ['L','R']){
     const sign=s==='L'?-1:1;
+    if(trackEyes){
+      const node=man.getObjectByName('Bip01_'+s+'Eye');
+      const inverse=node.getWorldQuaternion(new Quaternion()).invert();
+      eyes.push({node,bind:node.quaternion.clone(),up:V(0,1,0).applyQuaternion(inverse),
+        right:V(1,0,0).applyQuaternion(inverse)});
+    }
     for(const [name,x,y,z] of [['MouthCorner',.0044,.007,.0018],['Cheek',.001,.0038,-.002],['EyeBlinkBottom',0,.0012,0]]){
       const node=man.getObjectByName('Bip01_'+s+name);
       const inverse=node.parent.matrixWorld.clone().invert();
@@ -82,10 +88,16 @@ function expression(man){
       points.push({node,delta,bind:name==='Cheek'?node.position.clone():null});
     }
   }
-  return smile=>{
+  return (smile,yaw,pitch)=>{
     for(const {node,delta,bind} of points){
       if(bind)node.position.copy(bind);
       if(smile)node.position.addScaledVector(delta,smile);
+    }
+    // Rotate just the eyeballs around their own centres. Starting in the
+    // bind frame prevents small fixations accumulating into a squint.
+    for(const {node,bind,up,right} of eyes){
+      node.quaternion.copy(bind).multiply(turn.setFromAxisAngle(up,yaw))
+        .multiply(turn.setFromAxisAngle(right,pitch));
     }
   };
 }
@@ -105,12 +117,25 @@ export function bindCharacter(id,{scene:man,animations}){
     mesh.position.copy(full.position);
     mesh.quaternion.copy(full.quaternion);
   }
-  const smile=expression(man);
+  const expressionPose=expression(man,id==='stranger');
   const spine=anchor(man,part('Bip01_Spine2'));
   const left=part('Bip01_L_Finger2');
   const bend=strap&&leather(strap,slr);
   const inverse=new Matrix4(),q=new Quaternion(),target=V(),dir=V();
   const temp=V(),hang=V();
+  // One trajectory drives both the hand and the prop (also in reverse).
+  // Start lowering while the torso can still follow the handle. The
+  // Blender clip supplies both the approach and the footwell contact.
+  const carry=stow&&id==='photographer',planted=3.69;
+  if(carry)stow.sample(ENTRY_SECONDS);
+  const matPoint=carry&&stow.point.clone(),matAngle=carry&&stow.q.clone();
+  function placeCase(t){
+    stow.sample(t);
+    if(!carry||t<=2.98)return;
+    const set=ease(2.98,planted,t);
+    stow.point.lerp(matPoint,set);
+    stow.q.slerp(matAngle,set);
+  }
   let seconds=0,disposed=false;
   far.visible=false;
   proxy(distantCamera,slr,false);
@@ -135,32 +160,50 @@ export function bindCharacter(id,{scene:man,animations}){
     man.updateMatrix();
     inverse.copy(man.matrix).invert();
     q.setFromRotationMatrix(inverse);
+    if(carry&&(entry||ride)){
+      // Swing the toe round the inside of the case before planting.
+      // Keep the same heel target after the cut, with the knee leading
+      // the motion so the shin never has to pass through the lid.
+      const arc=entry?ease(4.03,4.29,t)*(1-ease(4.30,4.52,t)):0;
+      const plant=ride?1:ease(4.12,4.49,t);
+      p.left.foot.add(dir.set(.106*arc+.043*plant,0,.10*arc).applyQuaternion(q));
+      p.left.knee+=.56*arc;
+    }
     if(stow&&!ride){
       const take=entry?ease(1.20,1.86,t):0;
       p.left.curl=MathUtils.lerp(.85,p.left.curl,take);
       p.left.reach.lerp(dir.set(0,-1,-.06),1-take);
       p.left.edge.lerp(dir.set(0,0,1),1-take);
-      if(entry&&t>=1&&t<4.19){
-        stow.sample(t);
+      if(carry&&entry){
+        const bend=ease(2.9,3.74,t)*(1-ease(3.81,4.49,t));
+        p.lean-=.30*bend;
+        p.roll+=.124*bend;
+        p.twist+=.20*bend;
+        p.pitch+=.027*bend;
+      }
+      if(entry&&t>=1&&t<4.31){
+        placeCase(t);
         const receive=ease(1.03,1.70,t)*(1-ease(1.63,1.99,t));
-        const lower=ease(1.28,1.83,t)*(1-ease(id==='photographer'?3.56:3.37,4.13,t));
+        const lower=ease(1.28,1.83,t)*(1-(carry?ease(3.77,4.31,t):ease(3.37,4.13,t)));
         for(const side of [-1,1]){
           const hand=side<0?p.left:p.right;
           const w=side<0?receive:lower;
-          if(side>0&&id==='photographer'){
+          if(side>0&&carry){
             // Carry the handle in the crook of the fingers. Lead the
             // case over the knee with the forearm, not a folded wrist.
             const extend=ease(1.51,2.43,t);
-            dir.set(-.49,-.50+.33*extend,-.83).normalize();
-            // Handle centre y=.098. Keep the knuckles 39 mm above
-            // that so the curled fingertips clear the leather lid.
-            target.set(.009,.137,-.012).applyQuaternion(stow.q).add(stow.point)
+            dir.set(-.49,-.50+.33*extend-.26*ease(2.98,3.78,t),-.83).normalize();
+            const release=ease(planted,3.93,t);
+            // Keep the thumb on the near side of the grip. Lift the heel
+            // of the palm as the fingers uncurl, clear of the leather lid.
+            target.set(.003,.139+.038*release,-.015).applyQuaternion(stow.q).add(stow.point)
               .addScaledVector(dir,-.092).applyMatrix4(inverse);
             hand.wrist.lerp(target,w);
             hand.reach.lerp(dir.applyQuaternion(q),w);
             hand.edge.lerp(dir.set(.89,.07,-.43).applyQuaternion(q),w);
-            hand.elbow.lerp(dir.set(.95,-.53,.17),w);
-            hand.curl=MathUtils.lerp(hand.curl,.83-.42*ease(3.49,3.72,t),w);
+            hand.elbow.lerp(dir.set(.95,-.53-.24*ease(2.98,3.58,t),.17),w);
+            hand.curl=MathUtils.lerp(hand.curl,.83-.42*release,w);
+            hand.drape=MathUtils.lerp(hand.drape,-1.18*(1-release),w);
             continue;
           }
           target.set(.042*side,.182,.021).applyQuaternion(stow.q).add(stow.point).applyMatrix4(inverse);
@@ -188,7 +231,7 @@ export function bindCharacter(id,{scene:man,animations}){
     }
   }
 
-  function update(dt,{phase,t,distance=0,smile:amount=0,ask=0,atGlass=false}){
+  function update(dt,{phase,t,distance=0,smile=0,ask=0,atGlass=false,eyeYaw=0,eyePitch=0}){
     seconds+=dt;
     const entry=phase==='entry',ride=phase==='riding';
     // A two metre band prevents alternating draws during a stop.
@@ -204,13 +247,15 @@ export function bindCharacter(id,{scene:man,animations}){
       proxy(distantBag,bag,false);
       return;
     }
-    if(close)smile(amount);
+    if(close)expressionPose(smile,eyeYaw,eyePitch);
     if(!camera&&!stow)return;
     man.updateMatrix();
     inverse.copy(man.matrix).invert();
     if(camera){
       const frame=spine();
-      const settle=ride?1:entry?ease(2.55,3.72,t):0;
+      // Keep the SLR on the coat through the forward fold over the
+      // case. Pick up the lap track as the chest comes back upright.
+      const settle=ride?1:entry?ease(3.75,4.55,t):0;
       if(settle){
         camera.sample(ride?ENTRY_SECONDS:t);
         camera.apply(inverse);
@@ -220,7 +265,9 @@ export function bindCharacter(id,{scene:man,animations}){
         // against the jacket, keeping the lens clear of the painted door.
         // On the lean, let the weight hang off one shoulder, away from
         // the chin and just clear of the window sill and coat.
-        hang.set(.005,1.129+(atGlass ? .30 : .165)*ask,-.18+.045*ask+.006*Math.sin(seconds*3.3)).applyMatrix4(frame);
+        const swing=entry?ease(2.67,3.44,t):0;
+        hang.set(.005+.028*swing,1.129+(atGlass ? .30 : .165)*ask+.083*swing,
+          -.18-.029*swing+.045*ask+.006*Math.sin(seconds*3.3)).applyMatrix4(frame);
         if(atGlass){hang.x-=.072*ask;hang.y+=.011*ask;hang.z-=.058*ask;}
         slr.position.lerp(hang,1-settle);
         slr.quaternion.slerp(q.setFromRotationMatrix(frame).normalize(),1-settle);
@@ -232,22 +279,7 @@ export function bindCharacter(id,{scene:man,animations}){
     if(stow){
       const pass=ride?1:entry?ease(1.02,1.61,t):0;
       if(pass){
-        stow.sample(ride?ENTRY_SECONDS:t);
-        if(id==='photographer'&&entry&&t>=3.56){
-          // At release the camera case is 22 cm above the mat, already
-          // descending at .36 m/s. Keep the surveyed footwell endpoint.
-          const fall=t-3.56;
-          if(fall<.19){
-            stow.sample(3.56);
-            temp.copy(stow.point);
-            q.copy(stow.q);
-            stow.sample(ENTRY_SECONDS);
-            const travel=.36*fall+4.905*fall*fall;
-            const remaining=1-Math.min(1,travel/(temp.y-stow.point.y));
-            stow.point.lerp(temp,remaining);
-            stow.q.slerp(q,remaining);
-          }else stow.sample(ENTRY_SECONDS);
-        }
+        placeCase(ride?ENTRY_SECONDS:t);
         stow.apply(inverse);
       }
       if(pass<1){

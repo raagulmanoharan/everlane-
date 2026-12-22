@@ -4,6 +4,84 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## West Reach cast
+
+**Revision 19448080cd46** · [One recipe](../../tools/narrative/voice/v6.py) · [Recording inventory](../../tools/narrative/voice/v6-cast.json) · [Running decisions](PROGRESS.md#west-reach-cast-revision) · [Checks](evidence/wr-checks.json)
+
+The comparison starts at [c5d1411](https://github.com/raagulmanoharan/everlane-/commit/c5d14114136fd36f8e7b832676248b8a6d905835), with the earlier report and tracker at a1403ac. Figures below supersede the cast and route results in the earlier sections. All in-game times refer to the active story clock. Spoilers follow.
+
+### What changed in the recording
+
+The old recipe allowed reused recordings, different synthesis settings and a cache keyed by cue. The room filter also changed several times during a single interview. Every clip has been remade with the same pinned Kyutai Pocket TTS English 2026-04 FP32 weights, four flow steps and one synthetic reference per character. June keeps her voice when her script label changes. In each car conversation the driver has the same dry, close voice. The microphone changes distance at the door and when the researcher turns away.
+
+The [sound tests](../../tests/narrative-sound.mjs) check the five assignments, script, MP3 hashes, timing limits, mix and caption behaviour. The build caches raw synthesis by reference digest, model, settings, words and seed. The game requests each file with the bank revision. It still streams clips on demand. This is 1,742,776 bytes across the whole county, 149,952 bytes smaller than the prior bank (7.9%). There is no model download or runtime inference.
+
+[Listening run](evidence/wr-listening.json) · All 122 cues decoded in sequence in the offline browser mixer. The 29 sections total 564.12 seconds, with recorded rain and engine sounds, representative speed, mock boarding and shortened long gaps. An MP3 decode check found 7.6 seconds of digital silence inside the eight-second blackout. The game keeps its original pauses.
+
+### Blind listening
+
+Three successive groups of three independent AI reviewers received numbered audio extracts with the identities withheld. The first group preferred older delivery and two missed part of the warning. The next heard the corrected warning but still preferred several older performances. We changed hesitations and line spacing within the approved script, cut related lines from shared readings and checked June’s name again. Final paired extracts were normalised to −19 LUFS. The two columns in each cell give realism and voice consistency out of ten. Each arrow goes from the previous preview to this revision.
+
+| Extract and neutral IDs, previous → new | Reviewer 1 | Reviewer 2 | Reviewer 3 | Preferred new |
+| --- | --- | --- | --- | --- |
+| Stranger questions 12 → 71 | 7 / 6.5 → 8 / 8.5 | 7 / 6.5 → 8 / 8.5 | 7.5 / 9 → 8.5 / 8.5 | 3 of 3 |
+| Opening and reveal 07 → 83 | 7.5 / 7 → 7 / 8 | 8.5 / 7.5 → 7.5 / 8.5 | 7.5 / 8.5 → 8 / 8 | 2 of 3 |
+| Two rides, shortened 62 → 29 | 7.5 / 6.5 → 8 / 8 | 8.5 / 7 → 7.5 / 7 | 8 / 8 → 7.5 / 8 | 1 of 3 |
+
+All three distinguished the other man answering the researcher, transcribed the Stranger’s four questions and responses, heard “I wouldn’t let him know you can hear him” and caught “Leave it running.” Several still found the researcher thinner on the second call. The most consistent criticism of the passenger edit was how abruptly the Photographer went from quoting his wife to admitting what he had forgotten. That particular montage omitted two lines and most of a 30-second pause. Keep the V6 silence. The interview’s identity improved more reliably than its delivery.
+
+An additional [real-time dialogue run](evidence/wr-rides.json) verified every interval across all 14 exchanges in the first ride and 19 in the second against director time to within 2 ms. A fresh unbriefed AI listener heard the same driver and two different passengers. They rated speaker consistency 9/10 for each ride, delivery realism 8/10 for the Photographer and 7/10 for the Stranger. The lift into the wife's quoted voice at 0:43 and hesitation at 1:22 in the first ride read as the same man. They found the Stranger’s delivery at 1:16–1:45 rehearsed, with similar emphasis across sentences. The quiet spans felt long in both rides. Times are relative to each extract.
+
+These are excerpt preferences. The four original whole-game scores stay unchanged pending matched full-speed tests and unbriefed human players. See [review criteria](IMPLEMENTATION_PLAN.md#improving-the-four-review-scores).
+
+### Gameplay and image checks
+
+| Run | Result |
+| --- | --- |
+| [First integration](evidence/wrall.json) | Earlier cast 322a9c553911. All 18 events fired. The “Like that?” response still landed on an almost straight road. This exposed the need to test the view itself. |
+| [Slower circuit](evidence/wrcast.json) | Earlier cast 04053aa6d024. Corrected bend shown. Optional house and facility windows expired. Continued after credits. |
+| [Both rides](evidence/wrfinal.json) | Final cast, 43 km/h coast target then 55. Auto pickups at 13:15 and 33:19 at 53.7 and 54.7 km/h with zero brake input. The red house expired. The other 17 events ran, including stopping, restarting by touch and continuing past credits. 118 unique clips. This capture predates the last camera adjustment. |
+| [Other lane](evidence/wrlone.json) | Same cast. Skipped film, 52.75 km/h target, neither rider, no deliberate stop. No extra shutter. Optional turn and cinema expired. All four house lines available. Blackout, key, final window and continued play passed with raster disabled. 66 unique clips. Together with the previous drive this covered all 122 URLs with the expected revision and HTTP 200. |
+| [Title replay](evidence/replay-wr.json) | Normal shipping build, no QA hooks. Tap settings, replay, skip and ignition, then accelerate. Throttle reached 4.39 km/h. Raster disabled for this interaction check. |
+| [Final camera and full cast](evidence/wrplay.json) | With a 47.5 km/h target on the coast and 55 beyond, all 18 events completed in one run. All 122 different clips returned successfully. The [house](evidence/wr-house01.jpg), cinema and [research approach](evidence/wr-meridian02.jpg) all qualified. The facility is present but still hard to identify from the first approach. |
+
+The [test driver](../../tests/story-v6-driver.js) steers and brakes through Jolt. After ignition it advances in fixed steps, rendering selected checkpoints in Chromium at 844 × 390 CSS pixels. The route is continuous, apart from the intended return under black. The run measures event order, branches, cue requests and input handoff. It cannot establish real-time frame pacing, the audibility of every live line or uninterrupted animation quality. Fixed location studies below use a separate QA save.
+
+* **WR01–02** · An early release left the case unsupported. The grip now follows it to the floor and the rig checks sample the release at 240 Hz on both detail levels. The 71 kg and 76 kg riders settled 9.05 mm and 9.68 mm. A blind still comparison slightly preferred both [page reaction](evidence/wr-paper-cabin.jpg) and [last look](evidence/wr-stranger-last.jpg) from this version. The fingers still look posed. It preferred the older lean to the [first insert](evidence/wr-earlier-entry.jpg) and tied the latch. The two entry frames were at different times in the action. We widened and redirected that insert. A separate reviewer followed the revised [arrival](evidence/wr-photographer-glass.jpg), [lean](evidence/wr-photographer-lean.jpg), [lowering](evidence/wr-photographer-release.jpg) and [buckle](evidence/wr-photographer-latch.jpg). The [handover](evidence/wr-photographer-middle.jpg) still suggests an extra hand above the door and a floating hip. The [settled view](evidence/wr-photographer-settled.jpg) shows the latch better. Inspect the mirror and transfer at display speed before closing.
+* **WR05–08** · The [screen](evidence/wr-cinema01.jpg) clears the facade by 0.91 m. A geometry survey found four cockpit and three chase stations with a view, zero in reverse. The marquee on its own cannot trigger the line. A blind reviewer could still miss the screen at speed and preferred the [fixed close-up](evidence/direction-cinema.jpg) for legibility. Check the [court](evidence/wr-cinema-lane.jpg), [empty gate](evidence/wr-empty.jpg), [red house](evidence/wr-cottage.jpg) and [North Meridian](evidence/wr-meridian.jpg) separately from natural timing. The screen and Meridian supports measure 696 and 252 triangles in local batches. A survey of 12 bends covers 25, 50 and 75 km/h. Projected deflection over 80 m changed from 7 to 59 pixels in the test view. [The replacement](evidence/wr-bend.jpg) beat the [old straight](evidence/direction-bend.jpg) in the still review. Across 168,036 V6 place queries the measured median was 0.19 µs, p95 4.50 µs and p99 8.68 µs.
+* **WR09 and WR11** · [Late road](evidence/wr-loss05.jpg), [second ignition](evidence/wr-second-key.jpg), [return](evidence/wr-return.jpg) and [continued driving](evidence/wr-continued.jpg). The new foliage threshold, mist and rear lamp settings preserve the road edge. Distant trees still form dense blocks. The key reads more clearly than the gauges. The small handbrake label retains the original tap area. Verify wet and dry transitions and hand contact at normal speed.
+* **WR10** · [Stop and no-stop outputs](evidence/wr-motor.json) use the game mixer, a 10 Hz Jolt trace around the voluntary stop and a second uninterrupted drive. Both are rendered in cabin and chase views, then repeated in forced rain with 26 wiper cycles per wet render. The listener heard rolling, slow-down around 7–10 s, waiting until 25 s and acceleration in the wet cabin and ordinary chase recordings. The cabin rev was less clear. No change to vehicle physics, base engine, road or wiper levels. Check physical phone unlock, interruption, backgrounding and resume separately.
+
+### Performance and release checks
+
+[Named results](evidence/wr-checks.json) · 23 of 23 narrative, 12 of 12 exploration and 32 of 32 phone groups passed. The additional 22 focused reruns overlap the suites and include 140 coastal speed combinations. The revised dashboard camera also passed both rider and photographer cut tests. Every MP3 in the release directory matched its expected SHA-256. No model weights or take sheet shipped.
+
+The same landscape profile and 1080 × 499 WebGL2 target ran 16 accelerator frames with synchronous readback in Chromium on llvmpipe. No character downloads on either departure. The CPU column measures frame submission, excluding the forced readback. Graphics bytes are the renderer’s estimate.
+
+| Sample | Load s | CPU median / max ms | Median draws | Median triangles | Peak graphics bytes | Transferred bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Prior build](evidence/wrprev.json) | 62.02 | 60.7 / 491.2 | 188 | 412,047 | 135,365,473 | 62,536,373 |
+| [New build](evidence/wrnext.json) | 66.23 | 44.6 / 152.4 | 188 | 412,047 | 135,384,123 | 62,537,721 |
+| [New repeat](evidence/wrrepeat.json) | 62.18 | 46.2 / 153.4 | 188 | 412,047 | 135,594,795 | 62,537,721 |
+
+Loading took 62.02 s on the original and 66.23 then 62.18 s on the revision. The initial 4.21 s difference did not repeat. Over the 16 frames per run, CPU submissions above 100 ms numbered 5, 3 and 2 respectively. The same driving input ended at identical coordinates. The new graphics estimates rose by 18,650 and 229,322 bytes. Transfers rose by 1,348 bytes across 133 requests. Median forced readback alone took 895, 895 and 850 ms. The maximum is also the nearest-rank 95th and 99th percentile in these small samples. These data cannot establish hardware frame rates. Keep WR12 and WR13 open for cold and warm starts, sustained driving on iPhone Safari and Intel Mac Chrome, and first-time human reviews.
+
+Use the existing QA build instructions below. For this matrix set GAME_DIST to that build and run the following from the project root. Use a normal game build for replay. Keep the evidence and production recipes outside the runtime.
+
+```sh
+node tests/story-v6-geography.mjs --bench
+node tests/story-v6-riders.mjs
+node tests/narrative-sound.mjs
+WATCH_OPENING=1 COAST_KPH=43 KPH=55 STOP_AT=2520 END_AT=3600 EXPECT_BEND=done OUT=artifacts/v6/wrfinal node tests/story-v6-browser.cjs --road
+NO_SHOTS=1 KPH=52.75 EXPECT_BEND=expired END_AT=3600 OUT=artifacts/v6/wrlone node tests/story-v6-browser.cjs --road --pass
+WATCH_OPENING=1 COAST_KPH=47.5 KPH=55 STOP_AT=2520 END_AT=3600 OUT=artifacts/v6/wrplay node tests/story-v6-browser.cjs --road
+EXPECT_FULL_CAST=1 node tools/narrative/v6-evidence.mjs wrplay
+MOTOR_TRACE=artifacts/v6/wrfinal/result.json OUT=artifacts/wr/motor node tools/narrative/v6-listen.mjs
+FULL_RIDES=1 OUT=artifacts/wr/long node tools/narrative/v6-listen.mjs
+LISTEN_DIR=artifacts/wr/long node tools/narrative/v6-evidence.mjs wr-rides
+TEST_FRAMES=16 node tests/phone-motion.cjs wrnext --reference
+```
+
 ## Scene direction
 
 **West Reach only.** This pass builds on `7c2f439`. The [V6 scene register](PROGRESS.md) lists eligibility, fallbacks and remaining checks. V6 has two physical passengers. June and the researcher are heard from the interview room. The island stays in view through the revelation.

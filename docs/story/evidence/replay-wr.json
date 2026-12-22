@@ -1,0 +1,12 @@
+{
+  "run": "replay-wr",
+  "errors": [],
+  "speed": 4.385946304053131,
+  "operation": "Seen opening, touch replay from title, skip, ignition and keyboard throttle",
+  "audio": [
+    [
+      "opening01.mp3?cast=19448080cd46",
+      200
+    ]
+  ]
+}

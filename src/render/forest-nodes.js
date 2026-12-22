@@ -67,7 +67,12 @@ export function configureForestCards(material,u,mobile=false){
     If(max(edge.x,edge.y).greaterThan(.4375),()=>Discard());
     const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));
     const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=fract(viewAngle),alpha=mix(a.a,b.a,viewBlend);
-    If(alpha.lessThan(.29),()=>Discard());
+    // Adjacent view blends used to fill gaps wherever either view covered
+    // a pixel. Keep the edge close to half coverage as two crowns overlap.
+    // Use a continuous threshold, anchored to the tree, not a screen dither.
+    const overlap=viewBlend.mul(float(1).sub(viewBlend));
+    const coverageCut=mix(.29,float(.35).add(overlap.mul(.42)),smoothstep(60,145,dist));
+    If(alpha.lessThan(coverageCut),()=>Discard());
     const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);

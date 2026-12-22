@@ -103,8 +103,26 @@ export function feelingCold(p,phase,t,clock,hail,signalTime,walking=0){
 // Fit the separate knitted panels in the Stranger's metre-scale bind
 // pose once. Ease the ribbed hem against the jacket and keep the jumper
 // outside the shirt triangles when the upper spine turns.
-function fitJacket(detail){
+function fitJacket(detail,coat,skin){
   if(!detail||detail.geometry.userData.fitted)return;
+  // The neck originally ended above the dropped collar, exposing the
+  // inside of the jacket in profile. Tuck only its fixed base under
+  // the shirt, leaving the head and the animated jaw untouched.
+  const neck=skin.geometry.attributes.position;
+  for(let i=0;i<neck.count;i++){
+    const y=neck.getY(i);
+    if(y<1.463)neck.setY(i,y-.047*(1-ease(1.44,1.463,y)));
+  }
+  neck.needsUpdate=true;
+  // The narrow inner seam is part of the base coat, beneath the knit.
+  // Roll it down too or it catches his jaw on the last look across.
+  const seam=coat.geometry.attributes.position;
+  for(let i=0;i<seam.count;i++){
+    const x=seam.getX(i),y=seam.getY(i),z=seam.getZ(i);
+    const fold=ease(1.367,1.455,y)*(1-ease(.092,.151,Math.abs(x)))*(1-ease(.026,.087,z));
+    if(fold)seam.setXYZ(i,x+.005*Math.sign(x)*fold,y-.034*fold,z-.011*fold*ease(0,.05,-z));
+  }
+  seam.needsUpdate=true;
   const {position,color,skinIndex}=detail.geometry.attributes;
   const bones=detail.skeleton.bones;
   for(let i=0;i<position.count;i++){
@@ -115,9 +133,23 @@ function fitJacket(detail){
     if(bone==='Bip01_Pelvis'){
       position.setXYZ(i,.924*x,y,.926*z);
       tone=1.74;
-    }else if(z<0&&bone.startsWith('Bip01_Spine')){
-      if(Math.abs(x)<.071&&y>1.06)position.setZ(i,z-.006);
-      if(Math.abs(x)>.066&&y>1.31)tone=1.62;
+    }else if(bone.startsWith('Bip01_Spine')){
+      // The last row of the shirt was stitched to the *back* of the
+      // neck on both sides. Wrap that hem around the front instead.
+      const knit=y>1.35&&Math.abs(x)<.07&&color?.getX(i)>.09;
+      if(knit&&y>1.4){
+        const edge=Math.abs(x)/.036;
+        position.setXYZ(i,x,1.413+.006*edge*edge,-.070+.010*edge*edge);
+        tone=.36;
+      }else if(z<0){
+        // Fold the pointed knit away from the jaw. As the collar comes
+        // down it must also move forward along the slope of the chest.
+        const fold=ease(1.36,1.47,y);
+        position.setY(i,y-.034*fold);
+        position.setZ(i,z-.016*fold-(Math.abs(x)<.071&&y>1.06?.006:0));
+        if(knit)tone=1-.43*ease(1.35,1.4,y);
+        else if(Math.abs(x)>.066&&y>1.31)tone=1.62;
+      }
     }
     if(tone!==1&&color)color.setXYZ(i,tone*color.getX(i),tone*color.getY(i),tone*color.getZ(i));
   }
@@ -143,7 +175,7 @@ export function createEncounter({
     // Both body LODs share the field coat. Lift its dark canvas against
     // the shaded verge without adding light or changing facial albedo.
     man.getObjectByName('Mesh')?.material.color.setRGB(1.6,1.55,1.46);
-    if(!photograph)fitJacket(man.getObjectByName('Details'));
+    if(!photograph)fitJacket(man.getObjectByName('Details'),man.getObjectByName('Mesh'),man.getObjectByName('Mesh_1'));
   }
   const sight=passengerSight(cabin,camera,mirrors);
   const platform=new Group();
@@ -161,7 +193,7 @@ export function createEncounter({
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
   let returning=null,reboard=false,failed=false,released=false;
   let blend=null,listen=0,seatedTime=0,shaded=false;
-  let shoulders=0,unfold=0;
+  let shoulders=0,unfold=0,page=-1,eyeYaw=0,eyePitch=0,lookTime=0;
   const performance=createPerformance(man,{
     warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,carryCase:v6&&photograph,
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
@@ -224,9 +256,9 @@ export function createEncounter({
           // One change of weight during the long silence. Let the ear
           // lead a turn towards the sound of paper, then release the hand.
           const folded=phase==='riding'?pulse(9.3,11.8,14.7,16.8,age):0;
-          p.roll+=.061*listen-.044*folded;
-          p.pitch+=.091*listen-.135*folded;
-          p.right.drop-=.012*listen;
+          p.roll-=.018*listen+.044*folded;
+          p.pitch+=.076*listen-.135*folded;
+          p.right.drop+=.008*listen;
           p.stoop+=.013*folded-.009*listen;
           p.twist-=.047*listen;
           // The Stranger draws one shoulder in and lets his fingers
@@ -238,29 +270,42 @@ export function createEncounter({
           p.left.reach.y-=.018*drape;
           p.right.reach.y-=.021*drape;
           p.right.wrist.y+=.002*drape;
-          p.right.curl-=.027*folded+.026*listen;
+          p.right.curl-=.021*folded;
           // The turn starts at the eyes. A shorter movement through the
           // ribs follows it. Ease out before the final sight-line check.
           const follow=shoulders*drape*rest;
           p.twist+=.117*follow;
           p.yaw-=.057*follow;
           p.roll+=.042*follow;
-          p.left.drop+=.016*follow;
-          p.right.drop-=.019*follow;
+          p.left.drop+=.006*follow+.008*drape;
+          p.right.drop-=.011*follow;
           p.right.elbow.z-=.14*follow;
           p.lean-=.038*Math.abs(follow);
-          // One restless extension of the supporting fingers at the
-          // unanswered questions. The palm remains on the trouser leg.
+          // As the far shoulder turns back, lean just clear of the
+          // bolster. Let the chin compensate to keep eye contact.
+          const across=eyeContact*drape*rest;
+          p.lean-=.071*across;
+          p.pitch+=.037*across;
+          // One hand draws back on the questions. The other slips down
+          // the knee a beat after the paper, fingers following the cloth.
           const fingers=drape*unfold;
-          p.left.reach.y+=.095*fingers;
-          p.left.reach.x+=.13*fingers;
-          p.left.curl-=.068*fingers;
-          p.left.wrist.z+=.017*fingers;
-          p.left.wrist.y-=.0085*fingers;
+          p.left.reach.y+=.024*fingers;
+          p.left.reach.x+=.04*fingers;
+          p.left.curl-=.009*fingers;
+          p.left.wrist.z+=.012*fingers;
+          p.left.wrist.y-=.0075*fingers+.0016*follow+.001*across;
           p.left.elbow.y+=.19*fingers;
           p.left.drop-=.011*fingers;
-          p.right.reach.y+=.061*fingers;
-          p.right.curl-=.09*fingers;
+          // Draw the far thumb in while he listens. The near thumb and
+          // little finger answer a beat later as his grip slackens.
+          p.left.drape+=.12*fingers;
+          const slide=drape*pulse(.29,1.15,2.45,4.24,page);
+          p.right.drape-=.18*slide;
+          p.right.wrist.z-=.026*slide;
+          p.right.wrist.y+=.008*slide+.0016*follow-.0032*across;
+          p.right.reach.y-=.081*slide;
+          p.right.curl+=.030*slide;
+          p.right.elbow.x-=.18*slide;
         }else if(lowerEyes){
           // His shoulders fold a beat behind his eyes, towards the SLR.
           p.pitch-=.173*lowerEyes;
@@ -275,6 +320,14 @@ export function createEncounter({
       }
       p.pitch-=lowerEyes*.305;
       faceDriver(p,eyeContact);
+      if(v6&&!photograph){
+        // Hold the first fixation through the sound, then blink once as
+        // his head catches up. Let his eyelids soften on the last line.
+        const lid=.17+.09*eyeContact+.06*listen;
+        const blink=Math.max(p.blink*(1-pulse(-.08,.03,.89,1.1,page)),
+          pulse(.83,.93,.954,1.09,page),pulse(.39,.48,.51,.64,lookTime));
+        p.blink=lerp(lid,1,blink);
+      }
       // The small movement at the advance lever is confined to the thumb.
       // Keep wrists and camera planted throughout the recollection.
       if(photograph)p.right.drape+=.12*lowerEyes;
@@ -377,9 +430,9 @@ export function createEncounter({
     // In the locked verge shot the Stranger stays a few metres from the
     // lens even with the sedan far away. Keep the jacket and hair stable.
     const close=v6&&!photograph&&motion==='waiting'&&status.pullIn;
-    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach'});
+    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',eyeYaw,eyePitch});
     if(v6&&ride&&!shaded){
-      shadeSeatContact(man,cabin);
+      shadeSeatContact(man,cabin,!photograph);
       shaded=true;
     }
     feet.update(distance<36&&!ride&&(motion!=='entry'||t<3.85));
@@ -387,7 +440,8 @@ export function createEncounter({
   }
   function sway(frame,dt){
     const stranger=v6&&!photograph;
-    listen=stranger?pulse(.04,.52,1.35,3.4,frame.pageAge??-1):0;
+    page=stranger?frame.pageAge??-1:-1;
+    listen=pulse(.17,.59,1.35,3.4,page);
     const turn=frame.look==='driver'||stranger&&frame.passengerLine==='stranger19';
     if(stranger){
       const across=turn||frame.look==='across';
@@ -395,7 +449,13 @@ export function createEncounter({
         frame.passengerLine==='stranger14'||frame.passengerLine==='stranger16';
       const glance=pulse(17,18.9,21.7,23.5,age);
       shoulders=damp(shoulders,across?-1:.15-.83*glance-.94*listen,2.65,dt);
-      unfold=damp(unfold,question?1:Math.max(.72*glance,.9*listen),question?3.7:2.1,dt);
+      unfold=damp(unfold,question?1:Math.max(.72*glance,.34*listen),question?3.7:2.1,dt);
+      // The eyes find the sound before the slower neck and shoulders.
+      // Let the gaze settle again as the face comes round to the driver.
+      lookTime=turn?lookTime+dt:0;
+      eyeYaw=-.209*pulse(.035,.143,.23,.83,page)-.04*listen+.079*pulse(1.72,1.96,2.24,3.19,page)
+        -.147*pulse(0,.095,.19,.57,lookTime);
+      eyePitch=.064*pulse(.055,.19,.33,.91,page)-.025*listen;
     }
     // Sustain his gaze on the camera through the gaps in the memory.
     if(v6&&photograph)lookHold=turn||frame.exit?0:frame.look==='down'?2.7:Math.max(0,lookHold-dt);

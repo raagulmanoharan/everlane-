@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
 import {LINES} from '../src/narrative/lines.js';
-import {isPassengerLine, LINES as V6, OPENING_LINES} from '../src/narrative/v6-lines.js';
+import {CAST_VERSION, isPassengerLine, LINES as V6, OPENING_LINES} from '../src/narrative/v6-lines.js';
 import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
 test('the archived voice bank still matches its original approved hashes', () => {
@@ -26,7 +26,7 @@ test('the archived voice bank still matches its original approved hashes', () =>
 test('the V6 manifest uses separate, present, size-bounded MP3s and non-overlapping opening cues', () => {
   for (const line of Object.values(V6)) {
     assert.ok(line.recorded && line.seconds > 0 && line.text.trim(),line.id);
-    assert.equal(line.file,'/audio/story-v6/'+line.id+'.mp3');
+    assert.equal(line.file,'/audio/story-v6/'+line.id+'.mp3?cast='+CAST_VERSION);
     const bytes=readFileSync(new URL('../public'+line.file,import.meta.url));
     assert.ok(bytes.length>256 && bytes.length<=768000,line.id);
     assert.ok(bytes.toString('ascii',0,3)==='ID3' || (bytes.readUInt16BE()&0xffe0)===0xffe0,line.id);
@@ -36,6 +36,32 @@ test('the V6 manifest uses separate, present, size-bounded MP3s and non-overlapp
   for (const line of OPENING_LINES) {
     assert.ok(line.start>=previous && line.end<=45,line.id);
     previous=line.end;
+  }
+});
+
+test('V6 pins every recording, script, speaker and cache revision to one offline model', () => {
+  const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
+  const bank=read('tools/narrative/voice/v6-cast.json');
+  const pinned=read('public/assets/homecoming/voice.json');
+  assert.equal(bank.model,'english_2026-04');
+  assert.equal(bank.runtime,pinned.runtimeSHA256);
+  assert.deepEqual(bank.weights,pinned.modelSHA256);
+  assert.equal(bank.revision,CAST_VERSION);
+  assert.match(CAST_VERSION,/^[0-9a-f]{12}$/);
+  const roles={Man:'researcher',Woman:'june',June:'june',Driver:'driver',
+    Photographer:'photographer',Stranger:'stranger'};
+  assert.deepEqual(Object.keys(bank.roles).sort(),[...new Set(Object.values(roles))].sort());
+  assert.equal(new Set(Object.values(bank.roles).map(v=>v.sha256)).size,5);
+  assert.deepEqual(Object.keys(bank.clips).sort(),Object.keys(V6).sort());
+  assert.equal(Object.keys(V6).length,122);
+  for(const [id,line] of Object.entries(V6)){
+    const entry=bank.clips[id];
+    assert.equal(line.voice,roles[line.speaker],id);
+    assert.equal(entry.role,line.voice,id);
+    assert.equal(entry.text,line.text,id);
+    assert(entry.seconds>.16 && entry.seconds<=line.seconds+.002,id);
+    const data=readFileSync(new URL('../public'+line.file,import.meta.url));
+    assert.equal(createHash('sha256').update(data).digest('hex'),entry.sha256,id);
   }
 });
 
@@ -277,9 +303,12 @@ test('V6 captions reveal no speaker names and room voices remain distinct from t
       assert.equal(f.caption.firstChild.textContent, '');
       assert.equal(f.caption.lastChild.textContent, line.text);
       const first=f.starts.at(-1).voice.target;
-      if(line.id==='opening01'||line.id==='reveal23')assert.equal(first.type,'lowpass');
+      if(['researcher','june'].includes(line.voice)){
+        assert.equal(first.type,'lowpass');
+        assert.equal(first.frequency.value,['reveal23','loss08'].includes(line.id)?3800:line.voice==='june'?9500:8600);
+      }
       if(line.id==='photographer01')assert.equal(first.frequency.value,2650);
-      else if(line.id==='reveal01'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
+      else if(line.voice==='driver'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
       const pan = (first.type==='lowpass'?first.target:first).target.pan.value;
       if (isPassengerLine(line)) assert(pan<-.2 && pan>-.65,line.id);
       else assert(Math.abs(pan)<.2 && (line.speaker==='Man' ? pan<0 : pan>0),line.id);
@@ -327,7 +356,7 @@ test('the first word plays from sample zero after priming, with just one next ta
     assert.equal(f.sound.prepare(V6.opening01), warm, 'share an in-flight fetch');
     await warm;
     f.sound.stop({keep: V6.opening01});
-    assert.deepEqual(f.requests.map(x => x.file), ['/audio/story-v6/opening01.mp3']);
+    assert.deepEqual(f.requests.map(x => x.file), [V6.opening01.file]);
     assert.equal(f.starts.length, 0);
     f.sound.say(V6.opening01);
     assert.equal(f.starts.length, 1, 'a decoded take starts immediately');

@@ -92,6 +92,14 @@ body:not([data-ui-state="playing"]) .touch-drive,
   font-size: 10px;
   letter-spacing: .10em;
 }
+.touch-drive [data-touch-key=handbrake] > span {
+  font-size: 9px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px #06101a;
+}
+/* Keep the warning symbol for the moment the brake actually engages. */
+.touch-drive [data-touch-key=handbrake][aria-pressed=false] svg,
+.touch-drive [data-touch-key=handbrake][aria-pressed=true] span { display: none; }
 .touch-actions [data-touch-action=settings] { right: 0; transform: translateY(50%); }
 .touch-drive svg {
   width: 17px;

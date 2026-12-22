@@ -98,7 +98,7 @@ export async function createNarrative(options,system={createDirector}){
 
     variants?.update?.(frame,state,director.witness);
     if(ending){
-      environment.recollectionMist=Math.max(0,decline-.58)*.012;
+      environment.recollectionMist=Math.max(0,decline-.58)*.007;
       cockpit.caretaker.setDecline(decline);
       ending.update(frame,state);
       if(locked!==ending.locked){
