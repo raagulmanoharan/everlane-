@@ -1,4 +1,4 @@
-import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,distance,sin,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
+import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,varying,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,distance,sin,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
 import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
@@ -6,7 +6,7 @@ export function configureForestCards(material,u,mobile=false){
   // Per-render camera state, never a mutation of the shared readiness buffers.
   const proxyView=uniform(0).onRenderUpdate(({camera})=>camera.userData.foliageProxy?1:0);
   const root=attribute('treeRoot','vec3'),shape=attribute('treeShape','vec4'),ready=attribute('treeReady','float'),born=attribute('treeBorn','vec2'),tint=attribute('treeTint','float'),tier=attribute('treeTier','float'),transition=attribute('treeTransition','float');
-  const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=angle.div(Math.PI*2).mul(4).add(8).mod(4);
+  const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=varying(angle.div(Math.PI*2).mul(4).add(8).mod(4));
   const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
   material.positionNode=Fn(()=>{
     const right=vec3(facing.y,0,facing.x.negate()),stretch=shape.y,scale=shape.x.div(10);
@@ -40,7 +40,11 @@ export function configureForestCards(material,u,mobile=false){
   const canopyY=uv().y.add(middle.mul(lift).mul(.57));
   const taper=h.sub(.52).mul(fract(tint.mul(23)).sub(.5)).mul(.91);
   const canopyX=uv().x.sub(.5).mul(taper.add(1)).add(.5);
-  const atlasUV=vec2(canopyX,canopyY).clamp(.006,.994);
+  // The 192px cells have 16px of clear margin. Reject the outer 12px
+  // before a coarse mip can borrow the next crown or root. View selection
+  // is constant across a card, even at the four-view wrap.
+  const cell=vec2(canopyX,canopyY),edge=cell.sub(.5).abs();
+  const atlasUV=cell.clamp(.0625,.9375);
   const treeUv=view=>{
     const base=floor(shape.z.add(.5)),row=floor(base.div(2)),variant=base.mod(2);
     return vec2(variant.mul(4).add(view.mod(4)),float(11).sub(row)).add(atlasUV).div(vec2(8,12));
@@ -60,6 +64,7 @@ export function configureForestCards(material,u,mobile=false){
       .and(rangePixel.lessThan(float(1).sub(smoothstep(fade.x,fade.y,dist)))).and(proxyView.lessThan(.5));
     const band=smoothstep(560,650,dist),coverage=select(tier.greaterThan(.5),band.mul(float(1).sub(smoothstep(1550,1750,dist))),float(1).sub(band));
     If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
+    If(max(edge.x,edge.y).greaterThan(.4375),()=>Discard());
     const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));
     const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=fract(viewAngle),alpha=mix(a.a,b.a,viewBlend);
     If(alpha.lessThan(.29),()=>Discard());

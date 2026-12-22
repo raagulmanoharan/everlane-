@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {readFileSync} from 'node:fs';
+import {PNG} from 'pngjs';
 import {World} from '../src/world.js';
 import {createForestImpostors,FOREST_LIMITS} from '../src/forest-impostors.js';
 import {botanicalAppearance,botanicalPlan} from '../src/botanical-plan.js';
+
+// The shader rejects a 12px guard band to prevent coarse mip streaks.
+// Leave a further four pixels between this guard and opaque branches.
+const atlas=PNG.sync.read(readFileSync('public/assets/forest-impostors.png'));
+assert.equal(atlas.width,8*192);assert.equal(atlas.height,12*192);
+for(let y=0;y<atlas.height;y++)for(let x=0;x<atlas.width;x++){
+  if(atlas.data[(y*atlas.width+x)*4+3]<.29*255)continue;
+  const u=x%192,v=y%192;
+  assert.ok(u>=16&&u<176&&v>=16&&v<176,'crown touches the atlas margin');
+}
 
 // Production placement/reserve code, with only the GPU texture load replaced.
 const load=THREE.TextureLoader.prototype.loadAsync;

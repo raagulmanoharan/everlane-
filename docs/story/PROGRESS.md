@@ -12,6 +12,7 @@
 - **Performed** · 44 revised recordings including a separate Stranger, linked phrases and breath edits. Two independent listening passes covered the full script. Two visual reviewers received sampled gameplay without the script or implementation notes.
 - **Driven** · [Full opening, both riders and continuation](evidence/p5cut.json) at a 51 km/h target. The photographer's approach began at 12:20, the Stranger's at 33:55. Both driver brake inputs were zero. [20-minute follow-up](evidence/p5final.json) and [first rider missed](evidence/p5solo.json) passed separately.
 - **Tests** · [67 groups](evidence/p5checks.json) plus 140 coastal combinations. [Short reference run](evidence/phase5.json) measured 189 final calls, 412,047 triangles and median 59.65 ms CPU on software WebGL. Mobile hardware sign-off is open.
+- **Rechecked** · [Upland approach and belt](QA_REPORT.md#ridge-and-buckle-recheck). Forest filtering removed the sky streaks on the sampled approach. The clasp is now visible. Review the open-looking grip, wrist bend and distant silhouette during the next character pass.
 - **Open** · Check the final deliveries with live cabin sound on a phone speaker, inspect hand and coat contact at display speed and test a sustained drive on an actual iPhone. The blind reviews cover different iterations. Later corrections are recorded separately.
 
 ## Existing V6 journey evidence
