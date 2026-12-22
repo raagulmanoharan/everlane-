@@ -13,6 +13,18 @@ Brief [9f6633e](https://github.com/raagulmanoharan/everlane-/blob/9f6633e175b679
 | 4 · End | A coordinates behaviour gates, essential time and state. B supplies coastal return. D implements silence, black, restart and window. | Stop and keep moving variants, save/restore, name withheld, identical window, no speech after restart. |
 | 5 · Review | E checks regressions independently. Lead compares automated runs, rendered evidence and performance. | Hardware and unbriefed listener acceptance are recorded separately. |
 
+## Phase 5 direction
+
+The owner's subsequent instruction changes rider acceptance for Story Mode. On a normal approach in the rider's lane, cut to the car and bring it to a stop. No prompt or manual parking. Keep the two-second safety check, voluntary drop-offs, scene windows, text, missed encounters and ending. Use the same controls and physics as driving. A crash or an unsafe approach releases the shot. Free Roam stays outside the sequence.
+
+| Work | Owner | Implementation and acceptance |
+| --- | --- | --- |
+| Camera and staging | Lead | Seat in the opening, readable key, nearside tracking, glass, belt and handoff. Frame eyes, grips and both sides of cuts on phone and desktop. |
+| Approach | C | Apply temporary steering and pedals only during a safe encounter. Check low speed, both actors, partial and held throttle, impact, recovery and a missed pass. |
+| Greyhaven | B | Reuse resident finishes in the surveyed district. Preserve near batching, distant silhouettes and Free Roam. |
+| Performances | D | Recast the Stranger, preserve script order, rehearse short responses and retain the pauses. Check dry dialogue separately from the running mix. |
+| Review | E | Unbriefed visual and listening passes. Revisit the visible wrist, face, seat, audio transients, ending and steady frame cost. See [the evidence and outstanding checks](QA_REPORT.md#phase-5). |
+
 ## Contracts
 
 - Dialogue IDs are stable, editorial labels private. Audio is loaded per line. No synthesis runs on the player’s device.

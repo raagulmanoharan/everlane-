@@ -110,7 +110,15 @@ test('full film uses six camera marks, never cranks, restores rain and wipers an
         if(beat===2||beat===4){
           assert(f.film.cabin);
           assert(f.camera.position.y>1&&f.camera.position.y<1.3);
-          assert(f.camera.position.x<0);
+          if(beat===2)assert(f.camera.position.x<0);
+          else{
+            // Driver-side eye, looking across the empty near seat. The
+            // shoulder and the rain-streaked pane both stay in frame.
+            assert(f.camera.position.x>.12&&f.camera.position.x<.25);
+            assert(f.camera.getWorldDirection(new THREE.Vector3()).x<-.93);
+            const seat=new THREE.Vector3(-.41,1.03,.27).project(f.camera);
+            assert(Math.abs(seat.x)<.9&&Math.abs(seat.y)<.85&&Math.abs(seat.z)<1);
+          }
         }
         if(beat===3)assert(f.camera.position.z>6);
         if(beat===5)assert(f.camera.position.z< -2);

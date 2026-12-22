@@ -8,7 +8,7 @@ import {storyRoute} from '../src/narrative/v6-route.js';
 import {boardingControls} from '../src/narrative/boarding-shot.js';
 
 export function createRoadTest({story,county,car,world,physics,poses,cockpit,
-  camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,engine,view,look}){
+  camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,engine,view,look,touch}){
   const path=[],a=county.points;
   let metres=0;
   const route=storyRoute(county);
@@ -22,6 +22,7 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     }
   }
   const input={gas:0,brake:0,steering:0,size:1,has(name){return this[name]>0;}};
+  let reel=false,lastCut=-1,nextView=45,pulling=false,side=1.68;
   let i=0,previousExit=0,seconds=0,prior='',peak=0,lastLine,stop,halt=0;
   const log=[],seen=new Set();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -41,7 +42,10 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     const p=path[i],speed=-physics.speed(),yaw=carYaw(),c=Math.cos(yaw),s=Math.sin(yaw);
     const prev=story.qa.context(),phase=story.riderPhase;
     const frame=phase==='idle'?{}:story.qa.inspect();
-    if(pass!==true&&pass!==frame.offer?.id&&!stop&&phase==='waiting')stop=frame.offer.site.stop;
+    // No pickup coordinates or braking from the driver. On the missed
+    // route, stay wide in the other lane while passing the lay-by.
+    const wide=phase==='waiting'&&(pass===true||pass===frame.offer?.id);
+    side=clamp(wide?-1.58:1.68,side-.13,side+.13);
     if(frame.ride?.exit&&phase==='riding'&&halt>56){
       // An actual barrier or junction vetoed the requested stop. Drive on.
       stop=null;halt=0;previousExit=p.metres+38;
@@ -69,7 +73,7 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     const look=Math.max(10,speed*1.42);
     while(aim<path.length-1&&path[aim].metres<p.metres+look)aim++;
     const q=path[aim];
-    const offset=1.68+lateral*((stop?.offset??3.37)-1.68);
+    const offset=side+lateral*((stop?.offset??3.37)-side);
     const x=q.x+q.tz*offset-position.x,z=q.z-q.tx*offset-position.z;
     const turn=2*(x*c-z*s)*Math.max(speed*speed,104)/(9*(x*x+z*z));
     input.steering=clamp(turn,-.85,.85);
@@ -84,6 +88,7 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     const dt=.1;
     for(let j=0;j<6;j++)poses.step(1/60,controls);
     syncPose(dt,1);
+    touch?.meters(Math.abs(physics.speed()),6);
     seconds+=dt;
     const error=Math.max(0,dist(p)-6);
     peak=Math.max(error,peak);
@@ -107,8 +112,10 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
       return;
     }
     const current=story.qa.context(),rider=story.riderPhase,line=current.sound.line;
-    if(rider!==prior||line&&line!==lastLine||prev.window.open===0&&current.window.open>0){
-      log.push({at:+story.elapsed.toFixed(2),km:+(p.metres/1000).toFixed(3),line,rider,road:p.road,station:p.index});
+    const started=!pulling&&!!current.rider?.pullIn;
+    pulling=!!current.rider?.pullIn;
+    if(started||rider!==prior||line&&line!==lastLine||prev.window.open===0&&current.window.open>0){
+      log.push({at:+story.elapsed.toFixed(2),km:+(p.metres/1000).toFixed(3),line,rider,...(started?{automatic:current.rider.id,kmh:+(speed*3.6).toFixed(1),driverBrake:input.brake}:{}),road:p.road,station:p.index});
       prior=rider;
     }
     lastLine=line;
@@ -118,17 +125,39 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     if(current.window.open>.98)mark=current.window.final?'return':'window';
     if(line==='familiarity02')mark='bend';
     const role=current.rider?.id;
+    if(started)mark=role+'-approach';
     if(rider==='waiting'&&frame.offer&&dist(frame.offer.site)<18)mark=role+'-verge';
-    if(rider==='entry'&&current.rider.age>1.18)mark=role+(current.rider.age>3?'-dash':'-glass');
+    if(rider==='entry'&&current.rider.age>1.18){
+      const age=current.rider.age;
+      mark=role+(age>7.07?'-settled':age>6.77?'-latch':age>6.18?'-belt':age>3?'-dash':'-glass');
+    }
+    if(pulling&&current.rider.approachZ> -9)mark=role+(current.rider.stopped>.5?'-wait':'-hail');
     if(rider==='riding'&&line&&line.endsWith('03'))mark=role+'-cabin';
     if(rider==='exiting'&&current.rider.age>1.6)mark=role+'-empty';
+    if(line&&['photographer09','photographer12','stranger14'].includes(line))mark=line+'-cabin';
     if(line&&['cinema01','stranger16','driver01','house01','road01','meridian02','destination06','reveal13','loss07'].includes(line))mark=line;
     if(p.road==='coast-feeder-88'&&p.index===28)mark=story.phase==='reversal'?'remember':'visit';
     if(current.ending.roll>1.75)mark='credits';
     if(story.phase==='continued')mark='continued';
     if(mark&&!seen.has(mark)){seen.add(mark);return mark;}
+    if(reel){
+      const at=story.elapsed, age=current.rider?.age||0;
+      const cut=rider==='entry'||rider==='exiting'||current.rider?.pullIn;
+      const inside=rider==='riding'&&age>1&&age<4;
+      const approach=rider==='waiting'&&frame.offer&&dist(frame.offer.site)<62;
+      const gap=cut?.199:inside?.399:approach?.699:0;
+      if(gap&&at-lastCut>=gap){
+        lastCut=at;
+        return 'sample-'+at.toFixed(1)+(inside?'-cabin':'');
+      }
+      if(at<1200&&at>=nextView&&!cut&&!inside&&!story.locked){
+        nextView=at+34;
+        return 'road-'+at.toFixed(1);
+      }
+    }
   }
-  function run({pass=false,limit=55,end=1200,ticks=150}={}){
+  function run({pass=false,limit=55,end=1200,ticks=150,samples=false}={}){
+    reel=samples;
     let mark;
     for(let n=0;n<ticks&&story.elapsed<end;n++){
       mark=step(pass,limit);

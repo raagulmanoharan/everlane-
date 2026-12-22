@@ -4,7 +4,82 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
-## What actually ran
+## Phase 5
+
+**What changed.** In Story Mode, approach either rider in the ordinary left lane. Keep driving. The tracking shot begins as the car reaches braking distance. Steering and braking are temporary inputs to the same Jolt car. After a check for stopped wheels and door clearance, the shot moves inside. You drive again as the belt settles. You can lift your foot during the shot. Approaching in the wrong direction, missing the bay or a hazard can still prevent boarding. Drop-offs remain voluntary. Free Roam never invokes the arrival.
+
+**What we drove.** These are in-game captures and log files. Chromium ran the menu, opening, ignition and first throttle with normal browser input. The route driver then ran accelerated fixed steps with the game's physics, director, road geometry, driving controls and audio requests. It steered, held a target speed, stopped on request for exits and looked toward the passenger at selected checkpoints. We rendered selected frames with assets warmed at each mark. Times below are story clock times. The credits lead back to live driving.
+
+| Pass | Evidence | Observation |
+| --- | --- | --- |
+| Previous build | [Before](evidence/p5base.json) | Full opening, two manual stops and continued driving. 237 images, 147 through minute 20. |
+| Automatic arrivals | [Both rides](evidence/p5cut.json) | Opening watched. Both arrived without driver braking, photographer at 12:20, 49.8 km/h and Stranger at 33:55, 50.7 km/h. Shutter at 14:16, first exit at 15:20, echo at 17:20. Page at 37:06. Second exit at 38:01. Return at 57:16. Continued at 58:07. 108 voice responses, none missing. House, voluntary stop and Meridian dialogue expired on this route. |
+| Alternate journeys | [Both, opening skipped](evidence/p5auto.json) · [Miss first only](evidence/p5solo.json) | Physics and event checks with sparse images. The second run passed the photographer wide. No shutter or echo. The Stranger still boarded. Both continued beyond credits. |
+| Refined opening and first ride | [20:01](evidence/p5final.json) | Arrived at 12:18, 49.8 km/h, no manual brake. Shutter at 14:14, departure at 15:17, echo at 17:17. 37 voice responses, none missing. |
+| Follow-up with opening skipped | [58:27](evidence/p5proof.json) | Both automatic arrivals. House, cinema, Meridian and the return played. The voluntary stop expired. 104 voice responses without a missing file. The mirror angle below changed after this pass. |
+| Camera follow-ups | [First 20 minutes again](evidence/p5belt.json) · [Second pickup](evidence/p5shoulder.json) | The final 20-minute drive skipped the opening. Approach at 11:34 with no driver brake. The second test deliberately started at minute 32, km 25.96 and drove through the Stranger's pickup. |
+| Release path | [Replay](evidence/replay-p5.json) · [Retest](evidence/replay-p5-last.json) · [Release rehearsal](evidence/replay-p5-ship.json) · [Checks](evidence/p5checks.json) | Replay from title, skip, turn key and drive. 23 narrative, 32 phone and 12 exploration groups passed. Also checked 140 speed pairs against the two coastal windows and credits. |
+
+**Blind review method.** Two independent visual agents were given only numbered, timecoded pictures. The second reviewed 278 samples including 165 through minute 20. Coverage concentrated on the opening, entries, exits and key transitions, about five frames per second during the rider cuts and often 34 seconds between ordinary road views. The later drive has larger gaps. Two other agents heard separate anonymous editions of 36 short reels covering the 122 cues in order with long silences condensed. A fifth reviewer saw 15 revised images and heard 12 isolated clips. A sixth viewer reviewed 27 more pictures from the follow-up drive. They confirmed the captions were clear but flagged a distracting reflection of the passenger's face, the grip near the collar and the parking brake icon over the wrist. No reviewer received the brief, source, expected reactions or the other reviews. The listening material was dry dialogue. These are observations about sampled images, performances and sequence order. They cannot certify real-time pacing, continuous animation, the cabin mix, performance on a phone or absence of every intersection. No human playtest is claimed.
+
+| Moment | Observations across passes | Action and limits |
+| --- | --- | --- |
+| 00:23–00:45 | The first viewer saw an empty door and missed the key prompt. The second recognised a seat and a return to rain. | Reframed the lens, tested projected points at 24 and 60 Hz, lifted parked rear lights, gave the ignition a visible button. Kept the player responsible for the key. |
+| 04:39–08:39 | The coast had already been visible. The first viewer could not always tie the familiarity question to that particular bend. The second linked the pane to the opening. | Kept the geographic reveal and the long pauses. Whether the direction lands for an unaided driver remains open. |
+| 07:38–18:58 | Long identical brick frontages, a stuck speed readout in the capture and text across lamps or hands. | Reused three finishes in the surveyed 350-lot district. Kept near batching. Updated the test driver’s speed display. Raised phone captions. The fifth reviewer spotted a line through “Sorry.” We traced it to the phone minimap and moved it to the upper left throughout V6. Window repetition remains. |
+| 12:20–12:36 | First pass lost the signal and missed boarding behind a nearly static dashboard. Second pass read the tracking shot but lost the grip against the coat. | Longer second hail, approach shot, look into the car, dash glance while the door moves, then follow the clasp. A follow-up flagged the tucked elbow. Changed the viewing position and webbing twist. Chest rays and a projected width check cover both model resolutions. The step through the door stays off camera. |
+| 12:55–17:20 | The occupied profile looked rigid. The empty seat worked. Two listeners objected to a spoken laugh and a clipped apology. | Shoulder settling, eye lines, word-driven movement and a shared apology take. Edited [the laugh](../../public/audio/story-v6/photographer05.mp3) into the breath. The fifth reviewer found it warm and rueful. Static grip on the camera and limited facial articulation still show at close range. |
+| 33:55–38:02 | Both viewers noted repeated blocking. The first listener heard the same man pitched down. The second heard a more distinct performance. | Separate [Stranger voice](../../public/audio/story-v6/stranger05.mp3), longer cabin inspection, brace and release, alternate rear angle and a look toward the mirror on exit. Same door and fastening mechanism. Verify reported dark sky flecks near 33:56 in continuous motion. |
+| 40:00–56:49 | Narrowing roads and the bridge conveyed loss. Some room responses sounded cut off or interchangeable. The recognition broke into three fragments. | Rephrased the performance within the V6 text, joined paired reads, eased edit points and raised the driver's reply. Last listener heard a gasp in [the recognition](../../public/audio/story-v6/reveal19.mp3). Reduced its breath tail by about 10 dB before mastering. The last mix still needs a speaker test. |
+| 56:49–58:07 | Both readers connected the empty seat and Mere County framing to the first window. The full HUD weakened the title. | Preserved the return, clarified the second key and dimmed the HUD during credits while keeping controls usable. |
+
+| Opening before | Opening after |
+| --- | --- |
+| ![Door in the earlier cut](evidence/p5-before-seat.jpg) | ![Seat in the new opening](evidence/p5-seat.jpg) |
+| **First passenger at the glass** | **Second passenger at the glass** |
+| ![Photographer](evidence/p5-first-glass.jpg) | ![Stranger](evidence/p5-second-glass.jpg) |
+| **Earlier boarding cut** | **After the belt correction** |
+| ![Dashboard](evidence/p5-before-dash.jpg) | ![Drawing the belt over the lapel](evidence/p5-photographer-belt.jpg) |
+| **Dialogue above the passenger** | **Second departure** |
+| ![Separated map and subtitle](evidence/p5-dialogue.jpg) | ![Glance toward the mirror](evidence/p5-mirror.jpg) |
+| **Recognising the bend** | **Continuing drive** |
+| ![Mere County](evidence/p5-return.jpg) | ![Credits over driving](evidence/p5-credits.jpg) |
+
+**Last camera correction.** The forward lean exposed a distracting second face in the mirror. Brought the viewpoint back, advanced the hand and both belt ends together by up to 84 mm off the lapel, and cut as the grip starts coming down. The [rig regression](../../tests/story-v6-riders.mjs) checks both ends against the moving tongue and the shoulder against the coat. The [latch](evidence/p5-photographer-latch.jpg) stays close to the lower edge before [settling](evidence/p5-photographer-settled.jpg). In a deliberate glance across the moving cabin the functional brake icon can overlap the hand. It remains available during driving. The eight seconds of black before the second key are intentional.
+
+The same viewer rechecked both corrected cuts. They found [the Stranger's grip](evidence/p5-stranger-belt.jpg) easier to see, the mirror clear of the duplicate face and both settled poses readable. They still saw open fingers and a partly cropped clasp. The last polish closes the fingers further and follows the clasp down before coming back up. A projection assertion checks the latch at 30 Hz on the rig. The photographs above precede that last pitch and finger adjustment.
+
+The [recording check](evidence/p5levels.json) decoded every shipped MP3 to floating point. Peak sample level was −2.28 dBFS with zero samples at full scale. The shortest interval between the last sample above −36 dBFS and its scripted cut was 79 ms. The measured headroom applies to the isolated recordings. Live summing, device speaker behaviour and the perceived ends of words require listening in context.
+
+### Cost of the review build
+
+[Earlier V6](evidence/post.json) and [Phase 5](evidence/phase5.json) used the same reference station and 16 serialized throttle frames at 1080 × 499 in software WebGL 2. The comparison is between separate runs. The new measurement precedes the final camera, belt, lamp, breath and minimap adjustments. Both load zero rider models at startup.
+
+| Measurement | Earlier V6 | Phase 5 |
+| --- | ---: | ---: |
+| Startup including software graphics initialisation | 60.99 s | 71.21 s |
+| Bytes transferred | 62,526,359 | 62,532,023 |
+| Median CPU submission | 53.80 ms | 59.65 ms |
+| Final frame draw calls | 188 | 189 |
+| Final triangles | 412,047 | 412,047 |
+| Tracked graphics bytes at end | 135,782,020 | 135,718,548 |
+| Complete dialogue library on disk | 2,011,000 B | 1,901,560 B |
+
+The new sample was slower to start and submit. The renderer was CPU-backed with blocking readbacks. Timing variation and streaming make a single pair inconclusive. There is no measured FPS gain. Run sustained A/B drives on device before raising quality or claiming a performance win. The district survey found up to two additional distant wall groups in 13 of 44 proxy surveys. The reference station does not exercise the full district or passenger.
+
+### Reproduce the Phase 5 drive
+
+Use the QA build only for the route runs. Omit REEL for the smaller set of stills. Set IGNORE=photographer to exercise the wide pass. Use the regular game build for the release replay. The evidence exporter strips per-tick positions. Keep generated frames outside the runtime.
+
+```sh
+VITE_STORY_QA=1 npm run build:game
+END_AT=3600 KPH=51 WATCH_OPENING=1 REEL=1 OUT=artifacts/v6/p5cut node tests/story-v6-browser.cjs --road
+END_AT=1201 KPH=51 WATCH_OPENING=1 OUT=artifacts/v6/p5final node tests/story-v6-browser.cjs --road
+TEST_FRAMES=16 node tests/phone-motion.cjs phase5 --reference
+node tools/narrative/v6-evidence.mjs p5cut p5final phase5
+```
+
+## Prior V6 verification
 
 - **Live input.** Chromium 156 on Linux, touch viewport 844 × 390. Opened the installed game menu, enabled audio, watched the 45 s opening and tested skipping separately. All [15 opening files](evidence/opening.json) returned HTTP 200. Key off at the handoff. Pressing the ignition button started the existing engine. Applying throttle moved the physical sedan. A successful request alone cannot establish audible performance.
 - **First 20 minutes.** [Accepted](evidence/accepted.json) and [ignored](evidence/ignored.json), both with a skipped opening. 17.38 and 17.55 km respectively. The first window and familiarity played on both. On the accepted run the camera fired at 768.34 s. The photographer left at 823.14 s. The same shutter returned alone at 943.14 s. No shutter or echo after refusal.

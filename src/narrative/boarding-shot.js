@@ -3,16 +3,20 @@ import {MathUtils,Vector3} from 'three';
 const hold=new Set(['brake','handbrake']);
 // Seconds on the encounter clock. The actor and camera share the exact
 // cut boundaries, including when a slow frame straddles the empty seat.
-export const riderCut=Object.freeze({dash:2.4,belt:5.2,empty:1.35,return:3.1});
+export const riderCut=Object.freeze({dash:2.4,belt:5.2,settle:5.97,empty:1.35,return:3.1});
 export function boardingControls(status,input){
-  return boardingShot(status)?hold:input;
+  const shot=boardingShot(status);
+  return shot==='pull-in'?status.pullIn:shot?hold:input;
 }
 
-// Only createEncounter can open a camera interval, after a secure stop.
+// The approach has live steering and brakes. The door and seat cuts wait
+// for the encounter to confirm a secure stop and a clear swept path.
 export function boardingShot(status){
   if(status?.id!=='photographer'&&!(status?.v6&&status.id==='stranger'))return null;
   if(status.v6){
-    if(status.phase==='entry')return status.age<riderCut.dash?'glass':'dashboard';
+    // Cut away for his last steps to the door while both brakes hold.
+    if(status.phase==='waiting'&&status.pullIn)return status.stopped>.42?'windscreen':'pull-in';
+    if(status.phase==='entry')return status.age<riderCut.dash?'glass':status.age<riderCut.settle?'dashboard':'buckle';
     if(status.phase==='exiting')return status.age<riderCut.empty?'parked':'empty';
     return null;
   }
@@ -27,7 +31,7 @@ export function boardingShot(status){
 const ease=(t,a,b)=>MathUtils.smoothstep(t,a,b);
 export function createBoardingCamera({camera,cut,begin,restore}){
   const eye=new Vector3(),target=new Vector3();
-  let shot=null,previous=null,fov,inside;
+  let shot=null,previous=null,fov,inside,lean;
   const aim=new Vector3(),gaze={yaw:0,pitch:0};
   function update(status){
     const next=boardingShot(status);
@@ -39,29 +43,64 @@ export function createBoardingCamera({camera,cut,begin,restore}){
       }
       if(!shot)previous=begin();
       shot=next;
-      inside=shot==='window'||shot==='seat'||shot==='glass'||shot==='dashboard'||shot==='empty';
+      inside=shot==='windscreen'||shot==='buckle'||shot==='window'||shot==='seat'||shot==='glass'||shot==='dashboard'||shot==='empty';
       cut(inside?'cockpit':'third-person');
     }
     if(!shot)return;
     const {phase,age,entry}=status;
-    if(shot==='glass'){
+    const stranger=status.id==='stranger';
+    if(shot==='pull-in'){
+      // Stay just off the nearside rear wing, inside the swept width of
+      // the surveyed bay. Follow the actual mark around the bend so
+      // a slow or off-centre approach cannot crop his face.
+      const stop=ease(status.stopped||0,0,1.9);
+      const u=ease(status.pullIn.age,0,4.6);
+      eye.set(-1.18-.28*u,1.48-.22*u,4.62-.59*u);
+      const x=status.approachX??-3.8,z=status.approachZ??-6;
+      const near=1-ease(-z,1,18);
+      target.set(x*(.72-.13*near)-.42,1.09+.11*u,Math.min(.5,z*.78)-.55);
+      fov=43-2*u-2*stop;
+    }else if(shot==='windscreen'){
+      const turn=ease(status.stopped,.42,2);
+      fov=46;
+      gaze.yaw=.09+.21*turn;gaze.pitch=-.085-.035*turn;
+      return gaze;
+    }else if(shot==='glass'){
       // Look out through the actual nearside pane. Leave the shoulder
       // strap and the camera in frame as he bends under the roof rail.
-      fov=52;
-      gaze.yaw=1.83;gaze.pitch=-.158;
+      const settle=ease(age,stranger?.51:0,2.32);
+      fov=stranger?49+2*settle:54-3*settle;
+      gaze.yaw=1.788+.038*settle;gaze.pitch=-.126-.024*settle;
       return gaze;
     }else if(shot==='dashboard'){
-      // Hold the wheel and wet road while the door, seat and belt are
-      // heard just out of frame. No orbit or visible accelerated motion.
-      fov=49;
-      gaze.yaw=-.038;gaze.pitch=-.394;
+      // Let the door and seat carry the offscreen move. Return to
+      // the passenger for the real-time fastening of the belt.
+      const glance=ease(age,riderCut.dash,4.55),up=ease(age,5.18,7.42);
+      fov=47+3*up;
+      gaze.yaw=.027-.065*glance+.065*up;gaze.pitch=-.33-.092*glance+.24*up;
+      return gaze;
+    }else if(shot==='buckle'){
+      // Pick him up after the door latches, while the belt is in his
+      // hand. Follow the strap down, then let his face settle into frame.
+      const draw=ease(age,6.12,6.73),relax=ease(age,6.78,7.4);
+      fov=71-5*relax;
+      // Look down into the lap, behind the plane of the mirror. A
+      // forward lean here would bring a second, cropped face into shot.
+      lean=.033-.028*relax;
+      gaze.yaw=1.58+.01*relax;
+      gaze.pitch=-.477-.121*draw+.358*relax;
       return gaze;
     }else if(shot==='parked'){
-      eye.set(.83,1.28,5.08);target.set(-.13,.97,.02);
+      const hold=ease(age,0,riderCut.empty);
+      eye.set((stranger?-.89:.83)-.075*hold,1.28,5.08-.16*hold);target.set(-.13,.97,.02);
       fov=43;
     }else if(shot==='empty'){
-      fov=68;
-      gaze.yaw=1.535;gaze.pitch=-.324;
+      const settle=ease(age,riderCut.empty,riderCut.return);
+      // His second absence draws the driver's eye past the empty seat
+      // to the mirror. No apparition and no extra effect pass.
+      fov=65-2*settle;
+      gaze.yaw=1.58-(stranger?.24:.022)*settle;
+      gaze.pitch=-.241+(stranger?.102:-.083)*settle;
       return gaze;
     }else if(shot==='verge'){
       // Stay on the carriageway. Look past the end of the car opposite the
@@ -90,6 +129,7 @@ export function createBoardingCamera({camera,cut,begin,restore}){
   }
   function frame(car){
     if(!shot)return;
+    if(shot==='buckle')camera.position.add(eye.set(0,.022,-lean).applyQuaternion(car.quaternion));
     if(!inside){
       camera.position.copy(eye).applyQuaternion(car.quaternion).add(car.position);
       camera.lookAt(aim.copy(target).applyQuaternion(car.quaternion).add(car.position));

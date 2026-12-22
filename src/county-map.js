@@ -60,6 +60,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   let missed=0,lastQuery=-Infinity,focus=null,pending=null;
   const visit=$('[data-map="visit"]'),clear=$('[data-map="clear"]');
   const story=knowledge?.storyMap;
+  if(story)local.classList.add('story-map');
   const placesTab=story&&menu.querySelector('[data-menu-action="field-guide"]');
   const nextTab=placesTab?.nextElementSibling;
   if(story){

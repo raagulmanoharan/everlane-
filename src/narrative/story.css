@@ -6,6 +6,11 @@
 }
 body:not([data-ui-state="playing"]) .story-ignition,#app.opening-active .story-ignition,
 #app.photo-active .story-ignition{display:none}
+.story-ignition:not([hidden]),.afterimage button:not([hidden]){
+  background:#10191893;
+  border:1px solid #e8e2cd6b; border-radius:2em;
+  padding:.8em 1.55em; min-height:44px;
+}
 .afterimage {
   position:absolute; inset:0; z-index:82; pointer-events:none;
   color:#e0e3df; text-align:center; font-family:inherit;
@@ -23,7 +28,13 @@ body:not([data-ui-state="playing"]) .afterimage,
   pointer-events:auto; cursor:pointer; padding:1em;
 }
 .afterimage button kbd {opacity:.72; margin-left:.6em;}
-.afterimage-credit {width:max-content; letter-spacing:.09em;}
+.afterimage-credit {width:max-content; letter-spacing:.09em; bottom:max(13%,54px);}
+#app:has(.afterimage:not([hidden]) .afterimage-credit:not(:empty)) :is(.touch-trip,.touch-actions,.controls,#game-hud){
+  opacity:.36; transition:opacity .7s;
+}
+#app:has(.afterimage:not([hidden]) .afterimage-credit:not(:empty)) :is(.controls:active,.controls:focus-within){
+  opacity:1;
+}
 .afterimage-credit.first {
   font-size:clamp(14px,1.5vw,22px); letter-spacing:.58em;
   padding-left:.58em; text-transform:uppercase;

@@ -91,11 +91,16 @@ const lap=new CatmullRomCurve3([
 
 export const BUCKLE_TIME=2.2;
 const claspTime=t=>.27*ease(.14,.66,t)+.73*ease(.66,1.71,t);
-export function bucklePose(p,t,internal){
+// Draw the tongue clear of the lapel before pressing it home. The
+// webbing, clasp and hand follow the same distance off the chest.
+const pullClear=f=>.084*ease(0,.27,f)*(1-ease(.53,.98,f));
+export function bucklePose(p,t,internal,wrapChest=false){
   const lift=ease(0,.61,t)*(1-ease(1.78,BUCKLE_TIME,t));
   if(!lift)return;
   const draw=ease(.66,1.71,t);
-  const tip=shoulder.getPoint(Math.max(.27,claspTime(t)));
+  const reach=Math.max(.27,claspTime(t));
+  const tip=shoulder.getPoint(reach);
+  if(wrapChest)tip.z-=pullClear(reach);
   const grip=v(-.86+.97*draw,-.07-.78*draw,.57).normalize();
   const hand=p.right;
   // Press on top of the tongue, keeping the little finger clear of the
@@ -106,12 +111,12 @@ export function bucklePose(p,t,internal){
   hand.reach.lerp(grip,lift);
   hand.edge.lerp(v(.22+.66*draw,-.96+.78*draw,-.11),lift);
   hand.elbow.lerp(v(1,-.81,-.89),lift);
-  hand.curl=MathUtils.lerp(hand.curl,.52,lift);
+  hand.curl=MathUtils.lerp(hand.curl,wrapChest ? .69 : .52,lift);
   hand.drape*=1-lift;
   p.twist+=.12*lift*(1-draw);p.pitch-=.19*lift;
 }
 
-export function seatbelt(cabin){
+export function seatbelt(cabin,wrapChest=false){
   const positions=[],colors=[],indices=[];
   const widths=[-1,-.88,-.81,.81,.88,1];
   const cells=[.035,.126,.078,.078,.126,.035];
@@ -141,22 +146,34 @@ export function seatbelt(cabin){
     mesh.visible=f>.006;
     if(!mesh.visible||last===f)return;
     last=f;shoulder.getPoint(f,tip);
+    const lift=wrapChest?pullClear(f):0;
+    tip.z-=lift;
     let index=0;
     for(const run of runs){
       const path=(u,target)=>{
-        if(run.top)return shoulder.getPoint(u*f,target);
+        if(run.top){
+          shoulder.getPoint(u*f,target);
+          target.z-=lift*u;
+          return target;
+        }
         lap.getPoint(u,target);
         p.lerpVectors(lap.points[0],tip,u);
         p.z-=Math.sin(u*Math.PI)*.14*ease(.08,.3,f);
-        return target.lerp(p,1-ease(.48,1,f));
+        target.lerp(p,1-ease(.48,1,f));
+        // Keep the end of the lap tape attached to the sliding tongue.
+        if(wrapChest)target.lerp(tip,ease(.89,1,u)*(1-ease(.95,1,f)));
+        return target;
       };
       for(let i=0;i<=run.count;i++){
         const u=i/run.count;
         path(u,pt);
         path(Math.max(0,u-.001),previous);path(Math.min(1,u+.001),next);
         tangent.subVectors(next,previous).normalize();
-        const cross=run.top?ease(.02,.35,u*f):0;
-        width.set(-.8*cross,-1+.41*cross,.03);
+        const along=u*f,cross=run.top?ease(.02,.35,along):0;
+        // Roll the tape over the V6 coat's lapel and flatten it again
+        // before the tongue. Its centreline still meets the fitted grip.
+        const roll=run.top&&wrapChest?ease(.3,.48,along)*(1-ease(.65,.84,along)):0;
+        width.set(-.8*cross,-1+.41*cross,.03-.36*roll);
         width.addScaledVector(tangent,-width.dot(tangent)).normalize();
         for(const j of widths){
           p.copy(pt).addScaledVector(width,.022*j);

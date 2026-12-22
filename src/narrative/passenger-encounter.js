@@ -1,5 +1,6 @@
 import {Group,MathUtils,Vector3} from 'three';
 import {brakingDistance} from './turnouts.js';
+import {pullInControls} from './pull-in.js';
 import {frontDoor} from '../homecoming-door.js';
 import {createPerformance} from '../passenger-performance.js';
 import {ENTRY_SECONDS} from '../homecoming.js';
@@ -110,7 +111,7 @@ export function createEncounter({
   const ask=photograph||v6?4.3:1.76;
   // The first 3.6-second gesture used to end with the car still 30 m
   // away. Hold the palm across the braking interval before lowering it.
-  const hailDuration=v6?6.25:3.64;
+  const hailDuration=v6?(photograph?8.15:7.25):3.64;
   if(v6){
     status.v6=true;
     // Both body LODs share the field coat. Lift its dark canvas against
@@ -138,6 +139,15 @@ export function createEncounter({
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
       windowLean=bend;
       applyWindowPose(p,bend);
+      if(v6&&bend&&motion==='approach'){
+        // A glance into the empty seat, then back to the driver. The
+        // Stranger studies the cabin longer. Feet and grips remain planted.
+        const glance=pulse(.04,.46,photograph?.63:.98,1.47,age)*bend;
+        const nod=pulse(1.31,1.67,1.69,2.29,age)*bend;
+        p.yaw+=.109*glance;
+        p.pitch-=.076*glance+.045*nod;
+        p.stoop+=.021*nod;
+      }
       signalDriver(p,hail);
       character.pose(p,{phase:motion,t,id,ask:bend});
       if(photograph){
@@ -147,7 +157,26 @@ export function createEncounter({
         feelingCold(p,motion,t,clock,hail,signalTime,walking);
       }
       if(motion!=='riding')return;
-      bucklePose(p,t,internal);
+      bucklePose(p,t,internal,v6);
+      if(v6){
+        // Take the belt's weight through the shoulder and look down at
+        // the latch. The planted hand on the camera stays in its IK fit.
+        const check=pulse(.45,1.26,1.72,2.54,t);
+        const relax=ease(1.59,3.95,t);
+        p.pitch-=.16*check+.019*relax;
+        p.yaw-=.15*check;
+        p.lean+=.056*relax;
+        p.stoop+=.009*relax;
+        // He braces first, then exhales. A quiet change of posture in the
+        // Stranger replaces one fixed, forward-facing pose on both rides.
+        if(!photograph){
+          const settle=pulse(2.04,3.3,3.86,5.9,t);
+          p.roll-=.051*settle;
+          p.left.drop+=.014*settle;
+          p.pitch-=.095*settle;
+          p.yaw-=.133*settle;
+        }
+      }
       p.pitch-=lowerEyes*.305;
       faceDriver(p,eyeContact);
       // The small movement at the advance lever is confined to the thumb.
@@ -260,6 +289,8 @@ export function createEncounter({
     if(gesture)return -.62*gesture;
     if(frame.exit)return .06;
     if(turn)return driverLook;
+    if(v6&&frame.look==='across')return -.61;
+    if(v6&&frame.look==='light')return .96;
     if(down)return -.031;
     return (.34+.18*Math.cos(age*.32)+.07*Math.sin(age*.86));
   }
@@ -279,7 +310,7 @@ export function createEncounter({
     weight(kg*ease(3.39,3.82,entry));
     const strapping=entry>=ENTRY_SECONDS;
     const angle=act(dt,strapping?'riding':'entry',strapping?entry-ENTRY_SECONDS:entry,frame);
-    if(strapping)belt??=seatbelt(cabin);
+    if(strapping)belt??=seatbelt(cabin,v6);
     belt?.update(entry-ENTRY_SECONDS);
     door?.set(angle);status.angle=angle;status.entry=entry;
     if(trace){
@@ -291,7 +322,7 @@ export function createEncounter({
     attach();change('riding');entry=seatedAt;
     status.visible=true;status.entry=entry;
     act(0,'riding',BUCKLE_TIME,{});weight(kg);
-    belt=seatbelt(cabin);belt.update(BUCKLE_TIME);
+    belt=seatbelt(cabin,v6);belt.update(BUCKLE_TIME);
   }
   function walkAway(target){
     capture();
@@ -395,8 +426,10 @@ export function createEncounter({
     }
     return false;
   }
+  let attempted=false;
   function waiting(frame,dt,speed,stationary){
     if(v6&&frame.expired){
+      status.pullIn=null;
       if(phase==='loading')removeActor();
       change('missed');return;
     }
@@ -411,8 +444,16 @@ export function createEncounter({
       }
       change('waiting');status.visible=platform.visible=true;
     }
-    if(distance>525||ahead< -18&&distance>21){change('missed');return;}
+    if(distance>525||ahead< -18&&distance>21){status.pullIn=null;change('missed');return;}
+    if(v6&&(!attempted||status.pullIn)){
+      status.pullIn=pullInControls(world.county,site,frame,distance,status.pullIn);
+      if(status.pullIn)attempted=true;
+    }
     local.copy(mark);cabin.worldToLocal(local);
+    if(status.pullIn){
+      status.approachX=local.x;
+      status.approachZ=local.z;
+    }
     // Stay off the running surface. A car heading for the waiting point
     // prompts a pair of quick steps toward its surveyed outer refuge.
     if(refuge){
@@ -425,6 +466,10 @@ export function createEncounter({
       }
     }
     const reaction=speed*2.9+speed*speed/9;
+    // The initial signal is often distant. Keep the photographer's
+    // second appeal visible for the first seconds of the tracking shot.
+    if(v6&&photograph&&status.pullIn&&wave===1&&distance<29&&distance>6&&
+       clock-hailStart>hailDuration*.86&&!origin.retreat)wave=2;
     if(!wave&&distance<Math.max(photograph?56:39,reaction)&&ahead> -3){
       wave=1;hailStart=clock;hailDistance=distance;
     }
@@ -444,6 +489,7 @@ export function createEncounter({
     else still=candidate?still+dt:0;
     status.stopped=still;
     if(still>=2&&stationary&&!origin.retreat){
+      status.pullIn=null;
       if(safe(frame,site))board(frame);
       else still=v6?0:1.42;
     }

@@ -6,6 +6,19 @@ import {createDirector, STORY_KEY, validStoryRecord, readNarrativeState} from '.
 import {LINES,OPENING_LINES} from '../src/narrative/v6-lines.js';
 import {EVENTS} from '../src/narrative/v6-sequence.js';
 
+import {trimSlate} from '../src/narrative/sound.js';
+for(const rate of [24000,44100,48000]){
+  const dry=new Float32Array(rate);
+  dry[0]=.04;dry[rate/10]=.8;
+  trimSlate(dry,rate);
+  assert.equal(dry[0],0);assert.ok(dry[rate/10]>.79);
+  const plosive=new Float32Array(rate).fill(.03);
+  plosive[0]=.22;
+  const copy=plosive.slice();
+  trimSlate(plosive,rate);
+  assert.deepEqual(plosive,copy);
+}
+
 // Compare the ordered runtime cues to the source of truth outside the bundle.
 const brief=readFileSync(new URL('../docs/elsewhere-narrative/STORY_MODE_V6.md',import.meta.url),'utf8');
 const script=[...brief.matchAll(/^> \*\*(.+?)\*\* “(.+?)”/gm)].map(([,speaker,text])=>[speaker,text]);

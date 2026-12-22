@@ -189,6 +189,14 @@ html[data-device="mobile"] {
     backdrop-filter: none;
   }
 
+  /* Keep the line of road out of the dialogue, even between sentences. */
+  .driving-map.story-map {
+    left:calc(var(--safe-left) + 6px);
+    transform:none;
+    width:clamp(58px, 18vmin, 90px);
+    opacity:.62;
+  }
+
   .recollection-skip { right: calc(10px + var(--safe-right)); bottom: calc(6px + var(--safe-bottom)); }
   .recollection-skip kbd, .afterimage kbd { display: none; }
   .opening-active .story-voice { bottom: max(6%, calc(12px + var(--safe-bottom))); }
@@ -197,6 +205,17 @@ html[data-device="mobile"] {
     max-width: min(47ch, 54%);
     font-size: clamp(13px, 1.75vmax, 17px);
   }
+  /* Leave the passenger's hands, the car and the centre brake clear. */
+  #app:not(.opening-active) .story-voice.memory-line {
+    bottom: auto;
+    top: calc(var(--safe-top) + 10.5%);
+    max-width:min(60%, 50ch);
+    background:#0a101355;
+    color:#f1e3b8;
+    font-weight:450;
+    text-shadow:0 1px 4px #0a0f11, 0 1px 2px #0a0f11;
+  }
+  #app.boarding:not(.opening-active) .story-voice.memory-line {top:auto; bottom:7%;}
   .discovery-notice { left: calc(12px + var(--safe-left)); bottom: calc(88px + var(--safe-bottom)); }
   #photography { --photo-edge: 16px; }
   #photography .photo-put-down, #photography .photo-gallery-button {

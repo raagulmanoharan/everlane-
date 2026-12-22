@@ -228,9 +228,34 @@ function campaign(world,ad,p){
   }};
 }
 
+// Greyhaven has nine kilometres of nearly identical lofts. A run of
+// rendered fronts breaks up the old brick yards on either side of the
+// photographer. Use the county's own three finishes, including for the
+// far silhouettes. Each 64 m owner tile still batches as one wall.
+function waterfront(kit){
+  const [brick,wharf,plaster]=kit.townWalls;
+  const rows=[
+    // End of the row along Greywater, original finish, later repairs.
+    [-40500,brick,plaster],[-39100,wharf,brick],[-38100,plaster,wharf],
+    [-37300,wharf,brick],[-36500,brick,plaster],[-35500,plaster,brick],
+    [-34500,wharf,plaster],[-33500,brick,wharf],[-33000,plaster,wharf],
+  ];
+  return lot=>{
+    if(lot.countyDistrict!=='greyhaven'||lot.architectureFamily!=='loft'||
+        !lot.countyRoad?.startsWith('greywater-coast/'))return;
+    const x=Math.floor((lot.x+32)/64),z=Math.floor((lot.z+32)/64);
+    if(z*64< -41500)return;
+    const repaired=Math.abs(3*x+z)%7<2;
+    for(const [end,original,repair] of rows)if(z*64<end)return repaired?repair:original;
+  };
+}
+
 // Survey cadence only. No world scan, atlas rewrite, persistent canvas or
 // new lights. Retire the print and its GPU texture once the region unloads.
 export function createClues(world,scene,town){
+  const kit=world.buildingKit;
+  const finish=kit&&waterfront(kit);
+  if(kit)kit.storyWall=finish;
   const ads=storyPrints.map(ad=>({ad,p:printAddress(world.county,ad)}));
   ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
     {ad:{id:'cinema',index:599,width:9.1},p:town.cinema},
@@ -259,6 +284,10 @@ export function createClues(world,scene,town){
         scene.add(house.mesh);
       }
     },
-    dispose(){for(const slot of ads)slot.live?.dispose();house?.dispose();}
+    dispose(){
+      if(kit&&kit.storyWall===finish)delete kit.storyWall;
+      for(const slot of ads)slot.live?.dispose();
+      house?.dispose();
+    }
   };
 }

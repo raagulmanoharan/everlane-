@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const course=process.argv.includes('--road');
 const pass=process.argv.includes('--pass')||process.env.IGNORE||false;
+const reel=!!process.env.REEL;
 const replay=process.argv.includes('--replay');
 const probe=(course&&!process.env.WATCH_OPENING)||process.argv.includes('--skip');
 const out=process.env.OUT||'artifacts/v6/'+(course?pass?'ignored':'accepted':probe?'skip':'opening');
@@ -65,6 +66,7 @@ const report={errors:[],audio:[],frames:[]};
     });
     async function capture(id){
       const state=await snapshot();report.frames.push({id,...state});
+      if(reel)fs.appendFileSync(out+'/frames.ndjson',JSON.stringify({id,at:state.elapsed,t:state.film?.time,phase:state.rider,speed:state.speed,subtitle:state.voice.caption})+'\n');
       console.log(id,state.film?.time,state.subtitle,state.speed,state.engine,state.elapsed);
       if(process.env.NO_SHOTS||process.env.MARKS&&!new RegExp(process.env.MARKS).test(id))return;
       await page.screenshot({path:out+'/'+id+'.jpg',type:'jpeg',quality:91,scale:'css',timeout:60000});
@@ -77,6 +79,17 @@ const report={errors:[],audio:[],frames:[]};
     await page.tap('.menu-navigation [data-menu-action=drive]');
     await page.waitForSelector('.recollection-skip');
     if(probe)await page.tap('.recollection-skip');
+    else if(reel){
+      let last=-1;
+      while(true){
+        const f=await page.evaluate(()=>__everwild.patrol().film);
+        if(!f.active)break;
+        if(f.time>=last+.67){
+          await capture('intro-'+f.time.toFixed(2));
+          last=f.time;
+        }else await page.waitForTimeout(80);
+      }
+    }
     else for(const [id,time] of Object.entries({interview:2,drops:11,car:16,pane:25,road:33,title:41})){
       await page.waitForFunction(t=>__everwild.patrol().film.time>=t,time);
       await capture(id);
@@ -103,7 +116,7 @@ const report={errors:[],audio:[],frames:[]};
       report.trace=[];
       let step,limit=0;
       do {
-        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,limit:Number(process.env.KPH||55)});
+        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:Number(process.env.KPH||55)});
         report.trace.push(step);
         if(step.log.length||step.mark||step.at>limit){
           console.log(Math.round(step.at), step.km.toFixed(1),step.mark||'-',step.rider,step.log.map(l=>l.line||l.rider).join(','));
@@ -130,6 +143,13 @@ const report={errors:[],audio:[],frames:[]};
         assert(step.seconds<end+260,'clock stopped');
         assert.deepEqual(report.errors,[]);
       }while(step.at<end);
+      if(end>=1200&&!report.section){
+        const approaches=report.trace.flatMap(s=>s.log.filter(l=>l.automatic));
+        const expected=(end>=2400?['photographer','stranger']:['photographer'])
+          .filter(id=>pass!==true&&pass!==id);
+        assert.deepEqual(approaches.map(l=>l.automatic),expected);
+        for(const l of approaches)assert(l.kmh>3&&l.driverBrake===0,JSON.stringify(l));
+      }
       if(end>=2400&&!report.section)assert.equal(step.completed.stranger,pass===true||pass==='stranger'?'missed':'done');
       if(end>=3600){
         assert.equal(step.phase,'continued');

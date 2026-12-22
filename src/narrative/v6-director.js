@@ -289,7 +289,10 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     frame.expired = !!offer && !(qa && offer.force) && state.elapsed >= SCENES[offer.id].end;
     frame.speaking = !!state.line && isPassengerLine(LINES[state.line]);
     frame.smile = state.line === 'photographer05' || state.line === 'photographer06' ? 1 : 0;
-    frame.look = state.line === 'photographer10' || state.line === 'stranger14' ? 'driver' : frame.smile ? 'down' : 'window';
+    frame.look = state.line === 'photographer10' || state.line === 'stranger14' ? 'driver' :
+      state.line==='photographer03' ? 'light' :
+      state.line==='stranger03' ? 'across' :
+      frame.smile || state.line==='stranger05' ? 'down' : 'window';
     const actor = passenger.update(frame) || passenger.status;
     status = actor?.phase || 'idle';
     if (!offer) return;

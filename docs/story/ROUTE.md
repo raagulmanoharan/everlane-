@@ -2,7 +2,7 @@
 
 [V6 brief](../elsewhere-narrative/STORY_MODE_V6.md) · [Scene register](PROGRESS.md) · [Gameplay evidence](DRIVING.md)
 
-These are test directions. The player sees no route pins, automatic steering, forced turns or compulsory stops. Both game modes use the same county and physics. The [survey](../../src/narrative/v6-route.js) orders 83 directed sections for reproduction. Only the QA driver asks for that list.
+These are test directions. The player chooses every turn. In Story Mode a safe pass in the near lane briefly hands steering and braking to the pickup shot. The car never follows the full test route by itself. Both game modes use the same county and physics. The [survey](../../src/narrative/v6-route.js) orders 83 directed sections for reproduction. Only the QA driver asks for that list.
 
 ## Road survey
 

@@ -33,6 +33,7 @@ export async function createNarrative(options,system={createDirector}){
   if(initial)await passenger?.ready(initial);
 
   let impactHold=0,hidden=false,locked=false,blurred=false;
+  let recoveries=physics.recovery?.count;
   const frame={};
   function interrupt(){
     if(hidden)return;
@@ -67,13 +68,16 @@ export async function createNarrative(options,system={createDirector}){
     const {x,y,z,w}=car.quaternion;
     const heading=Math.atan2(2*(x*z+w*y),1-2*(x*x+y*y));
     const grounded=physics.vehicle.hasGroundContact();
-    impactHold=impact?3:Math.max(0,impactHold-dt);
+    const recovered=flags.v6&&physics.recovery?.count!==recoveries;
+    if(dt>0)recoveries=physics.recovery?.count;
+    impactHold=impact||recovered?3:Math.max(0,impactHold-dt);
     const collision=impactHold>0;
     const steering=Math.abs(physics.drivetrain.handling?.steer||0);
-    const driving=controls.has('gas')||controls.has('reverse');
+    const reversing=controls.has('reverse'),parking=controls.has('handbrake');
+    const driving=controls.has('gas')||reversing;
     const hazard=collision||!grounded||Math.abs(speed)>4&&steering>.15;
     Object.assign(frame,{dt,elapsed,position,speed,heading,mode,active,paused:false,grounded,transitioning,
-      engineOn,collision,hazard,braking:controls.has('brake')||controls.has('handbrake'),unsafe:collision||!grounded,input,driving,
+      engineOn,collision,hazard,reversing,parking,braking:controls.has('brake')||parking,unsafe:collision||!grounded,input,driving,
       climate:weather,weather:weather.weather,daylight:weather.daylight,wetness:weather.wetness,rain:weather.rainIntensity});
     frame.places=places.update(frame);
     sound.update(dt);
@@ -97,7 +101,14 @@ export async function createNarrative(options,system={createDirector}){
     get elapsed(){return director.state.elapsed;},
     get phase(){return director.state.phase;},
     get roadsideHint(){return hidden?null:director.roadsideHint;},
-    get pickup(){const status=passenger?.status;return boardingShot(status)?status:null;},
+    get pickup(){
+      const status=passenger?.status;
+      // A recovery can finish under black before the next active update.
+      // Never apply the old steering command to the replacement pose.
+      if(status?.v6&&(physics.damage?.wrecked||physics.recovery?.pending||
+          physics.recovery?.count!==recoveries||blurred&&status.pullIn))return null;
+      return boardingShot(status)?status:null;
+    },
     get riderPhase(){return passenger?.status.phase??'idle';},
     get locked(){return locked;},
     get canTurn(){return ending?.ready;},

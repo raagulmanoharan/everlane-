@@ -1,0 +1,4695 @@
+{
+  "run": "p5cut",
+  "errors": [],
+  "approaches": [
+    {
+      "at": 740.05,
+      "km": 9.513,
+      "rider": "waiting",
+      "automatic": "photographer",
+      "kmh": 49.8,
+      "driverBrake": 0,
+      "road": "greywater-coast/part-77-1",
+      "station": 42
+    },
+    {
+      "at": 2034.55,
+      "km": 26.845,
+      "rider": "waiting",
+      "automatic": "stranger",
+      "kmh": 50.7,
+      "driverBrake": 0,
+      "road": "belt--24-3/part-9-2",
+      "station": 201
+    }
+  ],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 3507.25,
+    "phase": "continued",
+    "completed": {
+      "opening": "done",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "done",
+      "echo": "done",
+      "house": "expired",
+      "cinema": "done",
+      "driver": "done",
+      "stranger": "done",
+      "road": "done",
+      "stop": "expired",
+      "meridian": "expired",
+      "destination": "done",
+      "reveal": "done",
+      "loss": "done",
+      "disconnection": "done",
+      "final": "done",
+      "credits": "done"
+    },
+    "effects": {
+      "shutter": 856.1500000001257,
+      "echo": 1040.350000000149,
+      "page": 2225.849999999071,
+      "revealChair": 3003.4499999983636,
+      "revealPage": 3015.4499999983527,
+      "breath": 3106.0499999982703,
+      "away": 3124.949999998253,
+      "lossChair": 3391.6499999980106
+    },
+    "rides": {
+      "photographer": 920.3500000001403,
+      "stranger": 2280.749999999021
+    }
+  },
+  "responses": 108,
+  "missing": [],
+  "frames": [
+    {
+      "id": "intro-0.34",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-1.07",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-1.86",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Take your time."
+    },
+    {
+      "id": "intro-2.63",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Take your time."
+    },
+    {
+      "id": "intro-3.78",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "I don't know where to start."
+    },
+    {
+      "id": "intro-4.53",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "I don't know where to start."
+    },
+    {
+      "id": "intro-5.23",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "I don't know where to start."
+    },
+    {
+      "id": "intro-5.93",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-6.69",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "What's the first thing you remember?"
+    },
+    {
+      "id": "intro-7.50",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "What's the first thing you remember?"
+    },
+    {
+      "id": "intro-8.17",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "What's the first thing you remember?"
+    },
+    {
+      "id": "intro-8.85",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-9.59",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "The rain."
+    },
+    {
+      "id": "intro-10.32",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "The rain."
+    },
+    {
+      "id": "intro-12.74",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-16.56",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "There was a car."
+    },
+    {
+      "id": "intro-21.11",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Well, almost white."
+    },
+    {
+      "id": "intro-25.57",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-30.87",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Where were you going?"
+    },
+    {
+      "id": "intro-34.05",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-38.05",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "I think I'd recognise it if I saw it."
+    },
+    {
+      "id": "intro-40.96",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "intro-44.03",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "key",
+      "elapsed": 45,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 46.283,
+      "speed": 3.393,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-47.4",
+      "elapsed": 47.35,
+      "speed": 6.045,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-81.4",
+      "elapsed": 81.45,
+      "speed": 48.188,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-115.5",
+      "elapsed": 115.55,
+      "speed": 47.982,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-149.6",
+      "elapsed": 149.65,
+      "speed": 48.217,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-183.7",
+      "elapsed": 183.75,
+      "speed": 50.92,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-217.8",
+      "elapsed": 217.85,
+      "speed": 50.917,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-251.9",
+      "elapsed": 251.95,
+      "speed": 50.329,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "coast",
+      "elapsed": 277.65,
+      "speed": 50.43,
+      "off": false,
+      "window": 0,
+      "caption": "You could hear the sea before you could see it."
+    },
+    {
+      "id": "window",
+      "elapsed": 284.45,
+      "speed": 49.905,
+      "off": false,
+      "window": 0.994345442273903,
+      "caption": ""
+    },
+    {
+      "id": "road-285.9",
+      "elapsed": 285.95,
+      "speed": 49.713,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "visit",
+      "elapsed": 287.25,
+      "speed": 49.544,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "road-320.0",
+      "elapsed": 319.95,
+      "speed": 50.104,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-354.0",
+      "elapsed": 353.95,
+      "speed": 49.201,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "fenwick",
+      "elapsed": 380.15,
+      "speed": 47.931,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-388.0",
+      "elapsed": 387.95,
+      "speed": 49.557,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-422.0",
+      "elapsed": 421.95,
+      "speed": 50.376,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-456.0",
+      "elapsed": 455.95,
+      "speed": 49.671,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-490.0",
+      "elapsed": 489.95,
+      "speed": 48.888,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "bend",
+      "elapsed": 517.65,
+      "speed": 49.912,
+      "off": false,
+      "window": 0,
+      "caption": "Like that?"
+    },
+    {
+      "id": "road-524.0",
+      "elapsed": 523.95,
+      "speed": 49.74,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-558.0",
+      "elapsed": 557.95,
+      "speed": 49.186,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-592.0",
+      "elapsed": 591.95,
+      "speed": 49.69,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-626.0",
+      "elapsed": 625.95,
+      "speed": 49.37,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-660.0",
+      "elapsed": 659.95,
+      "speed": 49.537,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-694.0",
+      "elapsed": 693.95,
+      "speed": 49.199,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-728.0",
+      "elapsed": 727.95,
+      "speed": 50.013,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-737.9",
+      "elapsed": 737.85,
+      "speed": 49.858,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-738.6",
+      "elapsed": 738.55,
+      "speed": 49.826,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-739.3",
+      "elapsed": 739.25,
+      "speed": 49.796,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-740.0",
+      "elapsed": 739.95,
+      "speed": 49.767,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-approach",
+      "elapsed": 740.05,
+      "speed": 49.762,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-740.2",
+      "elapsed": 740.15,
+      "speed": 49.484,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-740.4",
+      "elapsed": 740.35,
+      "speed": 47.26,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-740.6",
+      "elapsed": 740.55,
+      "speed": 44.335,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-740.8",
+      "elapsed": 740.75,
+      "speed": 41.705,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-741.0",
+      "elapsed": 740.95,
+      "speed": 39.262,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-741.2",
+      "elapsed": 741.15,
+      "speed": 36.925,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-verge",
+      "elapsed": 741.25,
+      "speed": 35.781,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-741.4",
+      "elapsed": 741.35,
+      "speed": 34.646,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-741.6",
+      "elapsed": 741.55,
+      "speed": 32.402,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-741.8",
+      "elapsed": 741.75,
+      "speed": 30.175,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-742.0",
+      "elapsed": 741.95,
+      "speed": 27.963,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-742.2",
+      "elapsed": 742.15,
+      "speed": 25.761,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-742.4",
+      "elapsed": 742.35,
+      "speed": 23.446,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-742.6",
+      "elapsed": 742.55,
+      "speed": 20.606,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-742.8",
+      "elapsed": 742.75,
+      "speed": 18.63,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-743.0",
+      "elapsed": 742.95,
+      "speed": 16.741,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-743.2",
+      "elapsed": 743.15,
+      "speed": 14.633,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-743.4",
+      "elapsed": 743.35,
+      "speed": 12.245,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-743.6",
+      "elapsed": 743.55,
+      "speed": 9.984,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-743.8",
+      "elapsed": 743.75,
+      "speed": 8.195,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-744.0",
+      "elapsed": 743.95,
+      "speed": 6.639,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-744.2",
+      "elapsed": 744.15,
+      "speed": 3.849,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-744.4",
+      "elapsed": 744.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-744.6",
+      "elapsed": 744.55,
+      "speed": 0.239,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-744.8",
+      "elapsed": 744.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-745.0",
+      "elapsed": 744.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-745.2",
+      "elapsed": 745.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-745.4",
+      "elapsed": 745.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-745.6",
+      "elapsed": 745.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-745.8",
+      "elapsed": 745.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-746.0",
+      "elapsed": 745.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-746.2",
+      "elapsed": 746.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-746.4",
+      "elapsed": 746.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-746.6",
+      "elapsed": 746.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-746.8",
+      "elapsed": 746.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-747.0",
+      "elapsed": 746.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-747.2",
+      "elapsed": 747.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-747.4",
+      "elapsed": 747.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "photographer-glass",
+      "elapsed": 747.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-747.6",
+      "elapsed": 747.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-747.8",
+      "elapsed": 747.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-748.0",
+      "elapsed": 747.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-748.2",
+      "elapsed": 748.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-748.4",
+      "elapsed": 748.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "sample-748.6",
+      "elapsed": 748.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-748.8",
+      "elapsed": 748.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-749.0",
+      "elapsed": 748.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-749.2",
+      "elapsed": 749.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-dash",
+      "elapsed": 749.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-749.4",
+      "elapsed": 749.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-749.6",
+      "elapsed": 749.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-749.8",
+      "elapsed": 749.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-750.0",
+      "elapsed": 749.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-750.2",
+      "elapsed": 750.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-750.4",
+      "elapsed": 750.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-750.6",
+      "elapsed": 750.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-750.8",
+      "elapsed": 750.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-751.0",
+      "elapsed": 750.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-751.2",
+      "elapsed": 751.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-751.4",
+      "elapsed": 751.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-751.6",
+      "elapsed": 751.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-751.8",
+      "elapsed": 751.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-752.0",
+      "elapsed": 751.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-752.2",
+      "elapsed": 752.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-752.4",
+      "elapsed": 752.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-752.6",
+      "elapsed": 752.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-752.8",
+      "elapsed": 752.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-753.0",
+      "elapsed": 752.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-753.2",
+      "elapsed": 753.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-753.4",
+      "elapsed": 753.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-753.6",
+      "elapsed": 753.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-754.9-cabin",
+      "elapsed": 754.85,
+      "speed": 10.553,
+      "off": false,
+      "window": 0,
+      "caption": "Lovely."
+    },
+    {
+      "id": "sample-755.3-cabin",
+      "elapsed": 755.25,
+      "speed": 14.685,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-755.7-cabin",
+      "elapsed": 755.65,
+      "speed": 19.086,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-756.1-cabin",
+      "elapsed": 756.05,
+      "speed": 23.571,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-756.5-cabin",
+      "elapsed": 756.45,
+      "speed": 28.297,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-756.9-cabin",
+      "elapsed": 756.85,
+      "speed": 30.024,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-757.3-cabin",
+      "elapsed": 757.25,
+      "speed": 34.76,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-757.7-cabin",
+      "elapsed": 757.65,
+      "speed": 38.111,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-762.0",
+      "elapsed": 761.95,
+      "speed": 49.346,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-cabin",
+      "elapsed": 775.25,
+      "speed": 49.03,
+      "off": false,
+      "window": 0,
+      "caption": "Beautiful light today."
+    },
+    {
+      "id": "road-796.0",
+      "elapsed": 795.95,
+      "speed": 49.52,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-830.0",
+      "elapsed": 829.95,
+      "speed": 49.775,
+      "off": false,
+      "window": 0,
+      "caption": "I can only remember the photographs."
+    },
+    {
+      "id": "road-864.0",
+      "elapsed": 863.95,
+      "speed": 49.879,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-898.0",
+      "elapsed": 897.95,
+      "speed": 49.288,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-919.1",
+      "elapsed": 919.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-919.3",
+      "elapsed": 919.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-919.5",
+      "elapsed": 919.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-919.7",
+      "elapsed": 919.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-919.9",
+      "elapsed": 919.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-920.1",
+      "elapsed": 920.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-920.3",
+      "elapsed": 920.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-920.5",
+      "elapsed": 920.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-empty",
+      "elapsed": 920.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-920.8",
+      "elapsed": 920.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-921.0",
+      "elapsed": 920.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-921.2",
+      "elapsed": 921.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-921.4",
+      "elapsed": 921.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-921.6",
+      "elapsed": 921.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-921.8",
+      "elapsed": 921.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-922.0",
+      "elapsed": 921.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-932.0",
+      "elapsed": 931.95,
+      "speed": 49.555,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-966.0",
+      "elapsed": 965.95,
+      "speed": 49.648,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1000.0",
+      "elapsed": 999.95,
+      "speed": 49.297,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1034.1",
+      "elapsed": 1034.05,
+      "speed": 49.708,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1068.2",
+      "elapsed": 1068.15,
+      "speed": 49.667,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1102.3",
+      "elapsed": 1102.25,
+      "speed": 48.954,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1136.4",
+      "elapsed": 1136.35,
+      "speed": 48.397,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road-1170.5",
+      "elapsed": 1170.45,
+      "speed": 47.467,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "cinema01",
+      "elapsed": 1482.55,
+      "speed": 48.339,
+      "off": false,
+      "window": 0,
+      "caption": "We used to watch the last ten minutes of whatever was playing."
+    },
+    {
+      "id": "driver01",
+      "elapsed": 1620.05,
+      "speed": 49.116,
+      "off": false,
+      "window": 0,
+      "caption": "He never liked having the radio on."
+    },
+    {
+      "id": "sample-2032.4",
+      "elapsed": 2032.45,
+      "speed": 50.599,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2033.1",
+      "elapsed": 2033.15,
+      "speed": 50.628,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2033.8",
+      "elapsed": 2033.85,
+      "speed": 50.659,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-approach",
+      "elapsed": 2034.55,
+      "speed": 50.692,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2034.6",
+      "elapsed": 2034.65,
+      "speed": 50.467,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2034.8",
+      "elapsed": 2034.85,
+      "speed": 48.45,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2035.0",
+      "elapsed": 2035.05,
+      "speed": 45.686,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2035.2",
+      "elapsed": 2035.25,
+      "speed": 43.164,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2035.4",
+      "elapsed": 2035.45,
+      "speed": 40.781,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2035.6",
+      "elapsed": 2035.65,
+      "speed": 38.502,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-verge",
+      "elapsed": 2035.85,
+      "speed": 36.273,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2035.9",
+      "elapsed": 2035.95,
+      "speed": 35.17,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2036.1",
+      "elapsed": 2036.15,
+      "speed": 32.949,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2036.3",
+      "elapsed": 2036.35,
+      "speed": 30.747,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2036.5",
+      "elapsed": 2036.55,
+      "speed": 28.552,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2036.7",
+      "elapsed": 2036.75,
+      "speed": 26.359,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2036.9",
+      "elapsed": 2036.95,
+      "speed": 24.129,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2037.1",
+      "elapsed": 2037.15,
+      "speed": 21.181,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2037.3",
+      "elapsed": 2037.35,
+      "speed": 19.067,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2037.5",
+      "elapsed": 2037.55,
+      "speed": 17.143,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2037.7",
+      "elapsed": 2037.75,
+      "speed": 15.043,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2037.9",
+      "elapsed": 2037.95,
+      "speed": 12.737,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2038.1",
+      "elapsed": 2038.15,
+      "speed": 10.197,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2038.3",
+      "elapsed": 2038.35,
+      "speed": 8.392,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2038.5",
+      "elapsed": 2038.55,
+      "speed": 6.682,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2038.7",
+      "elapsed": 2038.75,
+      "speed": 3.791,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2038.9",
+      "elapsed": 2038.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2039.1",
+      "elapsed": 2039.15,
+      "speed": 0.241,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2039.3",
+      "elapsed": 2039.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2039.5",
+      "elapsed": 2039.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2039.7",
+      "elapsed": 2039.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2039.9",
+      "elapsed": 2039.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2040.1",
+      "elapsed": 2040.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2040.3",
+      "elapsed": 2040.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2040.5",
+      "elapsed": 2040.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2040.7",
+      "elapsed": 2040.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2040.9",
+      "elapsed": 2040.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2041.1",
+      "elapsed": 2041.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2041.3",
+      "elapsed": 2041.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2041.5",
+      "elapsed": 2041.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2041.7",
+      "elapsed": 2041.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2041.9",
+      "elapsed": 2041.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-glass",
+      "elapsed": 2042.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2042.1",
+      "elapsed": 2042.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2042.3",
+      "elapsed": 2042.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2042.5",
+      "elapsed": 2042.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2042.7",
+      "elapsed": 2042.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2042.9",
+      "elapsed": 2042.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2043.1",
+      "elapsed": 2043.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2043.3",
+      "elapsed": 2043.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2043.5",
+      "elapsed": 2043.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2043.7",
+      "elapsed": 2043.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-dash",
+      "elapsed": 2043.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2043.9",
+      "elapsed": 2043.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2044.1",
+      "elapsed": 2044.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2044.3",
+      "elapsed": 2044.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2044.5",
+      "elapsed": 2044.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2044.7",
+      "elapsed": 2044.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2044.9",
+      "elapsed": 2044.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2045.1",
+      "elapsed": 2045.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2045.3",
+      "elapsed": 2045.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2045.5",
+      "elapsed": 2045.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2045.7",
+      "elapsed": 2045.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2045.9",
+      "elapsed": 2045.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2046.1",
+      "elapsed": 2046.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2046.3",
+      "elapsed": 2046.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2046.5",
+      "elapsed": 2046.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2046.7",
+      "elapsed": 2046.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2046.9",
+      "elapsed": 2046.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2047.1",
+      "elapsed": 2047.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2047.3",
+      "elapsed": 2047.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2047.5",
+      "elapsed": 2047.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2047.7",
+      "elapsed": 2047.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2047.9",
+      "elapsed": 2047.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2048.1",
+      "elapsed": 2048.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2049.4-cabin",
+      "elapsed": 2049.45,
+      "speed": 11.809,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2049.8-cabin",
+      "elapsed": 2049.85,
+      "speed": 16.372,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2050.2-cabin",
+      "elapsed": 2050.25,
+      "speed": 21.351,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2050.6-cabin",
+      "elapsed": 2050.65,
+      "speed": 26.62,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2051.0-cabin",
+      "elapsed": 2051.05,
+      "speed": 29.144,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2051.4-cabin",
+      "elapsed": 2051.45,
+      "speed": 34.575,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2051.8-cabin",
+      "elapsed": 2051.85,
+      "speed": 38.807,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2052.2-cabin",
+      "elapsed": 2052.25,
+      "speed": 42.886,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-cabin",
+      "elapsed": 2085.95,
+      "speed": 49.262,
+      "off": false,
+      "window": 0,
+      "caption": "Where did you start?"
+    },
+    {
+      "id": "stranger16",
+      "elapsed": 2220.65,
+      "speed": 50.161,
+      "off": false,
+      "window": 0,
+      "caption": "Wait."
+    },
+    {
+      "id": "sample-2279.4",
+      "elapsed": 2279.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2279.6",
+      "elapsed": 2279.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2279.8",
+      "elapsed": 2279.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2280.0",
+      "elapsed": 2280.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2280.2",
+      "elapsed": 2280.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2280.4",
+      "elapsed": 2280.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2280.6",
+      "elapsed": 2280.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2280.8",
+      "elapsed": 2280.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-empty",
+      "elapsed": 2281.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2281.1",
+      "elapsed": 2281.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2281.3",
+      "elapsed": 2281.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2281.5",
+      "elapsed": 2281.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2281.7",
+      "elapsed": 2281.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2281.9",
+      "elapsed": 2281.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2282.1",
+      "elapsed": 2282.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2282.3",
+      "elapsed": 2282.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road01",
+      "elapsed": 2400.55,
+      "speed": 49.459,
+      "off": false,
+      "window": 0,
+      "caption": "Do you remember this road?"
+    },
+    {
+      "id": "destination06",
+      "elapsed": 2846.15,
+      "speed": 50.522,
+      "off": false,
+      "window": 0,
+      "caption": "Did you do that often?"
+    },
+    {
+      "id": "reveal13",
+      "elapsed": 3076.45,
+      "speed": 49.33,
+      "off": false,
+      "window": 0,
+      "caption": "June, can you hear me?"
+    },
+    {
+      "id": "loss07",
+      "elapsed": 3388.05,
+      "speed": 47.552,
+      "off": false,
+      "window": 0,
+      "caption": "June, can you hear me?"
+    },
+    {
+      "id": "black",
+      "elapsed": 3409.25,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "second-key",
+      "elapsed": 3417.15,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "return",
+      "elapsed": 3436.15,
+      "speed": 49.944,
+      "off": false,
+      "window": 0.994345442273903,
+      "caption": ""
+    },
+    {
+      "id": "remember",
+      "elapsed": 3439.15,
+      "speed": 49.56,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "credits",
+      "elapsed": 3465.25,
+      "speed": 49.354,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "continued",
+      "elapsed": 3487.45,
+      "speed": 48.35,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      47.35,
+      0,
+      "road-47.4",
+      "coast"
+    ],
+    [
+      81.45,
+      0.446,
+      "road-81.4",
+      "coast"
+    ],
+    [
+      115.55,
+      0.906,
+      "road-115.5",
+      "coast"
+    ],
+    [
+      149.65,
+      1.359,
+      "road-149.6",
+      "coast"
+    ],
+    [
+      183.75,
+      1.835,
+      "road-183.7",
+      "coast"
+    ],
+    [
+      217.85,
+      2.315,
+      "road-217.8",
+      "coast"
+    ],
+    [
+      251.95,
+      2.799,
+      "road-251.9",
+      "coast"
+    ],
+    [
+      277.65,
+      3.153,
+      "coast",
+      "coast"
+    ],
+    [
+      284.45,
+      3.252,
+      "window",
+      "coast"
+    ],
+    [
+      285.95,
+      3.268,
+      "road-285.9",
+      "coast"
+    ],
+    [
+      287.25,
+      3.292,
+      "visit",
+      "coast"
+    ],
+    [
+      319.95,
+      3.741,
+      "road-320.0",
+      "coast"
+    ],
+    [
+      353.95,
+      4.208,
+      "road-354.0",
+      "coast"
+    ],
+    [
+      380.15,
+      4.57,
+      "fenwick",
+      "coast"
+    ],
+    [
+      387.95,
+      4.67,
+      "road-388.0",
+      "coast"
+    ],
+    [
+      421.95,
+      5.135,
+      "road-422.0",
+      "coast"
+    ],
+    [
+      455.95,
+      5.606,
+      "road-456.0",
+      "coast"
+    ],
+    [
+      489.95,
+      6.066,
+      "road-490.0",
+      "coast"
+    ],
+    [
+      517.65,
+      6.449,
+      "bend",
+      "coast"
+    ],
+    [
+      523.95,
+      6.532,
+      "road-524.0",
+      "coast"
+    ],
+    [
+      557.95,
+      7.001,
+      "road-558.0",
+      "coast"
+    ],
+    [
+      591.95,
+      7.47,
+      "road-592.0",
+      "coast"
+    ],
+    [
+      625.95,
+      7.944,
+      "road-626.0",
+      "photographer"
+    ],
+    [
+      659.95,
+      8.413,
+      "road-660.0",
+      "photographer"
+    ],
+    [
+      693.95,
+      8.87,
+      "road-694.0",
+      "photographer"
+    ],
+    [
+      727.95,
+      9.345,
+      "road-728.0",
+      "photographer"
+    ],
+    [
+      737.85,
+      9.481,
+      "sample-737.9",
+      "photographer"
+    ],
+    [
+      738.55,
+      9.489,
+      "sample-738.6",
+      "photographer"
+    ],
+    [
+      739.25,
+      9.505,
+      "sample-739.3",
+      "photographer"
+    ],
+    [
+      739.95,
+      9.513,
+      "sample-740.0",
+      "photographer"
+    ],
+    [
+      740.05,
+      9.513,
+      "photographer-approach",
+      "photographer"
+    ],
+    [
+      740.15,
+      9.513,
+      "sample-740.2",
+      "photographer"
+    ],
+    [
+      740.35,
+      9.521,
+      "sample-740.4",
+      "photographer"
+    ],
+    [
+      740.55,
+      9.521,
+      "sample-740.6",
+      "photographer"
+    ],
+    [
+      740.75,
+      9.521,
+      "sample-740.8",
+      "photographer"
+    ],
+    [
+      740.95,
+      9.521,
+      "sample-741.0",
+      "photographer"
+    ],
+    [
+      741.15,
+      9.529,
+      "sample-741.2",
+      "photographer"
+    ],
+    [
+      741.25,
+      9.529,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      741.35,
+      9.529,
+      "sample-741.4",
+      "photographer"
+    ],
+    [
+      741.55,
+      9.529,
+      "sample-741.6",
+      "photographer"
+    ],
+    [
+      741.75,
+      9.529,
+      "sample-741.8",
+      "photographer"
+    ],
+    [
+      741.95,
+      9.537,
+      "sample-742.0",
+      "photographer"
+    ],
+    [
+      742.15,
+      9.537,
+      "sample-742.2",
+      "photographer"
+    ],
+    [
+      742.35,
+      9.537,
+      "sample-742.4",
+      "photographer"
+    ],
+    [
+      742.55,
+      9.537,
+      "sample-742.6",
+      "photographer"
+    ],
+    [
+      742.75,
+      9.537,
+      "sample-742.8",
+      "photographer"
+    ],
+    [
+      742.95,
+      9.537,
+      "sample-743.0",
+      "photographer"
+    ],
+    [
+      743.15,
+      9.545,
+      "sample-743.2",
+      "photographer"
+    ],
+    [
+      743.35,
+      9.545,
+      "sample-743.4",
+      "photographer"
+    ],
+    [
+      743.55,
+      9.545,
+      "sample-743.6",
+      "photographer"
+    ],
+    [
+      743.75,
+      9.545,
+      "sample-743.8",
+      "photographer"
+    ],
+    [
+      743.95,
+      9.545,
+      "sample-744.0",
+      "photographer"
+    ],
+    [
+      744.15,
+      9.545,
+      "sample-744.2",
+      "photographer"
+    ],
+    [
+      744.35,
+      9.545,
+      "sample-744.4",
+      "photographer"
+    ],
+    [
+      744.55,
+      9.545,
+      "sample-744.6",
+      "photographer"
+    ],
+    [
+      744.75,
+      9.545,
+      "sample-744.8",
+      "photographer"
+    ],
+    [
+      744.95,
+      9.545,
+      "sample-745.0",
+      "photographer"
+    ],
+    [
+      745.15,
+      9.545,
+      "sample-745.2",
+      "photographer"
+    ],
+    [
+      745.35,
+      9.545,
+      "sample-745.4",
+      "photographer"
+    ],
+    [
+      745.55,
+      9.545,
+      "sample-745.6",
+      "photographer"
+    ],
+    [
+      745.75,
+      9.545,
+      "sample-745.8",
+      "photographer"
+    ],
+    [
+      745.95,
+      9.545,
+      "sample-746.0",
+      "photographer"
+    ],
+    [
+      746.15,
+      9.545,
+      "sample-746.2",
+      "photographer"
+    ],
+    [
+      746.35,
+      9.545,
+      "sample-746.4",
+      "photographer"
+    ],
+    [
+      746.55,
+      9.545,
+      "sample-746.6",
+      "photographer"
+    ],
+    [
+      746.75,
+      9.545,
+      "sample-746.8",
+      "photographer"
+    ],
+    [
+      746.95,
+      9.545,
+      "sample-747.0",
+      "photographer"
+    ],
+    [
+      747.15,
+      9.545,
+      "sample-747.2",
+      "photographer"
+    ],
+    [
+      747.35,
+      9.545,
+      "sample-747.4",
+      "photographer"
+    ],
+    [
+      747.45,
+      9.545,
+      "photographer-glass",
+      "photographer"
+    ],
+    [
+      747.55,
+      9.545,
+      "sample-747.6",
+      "photographer"
+    ],
+    [
+      747.75,
+      9.545,
+      "sample-747.8",
+      "photographer"
+    ],
+    [
+      747.95,
+      9.545,
+      "sample-748.0",
+      "photographer"
+    ],
+    [
+      748.15,
+      9.545,
+      "sample-748.2",
+      "photographer"
+    ],
+    [
+      748.35,
+      9.545,
+      "sample-748.4",
+      "photographer"
+    ],
+    [
+      748.55,
+      9.545,
+      "sample-748.6",
+      "photographer"
+    ],
+    [
+      748.75,
+      9.545,
+      "sample-748.8",
+      "photographer"
+    ],
+    [
+      748.95,
+      9.545,
+      "sample-749.0",
+      "photographer"
+    ],
+    [
+      749.15,
+      9.545,
+      "sample-749.2",
+      "photographer"
+    ],
+    [
+      749.25,
+      9.545,
+      "photographer-dash",
+      "photographer"
+    ],
+    [
+      749.35,
+      9.545,
+      "sample-749.4",
+      "photographer"
+    ],
+    [
+      749.55,
+      9.545,
+      "sample-749.6",
+      "photographer"
+    ],
+    [
+      749.75,
+      9.545,
+      "sample-749.8",
+      "photographer"
+    ],
+    [
+      749.95,
+      9.545,
+      "sample-750.0",
+      "photographer"
+    ],
+    [
+      750.15,
+      9.545,
+      "sample-750.2",
+      "photographer"
+    ],
+    [
+      750.35,
+      9.545,
+      "sample-750.4",
+      "photographer"
+    ],
+    [
+      750.55,
+      9.545,
+      "sample-750.6",
+      "photographer"
+    ],
+    [
+      750.75,
+      9.545,
+      "sample-750.8",
+      "photographer"
+    ],
+    [
+      750.95,
+      9.545,
+      "sample-751.0",
+      "photographer"
+    ],
+    [
+      751.15,
+      9.545,
+      "sample-751.2",
+      "photographer"
+    ],
+    [
+      751.35,
+      9.545,
+      "sample-751.4",
+      "photographer"
+    ],
+    [
+      751.55,
+      9.545,
+      "sample-751.6",
+      "photographer"
+    ],
+    [
+      751.75,
+      9.545,
+      "sample-751.8",
+      "photographer"
+    ],
+    [
+      751.95,
+      9.545,
+      "sample-752.0",
+      "photographer"
+    ],
+    [
+      752.15,
+      9.545,
+      "sample-752.2",
+      "photographer"
+    ],
+    [
+      752.35,
+      9.545,
+      "sample-752.4",
+      "photographer"
+    ],
+    [
+      752.55,
+      9.545,
+      "sample-752.6",
+      "photographer"
+    ],
+    [
+      752.75,
+      9.545,
+      "sample-752.8",
+      "photographer"
+    ],
+    [
+      752.95,
+      9.545,
+      "sample-753.0",
+      "photographer"
+    ],
+    [
+      753.15,
+      9.545,
+      "sample-753.2",
+      "photographer"
+    ],
+    [
+      753.35,
+      9.545,
+      "sample-753.4",
+      "photographer"
+    ],
+    [
+      753.55,
+      9.545,
+      "sample-753.6",
+      "photographer"
+    ],
+    [
+      754.85,
+      9.545,
+      "sample-754.9-cabin",
+      "photographer"
+    ],
+    [
+      755.25,
+      9.545,
+      "sample-755.3-cabin",
+      "photographer"
+    ],
+    [
+      755.65,
+      9.545,
+      "sample-755.7-cabin",
+      "photographer"
+    ],
+    [
+      756.05,
+      9.553,
+      "sample-756.1-cabin",
+      "photographer"
+    ],
+    [
+      756.45,
+      9.553,
+      "sample-756.5-cabin",
+      "photographer"
+    ],
+    [
+      756.85,
+      9.553,
+      "sample-756.9-cabin",
+      "photographer"
+    ],
+    [
+      757.25,
+      9.561,
+      "sample-757.3-cabin",
+      "photographer"
+    ],
+    [
+      757.65,
+      9.561,
+      "sample-757.7-cabin",
+      "photographer"
+    ],
+    [
+      761.95,
+      9.617,
+      "road-762.0",
+      "photographer"
+    ],
+    [
+      775.25,
+      9.802,
+      "photographer-cabin",
+      "photographer"
+    ],
+    [
+      795.95,
+      10.084,
+      "road-796.0",
+      "photographer"
+    ],
+    [
+      829.95,
+      10.555,
+      "road-830.0",
+      "photographer"
+    ],
+    [
+      863.95,
+      11.022,
+      "road-864.0",
+      "photographer"
+    ],
+    [
+      897.95,
+      11.496,
+      "road-898.0",
+      "photographer"
+    ],
+    [
+      919.05,
+      11.726,
+      "sample-919.1",
+      "photographer"
+    ],
+    [
+      919.25,
+      11.726,
+      "sample-919.3",
+      "photographer"
+    ],
+    [
+      919.45,
+      11.726,
+      "sample-919.5",
+      "photographer"
+    ],
+    [
+      919.65,
+      11.726,
+      "sample-919.7",
+      "photographer"
+    ],
+    [
+      919.85,
+      11.726,
+      "sample-919.9",
+      "photographer"
+    ],
+    [
+      920.05,
+      11.726,
+      "sample-920.1",
+      "photographer"
+    ],
+    [
+      920.25,
+      11.726,
+      "sample-920.3",
+      "photographer"
+    ],
+    [
+      920.45,
+      11.726,
+      "sample-920.5",
+      "photographer"
+    ],
+    [
+      920.65,
+      11.726,
+      "photographer-empty",
+      "photographer"
+    ],
+    [
+      920.75,
+      11.726,
+      "sample-920.8",
+      "photographer"
+    ],
+    [
+      920.95,
+      11.726,
+      "sample-921.0",
+      "photographer"
+    ],
+    [
+      921.15,
+      11.726,
+      "sample-921.2",
+      "photographer"
+    ],
+    [
+      921.35,
+      11.726,
+      "sample-921.4",
+      "photographer"
+    ],
+    [
+      921.55,
+      11.726,
+      "sample-921.6",
+      "photographer"
+    ],
+    [
+      921.75,
+      11.726,
+      "sample-921.8",
+      "photographer"
+    ],
+    [
+      921.95,
+      11.726,
+      "sample-922.0",
+      "photographer"
+    ],
+    [
+      931.95,
+      11.822,
+      "road-932.0",
+      "photographer"
+    ],
+    [
+      965.95,
+      12.298,
+      "road-966.0",
+      "photographer"
+    ],
+    [
+      999.95,
+      12.759,
+      "road-1000.0",
+      "photographer"
+    ],
+    [
+      1034.05,
+      13.228,
+      "road-1034.1",
+      "photographer"
+    ],
+    [
+      1068.15,
+      13.702,
+      "road-1068.2",
+      "photographer"
+    ],
+    [
+      1102.25,
+      14.162,
+      "road-1102.3",
+      "photographer"
+    ],
+    [
+      1136.35,
+      14.633,
+      "road-1136.4",
+      "photographer"
+    ],
+    [
+      1170.45,
+      15.077,
+      "road-1170.5",
+      "photographer"
+    ],
+    [
+      1482.55,
+      19.32,
+      "cinema01",
+      "memories"
+    ],
+    [
+      1620.05,
+      21.2,
+      "driver01",
+      "memories"
+    ],
+    [
+      2032.45,
+      26.812,
+      "sample-2032.4",
+      "stranger"
+    ],
+    [
+      2033.15,
+      26.82,
+      "sample-2033.1",
+      "stranger"
+    ],
+    [
+      2033.85,
+      26.836,
+      "sample-2033.8",
+      "stranger"
+    ],
+    [
+      2034.55,
+      26.845,
+      "stranger-approach",
+      "stranger"
+    ],
+    [
+      2034.65,
+      26.845,
+      "sample-2034.6",
+      "stranger"
+    ],
+    [
+      2034.85,
+      26.845,
+      "sample-2034.8",
+      "stranger"
+    ],
+    [
+      2035.05,
+      26.853,
+      "sample-2035.0",
+      "stranger"
+    ],
+    [
+      2035.25,
+      26.853,
+      "sample-2035.2",
+      "stranger"
+    ],
+    [
+      2035.45,
+      26.853,
+      "sample-2035.4",
+      "stranger"
+    ],
+    [
+      2035.65,
+      26.861,
+      "sample-2035.6",
+      "stranger"
+    ],
+    [
+      2035.85,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      2035.95,
+      26.861,
+      "sample-2035.9",
+      "stranger"
+    ],
+    [
+      2036.15,
+      26.861,
+      "sample-2036.1",
+      "stranger"
+    ],
+    [
+      2036.35,
+      26.861,
+      "sample-2036.3",
+      "stranger"
+    ],
+    [
+      2036.55,
+      26.869,
+      "sample-2036.5",
+      "stranger"
+    ],
+    [
+      2036.75,
+      26.869,
+      "sample-2036.7",
+      "stranger"
+    ],
+    [
+      2036.95,
+      26.869,
+      "sample-2036.9",
+      "stranger"
+    ],
+    [
+      2037.15,
+      26.869,
+      "sample-2037.1",
+      "stranger"
+    ],
+    [
+      2037.35,
+      26.869,
+      "sample-2037.3",
+      "stranger"
+    ],
+    [
+      2037.55,
+      26.869,
+      "sample-2037.5",
+      "stranger"
+    ],
+    [
+      2037.75,
+      26.877,
+      "sample-2037.7",
+      "stranger"
+    ],
+    [
+      2037.95,
+      26.877,
+      "sample-2037.9",
+      "stranger"
+    ],
+    [
+      2038.15,
+      26.877,
+      "sample-2038.1",
+      "stranger"
+    ],
+    [
+      2038.35,
+      26.877,
+      "sample-2038.3",
+      "stranger"
+    ],
+    [
+      2038.55,
+      26.877,
+      "sample-2038.5",
+      "stranger"
+    ],
+    [
+      2038.75,
+      26.877,
+      "sample-2038.7",
+      "stranger"
+    ],
+    [
+      2038.95,
+      26.877,
+      "sample-2038.9",
+      "stranger"
+    ],
+    [
+      2039.15,
+      26.877,
+      "sample-2039.1",
+      "stranger"
+    ],
+    [
+      2039.35,
+      26.877,
+      "sample-2039.3",
+      "stranger"
+    ],
+    [
+      2039.55,
+      26.877,
+      "sample-2039.5",
+      "stranger"
+    ],
+    [
+      2039.75,
+      26.877,
+      "sample-2039.7",
+      "stranger"
+    ],
+    [
+      2039.95,
+      26.877,
+      "sample-2039.9",
+      "stranger"
+    ],
+    [
+      2040.15,
+      26.877,
+      "sample-2040.1",
+      "stranger"
+    ],
+    [
+      2040.35,
+      26.877,
+      "sample-2040.3",
+      "stranger"
+    ],
+    [
+      2040.55,
+      26.877,
+      "sample-2040.5",
+      "stranger"
+    ],
+    [
+      2040.75,
+      26.877,
+      "sample-2040.7",
+      "stranger"
+    ],
+    [
+      2040.95,
+      26.877,
+      "sample-2040.9",
+      "stranger"
+    ],
+    [
+      2041.15,
+      26.877,
+      "sample-2041.1",
+      "stranger"
+    ],
+    [
+      2041.35,
+      26.877,
+      "sample-2041.3",
+      "stranger"
+    ],
+    [
+      2041.55,
+      26.877,
+      "sample-2041.5",
+      "stranger"
+    ],
+    [
+      2041.75,
+      26.877,
+      "sample-2041.7",
+      "stranger"
+    ],
+    [
+      2041.95,
+      26.877,
+      "sample-2041.9",
+      "stranger"
+    ],
+    [
+      2042.05,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      2042.15,
+      26.877,
+      "sample-2042.1",
+      "stranger"
+    ],
+    [
+      2042.35,
+      26.877,
+      "sample-2042.3",
+      "stranger"
+    ],
+    [
+      2042.55,
+      26.877,
+      "sample-2042.5",
+      "stranger"
+    ],
+    [
+      2042.75,
+      26.877,
+      "sample-2042.7",
+      "stranger"
+    ],
+    [
+      2042.95,
+      26.877,
+      "sample-2042.9",
+      "stranger"
+    ],
+    [
+      2043.15,
+      26.877,
+      "sample-2043.1",
+      "stranger"
+    ],
+    [
+      2043.35,
+      26.877,
+      "sample-2043.3",
+      "stranger"
+    ],
+    [
+      2043.55,
+      26.877,
+      "sample-2043.5",
+      "stranger"
+    ],
+    [
+      2043.75,
+      26.877,
+      "sample-2043.7",
+      "stranger"
+    ],
+    [
+      2043.85,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      2043.95,
+      26.877,
+      "sample-2043.9",
+      "stranger"
+    ],
+    [
+      2044.15,
+      26.877,
+      "sample-2044.1",
+      "stranger"
+    ],
+    [
+      2044.35,
+      26.877,
+      "sample-2044.3",
+      "stranger"
+    ],
+    [
+      2044.55,
+      26.877,
+      "sample-2044.5",
+      "stranger"
+    ],
+    [
+      2044.75,
+      26.877,
+      "sample-2044.7",
+      "stranger"
+    ],
+    [
+      2044.95,
+      26.877,
+      "sample-2044.9",
+      "stranger"
+    ],
+    [
+      2045.15,
+      26.877,
+      "sample-2045.1",
+      "stranger"
+    ],
+    [
+      2045.35,
+      26.877,
+      "sample-2045.3",
+      "stranger"
+    ],
+    [
+      2045.55,
+      26.877,
+      "sample-2045.5",
+      "stranger"
+    ],
+    [
+      2045.75,
+      26.877,
+      "sample-2045.7",
+      "stranger"
+    ],
+    [
+      2045.95,
+      26.877,
+      "sample-2045.9",
+      "stranger"
+    ],
+    [
+      2046.15,
+      26.877,
+      "sample-2046.1",
+      "stranger"
+    ],
+    [
+      2046.35,
+      26.877,
+      "sample-2046.3",
+      "stranger"
+    ],
+    [
+      2046.55,
+      26.877,
+      "sample-2046.5",
+      "stranger"
+    ],
+    [
+      2046.75,
+      26.877,
+      "sample-2046.7",
+      "stranger"
+    ],
+    [
+      2046.95,
+      26.877,
+      "sample-2046.9",
+      "stranger"
+    ],
+    [
+      2047.15,
+      26.877,
+      "sample-2047.1",
+      "stranger"
+    ],
+    [
+      2047.35,
+      26.877,
+      "sample-2047.3",
+      "stranger"
+    ],
+    [
+      2047.55,
+      26.877,
+      "sample-2047.5",
+      "stranger"
+    ],
+    [
+      2047.75,
+      26.877,
+      "sample-2047.7",
+      "stranger"
+    ],
+    [
+      2047.95,
+      26.877,
+      "sample-2047.9",
+      "stranger"
+    ],
+    [
+      2048.15,
+      26.877,
+      "sample-2048.1",
+      "stranger"
+    ],
+    [
+      2049.45,
+      26.877,
+      "sample-2049.4-cabin",
+      "stranger"
+    ],
+    [
+      2049.85,
+      26.877,
+      "sample-2049.8-cabin",
+      "stranger"
+    ],
+    [
+      2050.25,
+      26.885,
+      "sample-2050.2-cabin",
+      "stranger"
+    ],
+    [
+      2050.65,
+      26.885,
+      "sample-2050.6-cabin",
+      "stranger"
+    ],
+    [
+      2051.05,
+      26.885,
+      "sample-2051.0-cabin",
+      "stranger"
+    ],
+    [
+      2051.45,
+      26.893,
+      "sample-2051.4-cabin",
+      "stranger"
+    ],
+    [
+      2051.85,
+      26.893,
+      "sample-2051.8-cabin",
+      "stranger"
+    ],
+    [
+      2052.25,
+      26.901,
+      "sample-2052.2-cabin",
+      "stranger"
+    ],
+    [
+      2085.95,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ],
+    [
+      2220.65,
+      29.216,
+      "stranger16",
+      "stranger"
+    ],
+    [
+      2279.45,
+      29.946,
+      "sample-2279.4",
+      "stranger"
+    ],
+    [
+      2279.65,
+      29.946,
+      "sample-2279.6",
+      "stranger"
+    ],
+    [
+      2279.85,
+      29.946,
+      "sample-2279.8",
+      "stranger"
+    ],
+    [
+      2280.05,
+      29.946,
+      "sample-2280.0",
+      "stranger"
+    ],
+    [
+      2280.25,
+      29.946,
+      "sample-2280.2",
+      "stranger"
+    ],
+    [
+      2280.45,
+      29.946,
+      "sample-2280.4",
+      "stranger"
+    ],
+    [
+      2280.65,
+      29.946,
+      "sample-2280.6",
+      "stranger"
+    ],
+    [
+      2280.85,
+      29.946,
+      "sample-2280.8",
+      "stranger"
+    ],
+    [
+      2281.05,
+      29.946,
+      "stranger-empty",
+      "stranger"
+    ],
+    [
+      2281.15,
+      29.946,
+      "sample-2281.1",
+      "stranger"
+    ],
+    [
+      2281.35,
+      29.946,
+      "sample-2281.3",
+      "stranger"
+    ],
+    [
+      2281.55,
+      29.946,
+      "sample-2281.5",
+      "stranger"
+    ],
+    [
+      2281.75,
+      29.946,
+      "sample-2281.7",
+      "stranger"
+    ],
+    [
+      2281.95,
+      29.946,
+      "sample-2281.9",
+      "stranger"
+    ],
+    [
+      2282.15,
+      29.946,
+      "sample-2282.1",
+      "stranger"
+    ],
+    [
+      2282.35,
+      29.946,
+      "sample-2282.3",
+      "stranger"
+    ],
+    [
+      2400.55,
+      31.516,
+      "road01",
+      "observation"
+    ],
+    [
+      2846.15,
+      37.617,
+      "destination06",
+      "observation"
+    ],
+    [
+      3076.45,
+      40.741,
+      "reveal13",
+      "reveal"
+    ],
+    [
+      3388.05,
+      45.034,
+      "loss07",
+      "loss"
+    ],
+    [
+      3409.25,
+      49.233,
+      "black",
+      "disconnection"
+    ],
+    [
+      3417.15,
+      49.233,
+      "second-key",
+      "disconnection"
+    ],
+    [
+      3436.15,
+      49.461,
+      "return",
+      "reversal"
+    ],
+    [
+      3439.15,
+      49.51,
+      "remember",
+      "reversal"
+    ],
+    [
+      3465.25,
+      49.87,
+      "credits",
+      "reversal"
+    ],
+    [
+      3487.45,
+      50.176,
+      "continued",
+      "continued"
+    ]
+  ],
+  "active": [
+    [
+      47.35,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      267.25,
+      3.008,
+      "coast-feeder-88",
+      63,
+      "idle",
+      "window01"
+    ],
+    [
+      270.35,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      273.05,
+      3.088,
+      "coast-feeder-88",
+      53,
+      "idle",
+      "window03"
+    ],
+    [
+      277.65,
+      3.153,
+      "coast-feeder-88",
+      45,
+      "idle",
+      "window04"
+    ],
+    [
+      282.15,
+      3.219,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ],
+    [
+      505.75,
+      6.284,
+      "greywater-coast/part-83-1",
+      34,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      517.65,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      519.75,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      522.15,
+      6.51,
+      "greywater-coast/part-83-1",
+      5,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      711.65,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "waiting",
+      null
+    ],
+    [
+      740.05,
+      9.513,
+      "greywater-coast/part-77-1",
+      42,
+      "waiting",
+      null
+    ],
+    [
+      746.25,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      null
+    ],
+    [
+      746.75,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      "photographer01"
+    ],
+    [
+      753.75,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      null
+    ],
+    [
+      754.05,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      "photographer02"
+    ],
+    [
+      775.25,
+      9.802,
+      "greywater-coast/part-77-1",
+      6,
+      "riding",
+      "photographer03"
+    ],
+    [
+      779.75,
+      9.865,
+      "greywater-coast/part-76-1",
+      73,
+      "riding",
+      "photographer04"
+    ],
+    [
+      784.25,
+      9.92,
+      "greywater-coast/part-76-1",
+      66,
+      "riding",
+      "photographer05"
+    ],
+    [
+      788.25,
+      9.977,
+      "greywater-coast/part-76-1",
+      59,
+      "riding",
+      "photographer06"
+    ],
+    [
+      822.55,
+      10.453,
+      "greywater-coast/part-75-1",
+      65,
+      "riding",
+      "photographer07"
+    ],
+    [
+      827.25,
+      10.516,
+      "greywater-coast/part-75-1",
+      57,
+      "riding",
+      "photographer08"
+    ],
+    [
+      833.35,
+      10.603,
+      "greywater-coast/part-75-1",
+      46,
+      "riding",
+      "photographer09"
+    ],
+    [
+      839.35,
+      10.682,
+      "greywater-coast/part-75-1",
+      36,
+      "riding",
+      "photographer10"
+    ],
+    [
+      842.75,
+      10.729,
+      "greywater-coast/part-75-1",
+      30,
+      "riding",
+      "photographer11"
+    ],
+    [
+      857.55,
+      10.935,
+      "greywater-coast/part-75-1",
+      4,
+      "riding",
+      "photographer12"
+    ],
+    [
+      859.45,
+      10.959,
+      "greywater-coast/part-75-1",
+      1,
+      "riding",
+      "photographer13"
+    ],
+    [
+      906.15,
+      11.607,
+      "greywater-coast/part-73-1",
+      48,
+      "riding",
+      "photographer14"
+    ],
+    [
+      919.05,
+      11.726,
+      "greywater-coast/part-73-1",
+      33,
+      "exiting",
+      null
+    ],
+    [
+      922.15,
+      11.726,
+      "greywater-coast/part-73-1",
+      33,
+      "departed",
+      null
+    ],
+    [
+      922.25,
+      11.726,
+      "greywater-coast/part-73-1",
+      33,
+      "idle",
+      null
+    ],
+    [
+      1482.55,
+      19.32,
+      "coast-feeder-68",
+      587,
+      "idle",
+      "cinema01"
+    ],
+    [
+      1489.15,
+      19.408,
+      "coast-feeder-68",
+      598,
+      "idle",
+      "cinema02"
+    ],
+    [
+      1492.95,
+      19.455,
+      "coast-feeder-68",
+      604,
+      "idle",
+      "cinema03"
+    ],
+    [
+      1620.05,
+      21.2,
+      "coast-feeder-68",
+      825,
+      "idle",
+      "driver01"
+    ],
+    [
+      1624.25,
+      21.256,
+      "coast-feeder-68",
+      832,
+      "idle",
+      "driver02"
+    ],
+    [
+      1626.25,
+      21.287,
+      "coast-feeder-68",
+      836,
+      "idle",
+      "driver03"
+    ],
+    [
+      1633.05,
+      21.374,
+      "coast-feeder-68",
+      847,
+      "idle",
+      "driver04"
+    ],
+    [
+      2005.75,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      2034.55,
+      26.845,
+      "belt--24-3/part-9-2",
+      201,
+      "waiting",
+      null
+    ],
+    [
+      2040.85,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      2048.35,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2078.65,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2082.55,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2085.95,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2089.05,
+      27.412,
+      "belt--24-3/part-9-2",
+      271,
+      "riding",
+      "stranger04"
+    ],
+    [
+      2092.15,
+      27.453,
+      "belt--24-3/part-9-2",
+      276,
+      "riding",
+      "stranger05"
+    ],
+    [
+      2099.35,
+      27.55,
+      "belt--24-3/part-9-2",
+      288,
+      "riding",
+      "stranger06"
+    ],
+    [
+      2142.65,
+      28.138,
+      "belt--24-3/part-10-2",
+      34,
+      "riding",
+      "stranger07"
+    ],
+    [
+      2150.15,
+      28.235,
+      "belt--24-3/part-10-2",
+      46,
+      "riding",
+      "stranger08"
+    ],
+    [
+      2153.35,
+      28.275,
+      "belt--24-3/part-10-2",
+      51,
+      "riding",
+      "stranger09"
+    ],
+    [
+      2158.75,
+      28.353,
+      "belt--24-3/part-10-3",
+      2,
+      "riding",
+      "stranger10"
+    ],
+    [
+      2166.85,
+      28.461,
+      "belt--24-3/part-11-1",
+      8,
+      "riding",
+      "stranger11"
+    ],
+    [
+      2175.35,
+      28.579,
+      "belt--24-3/part-11-2",
+      14,
+      "riding",
+      "stranger12"
+    ],
+    [
+      2178.55,
+      28.626,
+      "belt--24-3/part-11-2",
+      20,
+      "riding",
+      "stranger13"
+    ],
+    [
+      2215.65,
+      29.145,
+      "belt--24-3/part-12-2",
+      7,
+      "riding",
+      "stranger14"
+    ],
+    [
+      2218.35,
+      29.176,
+      "belt--24-3/part-12-2",
+      11,
+      "riding",
+      "stranger15"
+    ],
+    [
+      2220.65,
+      29.216,
+      "belt--24-3/part-12-2",
+      16,
+      "riding",
+      "stranger16"
+    ],
+    [
+      2227.45,
+      29.305,
+      "belt--24-3/part-12-2",
+      27,
+      "riding",
+      "stranger17"
+    ],
+    [
+      2230.45,
+      29.345,
+      "belt--24-3/part-12-2",
+      32,
+      "riding",
+      "stranger18"
+    ],
+    [
+      2240.95,
+      29.482,
+      "belt--24-3/part-12-2",
+      49,
+      "riding",
+      "stranger19"
+    ],
+    [
+      2279.45,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "exiting",
+      null
+    ],
+    [
+      2282.55,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "departed",
+      null
+    ],
+    [
+      2282.65,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "idle",
+      null
+    ],
+    [
+      2400.55,
+      31.516,
+      "belt--24-3/part-15-3",
+      11,
+      "idle",
+      "road01"
+    ],
+    [
+      2404.55,
+      31.57,
+      "belt--24-3/part-16-1",
+      7,
+      "idle",
+      "road02"
+    ],
+    [
+      2407.25,
+      31.609,
+      "belt--24-3/part-16-2",
+      1,
+      "idle",
+      "road03"
+    ],
+    [
+      2409.85,
+      31.649,
+      "belt--24-3/part-16-2",
+      6,
+      "idle",
+      "road04"
+    ],
+    [
+      2415.65,
+      31.73,
+      "belt--24-3/part-16-2",
+      16,
+      "idle",
+      "road05"
+    ],
+    [
+      2820.05,
+      37.27,
+      "belt--24-4/part-7-2",
+      78,
+      "idle",
+      "destination01"
+    ],
+    [
+      2830.95,
+      37.415,
+      "belt--24-4/part-7-2",
+      96,
+      "idle",
+      "destination02"
+    ],
+    [
+      2834.05,
+      37.455,
+      "belt--24-4/part-7-2",
+      101,
+      "idle",
+      "destination03"
+    ],
+    [
+      2836.85,
+      37.496,
+      "belt--24-4/part-7-2",
+      106,
+      "idle",
+      "destination04"
+    ],
+    [
+      2840.95,
+      37.552,
+      "belt--24-4/part-7-2",
+      113,
+      "idle",
+      "destination05"
+    ],
+    [
+      2846.15,
+      37.617,
+      "belt--24-4/part-7-2",
+      121,
+      "idle",
+      "destination06"
+    ],
+    [
+      2849.75,
+      37.673,
+      "belt--24-4/part-7-2",
+      128,
+      "idle",
+      "destination07"
+    ],
+    [
+      2857.35,
+      37.778,
+      "belt--24-4/part-7-2",
+      141,
+      "idle",
+      "destination08"
+    ],
+    [
+      2869.05,
+      37.947,
+      "belt--24-4/part-7-2",
+      162,
+      "idle",
+      "destination09"
+    ],
+    [
+      3001.45,
+      39.715,
+      "belt--24-4/part-7-2",
+      383,
+      "idle",
+      "reveal01"
+    ],
+    [
+      3004.75,
+      39.762,
+      "belt--24-4/part-7-2",
+      389,
+      "idle",
+      "reveal02"
+    ],
+    [
+      3010.25,
+      39.842,
+      "belt--24-4/part-7-2",
+      399,
+      "idle",
+      "reveal03"
+    ],
+    [
+      3019.35,
+      39.961,
+      "belt--24-4/part-7-2",
+      414,
+      "idle",
+      "reveal04"
+    ],
+    [
+      3023.05,
+      40.01,
+      "belt--24-4/part-7-2",
+      420,
+      "idle",
+      "reveal05"
+    ],
+    [
+      3025.65,
+      40.05,
+      "belt--24-4/part-7-2",
+      425,
+      "idle",
+      "reveal06"
+    ],
+    [
+      3029.25,
+      40.097,
+      "belt--24-4/part-7-2",
+      431,
+      "idle",
+      "reveal07"
+    ],
+    [
+      3033.15,
+      40.152,
+      "belt--24-4/part-7-2",
+      438,
+      "idle",
+      "reveal08"
+    ],
+    [
+      3042.15,
+      40.27,
+      "belt--24-4/part-7-2",
+      453,
+      "idle",
+      "reveal09"
+    ],
+    [
+      3045.55,
+      40.317,
+      "belt--24-4/part-7-2",
+      459,
+      "idle",
+      "reveal10"
+    ],
+    [
+      3050.65,
+      40.388,
+      "belt--24-4/part-7-2",
+      468,
+      "idle",
+      "reveal11"
+    ],
+    [
+      3053.25,
+      40.427,
+      "belt--24-4/part-7-2",
+      473,
+      "idle",
+      "reveal12"
+    ],
+    [
+      3076.45,
+      40.741,
+      "valley--24-4:access:68/turn-0-2",
+      27,
+      "idle",
+      "reveal13"
+    ],
+    [
+      3079.45,
+      40.786,
+      "regional-106/part-1-2",
+      5,
+      "idle",
+      "reveal14"
+    ],
+    [
+      3085.65,
+      40.866,
+      "regional-106/part-1-2",
+      15,
+      "idle",
+      "reveal15"
+    ],
+    [
+      3089.25,
+      40.923,
+      "regional-106/part-1-2",
+      22,
+      "idle",
+      "reveal16"
+    ],
+    [
+      3098.55,
+      41.052,
+      "regional-106/part-1-2",
+      38,
+      "idle",
+      "reveal17"
+    ],
+    [
+      3103.85,
+      41.125,
+      "regional-106/part-1-2",
+      47,
+      "idle",
+      "reveal18"
+    ],
+    [
+      3108.75,
+      41.19,
+      "regional-106/part-1-2",
+      55,
+      "idle",
+      "reveal19"
+    ],
+    [
+      3111.95,
+      41.238,
+      "regional-106/part-1-2",
+      61,
+      "idle",
+      "reveal20"
+    ],
+    [
+      3116.55,
+      41.303,
+      "regional-106/part-1-2",
+      69,
+      "idle",
+      "reveal21"
+    ],
+    [
+      3122.25,
+      41.383,
+      "regional-106/part-1-2",
+      79,
+      "idle",
+      "reveal22"
+    ],
+    [
+      3127.45,
+      41.455,
+      "regional-106/part-1-2",
+      88,
+      "idle",
+      "reveal23"
+    ],
+    [
+      3316.05,
+      44.042,
+      "coast-feeder-88",
+      700,
+      "idle",
+      "loss01"
+    ],
+    [
+      3324.15,
+      44.163,
+      "coast-feeder-88",
+      685,
+      "idle",
+      "loss02"
+    ],
+    [
+      3328.25,
+      44.219,
+      "coast-feeder-88",
+      678,
+      "idle",
+      "loss03"
+    ],
+    [
+      3334.05,
+      44.3,
+      "coast-feeder-88",
+      668,
+      "idle",
+      "loss04"
+    ],
+    [
+      3375.65,
+      44.871,
+      "coast-feeder-88",
+      597,
+      "idle",
+      "loss05"
+    ],
+    [
+      3379.85,
+      44.92,
+      "coast-feeder-88",
+      591,
+      "idle",
+      "loss06"
+    ],
+    [
+      3388.05,
+      45.034,
+      "coast-feeder-88",
+      577,
+      "idle",
+      "loss07"
+    ],
+    [
+      3395.15,
+      45.125,
+      "coast-feeder-88",
+      566,
+      "idle",
+      "loss08"
+    ],
+    [
+      3433.85,
+      49.437,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ]
+  ]
+}

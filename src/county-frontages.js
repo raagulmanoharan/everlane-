@@ -57,6 +57,7 @@ export function frontage(lot){
 }
 
 export function frontageWall(kit,lot,period=frontage(lot)){
+  const finish=kit.storyWall?.(lot);if(finish)return finish;
   // Small repairs on individual parcels interrupt long runs of one finish.
   const tone=period.wall===null||lot.facadeTone===4?(lot.facadeTone||0):period.wall;
   return period.wall===3&&tone===3&&kit.brick?kit.brick:kit.townWalls[tone%kit.townWalls.length];

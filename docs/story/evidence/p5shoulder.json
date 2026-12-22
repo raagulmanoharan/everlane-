@@ -1,0 +1,229 @@
+{
+  "run": "p5shoulder",
+  "errors": [],
+  "section": {
+    "road": "belt--24-3/part-9-2",
+    "index": 94,
+    "x": -25057.322265625,
+    "z": -29884.9921875,
+    "tx": 0.332839697599411,
+    "tz": -0.9429833889007568,
+    "metres": 25966.373580932617
+  },
+  "approaches": [
+    {
+      "at": 1986.2,
+      "km": 26.845,
+      "rider": "waiting",
+      "automatic": "stranger",
+      "kmh": 50.7,
+      "driverBrake": 0,
+      "road": "belt--24-3/part-9-2",
+      "station": 201
+    }
+  ],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 2040.1,
+    "phase": "stranger",
+    "completed": {
+      "opening": "skipped",
+      "window": "skipped",
+      "familiarity": "skipped",
+      "photographer": "skipped",
+      "house": "skipped",
+      "cinema": "skipped",
+      "driver": "skipped"
+    },
+    "effects": {},
+    "rides": {}
+  },
+  "responses": 5,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.475,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 3.008,
+      "speed": 3.315,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-approach",
+      "elapsed": 1986.2,
+      "speed": 50.687,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-belt",
+      "elapsed": 1998.7,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-latch",
+      "elapsed": 1999.3,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-settled",
+      "elapsed": 1999.6,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      1986.2,
+      26.845,
+      "stranger-approach",
+      "stranger"
+    ],
+    [
+      1987.5,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      1988.4,
+      26.869,
+      "stranger-hail",
+      "stranger"
+    ],
+    [
+      1991.1,
+      26.877,
+      "stranger-wait",
+      "stranger"
+    ],
+    [
+      1993.7,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      1995.5,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      1998.7,
+      26.877,
+      "stranger-belt",
+      "stranger"
+    ],
+    [
+      1999.3,
+      26.877,
+      "stranger-latch",
+      "stranger"
+    ],
+    [
+      1999.6,
+      26.877,
+      "stranger-settled",
+      "stranger"
+    ],
+    [
+      2037.6,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ]
+  ],
+  "active": [
+    [
+      1920.1,
+      25.966,
+      "belt--24-3/part-9-2",
+      94,
+      "idle",
+      null
+    ],
+    [
+      1957.6,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      1986.2,
+      26.845,
+      "belt--24-3/part-9-2",
+      201,
+      "waiting",
+      null
+    ],
+    [
+      1992.5,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      2000,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2030.3,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2034.2,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2037.6,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2040.1,
+      27.404,
+      "belt--24-3/part-9-2",
+      270,
+      "riding",
+      "stranger04"
+    ]
+  ]
+}

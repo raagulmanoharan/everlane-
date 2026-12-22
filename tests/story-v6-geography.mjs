@@ -6,6 +6,8 @@ import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
 import {countySigns} from '../src/county-wayfinding.js';
+import {frontageWall} from '../src/county-frontages.js';
+import {countyProxyOwner} from '../src/county-silhouettes.js';
 import {BuildingKit} from '../src/buildings.js';
 import {createPlaces,safeDoorPath} from '../src/narrative/places.js';
 import {roadStation,brakingDistance} from '../src/narrative/turnouts.js';
@@ -241,8 +243,33 @@ globalThis.document={createElement(){return {getContext:()=>paint};}};
 globalThis.Image=class{};
 world.roadsideMetal=new MeshStandardMaterial();
 world.roadsideGlass=new MeshStandardMaterial();
-world.buildingKit=Object.assign(Object.create(BuildingKit.prototype),{townWalls:[world.roadsideMetal]});
+const kit=world.buildingKit=Object.assign(Object.create(BuildingKit.prototype),{
+  townWalls:Array.from({length:3},()=>new MeshStandardMaterial())
+});
+const waterfront=county.districts.lots.filter(lot=>lot.countyDistrict==='greyhaven'&&
+  lot.countyRoad?.startsWith('greywater-coast/')&&lot.z>=-41500&&lot.z< -33000);
+assert.ok(waterfront.length>300);
+const roam=createPlaces({world,scene,flags:{narrative:false}});
+assert.ok(waterfront.every(lot=>frontageWall(kit,lot)===kit.townWalls[1]));
+roam.dispose();
 const props=createPlaces({world,scene,flags});
+const owners=new Map(),samples=new Map();
+for(const lot of waterfront){
+  const key=countyProxyOwner(lot.x,lot.z).join(',');
+  const finish=frontageWall(kit,lot);
+  if(owners.has(key))assert.equal(finish,owners.get(key),'split wall batch '+key);
+  owners.set(key,finish);
+  samples.set(finish,lot);
+}
+assert.deepEqual(new Set(samples.keys()),new Set(kit.townWalls));
+for(const [finish,lot] of samples){
+  // The detailed mesh and the skyline lookup must agree even if the
+  // parcel was evicted from the mobile cache and decoded again.
+  const building=kit.create({...lot});
+  assert.ok(building.children.some(mesh=>mesh.material===finish));
+  for(const geometry of building.userData.ownedGeometries)geometry.dispose();
+}
+console.log('Greyhaven',waterfront.length,'frontages',owners.size,'owner tiles',samples.size,'finishes');
 const away={...frame,position:roadStation(county,V6_START.road,150,-1,1.8)};
 for(const ad of storyPrints){
   const position=roadStation(county,ad.road,ad.index+6,-1,1.8);
@@ -278,6 +305,8 @@ assert.equal(facility.name,'Mere County / meridian');
 assert.equal(facility.children[0].userData.architectureTreatment,'civic');
 assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Research Facility','Authorised access only']);
 props.dispose();
+assert.equal(kit.storyWall,undefined);
+assert.ok(waterfront.every(lot=>frontageWall(kit,lot)===kit.townWalls[1]));
 assert.equal(scene.children.length,0);
 delete globalThis.document;
 delete globalThis.Image;

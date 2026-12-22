@@ -14,19 +14,19 @@ function phrases(scene, beats) {
 
 const photographer = phrases('photographer', [
   .6, [.35, 'seated'], [20, 'drive'], 2.3, .9, .9,
-  30, 1.2, 2.8, 1.3, 1.3, 1.4, .7, 45
+  30, 1.2, 2.8, 1.3, 1.3, 1.4, .12, 45
 ]);
 photographer.splice(11, 0, {effect:'shutter', wait:12, gate:'drive'});
 
 const stranger = phrases('stranger', [
-  [30, 'drive'], 1, 1.8, .95, 1.2, 6, 40,
+  [30, 'drive'], 1, 1.8, .34, 1.2, 6, 40,
   1.5, 1.3, 1.5, 3.4, 1.6, 1.8, 30, .75, 1.1, 1.6, 1.8, 7
 ]);
 stranger.splice(16, 0, {effect:'page', wait:4});
 
 const reveal = phrases('reveal', [
   1.4, 1.3, 1.5, 3.9, 1.5, 1.4, 1.25, 1.6, 7, 1.9, 2.5, 1.35,
-  [20, 'drive'], .65, 5, 2.4, 7.5, 3.5, 2.65, .95, 2.7, 2.2, 2.5
+  [20, 'drive'], .65, 5, 2.4, 7.5, 3.5, 2.65, .12, 3.25, 2.2, 2.5
 ]);
 reveal.splice(22, 0, {effect:'chair', track:'away', wait:1.5});
 reveal.splice(18, 0, {effect:'breath', wait:.35});
@@ -62,7 +62,7 @@ export const EVENTS = [
   {id:'stop', start:2400, end:2640, location:'voluntary stop', gate:'stopped', assets:[],
     beats:phrases('stop', [0,1.4,.95,[0,'depart']]), fallback:'omit unsupported observations'},
   {id:'meridian', start:2640, end:2820, location:'facility approach', gate:'meridianApproach', assets:['sign'],
-    beats:phrases('meridian', [0,1.35,1.65,1.8,.95,1.3]), fallback:'expire'},
+    beats:phrases('meridian', [0,.63,1.65,1.8,.95,1.3]), fallback:'expire'},
   {id:'destination', start:2820, end:3000, location:'quiet road', gate:'drive', assets:[],
     beats:phrases('destination', [0,7.5,1.9,1.6,1.6,2.3,1.25,4.4,7.5]), essential:true, fallback:'next quiet stretch'},
   {id:'reveal', start:3000, end:3300, location:'anywhere', gate:'afterDestination', assets:['room','chair','page'],

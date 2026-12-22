@@ -87,6 +87,24 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
       eyes.update(frame.dt,cabin,cabin.position,gaze?.yaw??frame.yaw??0,gaze?.pitch??-.248);
     }
     host.frame(cabin);
+    // Both tapes must follow the moving metal tongue, including the
+    // frames when the passenger pulls the webbing off the jacket.
+    if(host.shot==='buckle'){
+      const a=belt().geometry.attributes.position;
+      const mean=(i,j)=>V().fromBufferAttribute(a,i).lerp(V().fromBufferAttribute(a,j),.5);
+      const clasp=mean(a.count-8,a.count-1);
+      if(status.age>=6.36&&status.age<=6.93){
+        const tip=cabin.localToWorld(clasp.clone()).project(camera);
+        assert.ok(tip.y>-.91&&tip.y<.91,'receiver cropped at '+status.age+' y='+tip.y);
+      }
+      for(const end of [24*6,a.count-14]){
+        assert.ok(mean(end,end+5).distanceTo(clasp)<.021,'belt detached from clasp');
+      }
+    }
+    if(host.shot==='buckle'&&status.age>=6.99&&!state.checkedBelt){
+      checkShoulderBelt(man);
+      state.checkedBelt=true;
+    }
     return status.phase;
   }
   function run(seconds,changes={}){
@@ -114,6 +132,28 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
   const man=scene.getObjectByName('Passenger · '+id);
   assert.ok(man);
   return {passenger,frame,state,host,tick,run,park,road,close,man};
+}
+
+function checkShoulderBelt(man){
+  // Once the tongue clicks home, the tape must remain visible across
+  // the coat at the driver's actual eye. Measure across, not along, it.
+  man.updateWorldMatrix(true,true);
+  const coat=man.getObjectByName('Mesh'),a=belt().geometry.attributes.position;
+  coat.computeBoundingSphere();
+  const edge=(row,j)=>cabin.localToWorld(V().fromBufferAttribute(a,6*row+j));
+  const middle=row=>edge(row,0).lerp(edge(row,5),.5);
+  const screen=pt=>{
+    pt.project(camera);
+    return new T.Vector2(pt.x*camera.aspect,pt.y).multiplyScalar(195);
+  };
+  for(const i of [11,13,15]){
+    const ray=middle(i).sub(camera.position);
+    const view=new T.Raycaster(camera.position,ray.clone().normalize(),0,ray.length());
+    assert.equal(view.intersectObject(coat,false).length,0,'shoulder belt hidden in coat');
+    const along=screen(middle(i+1)).sub(screen(middle(i-1))).normalize();
+    const across=screen(edge(i,0)).sub(screen(edge(i,5)));
+    assert.ok(Math.abs(along.cross(across))>4,'shoulder belt edge-on at 390px height');
+  }
 }
 
 function checkFraming(man,photographer=true){
@@ -164,18 +204,21 @@ for(const mobile of [false,true]){
   assert.equal(p.host.shot,null);
   p.run(.15);assert.equal(p.host.shot,'glass');
   p.frame.speaking=true;
-  let duration=0,opened=false;
+  let duration=0,opened=false,buckled=false;
   while(p.host.shot&&duration<9){
     if(p.host.shot==='glass'){
       if(Math.round(duration*30)%8===0)checkFraming(p.man);
       assert.equal(p.state.kg,0);
+    }else if(p.host.shot==='buckle'){
+      assert.ok(belt()&&p.passenger.status.angle<.01);
+      assert.equal(p.state.kg,71);buckled=true;
     }else{
       assert.equal(p.host.shot,'dashboard');p.frame.speaking=false;
       if(p.passenger.status.angle>.2)opened=true;
     }
     duration+=p.frame.dt;p.tick();
   }
-  assert.ok(opened&&duration>5&&duration<=8);
+  assert.ok(opened&&buckled&&p.state.checkedBelt&&duration>5&&duration<=8);
   assert.equal(p.passenger.status.phase,'riding');
   assert.equal(p.state.restores,1);assert.equal(p.state.kg,71);assert.ok(belt());
   assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
@@ -280,6 +323,7 @@ for(const mobile of [false,true]){
   p.run(2,{expired:true});checkFraming(p.man,false);
   p.run(1);assert.equal(p.host.shot,'dashboard');
   p.run(5);assert.equal(p.passenger.status.phase,'riding');
+  assert.ok(p.state.checkedBelt);
   assert.equal(p.state.kg,76);assert.ok(belt());
   p.run(4,{speed:13,look:'driver',speaking:true,yaw:1.5});
   p.run(3,{speaking:false,exit:true});assert.equal(p.passenger.status.phase,'riding');

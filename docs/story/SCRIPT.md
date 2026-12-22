@@ -4,6 +4,8 @@
 
 Speaker labels are private. The opening uses absolute seconds. Later lines wait for the preceding delivery and the conditions in [the sequence](../../src/narrative/v6-sequence.js). The [cue table](../../src/narrative/v6-lines.js) is the playback copy.
 
+Phase 5 keeps the 122 approved speaker and text pairs. The [take sheet](../../tools/narrative/voice/v6.py) selects performances by ID. The two parts of the photographer's apology and the two parts of June's recognition each come from a continuous recording split between subtitles. The recognition and the final calls belong to the quiet room. Both riders sit on the near side, with a distinct driver at the answering position. Long pauses remain on the active story clock.
+
 | Cue | Speaker | Film second | Words |
 | --- | --- | --- | --- |
 | opening01 | Man | 1.83 | Take your time. |

@@ -31,7 +31,7 @@ try{
     const memory=createKnowledge({world,storage:localStorage});
     memory.update({position,heading:position.yaw,dt:0});
     let map;
-    window.study={ui,selection:[],get map(){return map;},mount(free,hasJourney){
+    window.study={ui,memory,selection:[],get map(){return map;},mount(free,hasJourney){
       map?.dispose();
       map=createCountyMap({world,position,heading:()=>position.yaw,menu:ui.menu,
         hud:document.getElementById('game-hud'),showMap:ui.showMap,knowledge:free?undefined:memory,discovered:()=>[]});
@@ -168,6 +168,27 @@ try{
   assert.equal(await page.locator('[data-map-place]').count(),0);
   await resume();
   assert.equal(await play(),'playing');
+  // The phone map used to cross the middle of every V6 subtitle.
+  await page.evaluate(()=>{
+    window.study.memory.setStory({version:6,decline:0});
+    window.study.mount(false,false);
+    const caption=document.createElement('div');
+    caption.className='story-voice memory-line';
+    caption.textContent="I can't remember what she looked like between them.";
+    document.getElementById('app').append(caption);
+  });
+  await menu('drive');
+  for(const [width,height] of [[844,390],[667,375],[390,844],[568,320]]){
+    await page.setViewportSize({width,height});
+    const gap=await page.evaluate(()=>{
+      const m=document.querySelector('.driving-map.story-map');
+      m.hidden=false;
+      const a=m.getBoundingClientRect(),b=document.querySelector('.story-voice').getBoundingClientRect();
+      if(!a.width||!a.height||!b.width||!b.height)throw Error('HUD not visible');
+      return innerWidth>innerHeight?b.left-a.right:b.top-a.bottom;
+    });
+    assert.ok(gap>4,'Map and subtitle clearance '+gap+' at '+width);
+  }
   assert.deepEqual(errors,[]);
   console.log('Touch menu, protected restart, map navigation, route clearing, discovery and return passed at all phone sizes.');
 }finally{

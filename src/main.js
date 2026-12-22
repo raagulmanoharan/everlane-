@@ -510,12 +510,16 @@ try {
     camera,cut:toggleCamera,
     begin(){
       const prior={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch,door:showingDoor};
-      keys.clear();drag=null;drivingAudio.setHorn(false);remoteInput.setBlocked(true);
+      const held=story?.pickup?.v6&&keys.has('gas');
+      keys.clear();if(held)keys.add('gas');
+      drag=null;drivingAudio.setHorn(false);remoteInput.setBlocked(true);
       cockpit.caretaker.stowLog();$('app').classList.add('boarding');
       return prior;
     },
     restore(prior){
-      keys.clear();drag=null;
+      // A release during the cut has already cleared the pedal. Don't
+      // synthesize throttle for someone who has lifted their finger.
+      drag=null;
       toggleCamera(prior.mode);lookYaw=prior.yaw;lookPitch=prior.pitch;showingDoor=prior.door;
       $('app').classList.remove('boarding');remoteInput.setBlocked(remoteBlocked());
     }
@@ -784,7 +788,10 @@ try {
     if(!engineOff)headlampLevel=Math.max(headlampLevel,cover*.91);
     if(parkingLights)headlampLevel=0;
     headlamps.setLevel(headlampLevel,parkingLights);
-    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps,parkingLights ? .38 : headlampLevel);post.setBeacon(nightLighting.atmosphere);
+    // Keep the parked tail lenses and their wet-road return in agreement
+    // through the opening and first key prompt. The motor is still off.
+    const tailLevel=parkingLights ? .38 : flags.v6&&(!startKey.hidden||film?.active) ? .21 : headlampLevel;
+    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps,tailLevel);post.setBeacon(nightLighting.atmosphere);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     const contact=physics.audioState();
     tyreSpray.update(dt,contact,state);
@@ -977,7 +984,7 @@ try {
     window.__everwild.narrative=story.qa;
     if(params.has('roadTest')){
       const {createRoadTest}=await import('../tests/story-v6-driver.js');
-      window.__everwild.roadTest=createRoadTest({story,county,car,world,physics,poses,cockpit,
+      window.__everwild.roadTest=createRoadTest({story,county,car,world,physics,poses,cockpit,touch,
         camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,
         engine:()=>{engineTime=engineOff?-1:drivingAudio.ignitionTime();return engineTime>=readyAt;},view:toggleCamera,look:(yaw,pitch)=>{lookYaw=yaw;lookPitch=pitch;}});
     }

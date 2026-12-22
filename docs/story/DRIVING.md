@@ -4,6 +4,12 @@
 
 Checked on the integration working tree based on `c5b5f3e`, using Node 24.22.3 on Linux. The production Touring tune, sedan and vehicle configuration, Jolt implementation, physics host and driving cameras matched that base. Driving audio now has a separate master output multiplier for the V6 ending fade. It defaults to unity and preserves the player's volume setting. The browser tests and route runs are tracked separately.
 
+## Phase 5 · Safe automatic arrival
+
+The player's normal lane is the left lane. The [approach controller](../../src/narrative/pull-in.js) uses remaining distance along that road, speed and lateral position. It supplies analogue inputs through the existing Jolt integration. It never writes a vehicle transform. It checks grade separation, travel direction, contact, braking room, camera, impact and recovery. A sharp turn, too little room or a missed pass leaves the driver in control. A previously held keyboard accelerator can continue on release of the shot. Lifting during the cut cancels it.
+
+The [browser driver](../../tests/story-v6-driver.js) no longer reads a passenger stop for pickup braking. It stays in lane or maintains a wide pass in the missed case. It still selects a voluntary drop-off. [Early integrated run](evidence/p5auto.json) measured 49.8 and 50.7 km/h at the two arrivals, both with zero driver brake. The [full-throttle rehearsal](../../tests/story-v6-pull-in.mjs) checks safe lateral position, rider projection and control return. Tests include a collision and recovery during arrival.
+
 ## Driving
 
 | Check | Measured result |
@@ -45,7 +51,7 @@ The passenger checks load the actual mobile and desktop GLBs and a surveyed stop
 | Photographer | 1,842,532 | 1,336,008 | 1,593 / 7,398 / 18,450 | 2 / 4 / 7 |
 | Stranger | 1,280,128 | 911,928 | 1,585 / 6,954 / 13,972 | 2 / 3 / 3 |
 
-- The stop needs two continuous simulated seconds, no drive input, a stable pose and a clear passenger side. Driving past, creeping, an impact, a view transition and a shove during boarding were exercised. A missed invitation retains any bystander still in view.
+- Boarding still needs two continuous stationary seconds, a stable pose and a clear passenger side. The arrival shot now holds the brakes for this interval. Driving past, creeping, an impact, a view transition and a shove during boarding were exercised. A missed invitation retains any bystander still in view.
 - A phone capture at 18 m made the roadside gesture difficult to read. A rig probe showed the Stranger's wrist was already descending towards chest level. A longer hold kept the hand over 1.38 m above the verge on the 18 m sample in the 51 and 55 km/h braking tests. A rendered check of the adjusted hold is still needed.
 - An accelerated 51 km/h run outran a staged actor load. The adapter now reports loading as soon as an invitation consumes a pending request. The Node fixture checks that transition, demand retry after a failed preload and disposal after 45 simulated seconds without an invitation. The existing braking-distance guard stays in place.
 - A 7.4 s edit looks through the nearside pane and then at the dashboard. The existing hinge, seat weight and belt provide the contacts. A test using 0.25 s frame intervals and 0.1 s simulation steps took 7.5 s from camera takeover to return. This simulates slow delivery.

@@ -8,6 +8,21 @@ function ramp(t, from, to) {
   return x * x * (3 - 2 * x);
 }
 
+// Some of the older takes have a short impulse, then digital silence,
+// ahead of the first phoneme. Leave immediate consonants alone. This
+// touches only the first 20 ms of a freshly decoded mono clip.
+export function trimSlate(samples,rate){
+  const head=Math.round(.009*rate),end=Math.round(.020*rate);
+  if(samples.length<end)return;
+  let peak=0,gap=0;
+  for(let i=0;i<head;i++)peak=Math.max(peak,Math.abs(samples[i]));
+  for(let i=head;i<end;i++)gap=Math.max(gap,Math.abs(samples[i]));
+  if(gap<.009&&peak>Math.max(.004,gap*6)){
+    samples.fill(0,0,head);
+    for(let i=head;i<end;i++)samples[i]*=ramp(i,head,end);
+  }
+}
+
 // Measure the dry mono take once, before playback. Leave breathing and the
 // quiet between words still. The rig already smooths its jaw every frame.
 export function speechEnvelope(samples, rate) {
@@ -82,6 +97,15 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     source.loop = loop;
     source.playbackRate.value = rate;
     gain.gain.value = level;
+    // Taper the decoded edit, including mid-word resume and cue trims.
+    // Foley transients (in particular the shutter) must stay intact.
+    if(channel==='dialogue'&&duration>.052&&gain.gain.linearRampToValueAtTime){
+      const start=context.currentTime;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(level,start+.009);
+      gain.gain.setValueAtTime(level,start+duration-.026);
+      gain.gain.linearRampToValueAtTime(0,start+duration);
+    }
     let output = source, filter;
     if (hz || cutoff) {
       filter = context.createBiquadFilter();
@@ -161,8 +185,13 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       if (!bytes.byteLength || bytes.byteLength > 768000) throw Error('Invalid take size');
       const clip = await context.decodeAudioData(bytes);
       if (signal.aborted || context.state === 'closed' || muted(take.channel)) return;
-      if (take.channel === 'dialogue' && isPassengerLine(line))
+      if (take.channel === 'dialogue' && line.file.startsWith('/audio/story-v6/')) {
+        const samples = clip.getChannelData(0);
+        trimSlate(samples,clip.sampleRate);
+        if(isPassengerLine(line)) take.envelope = speechEnvelope(samples,clip.sampleRate);
+      } else if (take.channel === 'dialogue' && isPassengerLine(line)) {
         take.envelope = speechEnvelope(clip.getChannelData(0), clip.sampleRate);
+      }
       take.clip = clip;
     } catch {
       if (!signal.aborted) failures++;
@@ -213,7 +242,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
         : /^(opening|window|familiarity)/.test(line.id) ? 4550
         : /^(house|cinema|driver)/.test(line.id) ? 6200
         : /^(road|stop|meridian|destination)/.test(line.id) ? 8300 : 0 : 0;
-      cue.voice = player(take.clip, channel, radio ? .94 : 1, pan, {
+      const trim = line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
+      cue.voice = player(take.clip, channel, radio ? .94 : trim, pan, {
         offset: seek, duration, cutoff, hz: radio ? 1190 : 0
       });
       if (radio) reception();
@@ -248,6 +278,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     const enabled = audible(line, channel);
     if (!enabled || !matches(prepared, line, channel)) prepare();
     current = {line, channel, offset, remaining: line.seconds - offset};
+    caption.className = line.file?.startsWith('/audio/story-v6/') ? 'story-voice memory-line' : 'story-voice';
     caption.firstChild.textContent = '';
     caption.lastChild.textContent = line.text;
     visibility();

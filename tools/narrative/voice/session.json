@@ -18,6 +18,11 @@
       "seed": 538,
       "sha256": "ef44a8b350439baf5919104d9a9ad2485e237eba089546284e3f53aa2ba1f413"
     },
+    "Stranger": {
+      "seed": 371,
+      "source": "Alternate synthetic Qwen performance from the Dunwich auditions, 3.2 to 15.2 seconds.",
+      "sha256": "2eb0638b608f20907de1bd9359a8ac8f2652b8922ce36ff14c102256c03eed4d"
+    },
     "West": {
       "reference": "tools/homecoming/passenger-reference.flac",
       "sha256": "7dd807d61f2c841fd6749967018500f6f494725045126cf56486d835641f192d",
