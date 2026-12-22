@@ -1,35 +1,23 @@
-# Elsewhere · The opening and the photographer
+# Elsewhere · Story Mode V6
 
-[Full implementation brief](Elsewhere-Main-Session.txt) · [20-frame storyboard](Elsewhere-Opening-and-Photographer.pdf) · [Opening preview](Elsewhere-Opening.mp4) · [Photographer preview](Elsewhere-Photographer.mp4)
+**[Read the current one-hour plan, dialogue, triggers and ending](STORY_MODE_V6.md)**
 
-An older woman remembers the rain, then a car, then the person who drove it. In the first passenger encounter a photographer admits that he can only picture his wife in photographs. Let the player make the connection.
-
-These are concept frames and silent, captioned timing studies. The game renders the opening in its existing world. The photographer’s ride is ordinary gameplay. The cuts below illustrate possible camera positions and acting details. The player decides when to look.
+[20-frame storyboard](Elsewhere-Opening-and-Photographer.pdf) · [Opening preview](Elsewhere-Opening.mp4) · [Photographer preview](Elsewhere-Photographer.mp4)
 
 ## Start implementation
 
-Copy this into the implementation session.
-
 ```text
-Implement the Elsewhere narrative in raagulmanoharan/everlane-.
-Read docs/elsewhere-narrative/README.md and Elsewhere-Main-Session.txt
-on docs/elsewhere-narrative. Review all five boards and both timing studies.
-Use the latest game work as your base. Preserve newer commits and local edits.
-Use /plan and coordinated agents with separate file ownership.
-Baseline the build, track progress and proceed through implementation.
-First verify the 32-second in-engine opening, coastal window memory,
-optional photographer pickup, ride, unseen exit and persistent consequence.
-Then continue through the remaining encounters, deterioration and reversal.
-Report gameplay captures, test evidence, performance deltas and open issues.
+Implement Elsewhere Story Mode V6 in raagulmanoharan/everlane-. Read docs/elsewhere-narrative/STORY_MODE_V6.md on the docs/elsewhere-narrative branch. Work on the latest game branch, preserving current edits and Free Roam. Audit existing systems, then build and playtest the first 20 minutes through the second shutter. Continue phase by phase through the ending, recording gameplay evidence, timing and regressions.
 ```
 
-## Integration notes
+## Reference materials
 
-- This reference branch starts from [the inspected game revision](https://github.com/raagulmanoharan/everlane-/commit/f9e19440122999539be79e31696e0e82349a3fb2) on `fix/live-navigation`. Bring only this folder into the current game work if needed. Preserve newer work on the implementation branch.
-- The new opening replaces the 1978 archive and night patrol introduction in the narrative experience. Inspect `src/patrol-opening.js`, `src/patrol-script.js`, `src/patrol-archive.js`, `src/game-ui.js`, `src/drive-audio.js` and `src/main.js` in the current build before integrating. Reuse skip, save, audio and ignition paths where practical. Never play both openings.
-- The five scripted hitchhikers are the only exceptions to the deserted-world direction. Keep the rest of the county quiet. Follow the project's reference-first asset workflow. Compare real game captures with these boards and create references for additional art before modelling.
-- Keep this entire folder outside the game asset pipeline. Neither the storyboard nor the reference videos should ship in the playable bundle. Keep alternate narrative paths behind flags and benchmark them against normal driving.
-- [Opening timing source](Opening.ass) and [ride timing source](Photographer.ass) contain the timed subtitle text. The second file records one example. In-game, use the behavioural conditions in the brief. If GitHub cannot preview a large file, use its download action.
+The five boards and two silent captioned previews below are original concept studies. Use them for shot composition, lighting and atmosphere. V6 governs timing, dialogue and progression, including a roughly 45-second opening and two optional hitchhikers. Render the opening in the game. Let the player drive during the rides.
+
+- This reference branch starts from [an older game revision](https://github.com/raagulmanoharan/everlane-/commit/f9e19440122999539be79e31696e0e82349a3fb2). Read the docs without replacing the active game branch.
+- The photographer and Stranger are the two exceptions to the deserted-world direction. Follow the project's reference-first workflow. Compare runtime captures with the boards.
+- Keep all reference media outside the playable bundle. [Opening captions](Opening.ass) and [ride captions](Photographer.ass) document the early studies. Download large files if GitHub cannot preview them.
+- [Original pre-V6 brief](https://github.com/raagulmanoharan/everlane-/blob/ae79e4545d4b2cb1238bdfe599fff97a1467cf5a/docs/elsewhere-narrative/Elsewhere-Main-Session.txt) is archived for context only.
 
 ## A · First launch
 
