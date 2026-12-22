@@ -1,0 +1,556 @@
+{
+  "run": "scene-e",
+  "errors": [],
+  "section": {
+    "road": "belt--24-3/part-9-2",
+    "index": 94,
+    "x": -25057.322265625,
+    "z": -29884.9921875,
+    "tx": 0.332839697599411,
+    "tz": -0.9429833889007568,
+    "metres": 25966.373580932617
+  },
+  "approaches": [
+    {
+      "at": 1986.2,
+      "km": 26.845,
+      "rider": "waiting",
+      "automatic": "stranger",
+      "kmh": 50.7,
+      "driverBrake": 0,
+      "road": "belt--24-3/part-9-2",
+      "station": 201
+    }
+  ],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 2340.1,
+    "phase": "stranger",
+    "completed": {
+      "opening": "skipped",
+      "window": "skipped",
+      "familiarity": "skipped",
+      "photographer": "skipped",
+      "house": "skipped",
+      "cinema": "skipped",
+      "driver": "skipped",
+      "stranger": "done"
+    },
+    "effects": {
+      "page": 2176.7999999997664
+    },
+    "rides": {
+      "stranger": 2233.0999999997152
+    }
+  },
+  "responses": 20,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.517,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 3.166,
+      "speed": 3.269,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-approach",
+      "elapsed": 1986.2,
+      "speed": 50.688,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-verge",
+      "elapsed": 1987.4,
+      "speed": 37.118,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-hail",
+      "elapsed": 1988.4,
+      "speed": 25.843,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-wait",
+      "elapsed": 1991,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-glass",
+      "elapsed": 1993.6,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-dash",
+      "elapsed": 1995.4,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-middle",
+      "elapsed": 1995.9,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-belt",
+      "elapsed": 1998.6,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-latch",
+      "elapsed": 1999.2,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-settled",
+      "elapsed": 1999.5,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "wait-13-cabin",
+      "elapsed": 2013,
+      "speed": 50.797,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-cabin",
+      "elapsed": 2037.5,
+      "speed": 49.258,
+      "off": false,
+      "window": 0,
+      "caption": "Where did you start?"
+    },
+    {
+      "id": "stranger14-cabin",
+      "elapsed": 2166.6,
+      "speed": 50.435,
+      "off": false,
+      "window": 0,
+      "caption": "Can you hear him?"
+    },
+    {
+      "id": "stranger16",
+      "elapsed": 2171.6,
+      "speed": 50.286,
+      "off": false,
+      "window": 0,
+      "caption": "Wait."
+    },
+    {
+      "id": "paper-cabin",
+      "elapsed": 2178.1,
+      "speed": 48.8,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-last",
+      "elapsed": 2231.8,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-empty",
+      "elapsed": 2232.6,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-vacant",
+      "elapsed": 2233.4,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      1986.2,
+      26.845,
+      "stranger-approach",
+      "stranger"
+    ],
+    [
+      1987.4,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      1988.4,
+      26.869,
+      "stranger-hail",
+      "stranger"
+    ],
+    [
+      1991,
+      26.877,
+      "stranger-wait",
+      "stranger"
+    ],
+    [
+      1993.6,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      1995.4,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      1995.9,
+      26.877,
+      "stranger-middle",
+      "stranger"
+    ],
+    [
+      1998.6,
+      26.877,
+      "stranger-belt",
+      "stranger"
+    ],
+    [
+      1999.2,
+      26.877,
+      "stranger-latch",
+      "stranger"
+    ],
+    [
+      1999.5,
+      26.877,
+      "stranger-settled",
+      "stranger"
+    ],
+    [
+      2006,
+      26.925,
+      "wait-6-cabin",
+      "stranger"
+    ],
+    [
+      2013,
+      27.031,
+      "wait-13-cabin",
+      "stranger"
+    ],
+    [
+      2018.9,
+      27.112,
+      "wait-19-cabin",
+      "stranger"
+    ],
+    [
+      2037.5,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ],
+    [
+      2166.6,
+      29.137,
+      "stranger14-cabin",
+      "stranger"
+    ],
+    [
+      2171.6,
+      29.2,
+      "stranger16",
+      "stranger"
+    ],
+    [
+      2178.1,
+      29.297,
+      "paper-cabin",
+      "stranger"
+    ],
+    [
+      2231.8,
+      29.946,
+      "stranger-last",
+      "stranger"
+    ],
+    [
+      2232.6,
+      29.946,
+      "stranger-empty",
+      "stranger"
+    ],
+    [
+      2233.4,
+      29.946,
+      "stranger-vacant",
+      "stranger"
+    ]
+  ],
+  "active": [
+    [
+      1920.1,
+      25.966,
+      "belt--24-3/part-9-2",
+      94,
+      "idle",
+      null
+    ],
+    [
+      1957.4,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      1986.2,
+      26.845,
+      "belt--24-3/part-9-2",
+      201,
+      "waiting",
+      null
+    ],
+    [
+      1992.4,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      1999.9,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2030.2,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2034.1,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2037.5,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2040,
+      27.404,
+      "belt--24-3/part-9-2",
+      270,
+      "riding",
+      "stranger04"
+    ],
+    [
+      2043.1,
+      27.445,
+      "belt--24-3/part-9-2",
+      275,
+      "riding",
+      "stranger05"
+    ],
+    [
+      2050.3,
+      27.542,
+      "belt--24-3/part-9-2",
+      287,
+      "riding",
+      "stranger06"
+    ],
+    [
+      2093.6,
+      28.13,
+      "belt--24-3/part-10-2",
+      33,
+      "riding",
+      "stranger07"
+    ],
+    [
+      2101.1,
+      28.227,
+      "belt--24-3/part-10-2",
+      45,
+      "riding",
+      "stranger08"
+    ],
+    [
+      2104.3,
+      28.267,
+      "belt--24-3/part-10-2",
+      50,
+      "riding",
+      "stranger09"
+    ],
+    [
+      2109.7,
+      28.346,
+      "belt--24-3/part-10-3",
+      1,
+      "riding",
+      "stranger10"
+    ],
+    [
+      2117.8,
+      28.454,
+      "belt--24-3/part-11-1",
+      7,
+      "riding",
+      "stranger11"
+    ],
+    [
+      2126.3,
+      28.571,
+      "belt--24-3/part-11-2",
+      13,
+      "riding",
+      "stranger12"
+    ],
+    [
+      2129.5,
+      28.619,
+      "belt--24-3/part-11-2",
+      19,
+      "riding",
+      "stranger13"
+    ],
+    [
+      2166.6,
+      29.137,
+      "belt--24-3/part-12-2",
+      6,
+      "riding",
+      "stranger14"
+    ],
+    [
+      2169.3,
+      29.169,
+      "belt--24-3/part-12-2",
+      10,
+      "riding",
+      "stranger15"
+    ],
+    [
+      2171.6,
+      29.2,
+      "belt--24-3/part-12-2",
+      14,
+      "riding",
+      "stranger16"
+    ],
+    [
+      2178.4,
+      29.297,
+      "belt--24-3/part-12-2",
+      26,
+      "riding",
+      "stranger17"
+    ],
+    [
+      2181.4,
+      29.337,
+      "belt--24-3/part-12-2",
+      31,
+      "riding",
+      "stranger18"
+    ],
+    [
+      2191.9,
+      29.474,
+      "belt--24-3/part-12-2",
+      48,
+      "riding",
+      "stranger19"
+    ],
+    [
+      2231,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "exiting",
+      null
+    ],
+    [
+      2234.9,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "departed",
+      null
+    ],
+    [
+      2235,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "idle",
+      null
+    ]
+  ]
+}

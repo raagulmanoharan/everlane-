@@ -168,7 +168,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     state.room = level;
     if (roomLevel === level) return;
     roomLevel = level;
-    sound?.room?.(level);
+    sound?.room?.(level,true);
   }
   function quiet(seconds=75) {
     state.quietUntil = Math.max(state.quietUntil,state.elapsed+seconds);
@@ -179,7 +179,11 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       state.sequence.coast = p.seaApproach;
       state.sequence.entry = p.approach;
     }
-    if (id === 'reveal') room(.82);
+    if (id === 'reveal') {
+      room(.82);
+      sound?.foley?.('record',.46);
+      state.effects.transport = state.elapsed;
+    }
     if (id === 'loss') {
       state.lossStart = state.elapsed;
       room(.38);
@@ -264,6 +268,9 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       state.effects[beat.track || beat.effect] = state.elapsed;
       return advanceBeat(frame);
     }
+    // The first reply stops the room, not the car. It comes back with
+    // the question, five seconds later. Keep this transition resumable.
+    if (beat.id === 'reveal15') room(.58);
     state.line = beat.id;
     remaining = LINES[beat.id].seconds;
     sound?.say?.(LINES[beat.id],'dialogue');
@@ -287,12 +294,16 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     frame.offer = offer;
     frame.exit = !!state.ride?.exit && !state.sequence && state.phase !== 'disconnection';
     frame.expired = !!offer && !(qa && offer.force) && state.elapsed >= SCENES[offer.id].end;
+    frame.pageAge = state.effects.page == null ? -1 : state.elapsed - state.effects.page;
+    frame.passengerLine = state.line;
     frame.speaking = !!state.line && isPassengerLine(LINES[state.line]);
     frame.smile = state.line === 'photographer05' || state.line === 'photographer06' ? 1 : 0;
     frame.look = state.line === 'photographer10' || state.line === 'stranger14' ? 'driver' :
       state.line==='photographer03' ? 'light' :
       state.line==='stranger03' ? 'across' :
-      frame.smile || state.line==='stranger05' ? 'down' : 'window';
+      frame.smile || state.line==='stranger05'||state.line==='photographer08'||
+      state.line==='photographer09'||state.line==='photographer11'||state.line==='photographer12'
+        ? 'down' : 'window';
     const actor = passenger.update(frame) || passenger.status;
     status = actor?.phase || 'idle';
     if (!offer) return;

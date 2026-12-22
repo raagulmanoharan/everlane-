@@ -133,9 +133,11 @@ export async function createDriver({cabin,camera,steering,asset}){
     const upper=bones.get('Bip01_'+side+'EyeBlinkTop'),lower=bones.get('Bip01_'+side+'EyeBlinkBottom');
     return {upper,lower,a:upper.position.clone(),b:lower.position.clone()};
   });
-  let clock=0;
-  function moveHead(dt,wheelAngle,loads){
-    if(!(dt>0))return;
+  let clock=0,lastGlance=0;
+  const glancePose=angles.clone();
+  function moveHead(dt,wheelAngle,loads,glance){
+    if(!(dt>0)&&glance===lastGlance)return;
+    lastGlance=glance;
     const {clamp,damp}=THREE.MathUtils;
     clock=(clock+dt)%11;
     const phase=Math.min(Math.abs(clock-2.94),Math.abs(clock-7.27));
@@ -146,7 +148,12 @@ export async function createDriver({cabin,camera,steering,asset}){
     angles.y=damp(angles.y,clamp(wheelAngle*.31,-.29,.29),5,dt);
     angles.x=damp(angles.x,clamp(loads?.forwardG||0,-1,1)*.075+Math.sin(clock*1.714)*.006,7,dt);
     angles.z=damp(angles.z,clamp(loads?.rightG||0,-1,1)*.064,7,dt);
-    head.quaternion.copy(inverseFrame).multiply(rotation.setFromEuler(angles)).multiply(parentFrame).multiply(rest);
+    // During a stopped pickup the driver follows the door, then the
+    // descending passenger. Keep this out of the steering/head filter.
+    glancePose.copy(angles);
+    glancePose.y+=glance*.62;
+    glancePose.x-=glance*.09;
+    head.quaternion.copy(inverseFrame).multiply(rotation.setFromEuler(glancePose)).multiply(parentFrame).multiply(rest);
     head.updateMatrixWorld(true);
   }
   // The head is on a separate branch, so steering still keys the arm cache.
@@ -160,8 +167,8 @@ export async function createDriver({cabin,camera,steering,asset}){
       e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])>0;
   }
   const reach=new THREE.Vector3(),twist=new THREE.Quaternion();
-  function update(wheelAngle,dt=0,loads,barrel=null,weight=0){
-    moveHead(dt,wheelAngle,loads);
+  function update(wheelAngle,dt=0,loads,barrel=null,weight=0,glance=0){
+    moveHead(dt,wheelAngle,loads,glance);
     // Keep the grip on the circular rim without crossing forearms at full lock.
     // The wheel itself retains the full steering rotation; exact input remains
     // the cache key, including tiny changes. This is not hand-over-hand motion.

@@ -26,7 +26,7 @@ stranger.splice(16, 0, {effect:'page', wait:4});
 
 const reveal = phrases('reveal', [
   1.4, 1.3, 1.5, 3.9, 1.5, 1.4, 1.25, 1.6, 7, 1.9, 2.5, 1.35,
-  [20, 'drive'], .65, 5, 2.4, 7.5, 3.5, 2.65, .12, 3.25, 2.2, 2.5
+  [20, 'drive'], .65, 5, 2.4, 7.5, 3.5, 1.88, .12, 3.25, 2.2, 2.5
 ]);
 reveal.splice(22, 0, {effect:'chair', track:'away', wait:1.5});
 reveal.splice(18, 0, {effect:'breath', wait:.35});

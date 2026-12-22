@@ -1,4 +1,4 @@
-import {BoxGeometry,CanvasTexture,Group,Mesh,SRGBColorSpace} from 'three';
+import {BoxGeometry,BufferAttribute,CanvasTexture,Color,Group,Mesh,SRGBColorSpace,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshStandardNodeMaterial} from '../render/materials.js';
 import {configureMaterialRelief} from '../material-relief.js';
@@ -156,6 +156,82 @@ export function printAddress(county,ad){
   const eye=roadStation(county,ad.road,ad.index+6,-1,1.8);
   return {...at,yaw:Math.atan2(eye.x-at.x,eye.z-at.z)};
 }
+
+// Reuse the Crosstown civic doors, architraves and rail finishes in the
+// existing support draw. Each approach runs along the inside of the verge
+// wall, with no suggestion of a drive through the stonework.
+const iron=0x373633,brass=0xc4a474,oxide=0x793328,cream=0xbfb398,glass=0x233034;
+function tint(g,tone){
+  const c=new Color(tone),rgb=new Float32Array(g.attributes.position.count*3);
+  for(let i=0;i<rgb.length;i+=3)c.toArray(rgb,i);
+  g.setAttribute('color',new BufferAttribute(rgb,3));
+  return g;
+}
+function cinemaFront(box){
+  // Local +Z faces the street. The loft's centre brick pier stands
+  // across the old door at z=-.51. Bring the pair forward of the pier
+  // and set them back between the two glazed ticket windows.
+  box(0,1.48,-.51,7.94,2.65,.42,iron);
+  for(const side of [-1,1]){
+    box(.63*side,1.43,-.21,1.24,2.4,.20,oxide);
+    box(.63*side,1.72,-.10,1.04,1.53,.04,cream);
+    box(.63*side,1.72,-.07,.95,1.43,.04,glass);
+    box(.21*side,1.49,.035,.075,.68,.11,brass);
+    for(const y of [1.19,1.79])box(.21*side,y,-.025,.075,.07,.15,brass);
+    const x=2.62*side;
+    box(x,1.43,-.16,2.58,2.45,.49,oxide);
+    box(x,1.89,.10,1.68,1.34,.08,cream);
+    box(x,1.89,.15,1.51,1.19,.055,glass);
+    box(x,1.89,.19,.07,1.19,.065,brass);
+    box(x,1.22,.21,1.91,.11,.4,cream);
+    box(1.41*side,1.49,.025,.22,2.58,.38,cream);
+    box(3.75*side,1.42,.89,.24,2.62,.25,oxide);
+    box(3.75*side,1.42,1.02,.085,2.61,.04,cream);
+    box(3.75*side,2.60,.89,.44,.22,.43,cream);
+  }
+  // A level soffit spans the full frontage under the splayed letterboard.
+  box(0,2.76,.31,9.37,.24,2.22,iron);
+  box(0,2.78,1.44,9.43,.17,.12,oxide);
+  box(0,2.67,1.45,9.48,.055,.15,cream);
+  box(0,.20,.24,3.24,.11,.98,cream);
+  for(let i=-7;i<=7;i++)box(i*1.4,-.21,.22,1.38,.68,1.83,i%2?0x847f72:0x8c887d);
+}
+
+function cottageFront(root){
+  // Keep the sill, reveals and path in the restored trim batch. Bake
+  // the eave shade into the top courses of clapboard on this house only.
+  const timber=root.children.find(mesh=>mesh.geometry.hasAttribute('color'));
+  const parts=[timber.geometry];
+  const {position,color}=timber.geometry.attributes;
+  for(let i=0;i<position.count;i++){
+    const y=position.getY(i);
+    if(y<3.14||y>4.3||position.getZ(i)<3.46)continue;
+    const light=Math.max(.22,1-(y-3.14)*.87);
+    color.setXYZ(i,color.getX(i)*light,color.getY(i)*light,color.getZ(i)*light);
+  }
+  function box(x,y,z,w,h,d,tone){
+    parts.push(tint(new BoxGeometry(w,h,d).translate(x,y,z),tone));
+  }
+  box(0,3.95,3.65,10.29,.13,.29,0x353431);
+  for(const side of [-1,1]){
+    const x=2.83*side;
+    for(const edge of [-1,1])box(x+.92*edge,1.89,3.79,.15,1.84,.29,0xbebba7);
+    box(x,2.80,3.82,2.01,.13,.27,0xa7a18c);
+    box(x,2.94,3.80,2.17,.14,.43,0xbebba7);
+    box(.83*side,1.61,3.82,.16,2.56,.33,0xbebba7);
+  }
+  box(0,2.87,3.83,1.82,.13,.34,0x999783);
+  // The door is on the downhill side. Turn the steps along the bank.
+  box(0,.25,4.47,2.18,.13,.40,0x868575);
+  box(0,.02,4.86,1.97,.40,.44,0x979486);
+  for(let i=0;i<8;i++)box(.22-i*1.1,-.13,5.69,1.08,.39,1.25,i%2?0x837f72:0x928e81);
+  // Stop the rail short of the front steps and the gate in the wall.
+  for(let i=0;i<5;i++)box(-.91-1.75*i,.54,6.24,.11,1.12,.11,0x49514d);
+  for(const y of [.54,1.05])box(-4.41,y,6.24,7.16,.095,.10,0x74786b);
+  timber.geometry=mergeGeometries(parts);
+  for(const g of parts)g.dispose();
+}
+
 function campaign(world,ad,p){
   const root=new Group(),w=ad.width,metal=[];
   const film=ad.id==='cinema',notice=ad.id==='photograph',
@@ -164,16 +240,28 @@ function campaign(world,ad,p){
   root.name='Mere County / '+ad.id;
   root.rotation.y=p.yaw;
   const ground=world.groundHeightAt(p.x,p.z);
-  const center=film?p.y+3.08:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
+  const center=film?p.y+3.68:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
   root.position.set(p.x,center,p.z);
-  function box(x,y,z,w,h,d,tilt=0){
-    const g=new BoxGeometry(w,h,d);g.rotateZ(tilt);g.translate(x,y,z);metal.push(g);
+  function box(x,y,z,w,h,d,tilt=0,tone=0x45544f){
+    const g=new BoxGeometry(w,h,d);g.rotateZ(tilt);g.translate(x,y,z);
+    if(film||lab)tint(g,tone);
+    if(film&&tone===glass){
+      // Sky above, street below, with the ticket counter and canopy in
+      // shadow. Keep the broad change in value in the existing batch.
+      const {position,color}=g.attributes;
+      for(let i=0;i<position.count;i++){
+        const upper=position.getY(i)>y;
+        const k=(upper?2.45:.49)*(x<0?.87:1);
+        color.setXYZ(i,color.getX(i)*k,color.getY(i)*k,color.getZ(i)*k);
+      }
+    }
+    metal.push(g);
   }
   // The marquee projects from the existing masonry. Only the freestanding
   // boards need props, each seated independently into the sloping verge.
-  const depth=film?1:shelter?.06:lab?.44:.22;
-  box(0,0,-depth/2,w+.12,h+.12,depth);
-  box(0,h/2+.08,.01,w+.21,.09,notice?.42:.22);
+  const depth=film?2.55:shelter?.06:lab?.73:.22;
+  box(0,0,-depth/2,w+.12,h+.12,depth,0,film?oxide:0x45544f);
+  box(0,h/2+.08,.01,w+.21,.09,notice?.42:.22,0,film?cream:0x45544f);
   if(!notice&&!film&&!shelter&&!lab)box(.34*w,-h/2-.06,0,w*.29,.09,.14,-.035);
   if(!film&&!lab&&!shelter)for(const side of [-1,1]){
     const x=w*.34*side;
@@ -183,7 +271,14 @@ function campaign(world,ad,p){
     box(x,0,-.46,.11,h*.88,.12);
   }
   const owned=[];
-  if(lab){
+  const splay=.224,projection=.61;
+  if(film){
+    // Only the letterboard turns towards the approaching lane. The
+    // doors, rain cover and pavement follow the original brickwork.
+    box(0,-h/2-.08,0,w+.14,.11,.18,0,oxide);
+    for(const g of metal)g.rotateY(splay).translate(0,0,projection);
+    cinemaFront((x,y,z,w,h,d,tone)=>box(x,y-3.68,z,w,h,d,0,tone));
+  }else if(lab){
     // Adapt the existing flat-roof civic building. Replace its default shop
     // plate only on this instance. The bank takes the back of the building.
     const kit=Object.create(world.buildingKit);
@@ -198,6 +293,22 @@ function campaign(world,ad,p){
     root.add(building);
     owned.push(...building.userData.ownedGeometries);
     box(0,-3.91,-3.5,15.63,.58,6.54);
+    // The end wall faces the climb, well before the entrance can be
+    // seen. Wrap the same enamel sign stock onto that elevation.
+    box(-7.88,-.21,-3.5,.44,h+.12,w+.12);
+    box(-8.11,h/2-.13,-3.5,.22,.09,w+.21);
+    // Set the civic lintel forward of the paired piers. A deep strip of
+    // shadow separates the closed door from the narrow ribbon of glass.
+    box(0,-.84,-.02,2.99,.16,1.42);
+    for(const side of [-1,1]){
+      box(1.16*side,-2.41,.41,.18,3.04,.19,0,cream);
+      box(.68*side,-2.32,-.14,.12,2.39,.33,cream);
+    }
+    // On the falling side the footway turns around the end of the lab.
+    box(4,-3.83,.21,10.42,.61,1.10,0,0x8c887d);
+    box(8.51,-3.84,-3.53,1.4,.61,6.35,0,0x8c887d);
+    for(let i=0;i<5;i++)box(1.27+i*1.94,-3.05,.69,.07,1.09,.07);
+    box(5.15,-2.54,.69,7.94,.08,.08,0,cream);
   }else if(shelter){
     // Same dimensions, roofline and shared glass as the village bus stop.
     for(const u of [-1.62,1.62])for(const v of [-.1,1.26])box(u,-.31,v,.07,2.54,.07);
@@ -211,15 +322,24 @@ function campaign(world,ad,p){
   }else for(const y of [-h*.33,h*.33])box(0,y,-.41,w-.26,.1,.23);
   const frame=mergeGeometries(metal);
   for(const g of metal)g.dispose();
-  const support=new Mesh(frame,world.roadsideMetal);
+  const support=new Mesh(frame,film||lab?world.utilityMaterial:world.roadsideMetal);
   const board=film?printMaterial(marquee,W,128):
     notice?printMaterial(photograph,512,280,'/assets/story/greywater.webp'):
     shelter?printMaterial(recruitment,512,280):
     lab?printMaterial(meridian,640,192):
     ad.id==='tourism'?printMaterial(tourism,W,H,'/assets/headlands/light.webp'):
     printMaterial(fenwick,W,H);
-  const print=new Mesh(wornSignFace(w,h,ad.index),board.material);
-  print.position.z=.018;
+  // The recessed research sign receives almost no sky at dusk.
+  // Use the faded, reflective lettering on its existing print only.
+  if(lab)board.material.color.setScalar(1.58);
+  let face=wornSignFace(w,h,ad.index).translate(0,0,.018);
+  if(film)face.rotateY(splay).translate(0,0,projection);
+  if(lab){
+    const end=wornSignFace(w,h,ad.index+1).rotateY(-Math.PI/2).translate(-8.118,-.21,-3.5);
+    const wrap=mergeGeometries([face,end]);
+    face.dispose();end.dispose();face=wrap;
+  }
+  const print=new Mesh(face,board.material);
   print.receiveShadow=support.receiveShadow=true;
   root.add(support,print);
   return {root,dispose(){
@@ -252,7 +372,7 @@ function waterfront(kit){
 
 // Survey cadence only. No world scan, atlas rewrite, persistent canvas or
 // new lights. Retire the print and its GPU texture once the region unloads.
-export function createClues(world,scene,town){
+export function createClues(world,scene,town,camera){
   const kit=world.buildingKit;
   const finish=kit&&waterfront(kit);
   if(kit)kit.storyWall=finish;
@@ -261,7 +381,8 @@ export function createClues(world,scene,town){
     {ad:{id:'cinema',index:599,width:9.1},p:town.cinema},
     {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
     {ad:{id:'meridian',index:MERIDIAN.index,width:4.45},p:town.meridian});
-  let house,story;
+  let house,story,emptySeen=false;
+  const look=new Vector3();
   return {
     setStory(state){story=state;},
     update({x,z}){
@@ -274,13 +395,24 @@ export function createClues(world,scene,town){
           slot.live.dispose();slot.live=null;
         }
       }
-      // The director commits only after the first pass and beyond 320 m.
-      // On a return visit, stream the county's existing red timber cottage.
+      // The director commits after the first pass and beyond 320 m. A
+      // driver looking back might still see the gap. Keep it empty until
+      // it has passed behind the eye or the whole region has unloaded.
+      // A save loaded with the cottage already present needs no such cut.
       const d=(x-town.house.x)**2+(z-town.house.z)**2;
       if(!story?.variants.house||d>570**2){
+        emptySeen=d<480**2||emptySeen&&d<=570**2;
         house?.dispose();house=null;
       }else if(!house&&d<480**2){
+        if(emptySeen&&camera?.getWorldDirection){
+          camera.getWorldDirection(look);
+          const eye=camera.position;
+          if((town.house.x-eye.x)*look.x+(town.house.z-eye.z)*look.z+
+              (town.house.y+3-eye.y)*look.y> -12)return;
+        }
+        emptySeen=false;
         house=restoration(world,town.house);
+        cottageFront(house.mesh);
         scene.add(house.mesh);
       }
     },

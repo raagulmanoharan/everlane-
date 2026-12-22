@@ -1,0 +1,12 @@
+{
+  "run": "replay-direction",
+  "errors": [],
+  "speed": 3.826482601335692,
+  "operation": "Seen opening, touch replay from title, skip, ignition and keyboard throttle",
+  "audio": [
+    [
+      "opening01.mp3",
+      200
+    ]
+  ]
+}

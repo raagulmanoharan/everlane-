@@ -27,7 +27,7 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
   const log=[],seen=new Set();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const dist=p=>Math.hypot(p.x-position.x,p.z-position.z);
-  function step(pass,limit=55){
+  function step(pass,limit=55,pauseAt=0){
     if(story.locked){
       const c=story.qa.context();
       seconds+=.1;
@@ -80,6 +80,9 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     const target=Math.min(limit/3.6,Math.sqrt(4.7*Math.max(0,left-.6)));
     input.gas=clamp((target-speed)*.34+.085,0,.82);
     input.brake=clamp((speed-target)*.22,0,.73);
+    if(pauseAt&&story.elapsed>=pauseAt&&story.elapsed<pauseAt+17){
+      input.gas=0;input.brake=speed>.2?.62:1;
+    }
     if(stop&&left<=1.2){
       input.gas=0;input.brake=1;
       if(++halt>300)throw Error('No transition at '+p.road+' '+p.index+' '+phase+' '+JSON.stringify({distance:dist(stop),speed,position,stop,state:prev.rider?.stopped,roadside:frame.offer?.site?.id}));
@@ -139,6 +142,22 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     if(p.road==='coast-feeder-88'&&p.index===28)mark=story.phase==='reversal'?'remember':'visit';
     if(current.ending.roll>1.75)mark='credits';
     if(story.phase==='continued')mark='continued';
+    // Keep normal chase views separate from the manual passenger glances.
+    if(p.road==='coast-feeder-68'&&[456,462,591,597].includes(p.index))mark='street-'+p.index;
+    if(p.road==='belt--24-4/part-7-2'&&[130,136].includes(p.index))mark='institute-'+p.index;
+    if(rider==='entry'&&current.rider.age>=3.45&&current.rider.age<3.64)mark=role+'-middle';
+    if(rider==='riding'&&role==='stranger'){
+      const age=current.rider.age,turn=story.elapsed-(frame.effects.page??Infinity);
+      for(const t of [6,13,19])if(age>=t&&age<t+.19)mark='wait-'+t+'-cabin';
+      if(turn>=1.24&&turn<1.43)mark='paper-cabin';
+    }
+    if(rider==='exiting'){
+      const age=current.rider.age;
+      if(age>=.72&&age<.91)mark=role+'-last';
+      if(age>=2.35&&age<2.54)mark=role+'-vacant';
+    }
+    if(line&&['reveal14','reveal15','reveal17','reveal23','loss05','loss08','destination09','stop01','stop04'].includes(line))mark=line;
+    if(current.ending.reveal>0&&current.ending.reveal<4)mark='wake-'+Math.floor(current.ending.reveal);
     if(mark&&!seen.has(mark)){seen.add(mark);return mark;}
     if(reel){
       const at=story.elapsed, age=current.rider?.age||0;
@@ -156,11 +175,11 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
       }
     }
   }
-  function run({pass=false,limit=55,end=1200,ticks=150,samples=false}={}){
+  function run({pass=false,limit=55,end=1200,ticks=150,samples=false,pauseAt=0}={}){
     reel=samples;
     let mark;
     for(let n=0;n<ticks&&story.elapsed<end;n++){
-      mark=step(pass,limit);
+      mark=step(pass,limit,pauseAt);
       if(mark||story.riderPhase==='loading'||n>=3&&story.riderPhase==='idle'&&story.qa.context().where?.upcomingBay)break;
     }
     const {completed,heard,ride,rides,echoAt,effects,phase,sequence}=story.qa.inspect();

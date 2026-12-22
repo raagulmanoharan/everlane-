@@ -27,10 +27,29 @@ body:not([data-ui-state="playing"]) .afterimage,
   color:#c6c3b6; border:0; background:none; letter-spacing:.08em;
   pointer-events:auto; cursor:pointer; padding:1em;
 }
+@media (min-aspect-ratio:1/1) {
+  .afterimage button {
+    left:max(23%,calc(7em + env(safe-area-inset-left)));
+    bottom:max(9%,calc(8px + env(safe-area-inset-bottom)));
+  }
+}
 .afterimage button kbd {opacity:.72; margin-left:.6em;}
-.afterimage-credit {width:max-content; letter-spacing:.09em; bottom:max(13%,54px);}
+.afterimage-credit {width:max-content; letter-spacing:.09em; bottom:max(15%,58px);}
+#app.quiet-view :is(.touch-trip,.touch-actions,#game-hud) {
+  opacity:.46; transition:opacity 1.6s;
+}
+#app.quiet-view .touch-drive .controls {opacity:.64; transition:opacity 1.6s;}
+/* Keep the brake where fingers expect it. Dim the P when the
+   passenger is in view, lift immediately on press or keyboard focus. */
+#app.quiet-view .touch-drive [data-touch-key=handbrake] {
+  opacity:.18; transition:opacity .55s;
+}
+#app.quiet-view .touch-drive [data-touch-key=handbrake]:is(:active,:focus-visible,[aria-pressed=true]),
+#app.quiet-view :is(.controls,.touch-actions):is(:active,:focus-within) {
+  opacity:1; transition:opacity .12s;
+}
 #app:has(.afterimage:not([hidden]) .afterimage-credit:not(:empty)) :is(.touch-trip,.touch-actions,.controls,#game-hud){
-  opacity:.36; transition:opacity .7s;
+  opacity:.22; transition:opacity 1.5s;
 }
 #app:has(.afterimage:not([hidden]) .afterimage-credit:not(:empty)) :is(.controls:active,.controls:focus-within){
   opacity:1;

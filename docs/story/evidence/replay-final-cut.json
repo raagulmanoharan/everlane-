@@ -1,0 +1,12 @@
+{
+  "run": "replay-final-cut",
+  "errors": [],
+  "speed": 3.806457826406399,
+  "operation": "Seen opening, touch replay from title, skip, ignition and keyboard throttle",
+  "audio": [
+    [
+      "opening01.mp3",
+      200
+    ]
+  ]
+}

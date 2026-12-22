@@ -4,8 +4,8 @@ import {pullInControls} from './pull-in.js';
 import {frontDoor} from '../homecoming-door.js';
 import {createPerformance} from '../passenger-performance.js';
 import {ENTRY_SECONDS} from '../homecoming.js';
-import {BUCKLE_TIME,breathMark,bucklePose,footContacts,passengerSight,seatbelt} from './passenger-cabin.js';
-import {riderCut} from './boarding-shot.js';
+import {BUCKLE_TIME,breathMark,bucklePose,footContacts,passengerSight,seatbelt,shadeSeatContact} from './passenger-cabin.js';
+import {riderCut,strangerCut} from './boarding-shot.js';
 
 const {clamp,damp,lerp}=MathUtils;
 const v=(...a)=>new Vector3(...a),up=v(0,1,0);
@@ -100,6 +100,32 @@ export function feelingCold(p,phase,t,clock,hail,signalTime,walking=0){
   }
 }
 
+// Fit the separate knitted panels in the Stranger's metre-scale bind
+// pose once. Ease the ribbed hem against the jacket and keep the jumper
+// outside the shirt triangles when the upper spine turns.
+function fitJacket(detail){
+  if(!detail||detail.geometry.userData.fitted)return;
+  const {position,color,skinIndex}=detail.geometry.attributes;
+  const bones=detail.skeleton.bones;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    if(y>1.5)continue;
+    const bone=bones[skinIndex.getX(i)].name;
+    let tone=1;
+    if(bone==='Bip01_Pelvis'){
+      position.setXYZ(i,.924*x,y,.926*z);
+      tone=1.74;
+    }else if(z<0&&bone.startsWith('Bip01_Spine')){
+      if(Math.abs(x)<.071&&y>1.06)position.setZ(i,z-.006);
+      if(Math.abs(x)>.066&&y>1.31)tone=1.62;
+    }
+    if(tone!==1&&color)color.setXYZ(i,tone*color.getX(i),tone*color.getY(i),tone*color.getZ(i));
+  }
+  position.needsUpdate=true;
+  if(color)color.needsUpdate=true;
+  detail.geometry.userData.fitted=true;
+}
+
 // A passenger's feet stay on the original verge even if the driver pulls
 // out mid-step. No code in this module owns a vehicle transform or control.
 export function createEncounter({
@@ -117,6 +143,7 @@ export function createEncounter({
     // Both body LODs share the field coat. Lift its dark canvas against
     // the shaded verge without adding light or changing facial albedo.
     man.getObjectByName('Mesh')?.material.color.setRGB(1.6,1.55,1.46);
+    if(!photograph)fitJacket(man.getObjectByName('Details'));
   }
   const sight=passengerSight(cabin,camera,mirrors);
   const platform=new Group();
@@ -130,12 +157,13 @@ export function createEncounter({
   let phase='loading',age=0,still=0,wave=0,clock=0,hold=0,windowLean=0;
   let hailStart=0,hailDistance=0;
   let routeTime=0,entry=0,door=null,belt=null,trace=null;
-  let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0;
+  let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0,lookHold=0;
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
   let returning=null,reboard=false,failed=false,released=false;
-  let blend=null;
+  let blend=null,listen=0,seatedTime=0,shaded=false;
+  let shoulders=0,unfold=0;
   const performance=createPerformance(man,{
-    warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,
+    warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,carryCase:v6&&photograph,
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
       windowLean=bend;
       applyWindowPose(p,bend);
@@ -150,6 +178,16 @@ export function createEncounter({
       }
       signalDriver(p,hail);
       character.pose(p,{phase:motion,t,id,ask:bend});
+      if(v6&&!photograph&&hail){
+        // A single held palm, not the photographer's repeated appeal.
+        // Let his elbow settle before his fingers drop.
+        const reach=ease(.74,1.72,signalTime);
+        p.right.wrist.lerp(point.set(.41,1.53-.08*reach,-.23),.87*hail);
+        p.right.reach.lerp(point.set(.27,1,-.36),.8*hail);
+        p.right.elbow.lerp(point.set(.94,-1,.18),hail);
+        p.right.curl+=.12*reach*hail;
+        p.right.drop+=.021*reach*hail;
+      }
       if(photograph){
         const walking=motion==='approach'?1-ease(routeTime-1.4,routeTime-.5,t):0;
         // Apply after prop fitting so the seated clavicles can still lift.
@@ -162,10 +200,18 @@ export function createEncounter({
         // Take the belt's weight through the shoulder and look down at
         // the latch. The planted hand on the camera stays in its IK fit.
         const check=pulse(.45,1.26,1.72,2.54,t);
-        const relax=ease(1.59,3.95,t);
-        p.pitch-=.16*check+.019*relax;
+        // As the conversation ends he sits forward to watch the road.
+        // Bring the crown back inside the calibrated mirror envelope
+        // before an unseen exit can qualify (2.15 seconds).
+        const rest=1-ease(.18,1.77,watch);
+        const relax=ease(1.59,3.95,t)*rest;
+        // A little more travel in the lumbar joints takes the spare
+        // centimetre out of the jacket-to-backrest gap. Keep the pelvis
+        // and both shoes on their original measured contacts.
+        const cushion=ease(2.12,photograph?5.15:4.08,t)*rest;
+        p.pitch-=.16*check+.019*relax+.037*cushion;
         p.yaw-=.15*check;
-        p.lean+=.056*relax;
+        p.lean+=.056*relax+.079*cushion;
         p.stoop+=.009*relax;
         // He braces first, then exhales. A quiet change of posture in the
         // Stranger replaces one fixed, forward-facing pose on both rides.
@@ -175,6 +221,56 @@ export function createEncounter({
           p.left.drop+=.014*settle;
           p.pitch-=.095*settle;
           p.yaw-=.133*settle;
+          // One change of weight during the long silence. Let the ear
+          // lead a turn towards the sound of paper, then release the hand.
+          const folded=phase==='riding'?pulse(9.3,11.8,14.7,16.8,age):0;
+          p.roll+=.061*listen-.044*folded;
+          p.pitch+=.091*listen-.135*folded;
+          p.right.drop-=.012*listen;
+          p.stoop+=.013*folded-.009*listen;
+          p.twist-=.047*listen;
+          // The Stranger draws one shoulder in and lets his fingers
+          // curve over his knees. Keep his wrists on the fitted lap.
+          const drape=ease(1.91,2.85,t);
+          p.right.drop+=.012*drape;
+          p.right.elbow.x-=.23*drape;
+          p.right.elbow.z+=.13*drape;
+          p.left.reach.y-=.018*drape;
+          p.right.reach.y-=.021*drape;
+          p.right.wrist.y+=.002*drape;
+          p.right.curl-=.027*folded+.026*listen;
+          // The turn starts at the eyes. A shorter movement through the
+          // ribs follows it. Ease out before the final sight-line check.
+          const follow=shoulders*drape*rest;
+          p.twist+=.117*follow;
+          p.yaw-=.057*follow;
+          p.roll+=.042*follow;
+          p.left.drop+=.016*follow;
+          p.right.drop-=.019*follow;
+          p.right.elbow.z-=.14*follow;
+          p.lean-=.038*Math.abs(follow);
+          // One restless extension of the supporting fingers at the
+          // unanswered questions. The palm remains on the trouser leg.
+          const fingers=drape*unfold;
+          p.left.reach.y+=.095*fingers;
+          p.left.reach.x+=.13*fingers;
+          p.left.curl-=.068*fingers;
+          p.left.wrist.z+=.017*fingers;
+          p.left.wrist.y-=.0085*fingers;
+          p.left.elbow.y+=.19*fingers;
+          p.left.drop-=.011*fingers;
+          p.right.reach.y+=.061*fingers;
+          p.right.curl-=.09*fingers;
+        }else if(lowerEyes){
+          // His shoulders fold a beat behind his eyes, towards the SLR.
+          p.pitch-=.173*lowerEyes;
+          p.lean-=.056*lowerEyes;
+          p.roll-=.048*lowerEyes;
+          p.stoop+=.016*lowerEyes;
+          // Ease the supporting fingers across the corner of the SLR.
+          p.left.wrist.y+=.006*lowerEyes;
+          p.left.curl-=.054*lowerEyes;
+          p.left.drape-=.083*lowerEyes;
         }
       }
       p.pitch-=lowerEyes*.305;
@@ -184,7 +280,7 @@ export function createEncounter({
       if(photograph)p.right.drape+=.12*lowerEyes;
       // One quiet palm toward the verge. During normal conversation only
       // a small turn of the wrist, never a lifted camera.
-      const lift=gesture||(!photograph?talk*.29:0);
+      const lift=gesture||(!photograph&&!v6?talk*.29:0);
       if(!lift)return;
       const hand=p.left;
       hand.wrist.lerp(internal(point.set(-.596,.948,-.228)),lift);
@@ -199,6 +295,7 @@ export function createEncounter({
   platform.add(man);scene.add(platform);
 
   function change(next){
+    if(v6&&next==='entry')void sound?.prepareBoarding?.(photograph?'photographer':'stranger');
     status.phase=phase=next;status.age=age=still=0;
     sight.interrupt();
   }
@@ -208,6 +305,7 @@ export function createEncounter({
   }
   function latch(){
     door?.dispose();door=null;status.angle=0;
+    if(v6)sound?.releaseBoarding?.();
   }
   function unclip(){
     belt?.dispose();belt=null;
@@ -276,12 +374,32 @@ export function createEncounter({
       }
       if(f>=1)blend=null;
     }
-    character.update(dt,{phase:motion,t,distance,smile,ask:windowLean,atGlass:v6&&motion==='approach'});
+    // In the locked verge shot the Stranger stays a few metres from the
+    // lens even with the sedan far away. Keep the jacket and hair stable.
+    const close=v6&&!photograph&&motion==='waiting'&&status.pullIn;
+    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach'});
+    if(v6&&ride&&!shaded){
+      shadeSeatContact(man,cabin);
+      shaded=true;
+    }
     feet.update(distance<36&&!ride&&(motion!=='entry'||t<3.85));
     return angle;
   }
   function sway(frame,dt){
-    const turn=frame.look==='driver',down=frame.look==='down';
+    const stranger=v6&&!photograph;
+    listen=stranger?pulse(.04,.52,1.35,3.4,frame.pageAge??-1):0;
+    const turn=frame.look==='driver'||stranger&&frame.passengerLine==='stranger19';
+    if(stranger){
+      const across=turn||frame.look==='across';
+      const question=frame.passengerLine==='stranger07'||frame.passengerLine==='stranger11'||
+        frame.passengerLine==='stranger14'||frame.passengerLine==='stranger16';
+      const glance=pulse(17,18.9,21.7,23.5,age);
+      shoulders=damp(shoulders,across?-1:.15-.83*glance-.94*listen,2.65,dt);
+      unfold=damp(unfold,question?1:Math.max(.72*glance,.9*listen),question?3.7:2.1,dt);
+    }
+    // Sustain his gaze on the camera through the gaps in the memory.
+    if(v6&&photograph)lookHold=turn||frame.exit?0:frame.look==='down'?2.7:Math.max(0,lookHold-dt);
+    const down=frame.look==='down'||lookHold>0;
     lowerEyes=damp(lowerEyes,down?1:0,3.6,dt);
     eyeContact=damp(eyeContact,turn?1:0,7,dt);
     smile=damp(smile,clamp(frame.smile||0,0,1),frame.smile?3.4:1.45,dt);
@@ -291,7 +409,13 @@ export function createEncounter({
     if(turn)return driverLook;
     if(v6&&frame.look==='across')return -.61;
     if(v6&&frame.look==='light')return .96;
-    if(down)return -.031;
+    if(down)return lookHold>0?-.23:-.031;
+    if(stranger){
+      // First look far out of the window, then across to the driver
+      // once. No repeated glance cycle while waiting for the first line.
+      const quiet=.18+.7*pulse(2.6,4.15,8.6,10.1,age)-.84*pulse(17,18.9,21.7,23.5,age);
+      return lerp(quiet+.046*Math.sin(age*.68),-.84,listen);
+    }
     return (.34+.18*Math.cos(age*.32)+.07*Math.sin(age*.86));
   }
   function beginEntry(){
@@ -313,6 +437,7 @@ export function createEncounter({
     if(strapping)belt??=seatbelt(cabin,v6);
     belt?.update(entry-ENTRY_SECONDS);
     door?.set(angle);status.angle=angle;status.entry=entry;
+    if(v6)sound?.passengerDoor?.(angle);
     if(trace){
       trace.update(traceAmount*ease(5.41,seatedAt,entry));
       if(entry<5.41){trace.dispose();trace=null;}
@@ -392,18 +517,20 @@ export function createEncounter({
     if(entry>=seatedAt){latch();change('riding');}
   }
   function leaveCut(frame,dt,moved){
+    const exitCut=photograph?riderCut:strangerCut;
     if(!released){
       if(moved){change('riding');return;}
-      if(age<riderCut.empty){
-        act(dt,'riding',age+BUCKLE_TIME,frame);
+      if(age<exitCut.empty){
+        if(!photograph)eyeContact=damp(eyeContact,1,4.6,dt);
+        act(dt,'riding',seatedTime+age,frame,0,photograph?0:driverLook);
         return;
       }
       removeActor();status.exitStyle='cut';
     }
     // The first frame of the empty seat is also the first frame without
     // the belt. No exit effect, shutter, unbuckle or door sound.
-    weight(kg*(1-ease(riderCut.empty,riderCut.empty+.85,age)));
-    if(moved||age>=riderCut.return){weight(0);change('departed');}
+    weight(kg*(1-ease(exitCut.empty,exitCut.empty+.85,age)));
+    if(moved||age>=exitCut.return){weight(0);change('departed');}
   }
   function retire(frame){
     const dt=seconds(frame);
@@ -529,7 +656,8 @@ export function createEncounter({
     if(!v6&&watch>requestStop)askingForStop=true;
     gesture=askingForStop?pulse(0,.74,1.54,2.27,watch-requestStop):0;
     status.requestingStop=askingForStop;
-    act(dt,'riding',age+BUCKLE_TIME,frame,0,sway(frame,dt));
+    seatedTime=age+BUCKLE_TIME;
+    act(dt,'riding',seatedTime,frame,0,sway(frame,dt));
     if(photograph&&!v6&&age>4){
       trace??=breathMark(cabin);
       traceAmount=ease(4,21,age);

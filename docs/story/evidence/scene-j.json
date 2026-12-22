@@ -1,0 +1,1164 @@
+{
+  "run": "scene-j",
+  "errors": [],
+  "approaches": [
+    {
+      "at": 695.55,
+      "km": 9.513,
+      "rider": "waiting",
+      "automatic": "photographer",
+      "kmh": 49.7,
+      "driverBrake": 0,
+      "road": "greywater-coast/part-77-1",
+      "station": 42
+    }
+  ],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 724.05,
+    "phase": "photographer",
+    "completed": {
+      "opening": "skipped",
+      "window": "done",
+      "familiarity": "done"
+    },
+    "effects": {},
+    "rides": {}
+  },
+  "responses": 12,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.6,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 2.75,
+      "speed": 3.384,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-702.1",
+      "elapsed": 702.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.3",
+      "elapsed": 702.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.5",
+      "elapsed": 702.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.7",
+      "elapsed": 702.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.9",
+      "elapsed": 702.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-glass",
+      "elapsed": 703.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.1",
+      "elapsed": 703.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.3",
+      "elapsed": 703.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.5",
+      "elapsed": 703.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.7",
+      "elapsed": 703.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.9",
+      "elapsed": 703.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.1",
+      "elapsed": 704.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.3",
+      "elapsed": 704.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.5",
+      "elapsed": 704.55,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.7",
+      "elapsed": 704.75,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-dash",
+      "elapsed": 704.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.9",
+      "elapsed": 704.95,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.1",
+      "elapsed": 705.15,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-middle",
+      "elapsed": 705.35,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.4",
+      "elapsed": 705.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.6",
+      "elapsed": 705.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.8",
+      "elapsed": 705.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.0",
+      "elapsed": 706.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.2",
+      "elapsed": 706.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.4",
+      "elapsed": 706.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.6",
+      "elapsed": 706.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.8",
+      "elapsed": 706.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.0",
+      "elapsed": 707.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.2",
+      "elapsed": 707.25,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.4",
+      "elapsed": 707.45,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.6",
+      "elapsed": 707.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.8",
+      "elapsed": 707.85,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-belt",
+      "elapsed": 708.05,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-latch",
+      "elapsed": 708.65,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    }
+  ],
+  "events": [
+    [
+      45.05,
+      0.554,
+      "road-45.0",
+      "coast"
+    ],
+    [
+      79.15,
+      1.011,
+      "road-79.1",
+      "coast"
+    ],
+    [
+      113.25,
+      1.468,
+      "road-113.2",
+      "coast"
+    ],
+    [
+      147.35,
+      1.948,
+      "road-147.3",
+      "coast"
+    ],
+    [
+      181.45,
+      2.43,
+      "road-181.4",
+      "coast"
+    ],
+    [
+      215.55,
+      2.911,
+      "road-215.5",
+      "coast"
+    ],
+    [
+      233.15,
+      3.153,
+      "coast",
+      "coast"
+    ],
+    [
+      239.95,
+      3.252,
+      "window",
+      "coast"
+    ],
+    [
+      242.75,
+      3.292,
+      "visit",
+      "coast"
+    ],
+    [
+      249.65,
+      3.381,
+      "road-249.6",
+      "coast"
+    ],
+    [
+      283.65,
+      3.854,
+      "road-283.6",
+      "coast"
+    ],
+    [
+      317.65,
+      4.318,
+      "road-317.6",
+      "coast"
+    ],
+    [
+      335.65,
+      4.57,
+      "fenwick",
+      "coast"
+    ],
+    [
+      351.65,
+      4.786,
+      "road-351.6",
+      "coast"
+    ],
+    [
+      385.65,
+      5.247,
+      "road-385.6",
+      "coast"
+    ],
+    [
+      419.65,
+      5.72,
+      "road-419.6",
+      "coast"
+    ],
+    [
+      453.65,
+      6.179,
+      "road-453.6",
+      "coast"
+    ],
+    [
+      473.05,
+      6.449,
+      "bend",
+      "coast"
+    ],
+    [
+      487.65,
+      6.651,
+      "road-487.6",
+      "coast"
+    ],
+    [
+      521.65,
+      7.111,
+      "road-521.6",
+      "coast"
+    ],
+    [
+      555.65,
+      7.587,
+      "road-555.6",
+      "coast"
+    ],
+    [
+      589.65,
+      8.056,
+      "road-589.6",
+      "coast"
+    ],
+    [
+      623.65,
+      8.519,
+      "road-623.6",
+      "photographer"
+    ],
+    [
+      657.65,
+      8.989,
+      "road-657.6",
+      "photographer"
+    ],
+    [
+      691.65,
+      9.457,
+      "road-691.6",
+      "photographer"
+    ],
+    [
+      693.45,
+      9.481,
+      "sample-693.4",
+      "photographer"
+    ],
+    [
+      694.15,
+      9.489,
+      "sample-694.1",
+      "photographer"
+    ],
+    [
+      694.85,
+      9.505,
+      "sample-694.8",
+      "photographer"
+    ],
+    [
+      695.55,
+      9.513,
+      "photographer-approach",
+      "photographer"
+    ],
+    [
+      695.65,
+      9.513,
+      "sample-695.6",
+      "photographer"
+    ],
+    [
+      695.85,
+      9.513,
+      "sample-695.8",
+      "photographer"
+    ],
+    [
+      696.05,
+      9.521,
+      "sample-696.0",
+      "photographer"
+    ],
+    [
+      696.25,
+      9.521,
+      "sample-696.2",
+      "photographer"
+    ],
+    [
+      696.45,
+      9.521,
+      "sample-696.4",
+      "photographer"
+    ],
+    [
+      696.65,
+      9.529,
+      "sample-696.6",
+      "photographer"
+    ],
+    [
+      696.75,
+      9.529,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      696.85,
+      9.529,
+      "sample-696.8",
+      "photographer"
+    ],
+    [
+      697.05,
+      9.529,
+      "sample-697.0",
+      "photographer"
+    ],
+    [
+      697.25,
+      9.529,
+      "sample-697.2",
+      "photographer"
+    ],
+    [
+      697.45,
+      9.537,
+      "sample-697.4",
+      "photographer"
+    ],
+    [
+      697.65,
+      9.537,
+      "sample-697.6",
+      "photographer"
+    ],
+    [
+      697.75,
+      9.537,
+      "photographer-hail",
+      "photographer"
+    ],
+    [
+      697.85,
+      9.537,
+      "sample-697.8",
+      "photographer"
+    ],
+    [
+      698.05,
+      9.537,
+      "sample-698.0",
+      "photographer"
+    ],
+    [
+      698.25,
+      9.537,
+      "sample-698.2",
+      "photographer"
+    ],
+    [
+      698.45,
+      9.537,
+      "sample-698.4",
+      "photographer"
+    ],
+    [
+      698.65,
+      9.545,
+      "sample-698.6",
+      "photographer"
+    ],
+    [
+      698.85,
+      9.545,
+      "sample-698.8",
+      "photographer"
+    ],
+    [
+      699.05,
+      9.545,
+      "sample-699.0",
+      "photographer"
+    ],
+    [
+      699.25,
+      9.545,
+      "sample-699.2",
+      "photographer"
+    ],
+    [
+      699.45,
+      9.545,
+      "sample-699.4",
+      "photographer"
+    ],
+    [
+      699.65,
+      9.545,
+      "sample-699.6",
+      "photographer"
+    ],
+    [
+      699.85,
+      9.545,
+      "sample-699.8",
+      "photographer"
+    ],
+    [
+      700.05,
+      9.545,
+      "sample-700.0",
+      "photographer"
+    ],
+    [
+      700.25,
+      9.545,
+      "sample-700.2",
+      "photographer"
+    ],
+    [
+      700.45,
+      9.545,
+      "photographer-wait",
+      "photographer"
+    ],
+    [
+      700.55,
+      9.545,
+      "sample-700.5",
+      "photographer"
+    ],
+    [
+      700.75,
+      9.545,
+      "sample-700.7",
+      "photographer"
+    ],
+    [
+      700.95,
+      9.545,
+      "sample-700.9",
+      "photographer"
+    ],
+    [
+      701.15,
+      9.545,
+      "sample-701.1",
+      "photographer"
+    ],
+    [
+      701.35,
+      9.545,
+      "sample-701.3",
+      "photographer"
+    ],
+    [
+      701.55,
+      9.545,
+      "sample-701.5",
+      "photographer"
+    ],
+    [
+      701.75,
+      9.545,
+      "sample-701.7",
+      "photographer"
+    ],
+    [
+      701.95,
+      9.545,
+      "sample-701.9",
+      "photographer"
+    ],
+    [
+      702.15,
+      9.545,
+      "sample-702.1",
+      "photographer"
+    ],
+    [
+      702.35,
+      9.545,
+      "sample-702.3",
+      "photographer"
+    ],
+    [
+      702.55,
+      9.545,
+      "sample-702.5",
+      "photographer"
+    ],
+    [
+      702.75,
+      9.545,
+      "sample-702.7",
+      "photographer"
+    ],
+    [
+      702.95,
+      9.545,
+      "sample-702.9",
+      "photographer"
+    ],
+    [
+      703.05,
+      9.545,
+      "photographer-glass",
+      "photographer"
+    ],
+    [
+      703.15,
+      9.545,
+      "sample-703.1",
+      "photographer"
+    ],
+    [
+      703.35,
+      9.545,
+      "sample-703.3",
+      "photographer"
+    ],
+    [
+      703.55,
+      9.545,
+      "sample-703.5",
+      "photographer"
+    ],
+    [
+      703.75,
+      9.545,
+      "sample-703.7",
+      "photographer"
+    ],
+    [
+      703.95,
+      9.545,
+      "sample-703.9",
+      "photographer"
+    ],
+    [
+      704.15,
+      9.545,
+      "sample-704.1",
+      "photographer"
+    ],
+    [
+      704.35,
+      9.545,
+      "sample-704.3",
+      "photographer"
+    ],
+    [
+      704.55,
+      9.545,
+      "sample-704.5",
+      "photographer"
+    ],
+    [
+      704.75,
+      9.545,
+      "sample-704.7",
+      "photographer"
+    ],
+    [
+      704.85,
+      9.545,
+      "photographer-dash",
+      "photographer"
+    ],
+    [
+      704.95,
+      9.545,
+      "sample-704.9",
+      "photographer"
+    ],
+    [
+      705.15,
+      9.545,
+      "sample-705.1",
+      "photographer"
+    ],
+    [
+      705.35,
+      9.545,
+      "photographer-middle",
+      "photographer"
+    ],
+    [
+      705.45,
+      9.545,
+      "sample-705.4",
+      "photographer"
+    ],
+    [
+      705.65,
+      9.545,
+      "sample-705.6",
+      "photographer"
+    ],
+    [
+      705.85,
+      9.545,
+      "sample-705.8",
+      "photographer"
+    ],
+    [
+      706.05,
+      9.545,
+      "sample-706.0",
+      "photographer"
+    ],
+    [
+      706.25,
+      9.545,
+      "sample-706.2",
+      "photographer"
+    ],
+    [
+      706.45,
+      9.545,
+      "sample-706.4",
+      "photographer"
+    ],
+    [
+      706.65,
+      9.545,
+      "sample-706.6",
+      "photographer"
+    ],
+    [
+      706.85,
+      9.545,
+      "sample-706.8",
+      "photographer"
+    ],
+    [
+      707.05,
+      9.545,
+      "sample-707.0",
+      "photographer"
+    ],
+    [
+      707.25,
+      9.545,
+      "sample-707.2",
+      "photographer"
+    ],
+    [
+      707.45,
+      9.545,
+      "sample-707.4",
+      "photographer"
+    ],
+    [
+      707.65,
+      9.545,
+      "sample-707.6",
+      "photographer"
+    ],
+    [
+      707.85,
+      9.545,
+      "sample-707.8",
+      "photographer"
+    ],
+    [
+      708.05,
+      9.545,
+      "photographer-belt",
+      "photographer"
+    ],
+    [
+      708.15,
+      9.545,
+      "sample-708.1",
+      "photographer"
+    ],
+    [
+      708.35,
+      9.545,
+      "sample-708.3",
+      "photographer"
+    ],
+    [
+      708.55,
+      9.545,
+      "sample-708.5",
+      "photographer"
+    ],
+    [
+      708.65,
+      9.545,
+      "photographer-latch",
+      "photographer"
+    ],
+    [
+      708.75,
+      9.545,
+      "sample-708.7",
+      "photographer"
+    ],
+    [
+      708.95,
+      9.545,
+      "photographer-settled",
+      "photographer"
+    ],
+    [
+      709.05,
+      9.545,
+      "sample-709.0",
+      "photographer"
+    ],
+    [
+      709.25,
+      9.545,
+      "sample-709.2",
+      "photographer"
+    ],
+    [
+      710.45,
+      9.545,
+      "sample-710.4-cabin",
+      "photographer"
+    ],
+    [
+      710.85,
+      9.545,
+      "sample-710.8-cabin",
+      "photographer"
+    ],
+    [
+      711.25,
+      9.545,
+      "sample-711.2-cabin",
+      "photographer"
+    ],
+    [
+      711.65,
+      9.553,
+      "sample-711.6-cabin",
+      "photographer"
+    ],
+    [
+      712.05,
+      9.553,
+      "sample-712.0-cabin",
+      "photographer"
+    ],
+    [
+      712.45,
+      9.553,
+      "sample-712.4-cabin",
+      "photographer"
+    ],
+    [
+      712.85,
+      9.561,
+      "sample-712.8-cabin",
+      "photographer"
+    ],
+    [
+      713.25,
+      9.561,
+      "sample-713.2-cabin",
+      "photographer"
+    ]
+  ],
+  "active": [
+    [
+      2.85,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      222.75,
+      3.008,
+      "coast-feeder-88",
+      63,
+      "idle",
+      "window01"
+    ],
+    [
+      225.85,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      228.55,
+      3.088,
+      "coast-feeder-88",
+      53,
+      "idle",
+      "window03"
+    ],
+    [
+      233.15,
+      3.153,
+      "coast-feeder-88",
+      45,
+      "idle",
+      "window04"
+    ],
+    [
+      237.65,
+      3.219,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ],
+    [
+      461.25,
+      6.284,
+      "greywater-coast/part-83-1",
+      34,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      473.05,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      475.15,
+      6.472,
+      "greywater-coast/part-83-1",
+      10,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      477.55,
+      6.51,
+      "greywater-coast/part-83-1",
+      5,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      667.25,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "waiting",
+      null
+    ],
+    [
+      695.55,
+      9.513,
+      "greywater-coast/part-77-1",
+      42,
+      "waiting",
+      null
+    ],
+    [
+      701.85,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      null
+    ],
+    [
+      702.35,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      "photographer01"
+    ],
+    [
+      709.35,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      null
+    ],
+    [
+      709.65,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      "photographer02"
+    ]
+  ]
+}

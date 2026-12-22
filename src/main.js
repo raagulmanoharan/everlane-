@@ -130,7 +130,7 @@ try {
   const plain=flags.narrative||(!params.has('encounter')&&params.get('narrative')!=='0');
   if(plain)document.querySelectorAll('[data-patrol]').forEach(node=>node.remove());
   const greywater=params.get('route')==='greywater'&&journey.free;
-  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,passenger:params.get('encounter')==='second-bell'});
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,storyLens:flags.v6,passenger:params.get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
@@ -740,7 +740,24 @@ try {
       lookYaw=THREE.MathUtils.damp(lookYaw,0,3.6,dt);
       if(Math.abs(lookYaw)<.001)showingDoor=false;
     }
-    cameras.update(dt,car,position,gaze?.yaw??lookYaw,gaze?.pitch??lookPitch,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel(),physics.drivetrain.handling);
+    // A single stationary insert during the return. Driver input and
+    // steering take precedence, including at the first frame of motion.
+    let key=cameras.mode==='cockpit'&&!gaze ? story?.keyFocus||0 : 0;
+    if(key)key*=1-THREE.MathUtils.smoothstep(Math.max(Math.abs(lastVelocity)*.26,Math.abs(lookYaw),Math.abs(lookPitch-COCKPIT_VIEW.pitch)),0,.31);
+    if(flags.v6)cockpit.reachKey(story?.keyGrip(engineTime)??0);
+    renderWheels.returnLight=key;
+    const arrival=story?.pickup;
+    renderWheels.doorLight=gaze&&arrival?.v6?arrival.angle||0:0;
+    if(arrival?.v6&&arrival.id==='stranger'&&arrival.phase==='entry'){
+      const t=arrival.age,turn=THREE.MathUtils.smoothstep;
+      renderWheels.glance=turn(t,2.17,3.23)*(1-.22*turn(t,3.56,4.37))*(1-turn(t,5.07,6.26));
+    }
+    renderWheels.storyDusk=flags.v6&&!film?.active&&startKey.hidden;
+    cameras.update(dt,car,position,gaze?.yaw??lookYaw+.162*key,gaze?.pitch??lookPitch-.372*key,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel(),physics.drivetrain.handling);
+    if(key){
+      camera.fov-=key*29;
+      camera.updateProjectionMatrix();
+    }
     pickupCamera.frame(car);
     photography.updateView(mobile&&cameras.mode==='third-person'&&!cameras.transitioning&&
       !story?.pickup&&!story?.locked&&!film?.active&&Math.abs(lookYaw)<.45&&camera.position.distanceToSquared(position)>25);

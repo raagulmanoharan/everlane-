@@ -1,0 +1,3919 @@
+{
+  "run": "scene-c",
+  "errors": [],
+  "approaches": [
+    {
+      "at": 693.91,
+      "km": 9.513,
+      "rider": "waiting",
+      "automatic": "photographer",
+      "kmh": 49.8,
+      "driverBrake": 0,
+      "road": "greywater-coast/part-77-1",
+      "station": 42
+    },
+    {
+      "at": 1988.61,
+      "km": 26.845,
+      "rider": "waiting",
+      "automatic": "stranger",
+      "kmh": 50.7,
+      "driverBrake": 0,
+      "road": "belt--24-3/part-9-2",
+      "station": 201
+    }
+  ],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 3507.412,
+    "phase": "continued",
+    "completed": {
+      "opening": "skipped",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "done",
+      "echo": "done",
+      "house": "done",
+      "cinema": "done",
+      "driver": "done",
+      "stranger": "done",
+      "road": "done",
+      "stop": "done",
+      "meridian": "expired",
+      "destination": "done",
+      "reveal": "done",
+      "loss": "done",
+      "disconnection": "done",
+      "final": "done",
+      "credits": "done"
+    },
+    "effects": {
+      "shutter": 810.0116000001134,
+      "echo": 992.5116000001549,
+      "page": 2179.2115999991115,
+      "transport": 3000.111599998365,
+      "revealChair": 3003.411599998362,
+      "revealPage": 3015.411599998351,
+      "breath": 3106.0115999982686,
+      "away": 3124.8115999982515,
+      "lossChair": 3392.611599998008
+    },
+    "rides": {
+      "photographer": 872.4116000001276,
+      "stranger": 2235.5115999990603
+    }
+  },
+  "responses": 102,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.512,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 1.012,
+      "speed": 3.269,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-692.4",
+      "elapsed": 692.412,
+      "speed": 49.81,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-approach",
+      "elapsed": 693.912,
+      "speed": 49.76,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-694.0",
+      "elapsed": 694.012,
+      "speed": 49.482,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-694.4",
+      "elapsed": 694.412,
+      "speed": 44.357,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-695.0",
+      "elapsed": 695.012,
+      "speed": 36.983,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-verge",
+      "elapsed": 695.112,
+      "speed": 35.846,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-695.4",
+      "elapsed": 695.412,
+      "speed": 32.489,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-696.0",
+      "elapsed": 696.012,
+      "speed": 25.891,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-hail",
+      "elapsed": 696.112,
+      "speed": 24.793,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-696.4",
+      "elapsed": 696.412,
+      "speed": 20.769,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-697.0",
+      "elapsed": 697.012,
+      "speed": 14.825,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-697.4",
+      "elapsed": 697.412,
+      "speed": 10.184,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-698.0",
+      "elapsed": 698.012,
+      "speed": 4.243,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-698.4",
+      "elapsed": 698.412,
+      "speed": 0.248,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-wait",
+      "elapsed": 698.712,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-699.0",
+      "elapsed": 699.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-699.4",
+      "elapsed": 699.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-700.0",
+      "elapsed": 700.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-700.4",
+      "elapsed": 700.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-701.0",
+      "elapsed": 701.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-glass",
+      "elapsed": 701.312,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-701.4",
+      "elapsed": 701.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.0",
+      "elapsed": 702.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-702.4",
+      "elapsed": 702.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.0",
+      "elapsed": 703.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-dash",
+      "elapsed": 703.112,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.4",
+      "elapsed": 703.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-middle",
+      "elapsed": 703.612,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-703.9",
+      "elapsed": 703.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.5",
+      "elapsed": 704.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-704.9",
+      "elapsed": 704.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.5",
+      "elapsed": 705.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-705.9",
+      "elapsed": 705.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-belt",
+      "elapsed": 706.312,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-706.4",
+      "elapsed": 706.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-latch",
+      "elapsed": 706.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.0",
+      "elapsed": 707.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "photographer-settled",
+      "elapsed": 707.212,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-707.5",
+      "elapsed": 707.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-709.5-cabin",
+      "elapsed": 709.512,
+      "speed": 18.913,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-709.9-cabin",
+      "elapsed": 709.912,
+      "speed": 23.649,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-711.5-cabin",
+      "elapsed": 711.512,
+      "speed": 38.349,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-cabin",
+      "elapsed": 729.112,
+      "speed": 49.032,
+      "off": false,
+      "window": 0,
+      "caption": "Beautiful light today."
+    },
+    {
+      "id": "photographer09-cabin",
+      "elapsed": 787.212,
+      "speed": 49.724,
+      "off": false,
+      "window": 0,
+      "caption": "I can't remember what she looked like between them."
+    },
+    {
+      "id": "photographer12-cabin",
+      "elapsed": 811.412,
+      "speed": 49.8,
+      "off": false,
+      "window": 0,
+      "caption": "Sorry."
+    },
+    {
+      "id": "sample-871.5",
+      "elapsed": 871.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-last",
+      "elapsed": 871.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-872.0",
+      "elapsed": 872.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-872.4",
+      "elapsed": 872.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-empty",
+      "elapsed": 872.712,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-873.0",
+      "elapsed": 873.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-873.4",
+      "elapsed": 873.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-vacant",
+      "elapsed": 873.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-874.0",
+      "elapsed": 874.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "street-456",
+      "elapsed": 1359.312,
+      "speed": 48.957,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "street-462",
+      "elapsed": 1362.912,
+      "speed": 48.953,
+      "off": false,
+      "window": 0,
+      "caption": "Or perhaps I'm thinking of somewhere else."
+    },
+    {
+      "id": "street-591",
+      "elapsed": 1438.812,
+      "speed": 48.265,
+      "off": false,
+      "window": 0,
+      "caption": "We used to watch the last ten minutes of whatever was playing."
+    },
+    {
+      "id": "street-597",
+      "elapsed": 1442.312,
+      "speed": 48.144,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1986.5",
+      "elapsed": 1986.512,
+      "speed": 50.601,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1987.9",
+      "elapsed": 1987.912,
+      "speed": 50.661,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-approach",
+      "elapsed": 1988.612,
+      "speed": 50.694,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1988.9",
+      "elapsed": 1988.912,
+      "speed": 48.424,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1989.5",
+      "elapsed": 1989.512,
+      "speed": 40.63,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-verge",
+      "elapsed": 1989.812,
+      "speed": 37.178,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1989.9",
+      "elapsed": 1989.912,
+      "speed": 36.048,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1990.5",
+      "elapsed": 1990.512,
+      "speed": 29.296,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-hail",
+      "elapsed": 1990.812,
+      "speed": 25.947,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1990.9",
+      "elapsed": 1990.912,
+      "speed": 24.826,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1991.5",
+      "elapsed": 1991.512,
+      "speed": 17.629,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1991.9",
+      "elapsed": 1991.912,
+      "speed": 13.266,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1992.5",
+      "elapsed": 1992.512,
+      "speed": 6.848,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1992.9",
+      "elapsed": 1992.912,
+      "speed": 0.385,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-wait",
+      "elapsed": 1993.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1993.5",
+      "elapsed": 1993.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1993.9",
+      "elapsed": 1993.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1994.5",
+      "elapsed": 1994.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-1994.9",
+      "elapsed": 1994.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1995.5",
+      "elapsed": 1995.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1995.9",
+      "elapsed": 1995.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-glass",
+      "elapsed": 1996.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1996.5",
+      "elapsed": 1996.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1996.9",
+      "elapsed": 1996.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1997.5",
+      "elapsed": 1997.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-dash",
+      "elapsed": 1997.812,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1997.9",
+      "elapsed": 1997.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-middle",
+      "elapsed": 1998.312,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1998.4",
+      "elapsed": 1998.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1999.0",
+      "elapsed": 1999.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-1999.4",
+      "elapsed": 1999.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-2000.0",
+      "elapsed": 2000.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-2000.4",
+      "elapsed": 2000.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-belt",
+      "elapsed": 2001.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-2001.5",
+      "elapsed": 2001.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-latch",
+      "elapsed": 2001.612,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "stranger-settled",
+      "elapsed": 2001.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-2002.0",
+      "elapsed": 2002.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "",
+      "contactEdit": true
+    },
+    {
+      "id": "sample-2003.4-cabin",
+      "elapsed": 2003.412,
+      "speed": 11.901,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2005.0-cabin",
+      "elapsed": 2005.012,
+      "speed": 29.01,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2005.4-cabin",
+      "elapsed": 2005.412,
+      "speed": 34.512,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wait-6-cabin",
+      "elapsed": 2008.412,
+      "speed": 50.719,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wait-13-cabin",
+      "elapsed": 2015.412,
+      "speed": 50.8,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wait-19-cabin",
+      "elapsed": 2021.312,
+      "speed": 50.49,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-cabin",
+      "elapsed": 2039.912,
+      "speed": 49.262,
+      "off": false,
+      "window": 0,
+      "caption": "Where did you start?"
+    },
+    {
+      "id": "stranger14-cabin",
+      "elapsed": 2169.012,
+      "speed": 50.439,
+      "off": false,
+      "window": 0,
+      "caption": "Can you hear him?"
+    },
+    {
+      "id": "stranger16",
+      "elapsed": 2174.012,
+      "speed": 50.287,
+      "off": false,
+      "window": 0,
+      "caption": "Wait."
+    },
+    {
+      "id": "paper-cabin",
+      "elapsed": 2180.512,
+      "speed": 48.795,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2233.4",
+      "elapsed": 2233.412,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2234.0",
+      "elapsed": 2234.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-last",
+      "elapsed": 2234.212,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2234.5",
+      "elapsed": 2234.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2234.9",
+      "elapsed": 2234.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-empty",
+      "elapsed": 2235.012,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2235.5",
+      "elapsed": 2235.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-vacant",
+      "elapsed": 2235.812,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2235.9",
+      "elapsed": 2235.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2236.5",
+      "elapsed": 2236.512,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "sample-2236.9",
+      "elapsed": 2236.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stop01",
+      "elapsed": 2526.912,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "He's stopped."
+    },
+    {
+      "id": "stop04",
+      "elapsed": 2537.312,
+      "speed": 3.34,
+      "off": false,
+      "window": 0,
+      "caption": "There he goes."
+    },
+    {
+      "id": "institute-130",
+      "elapsed": 2823.712,
+      "speed": 50.505,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "institute-136",
+      "elapsed": 2827.112,
+      "speed": 50.585,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "reveal14",
+      "elapsed": 3079.412,
+      "speed": 50.827,
+      "off": false,
+      "window": 0,
+      "caption": "Yes."
+    },
+    {
+      "id": "black",
+      "elapsed": 3409.212,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "second-key",
+      "elapsed": 3417.112,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wake-0",
+      "elapsed": 3417.212,
+      "speed": 0.464,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wake-1",
+      "elapsed": 3418.212,
+      "speed": 12.365,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wake-2",
+      "elapsed": 3419.112,
+      "speed": 23.052,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "wake-3",
+      "elapsed": 3420.112,
+      "speed": 33.298,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "return",
+      "elapsed": 3436.312,
+      "speed": 49.915,
+      "off": false,
+      "window": 0.994345442273903,
+      "caption": ""
+    },
+    {
+      "id": "remember",
+      "elapsed": 3439.112,
+      "speed": 49.557,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "credits",
+      "elapsed": 3465.412,
+      "speed": 49.374,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "continued",
+      "elapsed": 3487.612,
+      "speed": 48.411,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      45.012,
+      0.579,
+      "road-45.0",
+      "coast"
+    ],
+    [
+      79.112,
+      1.036,
+      "road-79.1",
+      "coast"
+    ],
+    [
+      113.212,
+      1.492,
+      "road-113.2",
+      "coast"
+    ],
+    [
+      147.312,
+      1.973,
+      "road-147.3",
+      "coast"
+    ],
+    [
+      181.412,
+      2.454,
+      "road-181.4",
+      "coast"
+    ],
+    [
+      215.512,
+      2.935,
+      "road-215.5",
+      "coast"
+    ],
+    [
+      231.512,
+      3.153,
+      "coast",
+      "coast"
+    ],
+    [
+      238.312,
+      3.252,
+      "window",
+      "coast"
+    ],
+    [
+      241.012,
+      3.292,
+      "visit",
+      "coast"
+    ],
+    [
+      249.612,
+      3.406,
+      "road-249.6",
+      "coast"
+    ],
+    [
+      283.612,
+      3.878,
+      "road-283.6",
+      "coast"
+    ],
+    [
+      317.612,
+      4.342,
+      "road-317.6",
+      "coast"
+    ],
+    [
+      333.912,
+      4.57,
+      "fenwick",
+      "coast"
+    ],
+    [
+      351.612,
+      4.809,
+      "road-351.6",
+      "coast"
+    ],
+    [
+      385.612,
+      5.271,
+      "road-385.6",
+      "coast"
+    ],
+    [
+      419.612,
+      5.736,
+      "road-419.6",
+      "coast"
+    ],
+    [
+      453.612,
+      6.203,
+      "road-453.6",
+      "coast"
+    ],
+    [
+      471.412,
+      6.449,
+      "bend",
+      "coast"
+    ],
+    [
+      487.612,
+      6.674,
+      "road-487.6",
+      "coast"
+    ],
+    [
+      521.612,
+      7.134,
+      "road-521.6",
+      "coast"
+    ],
+    [
+      555.612,
+      7.61,
+      "road-555.6",
+      "coast"
+    ],
+    [
+      589.612,
+      8.08,
+      "road-589.6",
+      "coast"
+    ],
+    [
+      623.612,
+      8.543,
+      "road-623.6",
+      "photographer"
+    ],
+    [
+      657.612,
+      9.005,
+      "road-657.6",
+      "photographer"
+    ],
+    [
+      691.612,
+      9.481,
+      "road-691.6",
+      "photographer"
+    ],
+    [
+      691.712,
+      9.481,
+      "sample-691.7",
+      "photographer"
+    ],
+    [
+      692.412,
+      9.489,
+      "sample-692.4",
+      "photographer"
+    ],
+    [
+      693.112,
+      9.505,
+      "sample-693.1",
+      "photographer"
+    ],
+    [
+      693.812,
+      9.513,
+      "sample-693.8",
+      "photographer"
+    ],
+    [
+      693.912,
+      9.513,
+      "photographer-approach",
+      "photographer"
+    ],
+    [
+      694.012,
+      9.513,
+      "sample-694.0",
+      "photographer"
+    ],
+    [
+      694.212,
+      9.521,
+      "sample-694.2",
+      "photographer"
+    ],
+    [
+      694.412,
+      9.521,
+      "sample-694.4",
+      "photographer"
+    ],
+    [
+      694.612,
+      9.521,
+      "sample-694.6",
+      "photographer"
+    ],
+    [
+      694.812,
+      9.521,
+      "sample-694.8",
+      "photographer"
+    ],
+    [
+      695.012,
+      9.529,
+      "sample-695.0",
+      "photographer"
+    ],
+    [
+      695.112,
+      9.529,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      695.212,
+      9.529,
+      "sample-695.2",
+      "photographer"
+    ],
+    [
+      695.412,
+      9.529,
+      "sample-695.4",
+      "photographer"
+    ],
+    [
+      695.612,
+      9.529,
+      "sample-695.6",
+      "photographer"
+    ],
+    [
+      695.812,
+      9.537,
+      "sample-695.8",
+      "photographer"
+    ],
+    [
+      696.012,
+      9.537,
+      "sample-696.0",
+      "photographer"
+    ],
+    [
+      696.112,
+      9.537,
+      "photographer-hail",
+      "photographer"
+    ],
+    [
+      696.212,
+      9.537,
+      "sample-696.2",
+      "photographer"
+    ],
+    [
+      696.412,
+      9.537,
+      "sample-696.4",
+      "photographer"
+    ],
+    [
+      696.612,
+      9.537,
+      "sample-696.6",
+      "photographer"
+    ],
+    [
+      696.812,
+      9.537,
+      "sample-696.8",
+      "photographer"
+    ],
+    [
+      697.012,
+      9.545,
+      "sample-697.0",
+      "photographer"
+    ],
+    [
+      697.212,
+      9.545,
+      "sample-697.2",
+      "photographer"
+    ],
+    [
+      697.412,
+      9.545,
+      "sample-697.4",
+      "photographer"
+    ],
+    [
+      697.612,
+      9.545,
+      "sample-697.6",
+      "photographer"
+    ],
+    [
+      697.812,
+      9.545,
+      "sample-697.8",
+      "photographer"
+    ],
+    [
+      698.012,
+      9.545,
+      "sample-698.0",
+      "photographer"
+    ],
+    [
+      698.212,
+      9.545,
+      "sample-698.2",
+      "photographer"
+    ],
+    [
+      698.412,
+      9.545,
+      "sample-698.4",
+      "photographer"
+    ],
+    [
+      698.612,
+      9.545,
+      "sample-698.6",
+      "photographer"
+    ],
+    [
+      698.712,
+      9.545,
+      "photographer-wait",
+      "photographer"
+    ],
+    [
+      698.812,
+      9.545,
+      "sample-698.8",
+      "photographer"
+    ],
+    [
+      699.012,
+      9.545,
+      "sample-699.0",
+      "photographer"
+    ],
+    [
+      699.212,
+      9.545,
+      "sample-699.2",
+      "photographer"
+    ],
+    [
+      699.412,
+      9.545,
+      "sample-699.4",
+      "photographer"
+    ],
+    [
+      699.612,
+      9.545,
+      "sample-699.6",
+      "photographer"
+    ],
+    [
+      699.812,
+      9.545,
+      "sample-699.8",
+      "photographer"
+    ],
+    [
+      700.012,
+      9.545,
+      "sample-700.0",
+      "photographer"
+    ],
+    [
+      700.212,
+      9.545,
+      "sample-700.2",
+      "photographer"
+    ],
+    [
+      700.412,
+      9.545,
+      "sample-700.4",
+      "photographer"
+    ],
+    [
+      700.612,
+      9.545,
+      "sample-700.6",
+      "photographer"
+    ],
+    [
+      700.812,
+      9.545,
+      "sample-700.8",
+      "photographer"
+    ],
+    [
+      701.012,
+      9.545,
+      "sample-701.0",
+      "photographer"
+    ],
+    [
+      701.212,
+      9.545,
+      "sample-701.2",
+      "photographer"
+    ],
+    [
+      701.312,
+      9.545,
+      "photographer-glass",
+      "photographer"
+    ],
+    [
+      701.412,
+      9.545,
+      "sample-701.4",
+      "photographer"
+    ],
+    [
+      701.612,
+      9.545,
+      "sample-701.6",
+      "photographer"
+    ],
+    [
+      701.812,
+      9.545,
+      "sample-701.8",
+      "photographer"
+    ],
+    [
+      702.012,
+      9.545,
+      "sample-702.0",
+      "photographer"
+    ],
+    [
+      702.212,
+      9.545,
+      "sample-702.2",
+      "photographer"
+    ],
+    [
+      702.412,
+      9.545,
+      "sample-702.4",
+      "photographer"
+    ],
+    [
+      702.612,
+      9.545,
+      "sample-702.6",
+      "photographer"
+    ],
+    [
+      702.812,
+      9.545,
+      "sample-702.8",
+      "photographer"
+    ],
+    [
+      703.012,
+      9.545,
+      "sample-703.0",
+      "photographer"
+    ],
+    [
+      703.112,
+      9.545,
+      "photographer-dash",
+      "photographer"
+    ],
+    [
+      703.212,
+      9.545,
+      "sample-703.2",
+      "photographer"
+    ],
+    [
+      703.412,
+      9.545,
+      "sample-703.4",
+      "photographer"
+    ],
+    [
+      703.612,
+      9.545,
+      "photographer-middle",
+      "photographer"
+    ],
+    [
+      703.712,
+      9.545,
+      "sample-703.7",
+      "photographer"
+    ],
+    [
+      703.912,
+      9.545,
+      "sample-703.9",
+      "photographer"
+    ],
+    [
+      704.112,
+      9.545,
+      "sample-704.1",
+      "photographer"
+    ],
+    [
+      704.312,
+      9.545,
+      "sample-704.3",
+      "photographer"
+    ],
+    [
+      704.512,
+      9.545,
+      "sample-704.5",
+      "photographer"
+    ],
+    [
+      704.712,
+      9.545,
+      "sample-704.7",
+      "photographer"
+    ],
+    [
+      704.912,
+      9.545,
+      "sample-704.9",
+      "photographer"
+    ],
+    [
+      705.112,
+      9.545,
+      "sample-705.1",
+      "photographer"
+    ],
+    [
+      705.312,
+      9.545,
+      "sample-705.3",
+      "photographer"
+    ],
+    [
+      705.512,
+      9.545,
+      "sample-705.5",
+      "photographer"
+    ],
+    [
+      705.712,
+      9.545,
+      "sample-705.7",
+      "photographer"
+    ],
+    [
+      705.912,
+      9.545,
+      "sample-705.9",
+      "photographer"
+    ],
+    [
+      706.112,
+      9.545,
+      "sample-706.1",
+      "photographer"
+    ],
+    [
+      706.312,
+      9.545,
+      "photographer-belt",
+      "photographer"
+    ],
+    [
+      706.412,
+      9.545,
+      "sample-706.4",
+      "photographer"
+    ],
+    [
+      706.612,
+      9.545,
+      "sample-706.6",
+      "photographer"
+    ],
+    [
+      706.812,
+      9.545,
+      "sample-706.8",
+      "photographer"
+    ],
+    [
+      706.912,
+      9.545,
+      "photographer-latch",
+      "photographer"
+    ],
+    [
+      707.012,
+      9.545,
+      "sample-707.0",
+      "photographer"
+    ],
+    [
+      707.212,
+      9.545,
+      "photographer-settled",
+      "photographer"
+    ],
+    [
+      707.312,
+      9.545,
+      "sample-707.3",
+      "photographer"
+    ],
+    [
+      707.512,
+      9.545,
+      "sample-707.5",
+      "photographer"
+    ],
+    [
+      708.712,
+      9.545,
+      "sample-708.7-cabin",
+      "photographer"
+    ],
+    [
+      709.112,
+      9.545,
+      "sample-709.1-cabin",
+      "photographer"
+    ],
+    [
+      709.512,
+      9.545,
+      "sample-709.5-cabin",
+      "photographer"
+    ],
+    [
+      709.912,
+      9.553,
+      "sample-709.9-cabin",
+      "photographer"
+    ],
+    [
+      710.312,
+      9.553,
+      "sample-710.3-cabin",
+      "photographer"
+    ],
+    [
+      710.712,
+      9.553,
+      "sample-710.7-cabin",
+      "photographer"
+    ],
+    [
+      711.112,
+      9.561,
+      "sample-711.1-cabin",
+      "photographer"
+    ],
+    [
+      711.512,
+      9.561,
+      "sample-711.5-cabin",
+      "photographer"
+    ],
+    [
+      725.612,
+      9.754,
+      "road-725.6",
+      "photographer"
+    ],
+    [
+      729.112,
+      9.802,
+      "photographer-cabin",
+      "photographer"
+    ],
+    [
+      759.612,
+      10.216,
+      "road-759.6",
+      "photographer"
+    ],
+    [
+      787.212,
+      10.603,
+      "photographer09-cabin",
+      "photographer"
+    ],
+    [
+      793.612,
+      10.69,
+      "road-793.6",
+      "photographer"
+    ],
+    [
+      811.412,
+      10.935,
+      "photographer12-cabin",
+      "photographer"
+    ],
+    [
+      827.612,
+      11.158,
+      "road-827.6",
+      "photographer"
+    ],
+    [
+      861.612,
+      11.623,
+      "road-861.6",
+      "photographer"
+    ],
+    [
+      871.112,
+      11.702,
+      "sample-871.1",
+      "photographer"
+    ],
+    [
+      871.312,
+      11.702,
+      "sample-871.3",
+      "photographer"
+    ],
+    [
+      871.512,
+      11.702,
+      "sample-871.5",
+      "photographer"
+    ],
+    [
+      871.712,
+      11.702,
+      "sample-871.7",
+      "photographer"
+    ],
+    [
+      871.912,
+      11.702,
+      "photographer-last",
+      "photographer"
+    ],
+    [
+      872.012,
+      11.702,
+      "sample-872.0",
+      "photographer"
+    ],
+    [
+      872.212,
+      11.702,
+      "sample-872.2",
+      "photographer"
+    ],
+    [
+      872.412,
+      11.702,
+      "sample-872.4",
+      "photographer"
+    ],
+    [
+      872.612,
+      11.702,
+      "sample-872.6",
+      "photographer"
+    ],
+    [
+      872.712,
+      11.702,
+      "photographer-empty",
+      "photographer"
+    ],
+    [
+      872.812,
+      11.702,
+      "sample-872.8",
+      "photographer"
+    ],
+    [
+      873.012,
+      11.702,
+      "sample-873.0",
+      "photographer"
+    ],
+    [
+      873.212,
+      11.702,
+      "sample-873.2",
+      "photographer"
+    ],
+    [
+      873.412,
+      11.702,
+      "sample-873.4",
+      "photographer"
+    ],
+    [
+      873.512,
+      11.702,
+      "photographer-vacant",
+      "photographer"
+    ],
+    [
+      873.612,
+      11.702,
+      "sample-873.6",
+      "photographer"
+    ],
+    [
+      873.812,
+      11.702,
+      "sample-873.8",
+      "photographer"
+    ],
+    [
+      874.012,
+      11.702,
+      "sample-874.0",
+      "photographer"
+    ],
+    [
+      895.612,
+      11.958,
+      "road-895.6",
+      "photographer"
+    ],
+    [
+      929.612,
+      12.433,
+      "road-929.6",
+      "photographer"
+    ],
+    [
+      963.612,
+      12.895,
+      "road-963.6",
+      "photographer"
+    ],
+    [
+      997.612,
+      13.363,
+      "road-997.6",
+      "photographer"
+    ],
+    [
+      1031.712,
+      13.83,
+      "road-1031.7",
+      "photographer"
+    ],
+    [
+      1065.812,
+      14.296,
+      "road-1065.8",
+      "photographer"
+    ],
+    [
+      1099.912,
+      14.765,
+      "road-1099.9",
+      "photographer"
+    ],
+    [
+      1134.012,
+      15.209,
+      "road-1134.0",
+      "photographer"
+    ],
+    [
+      1168.112,
+      15.658,
+      "road-1168.1",
+      "photographer"
+    ],
+    [
+      1347.912,
+      18.121,
+      "house01",
+      "memories"
+    ],
+    [
+      1359.312,
+      18.281,
+      "street-456",
+      "memories"
+    ],
+    [
+      1362.912,
+      18.328,
+      "street-462",
+      "memories"
+    ],
+    [
+      1436.612,
+      19.32,
+      "cinema01",
+      "memories"
+    ],
+    [
+      1438.812,
+      19.352,
+      "street-591",
+      "memories"
+    ],
+    [
+      1442.312,
+      19.4,
+      "street-597",
+      "memories"
+    ],
+    [
+      1620.112,
+      21.824,
+      "driver01",
+      "memories"
+    ],
+    [
+      1986.512,
+      26.812,
+      "sample-1986.5",
+      "stranger"
+    ],
+    [
+      1987.212,
+      26.82,
+      "sample-1987.2",
+      "stranger"
+    ],
+    [
+      1987.912,
+      26.836,
+      "sample-1987.9",
+      "stranger"
+    ],
+    [
+      1988.612,
+      26.845,
+      "stranger-approach",
+      "stranger"
+    ],
+    [
+      1988.712,
+      26.845,
+      "sample-1988.7",
+      "stranger"
+    ],
+    [
+      1988.912,
+      26.845,
+      "sample-1988.9",
+      "stranger"
+    ],
+    [
+      1989.112,
+      26.853,
+      "sample-1989.1",
+      "stranger"
+    ],
+    [
+      1989.312,
+      26.853,
+      "sample-1989.3",
+      "stranger"
+    ],
+    [
+      1989.512,
+      26.853,
+      "sample-1989.5",
+      "stranger"
+    ],
+    [
+      1989.712,
+      26.861,
+      "sample-1989.7",
+      "stranger"
+    ],
+    [
+      1989.812,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      1989.912,
+      26.861,
+      "sample-1989.9",
+      "stranger"
+    ],
+    [
+      1990.112,
+      26.861,
+      "sample-1990.1",
+      "stranger"
+    ],
+    [
+      1990.312,
+      26.861,
+      "sample-1990.3",
+      "stranger"
+    ],
+    [
+      1990.512,
+      26.869,
+      "sample-1990.5",
+      "stranger"
+    ],
+    [
+      1990.712,
+      26.869,
+      "sample-1990.7",
+      "stranger"
+    ],
+    [
+      1990.812,
+      26.869,
+      "stranger-hail",
+      "stranger"
+    ],
+    [
+      1990.912,
+      26.869,
+      "sample-1990.9",
+      "stranger"
+    ],
+    [
+      1991.112,
+      26.869,
+      "sample-1991.1",
+      "stranger"
+    ],
+    [
+      1991.312,
+      26.869,
+      "sample-1991.3",
+      "stranger"
+    ],
+    [
+      1991.512,
+      26.869,
+      "sample-1991.5",
+      "stranger"
+    ],
+    [
+      1991.712,
+      26.877,
+      "sample-1991.7",
+      "stranger"
+    ],
+    [
+      1991.912,
+      26.877,
+      "sample-1991.9",
+      "stranger"
+    ],
+    [
+      1992.112,
+      26.877,
+      "sample-1992.1",
+      "stranger"
+    ],
+    [
+      1992.312,
+      26.877,
+      "sample-1992.3",
+      "stranger"
+    ],
+    [
+      1992.512,
+      26.877,
+      "sample-1992.5",
+      "stranger"
+    ],
+    [
+      1992.712,
+      26.877,
+      "sample-1992.7",
+      "stranger"
+    ],
+    [
+      1992.912,
+      26.877,
+      "sample-1992.9",
+      "stranger"
+    ],
+    [
+      1993.112,
+      26.877,
+      "sample-1993.1",
+      "stranger"
+    ],
+    [
+      1993.312,
+      26.877,
+      "sample-1993.3",
+      "stranger"
+    ],
+    [
+      1993.412,
+      26.877,
+      "stranger-wait",
+      "stranger"
+    ],
+    [
+      1993.512,
+      26.877,
+      "sample-1993.5",
+      "stranger"
+    ],
+    [
+      1993.712,
+      26.877,
+      "sample-1993.7",
+      "stranger"
+    ],
+    [
+      1993.912,
+      26.877,
+      "sample-1993.9",
+      "stranger"
+    ],
+    [
+      1994.112,
+      26.877,
+      "sample-1994.1",
+      "stranger"
+    ],
+    [
+      1994.312,
+      26.877,
+      "sample-1994.3",
+      "stranger"
+    ],
+    [
+      1994.512,
+      26.877,
+      "sample-1994.5",
+      "stranger"
+    ],
+    [
+      1994.712,
+      26.877,
+      "sample-1994.7",
+      "stranger"
+    ],
+    [
+      1994.912,
+      26.877,
+      "sample-1994.9",
+      "stranger"
+    ],
+    [
+      1995.112,
+      26.877,
+      "sample-1995.1",
+      "stranger"
+    ],
+    [
+      1995.312,
+      26.877,
+      "sample-1995.3",
+      "stranger"
+    ],
+    [
+      1995.512,
+      26.877,
+      "sample-1995.5",
+      "stranger"
+    ],
+    [
+      1995.712,
+      26.877,
+      "sample-1995.7",
+      "stranger"
+    ],
+    [
+      1995.912,
+      26.877,
+      "sample-1995.9",
+      "stranger"
+    ],
+    [
+      1996.012,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      1996.112,
+      26.877,
+      "sample-1996.1",
+      "stranger"
+    ],
+    [
+      1996.312,
+      26.877,
+      "sample-1996.3",
+      "stranger"
+    ],
+    [
+      1996.512,
+      26.877,
+      "sample-1996.5",
+      "stranger"
+    ],
+    [
+      1996.712,
+      26.877,
+      "sample-1996.7",
+      "stranger"
+    ],
+    [
+      1996.912,
+      26.877,
+      "sample-1996.9",
+      "stranger"
+    ],
+    [
+      1997.112,
+      26.877,
+      "sample-1997.1",
+      "stranger"
+    ],
+    [
+      1997.312,
+      26.877,
+      "sample-1997.3",
+      "stranger"
+    ],
+    [
+      1997.512,
+      26.877,
+      "sample-1997.5",
+      "stranger"
+    ],
+    [
+      1997.712,
+      26.877,
+      "sample-1997.7",
+      "stranger"
+    ],
+    [
+      1997.812,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      1997.912,
+      26.877,
+      "sample-1997.9",
+      "stranger"
+    ],
+    [
+      1998.112,
+      26.877,
+      "sample-1998.1",
+      "stranger"
+    ],
+    [
+      1998.312,
+      26.877,
+      "stranger-middle",
+      "stranger"
+    ],
+    [
+      1998.412,
+      26.877,
+      "sample-1998.4",
+      "stranger"
+    ],
+    [
+      1998.612,
+      26.877,
+      "sample-1998.6",
+      "stranger"
+    ],
+    [
+      1998.812,
+      26.877,
+      "sample-1998.8",
+      "stranger"
+    ],
+    [
+      1999.012,
+      26.877,
+      "sample-1999.0",
+      "stranger"
+    ],
+    [
+      1999.212,
+      26.877,
+      "sample-1999.2",
+      "stranger"
+    ],
+    [
+      1999.412,
+      26.877,
+      "sample-1999.4",
+      "stranger"
+    ],
+    [
+      1999.612,
+      26.877,
+      "sample-1999.6",
+      "stranger"
+    ],
+    [
+      1999.812,
+      26.877,
+      "sample-1999.8",
+      "stranger"
+    ],
+    [
+      2000.012,
+      26.877,
+      "sample-2000.0",
+      "stranger"
+    ],
+    [
+      2000.212,
+      26.877,
+      "sample-2000.2",
+      "stranger"
+    ],
+    [
+      2000.412,
+      26.877,
+      "sample-2000.4",
+      "stranger"
+    ],
+    [
+      2000.612,
+      26.877,
+      "sample-2000.6",
+      "stranger"
+    ],
+    [
+      2000.812,
+      26.877,
+      "sample-2000.8",
+      "stranger"
+    ],
+    [
+      2001.012,
+      26.877,
+      "stranger-belt",
+      "stranger"
+    ],
+    [
+      2001.112,
+      26.877,
+      "sample-2001.1",
+      "stranger"
+    ],
+    [
+      2001.312,
+      26.877,
+      "sample-2001.3",
+      "stranger"
+    ],
+    [
+      2001.512,
+      26.877,
+      "sample-2001.5",
+      "stranger"
+    ],
+    [
+      2001.612,
+      26.877,
+      "stranger-latch",
+      "stranger"
+    ],
+    [
+      2001.712,
+      26.877,
+      "sample-2001.7",
+      "stranger"
+    ],
+    [
+      2001.912,
+      26.877,
+      "stranger-settled",
+      "stranger"
+    ],
+    [
+      2002.012,
+      26.877,
+      "sample-2002.0",
+      "stranger"
+    ],
+    [
+      2002.212,
+      26.877,
+      "sample-2002.2",
+      "stranger"
+    ],
+    [
+      2003.412,
+      26.877,
+      "sample-2003.4-cabin",
+      "stranger"
+    ],
+    [
+      2003.812,
+      26.877,
+      "sample-2003.8-cabin",
+      "stranger"
+    ],
+    [
+      2004.212,
+      26.885,
+      "sample-2004.2-cabin",
+      "stranger"
+    ],
+    [
+      2004.612,
+      26.885,
+      "sample-2004.6-cabin",
+      "stranger"
+    ],
+    [
+      2005.012,
+      26.885,
+      "sample-2005.0-cabin",
+      "stranger"
+    ],
+    [
+      2005.412,
+      26.893,
+      "sample-2005.4-cabin",
+      "stranger"
+    ],
+    [
+      2005.812,
+      26.893,
+      "sample-2005.8-cabin",
+      "stranger"
+    ],
+    [
+      2006.212,
+      26.901,
+      "sample-2006.2-cabin",
+      "stranger"
+    ],
+    [
+      2008.412,
+      26.925,
+      "wait-6-cabin",
+      "stranger"
+    ],
+    [
+      2015.412,
+      27.031,
+      "wait-13-cabin",
+      "stranger"
+    ],
+    [
+      2021.312,
+      27.112,
+      "wait-19-cabin",
+      "stranger"
+    ],
+    [
+      2039.912,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ],
+    [
+      2169.012,
+      29.137,
+      "stranger14-cabin",
+      "stranger"
+    ],
+    [
+      2174.012,
+      29.2,
+      "stranger16",
+      "stranger"
+    ],
+    [
+      2180.512,
+      29.297,
+      "paper-cabin",
+      "stranger"
+    ],
+    [
+      2233.412,
+      29.946,
+      "sample-2233.4",
+      "stranger"
+    ],
+    [
+      2233.612,
+      29.946,
+      "sample-2233.6",
+      "stranger"
+    ],
+    [
+      2233.812,
+      29.946,
+      "sample-2233.8",
+      "stranger"
+    ],
+    [
+      2234.012,
+      29.946,
+      "sample-2234.0",
+      "stranger"
+    ],
+    [
+      2234.212,
+      29.946,
+      "stranger-last",
+      "stranger"
+    ],
+    [
+      2234.312,
+      29.946,
+      "sample-2234.3",
+      "stranger"
+    ],
+    [
+      2234.512,
+      29.946,
+      "sample-2234.5",
+      "stranger"
+    ],
+    [
+      2234.712,
+      29.946,
+      "sample-2234.7",
+      "stranger"
+    ],
+    [
+      2234.912,
+      29.946,
+      "sample-2234.9",
+      "stranger"
+    ],
+    [
+      2235.012,
+      29.946,
+      "stranger-empty",
+      "stranger"
+    ],
+    [
+      2235.112,
+      29.946,
+      "sample-2235.1",
+      "stranger"
+    ],
+    [
+      2235.312,
+      29.946,
+      "sample-2235.3",
+      "stranger"
+    ],
+    [
+      2235.512,
+      29.946,
+      "sample-2235.5",
+      "stranger"
+    ],
+    [
+      2235.712,
+      29.946,
+      "sample-2235.7",
+      "stranger"
+    ],
+    [
+      2235.812,
+      29.946,
+      "stranger-vacant",
+      "stranger"
+    ],
+    [
+      2235.912,
+      29.946,
+      "sample-2235.9",
+      "stranger"
+    ],
+    [
+      2236.112,
+      29.946,
+      "sample-2236.1",
+      "stranger"
+    ],
+    [
+      2236.312,
+      29.946,
+      "sample-2236.3",
+      "stranger"
+    ],
+    [
+      2236.512,
+      29.946,
+      "sample-2236.5",
+      "stranger"
+    ],
+    [
+      2236.712,
+      29.946,
+      "sample-2236.7",
+      "stranger"
+    ],
+    [
+      2236.912,
+      29.946,
+      "sample-2236.9",
+      "stranger"
+    ],
+    [
+      2237.112,
+      29.946,
+      "sample-2237.1",
+      "stranger"
+    ],
+    [
+      2402.212,
+      32.167,
+      "road01",
+      "observation"
+    ],
+    [
+      2526.912,
+      33.781,
+      "stop01",
+      "observation"
+    ],
+    [
+      2537.312,
+      33.781,
+      "stop04",
+      "observation"
+    ],
+    [
+      2823.712,
+      37.689,
+      "institute-130",
+      "observation"
+    ],
+    [
+      2827.112,
+      37.738,
+      "institute-136",
+      "observation"
+    ],
+    [
+      2846.112,
+      38.004,
+      "destination06",
+      "observation"
+    ],
+    [
+      2869.012,
+      38.326,
+      "destination09",
+      "observation"
+    ],
+    [
+      3076.412,
+      41.117,
+      "reveal13",
+      "reveal"
+    ],
+    [
+      3079.412,
+      41.157,
+      "reveal14",
+      "reveal"
+    ],
+    [
+      3085.612,
+      41.246,
+      "reveal15",
+      "reveal"
+    ],
+    [
+      3098.512,
+      41.431,
+      "reveal17",
+      "reveal"
+    ],
+    [
+      3127.312,
+      41.832,
+      "reveal23",
+      "reveal"
+    ],
+    [
+      3376.312,
+      45.23,
+      "loss05",
+      "loss"
+    ],
+    [
+      3389.012,
+      45.398,
+      "loss07",
+      "loss"
+    ],
+    [
+      3396.112,
+      45.494,
+      "loss08",
+      "loss"
+    ],
+    [
+      3409.212,
+      49.233,
+      "black",
+      "disconnection"
+    ],
+    [
+      3417.112,
+      49.233,
+      "second-key",
+      "disconnection"
+    ],
+    [
+      3417.212,
+      49.233,
+      "wake-0",
+      "reversal"
+    ],
+    [
+      3418.212,
+      49.233,
+      "wake-1",
+      "reversal"
+    ],
+    [
+      3419.112,
+      49.241,
+      "wake-2",
+      "reversal"
+    ],
+    [
+      3420.112,
+      49.249,
+      "wake-3",
+      "reversal"
+    ],
+    [
+      3436.312,
+      49.469,
+      "return",
+      "reversal"
+    ],
+    [
+      3439.112,
+      49.51,
+      "remember",
+      "reversal"
+    ],
+    [
+      3465.412,
+      49.87,
+      "credits",
+      "reversal"
+    ],
+    [
+      3487.612,
+      50.176,
+      "continued",
+      "continued"
+    ]
+  ],
+  "active": [
+    [
+      1.11,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      221.11,
+      3.008,
+      "coast-feeder-88",
+      63,
+      "idle",
+      "window01"
+    ],
+    [
+      224.21,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      226.91,
+      3.096,
+      "coast-feeder-88",
+      52,
+      "idle",
+      "window03"
+    ],
+    [
+      231.51,
+      3.153,
+      "coast-feeder-88",
+      45,
+      "idle",
+      "window04"
+    ],
+    [
+      236.01,
+      3.219,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ],
+    [
+      459.41,
+      6.284,
+      "greywater-coast/part-83-1",
+      34,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      471.41,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      473.51,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      475.91,
+      6.51,
+      "greywater-coast/part-83-1",
+      5,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      665.61,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "waiting",
+      null
+    ],
+    [
+      693.91,
+      9.513,
+      "greywater-coast/part-77-1",
+      42,
+      "waiting",
+      null
+    ],
+    [
+      700.11,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      null
+    ],
+    [
+      700.61,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      "photographer01"
+    ],
+    [
+      707.61,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      null
+    ],
+    [
+      707.91,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      "photographer02"
+    ],
+    [
+      729.11,
+      9.802,
+      "greywater-coast/part-77-1",
+      6,
+      "riding",
+      "photographer03"
+    ],
+    [
+      733.61,
+      9.865,
+      "greywater-coast/part-76-1",
+      73,
+      "riding",
+      "photographer04"
+    ],
+    [
+      738.11,
+      9.92,
+      "greywater-coast/part-76-1",
+      66,
+      "riding",
+      "photographer05"
+    ],
+    [
+      742.11,
+      9.977,
+      "greywater-coast/part-76-1",
+      59,
+      "riding",
+      "photographer06"
+    ],
+    [
+      776.41,
+      10.453,
+      "greywater-coast/part-75-1",
+      65,
+      "riding",
+      "photographer07"
+    ],
+    [
+      781.11,
+      10.516,
+      "greywater-coast/part-75-1",
+      57,
+      "riding",
+      "photographer08"
+    ],
+    [
+      787.21,
+      10.603,
+      "greywater-coast/part-75-1",
+      46,
+      "riding",
+      "photographer09"
+    ],
+    [
+      793.21,
+      10.682,
+      "greywater-coast/part-75-1",
+      36,
+      "riding",
+      "photographer10"
+    ],
+    [
+      796.61,
+      10.729,
+      "greywater-coast/part-75-1",
+      30,
+      "riding",
+      "photographer11"
+    ],
+    [
+      811.41,
+      10.935,
+      "greywater-coast/part-75-1",
+      4,
+      "riding",
+      "photographer12"
+    ],
+    [
+      812.51,
+      10.951,
+      "greywater-coast/part-75-1",
+      2,
+      "riding",
+      "photographer13"
+    ],
+    [
+      859.21,
+      11.591,
+      "greywater-coast/part-73-1",
+      50,
+      "riding",
+      "photographer14"
+    ],
+    [
+      871.11,
+      11.702,
+      "greywater-coast/part-73-1",
+      36,
+      "exiting",
+      null
+    ],
+    [
+      874.21,
+      11.702,
+      "greywater-coast/part-73-1",
+      36,
+      "departed",
+      null
+    ],
+    [
+      874.31,
+      11.702,
+      "greywater-coast/part-73-1",
+      36,
+      "idle",
+      null
+    ],
+    [
+      1347.91,
+      18.121,
+      "coast-feeder-68",
+      436,
+      "idle",
+      "house01"
+    ],
+    [
+      1352.41,
+      18.185,
+      "coast-feeder-68",
+      444,
+      "idle",
+      "house02"
+    ],
+    [
+      1354.31,
+      18.209,
+      "coast-feeder-68",
+      447,
+      "idle",
+      "house03"
+    ],
+    [
+      1359.61,
+      18.281,
+      "coast-feeder-68",
+      456,
+      "idle",
+      "house04"
+    ],
+    [
+      1436.61,
+      19.32,
+      "coast-feeder-68",
+      587,
+      "idle",
+      "cinema01"
+    ],
+    [
+      1443.21,
+      19.408,
+      "coast-feeder-68",
+      598,
+      "idle",
+      "cinema02"
+    ],
+    [
+      1447.01,
+      19.455,
+      "coast-feeder-68",
+      604,
+      "idle",
+      "cinema03"
+    ],
+    [
+      1620.11,
+      21.824,
+      "coast-feeder-68",
+      904,
+      "idle",
+      "driver01"
+    ],
+    [
+      1624.31,
+      21.887,
+      "coast-feeder-68",
+      912,
+      "idle",
+      "driver02"
+    ],
+    [
+      1626.31,
+      21.912,
+      "network-junction-420/turn-0-2",
+      2,
+      "idle",
+      "driver03"
+    ],
+    [
+      1633.11,
+      22.001,
+      "network-junction-420/turn-0-2",
+      14,
+      "idle",
+      "driver04"
+    ],
+    [
+      1959.81,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      1988.61,
+      26.845,
+      "belt--24-3/part-9-2",
+      201,
+      "waiting",
+      null
+    ],
+    [
+      1994.81,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      2002.31,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2032.61,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2036.51,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2039.91,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2042.41,
+      27.404,
+      "belt--24-3/part-9-2",
+      270,
+      "riding",
+      "stranger04"
+    ],
+    [
+      2045.51,
+      27.445,
+      "belt--24-3/part-9-2",
+      275,
+      "riding",
+      "stranger05"
+    ],
+    [
+      2052.71,
+      27.542,
+      "belt--24-3/part-9-2",
+      287,
+      "riding",
+      "stranger06"
+    ],
+    [
+      2096.01,
+      28.13,
+      "belt--24-3/part-10-2",
+      33,
+      "riding",
+      "stranger07"
+    ],
+    [
+      2103.51,
+      28.227,
+      "belt--24-3/part-10-2",
+      45,
+      "riding",
+      "stranger08"
+    ],
+    [
+      2106.71,
+      28.267,
+      "belt--24-3/part-10-2",
+      50,
+      "riding",
+      "stranger09"
+    ],
+    [
+      2112.11,
+      28.346,
+      "belt--24-3/part-10-3",
+      1,
+      "riding",
+      "stranger10"
+    ],
+    [
+      2120.21,
+      28.454,
+      "belt--24-3/part-11-1",
+      7,
+      "riding",
+      "stranger11"
+    ],
+    [
+      2128.71,
+      28.571,
+      "belt--24-3/part-11-2",
+      13,
+      "riding",
+      "stranger12"
+    ],
+    [
+      2131.91,
+      28.619,
+      "belt--24-3/part-11-2",
+      19,
+      "riding",
+      "stranger13"
+    ],
+    [
+      2169.01,
+      29.137,
+      "belt--24-3/part-12-2",
+      6,
+      "riding",
+      "stranger14"
+    ],
+    [
+      2171.71,
+      29.169,
+      "belt--24-3/part-12-2",
+      10,
+      "riding",
+      "stranger15"
+    ],
+    [
+      2174.01,
+      29.2,
+      "belt--24-3/part-12-2",
+      14,
+      "riding",
+      "stranger16"
+    ],
+    [
+      2180.81,
+      29.297,
+      "belt--24-3/part-12-2",
+      26,
+      "riding",
+      "stranger17"
+    ],
+    [
+      2183.81,
+      29.337,
+      "belt--24-3/part-12-2",
+      31,
+      "riding",
+      "stranger18"
+    ],
+    [
+      2194.31,
+      29.474,
+      "belt--24-3/part-12-2",
+      48,
+      "riding",
+      "stranger19"
+    ],
+    [
+      2233.41,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "exiting",
+      null
+    ],
+    [
+      2237.31,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "departed",
+      null
+    ],
+    [
+      2237.41,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "idle",
+      null
+    ],
+    [
+      2402.21,
+      32.167,
+      "belt--24-3/part-16-3",
+      11,
+      "idle",
+      "road01"
+    ],
+    [
+      2406.21,
+      32.221,
+      "belt--24-4/part-12-2",
+      7,
+      "idle",
+      "road02"
+    ],
+    [
+      2408.91,
+      32.26,
+      "belt--24-4/part-0-2",
+      1,
+      "idle",
+      "road03"
+    ],
+    [
+      2411.51,
+      32.299,
+      "belt--24-4/part-0-2",
+      6,
+      "idle",
+      "road04"
+    ],
+    [
+      2417.31,
+      32.378,
+      "belt--24-4/part-0-2",
+      16,
+      "idle",
+      "road05"
+    ],
+    [
+      2526.91,
+      33.781,
+      "belt--24-4/part-2-2",
+      32,
+      "idle",
+      "stop01"
+    ],
+    [
+      2529.91,
+      33.781,
+      "belt--24-4/part-2-2",
+      32,
+      "idle",
+      "stop02"
+    ],
+    [
+      2533.01,
+      33.781,
+      "belt--24-4/part-2-2",
+      32,
+      "idle",
+      "stop03"
+    ],
+    [
+      2537.31,
+      33.781,
+      "belt--24-4/part-2-2",
+      32,
+      "idle",
+      "stop04"
+    ],
+    [
+      2820.01,
+      37.633,
+      "belt--24-4/part-7-2",
+      123,
+      "idle",
+      "destination01"
+    ],
+    [
+      2830.91,
+      37.786,
+      "belt--24-4/part-7-2",
+      142,
+      "idle",
+      "destination02"
+    ],
+    [
+      2834.01,
+      37.835,
+      "belt--24-4/part-7-2",
+      148,
+      "idle",
+      "destination03"
+    ],
+    [
+      2836.81,
+      37.875,
+      "belt--24-4/part-7-2",
+      153,
+      "idle",
+      "destination04"
+    ],
+    [
+      2840.91,
+      37.931,
+      "belt--24-4/part-7-2",
+      160,
+      "idle",
+      "destination05"
+    ],
+    [
+      2846.11,
+      38.004,
+      "belt--24-4/part-7-2",
+      169,
+      "idle",
+      "destination06"
+    ],
+    [
+      2849.71,
+      38.052,
+      "belt--24-4/part-7-2",
+      175,
+      "idle",
+      "destination07"
+    ],
+    [
+      2857.31,
+      38.165,
+      "belt--24-4/part-7-2",
+      189,
+      "idle",
+      "destination08"
+    ],
+    [
+      2869.01,
+      38.326,
+      "belt--24-4/part-7-2",
+      209,
+      "idle",
+      "destination09"
+    ],
+    [
+      3001.41,
+      40.089,
+      "belt--24-4/part-7-2",
+      430,
+      "idle",
+      "reveal01"
+    ],
+    [
+      3004.71,
+      40.136,
+      "belt--24-4/part-7-2",
+      436,
+      "idle",
+      "reveal02"
+    ],
+    [
+      3010.21,
+      40.207,
+      "belt--24-4/part-7-2",
+      445,
+      "idle",
+      "reveal03"
+    ],
+    [
+      3019.31,
+      40.333,
+      "belt--24-4/part-7-2",
+      461,
+      "idle",
+      "reveal04"
+    ],
+    [
+      3023.01,
+      40.38,
+      "belt--24-4/part-7-2",
+      467,
+      "idle",
+      "reveal05"
+    ],
+    [
+      3025.61,
+      40.419,
+      "belt--24-4/part-7-2",
+      472,
+      "idle",
+      "reveal06"
+    ],
+    [
+      3029.21,
+      40.466,
+      "belt--24-4/part-7-2",
+      478,
+      "idle",
+      "reveal07"
+    ],
+    [
+      3033.11,
+      40.521,
+      "belt--24-4/part-7-2",
+      485,
+      "idle",
+      "reveal08"
+    ],
+    [
+      3042.11,
+      40.638,
+      "valley--24-4:access:68/turn-0-2",
+      6,
+      "idle",
+      "reveal09"
+    ],
+    [
+      3045.51,
+      40.686,
+      "valley--24-4:access:68/turn-0-2",
+      16,
+      "idle",
+      "reveal10"
+    ],
+    [
+      3050.61,
+      40.754,
+      "regional-106/part-1-2",
+      1,
+      "idle",
+      "reveal11"
+    ],
+    [
+      3053.21,
+      40.794,
+      "regional-106/part-1-2",
+      6,
+      "idle",
+      "reveal12"
+    ],
+    [
+      3076.41,
+      41.117,
+      "regional-106/part-1-2",
+      46,
+      "idle",
+      "reveal13"
+    ],
+    [
+      3079.41,
+      41.157,
+      "regional-106/part-1-2",
+      51,
+      "idle",
+      "reveal14"
+    ],
+    [
+      3085.61,
+      41.246,
+      "regional-106/part-1-2",
+      62,
+      "idle",
+      "reveal15"
+    ],
+    [
+      3089.21,
+      41.295,
+      "regional-106/part-1-2",
+      68,
+      "idle",
+      "reveal16"
+    ],
+    [
+      3098.51,
+      41.431,
+      "regional-106/part-1-2",
+      85,
+      "idle",
+      "reveal17"
+    ],
+    [
+      3103.81,
+      41.503,
+      "regional-106/part-1-2",
+      94,
+      "idle",
+      "reveal18"
+    ],
+    [
+      3108.71,
+      41.567,
+      "regional-106/part-1-2",
+      102,
+      "idle",
+      "reveal19"
+    ],
+    [
+      3111.21,
+      41.607,
+      "regional-106/part-1-2",
+      107,
+      "idle",
+      "reveal20"
+    ],
+    [
+      3116.41,
+      41.68,
+      "regional-106/part-1-2",
+      116,
+      "idle",
+      "reveal21"
+    ],
+    [
+      3122.11,
+      41.76,
+      "regional-106/part-1-2",
+      126,
+      "idle",
+      "reveal22"
+    ],
+    [
+      3127.31,
+      41.832,
+      "regional-106/part-1-2",
+      135,
+      "idle",
+      "reveal23"
+    ],
+    [
+      3315.91,
+      44.42,
+      "coast-feeder-88",
+      653,
+      "idle",
+      "loss01"
+    ],
+    [
+      3324.01,
+      44.532,
+      "coast-feeder-88",
+      639,
+      "idle",
+      "loss02"
+    ],
+    [
+      3328.11,
+      44.588,
+      "coast-feeder-88",
+      632,
+      "idle",
+      "loss03"
+    ],
+    [
+      3333.91,
+      44.669,
+      "coast-feeder-88",
+      622,
+      "idle",
+      "loss04"
+    ],
+    [
+      3376.31,
+      45.23,
+      "coast-feeder-88",
+      553,
+      "idle",
+      "loss05"
+    ],
+    [
+      3380.81,
+      45.294,
+      "coast-feeder-88",
+      545,
+      "idle",
+      "loss06"
+    ],
+    [
+      3389.01,
+      45.398,
+      "coast-feeder-88",
+      532,
+      "idle",
+      "loss07"
+    ],
+    [
+      3396.11,
+      45.494,
+      "coast-feeder-88",
+      520,
+      "idle",
+      "loss08"
+    ],
+    [
+      3434.01,
+      49.437,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ]
+  ]
+}

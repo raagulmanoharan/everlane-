@@ -3,6 +3,12 @@ import {isPassengerLine} from './v6-lines.js';
 
 const unit = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
 const channelOf = line => line?.id?.startsWith('R') ? 'radio' : 'dialogue';
+// Five mono cells share a single download and decoder. See
+// tools/field-audio/boarding.py for the licensed source takes and timings.
+const doorCuts = {hinge:0,seat:.64,door:1.28,buckle:1.92,key:2.56};
+// A lighter pull, heavier step and a checked door for the silent arrival.
+// Use the same hardware but avoid copying the first rider's timing.
+const quietEntry = {hinge:[.76,.93],seat:[1,.87],door:[.64,.91],buckle:[.79,1.09]};
 function ramp(t, from, to) {
   const x = unit((t - from) / (to - from));
   return x * x * (3 - 2 * x);
@@ -233,16 +239,19 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       const radio = channel === 'radio';
       // Two seats across a table. Keep both close to centre for headphones
       // and rely on the performances for separation on a mono speaker.
-      const pan = radio ? -.2 : isPassengerLine(line) ? -.42 :
-        line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
-      // Let the distant interview room come into focus. The two people
-      // sitting in the sedan always keep their full recorded bandwidth.
+      const away = line.id==='reveal23' || line.id==='loss08';
+      const atDoor=line.id==='photographer01', aside=line.id==='stranger19';
+      const pan = radio ? -.2 : atDoor ? -.54 : aside ? -.32 : isPassengerLine(line) ? -.42 :
+        away ? -.19 : line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
+      // First hail is through the side window. Inside the sedan the voice
+      // moves to the seat, then leans closer for the final warning.
       const roomVoice=['Woman','Man','June'].includes(line.speaker);
-      const cutoff=!radio&&roomVoice ? line.id==='reveal23' ? 3800
+      const cutoff=atDoor ? 2650 : !radio&&roomVoice ? away ? 3800
         : /^(opening|window|familiarity)/.test(line.id) ? 4550
         : /^(house|cinema|driver)/.test(line.id) ? 6200
         : /^(road|stop|meridian|destination)/.test(line.id) ? 8300 : 0 : 0;
-      const trim = line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
+      const trim = atDoor ? .76 : aside ? .79 : line.id==='photographer10' ? .87 :
+        away ? .83 : line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
       cue.voice = player(take.clip, channel, radio ? .94 : trim, pan, {
         offset: seek, duration, cutoff, hz: radio ? 1190 : 0
       });
@@ -296,8 +305,38 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     }
   }
 
+  let carTake,contactRequest,aperture=0,quietArrival=false;
+  async function prepareBoarding(id){
+    quietArrival=id==='stranger';
+    if(carTake||contactRequest||!connect()||muted('effects'))return;
+    const request=contactRequest=new AbortController();
+    try{
+      const response=await fetcher('/assets/field-audio/boarding.mp3',{signal:request.signal});
+      if(!response.ok||Number(response.headers?.get('Content-Length'))>32768)return;
+      const bytes=await response.arrayBuffer();
+      if(bytes.byteLength>32768||request.signal.aborted)return;
+      const take=await bus.context.decodeAudioData(bytes);
+      if(!request.signal.aborted&&take.duration>=3.07&&take.duration<3.2)carTake=take;
+    }catch{
+      // Keep the procedural fallback if the connection or decoder fails.
+    }finally{if(contactRequest===request)contactRequest=null;}
+  }
+  function passengerDoor(angle){
+    const open=unit(Math.sin(angle));
+    if(open!==aperture)audio.setPassengerDoor?.(aperture=open);
+  }
+  function releaseBoarding(){
+    passengerDoor(0);
+    contactRequest?.abort();contactRequest=carTake=null;
+  }
   function fx(id, level = 1) {
     if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0) || muted('effects')) return false;
+    if(carTake&&Object.hasOwn(doorCuts,id)){
+      const trim=quietArrival?quietEntry[id]:null;
+      contacts.add(player(carTake,'effects',unit(level)*(trim?.[0]??1),FOLEY[id].pan,
+        {offset:doorCuts[id],duration:id==='key'?.51:.635,rate:trim?.[1]??1}));
+      return true;
+    }
     // A source holds its buffer through playback even after cache eviction.
     const buffer = buffers.get(id) ?? makeFoley(bus.context, id);
     buffers.delete(id);
@@ -377,8 +416,14 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     audio.setNarrativeMix(mixState);
     if (active) room(1 - ramp(t, 10.32, 15.75));
   }
-  function room(level) {
-    if (!disposed && connect()) bed('room', .073 * unit(level), 0, 195, .72);
+  function room(level, recorder=false) {
+    if (disposed || !connect()) return;
+    // Low air return, then the smaller motor by the interviewer's chair.
+    // Share the existing noise buffer. Both paths close on the same sample
+    // when the driver answers, independently of the engine and the weather.
+    const gain=unit(level);
+    bed('room', .073 * gain, 0, 195, .72);
+    bed('transport', recorder ? .012 * gain : 0, -.17, 1230, .93);
   }
   function stop({keep} = {}) {
     cancel();
@@ -391,6 +436,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function dispose() {
     if (disposed) return;
     stop();
+    releaseBoarding();
     audio.setNarrativeMix();
     for (const channel of Object.values(channels || {})) channel.disconnect();
     buffers.clear();
@@ -399,6 +445,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   }
   return {
     say, prepare, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
+    prepareBoarding, passengerDoor, releaseBoarding, prepareKey:prepareBoarding,
     get speechLevel() {
       if (!current?.voice || !current.take.envelope) return undefined;
       return current.take.envelope(current.offset + (bus.context.currentTime - current.at));
@@ -408,7 +455,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     setCaptions(value) { captions = value; visibility(); },
     get state() {
       return {line: current?.line.id, caption: caption.hidden ? '' : caption.lastChild.textContent,
-        channel: current?.channel, starts, failures, contacts: contacts.size, cachedEffects: buffers.size,
+        channel: current?.channel, boarding:!!carTake, starts, failures, contacts: contacts.size, cachedEffects: buffers.size,
         beds: [...beds.keys()], mix: {...mixState}, levels: {...levels}, clarity};
     }
   };

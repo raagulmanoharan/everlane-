@@ -1,10 +1,12 @@
 // Run the actual atlas, survey and director over a continuous lane sample.
 // This is independent of steering, rendering and the passenger model.
 import assert from 'node:assert/strict';
-import {Scene,MeshStandardMaterial} from 'three';
+import {Scene,MeshStandardMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
+import {vergeWalls} from '../src/road-corridor.js';
+import {closedVergeGate} from '../src/authored-approaches.js';
 import {countySigns} from '../src/county-wayfinding.js';
 import {frontageWall} from '../src/county-frontages.js';
 import {countyProxyOwner} from '../src/county-silhouettes.js';
@@ -52,8 +54,10 @@ const free=createPlaces({world,flags:{...flags,narrative:false}});
 assert.deepEqual(free.update(frame),{});
 assert.equal(world.narrativeBays,undefined);
 assert.equal(world.storySigns,undefined);
+assert.equal(world.storyGate,undefined);
 free.dispose();
 const legacy=createPlaces({world});
+assert.equal(world.storyGate,undefined);
 assert.equal(legacy.update(frame).seaCanStart,false);
 assert.equal(legacy.site('greyhaven-bluff'),undefined);
 legacy.dispose();
@@ -143,6 +147,45 @@ for(const id of ['afterglow','greyhaven-bluff','harbour-outlook',
   }
 }
 const town=townAddresses(county);
+// Survey the two Greyhaven entrances and both halves of the lab gate.
+// The stone is cut only in the renderer. Every original collision face
+// remains closed, even on a tile boundary or a second generation.
+for(const [road,first,last,side,width] of [
+  [TOWN_ROAD,462,462,0,1.62],[TOWN_ROAD,598,598,1,2.76],
+  [MERIDIAN.road,137,138,0,2.38]
+]){
+  let opening=0,rails=0;
+  for(let index=first-1;index<=last+1;index++){
+    const cell=county.roadCell(road,index);
+    const gate=world.storyGate(cell,side);
+    assert.equal(world.storyGate(cell,1-side),undefined);
+    assert.equal(!!gate,index>=first&&index<=last);
+    if(!gate)continue;
+    const wall=vergeWalls(world,cell).find(w=>w.side===side);
+    const original=structuredClone(wall);
+    function build(){
+      const quads=[],boxes=[];
+      closedVergeGate(cell,wall,gate,'stone',{metal:'steel',concrete:'concrete'},
+        (...q)=>quads.push(q),(...b)=>boxes.push(b));
+      return {boxes,quads};
+    }
+    const {boxes,quads}=build();
+    assert.deepEqual(build(),{boxes,quads});
+    assert.deepEqual(wall,original);
+    // Both vertical masonry sides use the shortened station UV chart.
+    const stone=quads.reduce((total,q)=>q[7]?total+q[7].toS-q[7].fromS:total,0)/2;
+    opening+=cell.toS-cell.fromS-stone;
+    assert.ok(boxes.length<=32);
+    for(const [x,y,z,w,h,d,material,yaw] of boxes){
+      assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&w>0&&h>0&&d>0);
+      if(material!=='steel')continue;
+      const q=county.nearest(x,z,{radius:14});
+      assert.ok(q.distance-q.width/2>1.3,'gate hardware on the shoulder');
+      if(w>.9&&y>q.surfaceY+.45)rails+=w+.066;
+    }
+  }
+  assert.ok(Math.abs(opening-width)<.001&&Math.abs(rails-width)<.01,'gate leaves must span the masonry cut');
+}
 const shelter=town.recruitment;
 const pad=world.narrativeBays.growthClearance(Math.round(shelter.x/64)*64,Math.round(shelter.z/64)*64);
 for(const end of [-1,1])for(const dx of [0,1.4]){
@@ -159,6 +202,17 @@ const townInput=i=>{
   const position=roadStation(county,TOWN_ROAD,i,1,1.8);
   return {...frame,position,heading:position.yaw};
 };
+// The driver's line to the ridge passes through the stand, then clears
+// it before drawing level. Keep the reveal dependent on real parallax.
+function treeInFront(i){
+  const {x,z}=townInput(i).position,dx=town.house.x-x,dz=town.house.z-z;
+  const length=Math.hypot(dx,dz);
+  return trees.some(t=>{
+    const ux=t.wx-x,uz=t.wz-z,along=(ux*dx+uz*dz)/length;
+    return along>0&&along<length&&Math.abs(ux*dz-uz*dx)/length<1;
+  });
+}
+assert.ok(treeInFront(456)&&!treeInFront(461));
 assert.ok(places.update(townInput(440)).houseAhead);
 places.interrupt();
 assert.equal(places.update(townInput(510)).housePassed,false);
@@ -231,6 +285,7 @@ for(const opening of [0,45])for(const kph of [45,50,55,60,65,80,85,88,90,95,100,
 places.dispose();
 assert.equal(world.narrativeBays,undefined);
 assert.equal(world.storySigns,undefined);
+assert.equal(world.storyGate,undefined);
 
 // Exercise the real board meshes, scene lifetimes and paper copy without a
 // GPU. A camera capture is still required for wear, colour and legibility.
@@ -243,8 +298,10 @@ globalThis.document={createElement(){return {getContext:()=>paint};}};
 globalThis.Image=class{};
 world.roadsideMetal=new MeshStandardMaterial();
 world.roadsideGlass=new MeshStandardMaterial();
+world.utilityMaterial=new MeshStandardMaterial({vertexColors:true});
 const kit=world.buildingKit=Object.assign(Object.create(BuildingKit.prototype),{
-  townWalls:Array.from({length:3},()=>new MeshStandardMaterial())
+  townWalls:Array.from({length:3},()=>new MeshStandardMaterial()),
+  brick:new MeshStandardMaterial(),roof:new MeshStandardMaterial(),townGlass:new MeshStandardMaterial()
 });
 const waterfront=county.districts.lots.filter(lot=>lot.countyDistrict==='greyhaven'&&
   lot.countyRoad?.startsWith('greywater-coast/')&&lot.z>=-41500&&lot.z< -33000);
@@ -290,6 +347,62 @@ props.update(townInput(462));
 assert.equal(scene.children.length,0);
 props.update(townInput(595));
 assert.ok(copy.includes('THE LONG AFTERNOON')&&copy.includes('Last showing 8:30'));
+// Test the oncoming lane, not a posed, square-on photograph. The
+// projected width of the title must improve without crossing the wall.
+function printFromLane(prop,eye,expectedClearance){
+  const print=prop.children.at(-1);
+  prop.updateMatrixWorld(true);
+  const point=new Vector3(),normal=new Vector3(),view=new Vector3();
+  let incidence=-1;
+  for(const mesh of prop.children.filter(c=>c.isMesh)){
+    const {position,normal:ns}=mesh.geometry.attributes;
+    for(let i=0;i<position.count;i++){
+      point.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
+      const q=county.nearest(point.x,point.z,{radius:24});
+      // The cornice may project over the wall. Keep all ground-level
+      // steps, paving and posts beyond its 1.81 m outer toe.
+      const clearance=point.y<q.surfaceY+1.25?Math.max(1.81,expectedClearance):expectedClearance;
+      assert.ok(q.distance-q.width/2>clearance,prop.name+' road clearance');
+      if(mesh!==print)continue;
+      normal.fromBufferAttribute(ns,i).transformDirection(mesh.matrixWorld);
+      view.set(eye.x,eye.y+1.45,eye.z).sub(point).normalize();
+      incidence=Math.max(incidence,normal.dot(view));
+    }
+  }
+  return incidence;
+}
+// Probe the finished geometry from eye height, including the physical
+// depth of the canopy and how far the doors stand back from its edge.
+function surface(prop,base,x,z,direction=[0,-1,0]){
+  prop.updateMatrixWorld(true);
+  const origin=prop.localToWorld(new Vector3(x,base+1.5-prop.position.y,z));
+  const ray=new Raycaster(origin,new Vector3(...direction).transformDirection(prop.matrixWorld));
+  const [hit]=ray.intersectObject(prop);
+  assert.ok(hit,prop.name+' missing surface at '+[x,z]);
+  return hit.distance;
+}
+function supportBudget(prop,max){
+  const meshes=prop.children.filter(c=>c.isMesh);
+  assert.equal(meshes.length,2);
+  const [support,print]=meshes;
+  assert.ok(print.material.map);
+  assert.equal(support.material,world.utilityMaterial);
+  const triangles=support.geometry.index.count/3;
+  assert.ok(triangles<=max);
+  console.log(prop.name,'support triangles',triangles);
+}
+const cinema=scene.children[0];
+assert.ok(printFromLane(cinema,townInput(594).position,1.2)>.4);
+supportBudget(cinema,700);
+const level=town.cinema.y;
+for(const side of [-1,1]){
+  const leaf=surface(cinema,level,.6*side,1,[0,0,-1]);
+  const grip=surface(cinema,level,.21*side,1,[0,0,-1]);
+  assert.ok(leaf>1&&leaf<1.25&&grip<leaf-.1);
+  assert.ok(surface(cinema,level,7*side,.6)<1.5);
+  const soffit=surface(cinema,level,side,1.32,[0,1,0]);
+  assert.ok(soffit>1&&soffit<1.5);
+}
 story.variants.house=true;
 props.update(townInput(462));
 assert.equal(scene.children.length,1);
@@ -304,9 +417,72 @@ const facility=scene.children[0];
 assert.equal(facility.name,'Mere County / meridian');
 assert.equal(facility.children[0].userData.architectureTreatment,'civic');
 assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Research Facility','Authorised access only']);
+assert.ok(printFromLane(facility,roadStation(county,MERIDIAN.road,133,1,1.8),2.8)>.92);
+supportBudget(facility,260);
+const labBase=world.groundHeightAt(town.meridian.x,town.meridian.z);
+for(const [x,z] of [[0,.6],[4,.3],[8.5,.3],[8.5,-3]])
+  assert.ok(surface(facility,labBase,x,z)<1.5);
 props.dispose();
 assert.equal(kit.storyWall,undefined);
 assert.ok(waterfront.every(lot=>frontageWall(kit,lot)===kit.townWalls[1]));
+assert.equal(scene.children.length,0);
+
+// Drive both directions through the real plot in quarter-second lane
+// samples. Look back across the 320 m commit point, then look ahead.
+// The player may turn around without seeing the house materialise.
+const camera=new PerspectiveCamera(65,16/9,.1,600);
+const pass=createPlaces({world,scene,flags,camera});
+const memory=createDirector({flags});
+memory.openingComplete();
+Object.assign(memory.state,{started:true,elapsed:1300});
+pass.setStory(memory.state);
+function lane(i,direction=1,back=false){
+  const lo=Math.floor(i),a=roadStation(county,TOWN_ROAD,lo,direction,1.8);
+  const b=roadStation(county,TOWN_ROAD,lo+1,direction,1.8);
+  const position=new Vector3(a.x,a.y,a.z).lerp(new Vector3(b.x,b.y,b.z),i-lo);
+  camera.position.copy(position);
+  camera.position.y+=1.45;
+  camera.rotation.y=a.yaw+(back?Math.PI:0);
+  const input={...frame,position,heading:a.yaw,speed:16.2,engineOn:true};
+  memory.update({...input,places:pass.update(input)});
+}
+for(let i=428;i<=507;i+=.5){
+  lane(i,1,i>=492);
+  assert.equal(scene.children.length,0,'empty plot at '+i);
+}
+assert.equal(memory.state.completed.house,'done');
+assert.ok(memory.state.variants.housePassed&&memory.state.variants.house);
+lane(508);
+assert.equal(scene.children.length,1);
+const returned=scene.children[0];
+assert.equal(returned.position.x,town.house.x);
+assert.equal(returned.children.length,4,'shared timber, roof, brick and glazing draws');
+for(const x of [0,-3,-6.6])assert.ok(surface(returned,returned.position.y,x,5.7)<1.5);
+const trim=returned.children.find(m=>m.material.vertexColors).geometry;
+const vertex=new Vector3(),vertices=trim.attributes.position;
+for(let i=0;i<vertices.count;i++){
+  if(vertices.getZ(i)<4.4)continue;
+  vertex.fromBufferAttribute(vertices,i).applyMatrix4(returned.matrixWorld);
+  const q=county.nearest(vertex.x,vertex.z,{radius:24});
+  assert.ok(q.distance>q.width/2+3,'cottage path reaches shoulder');
+}
+for(const side of [-1,1]){
+  const front=x=>surface(returned,returned.position.y,x*side,4.3,[0,0,-1]);
+  assert.ok(front(2.83)>front(3.75)+.12,'recessed cottage glazing');
+}
+// The pitched roof and sill must clear the bank and road even after
+// turning the facade. Check the high rear and the low roadside corners.
+for(const x of [-5.53,5.53])for(const z of [-3.9,3.9]){
+  const corner=returned.localToWorld(new Vector3(x,4.1,z));
+  assert.ok(corner.y>world.groundHeightAt(corner.x,corner.z)+.4);
+  const lane=county.nearest(corner.x,corner.z,{radius:24});
+  assert.ok(lane.distance>lane.width/2+3);
+}
+for(let i=508;i>=451;i-=.5){
+  lane(i,-1);
+  assert.equal(scene.children[0],returned);
+}
+pass.dispose();memory.dispose();
 assert.equal(scene.children.length,0);
 delete globalThis.document;
 delete globalThis.Image;

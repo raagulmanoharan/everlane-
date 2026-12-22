@@ -103,7 +103,7 @@ function tailLenses(cabin){
 }
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
-export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false}={}) {
+export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false,storyLens=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(mobile ? '/assets/phone/sedan.glb' : '/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
@@ -153,7 +153,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     if(material===glazing.material)glazing.bindMesh(mesh,cabin);
   });
   glazing.attachWipers(wipers,metadata.windshield);
-  const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
+  const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap,storyLens);
   let passengerDoor=null;
   if(passenger){
     const [{createRearPassengerDoor},definition]=await Promise.all([import('./rear-passenger-door.js'),fetch('/assets/uploaded-car-rear-door.json').then(r=>{if(!r.ok)throw Error('Rear door fit unavailable');return r.json();})]);
@@ -234,22 +234,28 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // cross the HDR bloom threshold. Braking is independent of the low beams.
       brakeLamps=!!braking;
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
-      rearLampMaterial.emissiveIntensity=brakeLamps?15:headlamps.parking?3.2:1.32+3.1*headlamps.level;
+      // Retain the actual brake exposure against the darker dusk drive.
+      rearLampMaterial.emissiveIntensity=brakeLamps?15:headlamps.parking?3.2:
+        1.32+(vehicleState.storyDusk?1.15:3.1)*headlamps.level;
       if(displayGear!==previousGear)paintDisplays();
       // Cool diffuse bounce through the roofline. Keep the same physical
       // light in both views, fading with available daylight.
-      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1));
+      const returning=vehicleState.returnLight||0;
+      // Reuse the warm cabin fill as the courtesy lamp while the
+      // passenger door swings. Never add or switch lights mid-shot.
+      const courtesy=vehicleState.doorLight?THREE.MathUtils.smoothstep(vehicleState.doorLight,0,.35)*.49:0;
+      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1))+.98*returning+courtesy;
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
       for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.set(0,w.steering,0);if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       mountBody(cabin,wheelRoots,vehicleState.motion);
       const power=caretaker.update(dt,vehicleState,camera,speed);
-      for(const face of gaugeFaces)face.emissiveIntensity=(plain?.26:.14)*power;
+      for(const face of gaugeFaces)face.emissiveIntensity=((plain?.26:.14)+.37*returning)*power+.05*returning;
       if(plain)radioScreen.mesh.material.color.setScalar(.02+.98*power);
       speedScreen.mesh.material.color.setScalar(.18+.82*power);
       cabin.updateMatrixWorld(true);
-      driver.update(wheel.rotation.z,dt,drivetrain.handling,caretaker.ignitionBarrel,grip);
+      driver.update(wheel.rotation.z,dt,drivetrain.handling,caretaker.ignitionBarrel,grip,vehicleState.glance);
       headlamps.updateWorld();
       lastSpeed=Math.abs(speed);odometer+=lastSpeed*dt/3600;saveTime+=dt;needle.rotation.z=Math.PI*.75-Math.min(engineRpm/6000,1)*Math.PI*1.5;speedNeedle.rotation.z=Math.PI*.75-Math.min(lastSpeed/220,1)*Math.PI*1.5;
       if(saveTime>5){try{localStorage.setItem('everwild.distance',String(odometer));}catch{}saveTime=0;}

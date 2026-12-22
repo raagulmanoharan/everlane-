@@ -116,7 +116,7 @@ const report={errors:[],audio:[],frames:[]};
       report.trace=[];
       let step,limit=0;
       do {
-        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:Number(process.env.KPH||55)});
+        step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:Number(process.env.KPH||55),pauseAt:Number(process.env.STOP_AT||0)});
         report.trace.push(step);
         if(step.log.length||step.mark||step.at>limit){
           console.log(Math.round(step.at), step.km.toFixed(1),step.mark||'-',step.rider,step.log.map(l=>l.line||l.rider).join(','));
@@ -145,7 +145,10 @@ const report={errors:[],audio:[],frames:[]};
       }while(step.at<end);
       if(end>=1200&&!report.section){
         const approaches=report.trace.flatMap(s=>s.log.filter(l=>l.automatic));
-        const expected=(end>=2400?['photographer','stranger']:['photographer'])
+        // A focused test can end mid-way through the 30–40 minute window.
+        // Require the approach as soon as boarding starts, even before exit.
+        const entered=report.trace.some(t=>t.ride==='stranger');
+        const expected=(end>=2400||entered?['photographer','stranger']:['photographer'])
           .filter(id=>pass!==true&&pass!==id);
         assert.deepEqual(approaches.map(l=>l.automatic),expected);
         for(const l of approaches)assert(l.kmh>3&&l.driverBrake===0,JSON.stringify(l));

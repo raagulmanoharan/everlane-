@@ -74,6 +74,32 @@ export function passengerSight(cabin,camera,mirrors){
   };
 }
 
+// The covered cabin has no direct sun to cast a contact shadow. On the
+// first seated pose, shade just the fabric facing the cushion and back.
+// Use the passenger's existing hand-contact colours, never the car mesh.
+export function shadeSeatContact(man,cabin){
+  man.updateWorldMatrix(true,true);
+  const suit=man.getObjectByName('Mesh');
+  const {color,skinIndex}=suit.geometry.attributes;
+  const local=cabin.matrixWorld.clone().invert().multiply(suit.matrixWorld);
+  const cloth=suit.skeleton.bones.map(b=>/_(Pelvis|Spine[12]?|[LR]_Thigh)$/.test(b.name));
+  const point=v();
+  for(let i=0;i<skinIndex.count;i++){
+    if(!cloth[skinIndex.getX(i)])continue;
+    const {x,y,z}=suit.getVertexPosition(i,point).applyMatrix4(local);
+    if(z<-.32||y>1.05)continue;
+    // Fitted to the surveyed rake and raised edges of the front seat.
+    const side=Math.min(1,Math.abs(x+.405)/.21)**2;
+    const pad=.476-.117*z+.04*side;
+    const back=.17+.33*(y-.64)-.079*side;
+    const gap=Math.min(y-pad,back-z);
+    if(gap>=.12)continue;
+    const shade=color.getX(i)*(.42+.58*ease(-.007,.12,gap));
+    color.setXYZ(i,shade,shade,shade);
+  }
+  color.needsUpdate=true;
+}
+
 // The left belt runs around the passenger's (smaller) jacket. Each part
 // starts at a fixed pillar mount and ends on the moving tongue. The two
 // tapes, selvedges, and metal clasp are a single draw in both cameras.
@@ -94,25 +120,42 @@ const claspTime=t=>.27*ease(.14,.66,t)+.73*ease(.66,1.71,t);
 // Draw the tongue clear of the lapel before pressing it home. The
 // webbing, clasp and hand follow the same distance off the chest.
 const pullClear=f=>.084*ease(0,.27,f)*(1-ease(.53,.98,f));
+// The slot sits below the padded armrest. Raise the receiver on a
+// short stalk so the knuckles clear the console as the tongue seats.
+function receiver(point,f){
+  const k=ease(.8,1,f);
+  point.x-=.023*k;point.y+=.052*k;
+}
 export function bucklePose(p,t,internal,wrapChest=false){
   const lift=ease(0,.61,t)*(1-ease(1.78,BUCKLE_TIME,t));
   if(!lift)return;
   const draw=ease(.66,1.71,t);
   const reach=Math.max(.27,claspTime(t));
   const tip=shoulder.getPoint(reach);
-  if(wrapChest)tip.z-=pullClear(reach);
-  const grip=v(-.86+.97*draw,-.07-.78*draw,.57).normalize();
+  if(wrapChest){tip.z-=pullClear(reach);receiver(tip,reach);}
+  const grip=wrapChest?v(-.93+.83*draw,.22-1.14*draw,.11-.069*Math.sin(Math.PI*draw)).normalize():
+    v(-.86+.97*draw,-.07-.78*draw,.57).normalize();
+  const edge=wrapChest?v(.16+.7*draw,-.97+.7*draw,.01):v(.22+.66*draw,-.96+.78*draw,-.11);
   const hand=p.right;
-  // Press on top of the tongue, keeping the little finger clear of the
-  // receiver and the side of the transmission tunnel.
-  const press=ease(1.3,1.63,t);
-  tip.x-=.007*press;tip.y+=.013*press;
-  hand.wrist.lerp(internal(tip.addScaledVector(grip,-.098)),lift);
+  if(wrapChest){
+    // Centre the metal tab inside the crook of the index finger. Place
+    // the knuckles *outside* it and let the elbow lead the draw so the
+    // wrist does not fold back on itself as it crosses the lapel.
+    const palm=v().crossVectors(grip,edge).normalize();
+    edge.crossVectors(palm,grip);
+    tip.addScaledVector(grip,-.088).addScaledVector(edge,.022).addScaledVector(palm,-.036);
+  }else{
+    const press=ease(1.3,1.63,t);
+    tip.x-=.007*press;tip.y+=.013*press;
+    tip.addScaledVector(grip,-.098);
+  }
+  hand.wrist.lerp(internal(tip),lift);
   hand.reach.lerp(grip,lift);
-  hand.edge.lerp(v(.22+.66*draw,-.96+.78*draw,-.11),lift);
-  hand.elbow.lerp(v(1,-.81,-.89),lift);
-  hand.curl=MathUtils.lerp(hand.curl,wrapChest ? .69 : .52,lift);
-  hand.drape*=1-lift;
+  hand.edge.lerp(edge,lift);
+  hand.elbow.lerp(wrapChest?v(.72,-.25,-1.16):v(1,-.81,-.89),lift);
+  hand.curl=MathUtils.lerp(hand.curl,wrapChest ? .87 : .52,lift);
+  // In the right-hand bind a negative roll opposes the thumb.
+  hand.drape=MathUtils.lerp(hand.drape,wrapChest ? -.68 : 0,lift);
   p.twist+=.12*lift*(1-draw);p.pitch-=.19*lift;
 }
 
@@ -128,9 +171,21 @@ export function seatbelt(cabin,wrapChest=false){
       if(i&&j)indices.push(n-7,n-6,n-1,n-1,n-6,n);
     }
   }
-  const end=positions.length/3;
-  for(let i=0;i<8;i++){positions.push(0,0,0);colors.push(.086,.085,.078);}
-  for(const i of [0,1,3,3,2,0,4,6,7,7,5,4,0,4,5,5,1,0,2,3,7,7,6,2,0,2,6,6,4,0,1,5,7,7,3,1])indices.push(end+i);
+  const tapeEnd=positions.length/3;
+  for(let fixed=wrapChest?1:0;fixed>=0;fixed--){
+    const start=positions.length/3;
+    for(let i=0;i<8;i++){
+      if(fixed){
+        const top=i&2;
+        positions.push((top?-.104:-.072)+(i&1?.011:-.011),top?.645:.586,
+          top?(i&4?-.011:-.021):(i&4?-.014:-.061));
+        colors.push(top?.27:.043,.044,.032);
+      }else{
+        positions.push(0,0,0);colors.push(.16,.154,.14);
+      }
+    }
+    for(const i of [0,1,3,3,2,0,4,6,7,7,5,4,0,4,5,5,1,0,2,3,7,7,6,2,0,2,6,6,4,0,1,5,7,7,3,1])indices.push(start+i);
+  }
   const geometry=new BufferGeometry(),position=new Float32BufferAttribute(positions,3);
   geometry.setAttribute('position',position);geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
   geometry.setIndex(indices);
@@ -148,15 +203,18 @@ export function seatbelt(cabin,wrapChest=false){
     last=f;shoulder.getPoint(f,tip);
     const lift=wrapChest?pullClear(f):0;
     tip.z-=lift;
+    if(wrapChest)receiver(tip,f);
     let index=0;
     for(const run of runs){
       const path=(u,target)=>{
         if(run.top){
           shoulder.getPoint(u*f,target);
+          if(wrapChest)receiver(target,u*f);
           target.z-=lift*u;
           return target;
         }
         lap.getPoint(u,target);
+        if(wrapChest)receiver(target,u);
         p.lerpVectors(lap.points[0],tip,u);
         p.z-=Math.sin(u*Math.PI)*.14*ease(.08,.3,f);
         target.lerp(p,1-ease(.48,1,f));
@@ -181,6 +239,7 @@ export function seatbelt(cabin,wrapChest=false){
         }
       }
     }
+    index=tapeEnd+(wrapChest?8:0);
     for(let n=0;n<8;n++)position.setXYZ(index++,tip.x+(n&1?.011:-.011),
       tip.y+(n&2?.018:-.018),tip.z+(n&4?.025:-.025));
     position.needsUpdate=true;geometry.computeVertexNormals();

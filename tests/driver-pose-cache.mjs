@@ -92,8 +92,27 @@ try{
  live.driver.update(.5,.15);
  assert(lid.position.distanceTo(open)<1e-8);
  assert.equal(rotations,0);assert(matrixError(hand.matrixWorld,grip)<1e-8);
+ const looking=head.quaternion.clone();
+ live.driver.update(.5,0,null,null,0,1);
+ assert(head.quaternion.angleTo(looking)>.58,'stopped driver looks across the cabin');
+ assert(matrixError(hand.matrixWorld,grip)<1e-8);
+ live.driver.update(.5,0);
+ assert(head.quaternion.angleTo(looking)<1e-6,'driver returns to the road');
+ const barrel=new THREE.Object3D();
+ barrel.position.set(.157,.831,-.66);
+ const thumb=bone('L_Finger02'),finger=bone('L_Finger22');
+ const lock=new THREE.Vector3(0,0,.028).add(barrel.position);
+ for(let i=0;i<=30;i++){
+  barrel.rotation.z=.43-1.26*Math.min(i/15,1)+.7*Math.max(0,(i-15)/15);
+  live.driver.update(.5,1/60,null,barrel,1);
+  const center=thumb.getWorldPosition(new THREE.Vector3()).lerp(finger.getWorldPosition(new THREE.Vector3()),.5);
+  assert(center.distanceTo(lock)<.012,'working glove follows the key '+center.distanceTo(lock));
+  assert(matrixError(hand.matrixWorld,grip)<1e-8);
  }
- console.log(JSON.stringify({passed:true,bones:80,rigidCases:cases,maximumMatrixError,maximumQuaternionError,maximumGripErrorDifference,checks:['exact-angle cache','real rig fresh-solve parity','immediate world matrices','live grip error','live head visibility','gaze, blink and grip','non-rigid fallback and invalidation'],hardwareFpsMeasured:false}));
+ live.driver.update(.5);
+ assert(matrixError(hand.matrixWorld,grip)<1e-8);
+ }
+ console.log(JSON.stringify({passed:true,bones:80,rigidCases:cases,maximumMatrixError,maximumQuaternionError,maximumGripErrorDifference,checks:['exact-angle cache','real rig fresh-solve parity','immediate world matrices','live grip error','live head visibility','gaze, blink and grip','passenger glance and key grip','non-rigid fallback and invalidation'],hardwareFpsMeasured:false}));
 }finally{
  GLTFLoader.prototype.loadAsync=load;THREE.Quaternion.prototype.setFromUnitVectors=unitVectors;
  if(self===undefined)delete globalThis.self;else globalThis.self=self;

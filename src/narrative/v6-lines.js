@@ -110,7 +110,7 @@ const script = [
   ["reveal16","June",1.71,"That wasn't me."],
   ["reveal17","Man",1.78,"Can you hear us?"],
   ["reveal18","Driver",1.71,"Is she alright?"],
-  ["reveal19","June",2.26,"Oh."],
+  ["reveal19","June",1.64,"Oh."],
   ["reveal20","June",1.86,"That's his voice."],
   ["reveal21","Man",3.49,"June, did you remember him saying that?"],
   ["reveal22","June",1.12,"No."],

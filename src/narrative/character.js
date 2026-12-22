@@ -143,10 +143,26 @@ export function bindCharacter(id,{scene:man,animations}){
       if(entry&&t>=1&&t<4.19){
         stow.sample(t);
         const receive=ease(1.03,1.70,t)*(1-ease(1.63,1.99,t));
-        const lower=ease(1.28,1.83,t)*(1-ease(3.37,4.13,t));
+        const lower=ease(1.28,1.83,t)*(1-ease(id==='photographer'?3.56:3.37,4.13,t));
         for(const side of [-1,1]){
           const hand=side<0?p.left:p.right;
           const w=side<0?receive:lower;
+          if(side>0&&id==='photographer'){
+            // Carry the handle in the crook of the fingers. Lead the
+            // case over the knee with the forearm, not a folded wrist.
+            const extend=ease(1.51,2.43,t);
+            dir.set(-.49,-.50+.33*extend,-.83).normalize();
+            // Handle centre y=.098. Keep the knuckles 39 mm above
+            // that so the curled fingertips clear the leather lid.
+            target.set(.009,.137,-.012).applyQuaternion(stow.q).add(stow.point)
+              .addScaledVector(dir,-.092).applyMatrix4(inverse);
+            hand.wrist.lerp(target,w);
+            hand.reach.lerp(dir.applyQuaternion(q),w);
+            hand.edge.lerp(dir.set(.89,.07,-.43).applyQuaternion(q),w);
+            hand.elbow.lerp(dir.set(.95,-.53,.17),w);
+            hand.curl=MathUtils.lerp(hand.curl,.83-.42*ease(3.49,3.72,t),w);
+            continue;
+          }
           target.set(.042*side,.182,.021).applyQuaternion(stow.q).add(stow.point).applyMatrix4(inverse);
           hand.wrist.lerp(target,w);
           hand.reach.lerp(dir.set(-side*.43,-1,-.28).applyQuaternion(q),w);
@@ -217,6 +233,21 @@ export function bindCharacter(id,{scene:man,animations}){
       const pass=ride?1:entry?ease(1.02,1.61,t):0;
       if(pass){
         stow.sample(ride?ENTRY_SECONDS:t);
+        if(id==='photographer'&&entry&&t>=3.56){
+          // At release the camera case is 22 cm above the mat, already
+          // descending at .36 m/s. Keep the surveyed footwell endpoint.
+          const fall=t-3.56;
+          if(fall<.19){
+            stow.sample(3.56);
+            temp.copy(stow.point);
+            q.copy(stow.q);
+            stow.sample(ENTRY_SECONDS);
+            const travel=.36*fall+4.905*fall*fall;
+            const remaining=1-Math.min(1,travel/(temp.y-stow.point.y));
+            stow.point.lerp(temp,remaining);
+            stow.q.slerp(q,remaining);
+          }else stow.sample(ENTRY_SECONDS);
+        }
         stow.apply(inverse);
       }
       if(pass<1){

@@ -89,7 +89,7 @@ async function drive(id,name,steps,abort){
   let begin=0,restore=0;
   const host=createBoardingCamera({camera,cut(){},begin(){begin++;},restore(){restore++;}});
   const shots=[];
-  let approachSpeed,paused=false,interrupted=false,departed=false;
+  let approachSpeed,tripod,paused=false,interrupted=false,departed=false;
   try{
     for(let time=0;time<40;time+=dt){
       const position=physics.body.translation(),rotation=physics.body.rotation();
@@ -116,6 +116,11 @@ async function drive(id,name,steps,abort){
           assert.equal(story.pickup.approachX,target.x);
           assert.equal(story.pickup.approachZ,target.z);
           host.frame(cabin);
+          if(id==='stranger'){
+            tripod??=camera.position.clone();
+            assert.ok(camera.position.distanceTo(tripod)<.001,'shoulder camera follows the car');
+            assert.ok(camera.position.distanceTo(cabin.position)>3,'car reaches camera');
+          }
           const eye=scene.getObjectByName('Bip01_LEyeBlinkTop').getWorldPosition(target);
           const ndc=eye.project(camera);
           assert.ok(Math.abs(ndc.x)<.9&&Math.abs(ndc.y)<.9&&Math.abs(ndc.z)<1,
@@ -167,7 +172,9 @@ async function drive(id,name,steps,abort){
     assert(approachSpeed>12,'the driver should still be accelerating at takeover');
     assert.equal(begin,1);
     assert.equal(restore,1);
-    assert.deepEqual(shots,abort?['pull-in']:['pull-in','windscreen','glass','dashboard','buckle']);
+    const expected=id==='stranger'?['pull-in','windscreen','glass','lamp','profile']:
+      ['pull-in','windscreen','glass','dashboard','buckle'];
+    assert.deepEqual(shots,abort?['pull-in']:expected);
     if(abort){
       assert(interrupted&&!departed);
       assert.equal(story.qa.inspect().completed[id],'missed');

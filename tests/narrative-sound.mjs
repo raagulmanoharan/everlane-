@@ -45,7 +45,7 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 const future = id => ({...LINES[id], recorded: true, file: '/audio/narrative/' + id + '.mp3'});
 
 function fixture({running = true, delay = false, master = 1, samples, fail = false,
-                  slowFetch = false, declared, received = 300} = {}) {
+                  slowFetch = false, declared, received = 300, decodedSeconds = 8} = {}) {
   const caption = {setAttribute() {}, firstChild: {}, lastChild: {}, remove() { this.removed = true; }};
   const app = {append() {}};
   globalThis.document = {createElement: () => caption};
@@ -80,7 +80,7 @@ function fixture({running = true, delay = false, master = 1, samples, fail = fal
       if (delay) await new Promise(resolve => waiting.push(resolve));
       if (fail) throw Error('bad file');
       const pcm = samples ?? new Float32Array(24000);
-      return {duration: 8, sampleRate: 24000, getChannelData: () => pcm};
+      return {duration: decodedSeconds, sampleRate: 24000, getChannelData: () => pcm};
     }
   };
   const audio = {
@@ -227,6 +227,47 @@ test('invalid announced size, empty body and oversized body never reach playback
   }
 });
 
+test('boarding shares a bounded contact edit until latching and has a no-download fallback', async () => {
+  const received=readFileSync(new URL('../public/assets/field-audio/boarding.mp3', import.meta.url)).length;
+  assert(received<32768);
+  const f=fixture({decodedSeconds:3.08,received});
+  try{
+    await Promise.all([f.sound.prepareBoarding(),f.sound.prepareBoarding()]);
+    assert.equal(f.requests.length,1);
+    assert.equal(f.sound.state.boarding,true);
+    for(const id of ['hinge','seat','door','buckle'])assert(f.sound.fx(id));
+    assert.deepEqual(f.starts.map(x=>x.offset),[0,.64,1.28,1.92]);
+    assert(f.starts.every(x=>x.voice.buffer===f.starts[0].voice.buffer&&x.duration===.635));
+    f.sound.releaseBoarding();
+    assert.equal(f.sound.state.boarding,false);
+    assert(f.sound.fx('hinge'));
+    assert.notEqual(f.starts.at(-1).voice.buffer,f.starts[0].voice.buffer);
+    await f.sound.prepareBoarding('stranger');
+    assert(f.sound.fx('door'));
+    assert(f.starts.at(-1).voice.playbackRate.value<1);
+    f.sound.releaseBoarding();
+    for(const s of f.starts)s.voice.onended?.();
+    await f.sound.prepareKey();
+    assert(f.sound.fx('key'));
+    assert.equal(f.starts.at(-1).offset,2.56);
+    f.sound.releaseBoarding();
+  }finally{f.close();}
+  for(const options of [{slowFetch:true},{fail:true},{received:32769},{decodedSeconds:2}]){
+    const g=fixture({decodedSeconds:3.08,...options});
+    try{
+      const ready=g.sound.prepareBoarding();
+      if(options.slowFetch){
+        g.sound.releaseBoarding();
+        assert(g.requests[0].signal.aborted);
+        g.loaded();
+      }
+      await ready;
+      assert.equal(g.sound.state.boarding,false);
+      assert(g.sound.fx('buckle'));
+    }finally{g.close();}
+  }
+});
+
 test('V6 captions reveal no speaker names and room voices remain distinct from the passenger', async () => {
   const f = fixture();
   try {
@@ -237,7 +278,8 @@ test('V6 captions reveal no speaker names and room voices remain distinct from t
       assert.equal(f.caption.lastChild.textContent, line.text);
       const first=f.starts.at(-1).voice.target;
       if(line.id==='opening01'||line.id==='reveal23')assert.equal(first.type,'lowpass');
-      if(line.id==='reveal01'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
+      if(line.id==='photographer01')assert.equal(first.frequency.value,2650);
+      else if(line.id==='reveal01'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
       const pan = (first.type==='lowpass'?first.target:first).target.pan.value;
       if (isPassengerLine(line)) assert(pan<-.2 && pan>-.65,line.id);
       else assert(Math.abs(pan)<.2 && (line.speaker==='Man' ? pan<0 : pan>0),line.id);
@@ -489,6 +531,22 @@ test('a take decoded while held stays queued at the frozen context time', async 
     assert(Math.abs(f.starts[0].offset - .24) < .001);
     f.sound.stop();
     assert(f.starts[0].voice.stopped);
+  } finally { f.close(); }
+});
+
+test('The interview drops out for the reply without closing the car mix', () => {
+  const f=fixture();
+  try {
+    f.sound.mix({window:1,sea:.5,speed:44});
+    const car=f.sound.state;
+    f.sound.room(.82,true);
+    assert.deepEqual(f.sound.state.beds,[...car.beds,'room','transport']);
+    f.sound.room(0,true);
+    assert.deepEqual(f.sound.state.beds,car.beds);
+    assert.deepEqual(f.sound.state.mix,car.mix);
+    f.sound.room(.58,true);
+    f.sound.stop();
+    assert.deepEqual(f.sound.state.beds,[]);
   } finally { f.close(); }
 });
 

@@ -45,6 +45,65 @@ export function wireCurve(a,b,offset,ox=0,oz=0){
  return new THREE.QuadraticBezierCurve3(start,control,end);
 }
 
+// A closed gate fills the same protective envelope as the stone it
+// replaces. The collision faces and the drivable shoulder stay intact.
+// Work in station space so separate tiles can build the two halves.
+export function closedVergeGate(cell,wall,gate,stone,materials,quad,box){
+ const span=cell.toS-cell.fromS;
+ const start=Math.max(cell.fromS,gate.s-gate.width/2),end=Math.min(cell.toS,gate.s+gate.width/2);
+ const at=(strip,s,i)=>strip[i].map((p,k)=>p+(strip[i+2][k]-p)*(s-cell.fromS)/span);
+ function masonry(lo,hi){
+  if(lo>=hi)return;
+  const chart={fromS:lo,toS:hi,headland:cell.headland};
+  for(const strip of [wall.face,wall.back,wall.top]){
+   const points=[at(strip,lo,0),at(strip,lo,1),at(strip,hi,0),at(strip,hi,1)];
+   quad(points,stone,false,null,null,null,null,strip===wall.top?null:chart);
+  }
+  for(const s of [lo,hi])quad([at(wall.face,s,0),at(wall.face,s,1),at(wall.back,s,1),at(wall.back,s,0)],stone);
+ }
+ masonry(cell.fromS,start);
+ masonry(end,cell.toS);
+
+ function leaf(lo,hi){
+  if(hi-lo<.01)return;
+  const middle=(lo+hi)/2;
+  const [x,top,z]=at(wall.top,middle,0),y=at(wall.face,middle,0)[1]+.51;
+  const [bx,,bz]=at(wall.top,middle,1);
+  const p=at(wall.top,lo,0),q=at(wall.top,hi,0);
+  const yaw=Math.atan2(p[2]-q[2],q[0]-p[0]),width=Math.hypot(q[0]-p[0],q[2]-p[2]);
+  const piece=(u,v,w,h,d,m=materials.metal,inset=.27)=>
+   box(x+(bx-x)*inset+u*Math.cos(yaw),y+v,z+(bz-z)*inset-u*Math.sin(yaw),w,h,d,m,yaw);
+  const height=top-y;
+  piece(0,-.13,width,.43,.58,materials.concrete,.5);
+  // Bridge the last strip of verge behind the sill. The cottage path
+  // meets the road at an angle and the little cinema has a raised stoop.
+  const {landing,depth}=gate,offset=middle-gate.s;
+  const tx=landing.x+Math.sin(landing.yaw)*depth+Math.cos(yaw)*offset;
+  const tz=landing.z+Math.cos(landing.yaw)*depth-Math.sin(yaw)*offset;
+  const sx=(x+bx)/2,sz=(z+bz)/2;
+  box((tx+sx)/2,y-.112,(tz+sz)/2,width-.11,.37,Math.hypot(tx-sx,tz-sz),
+   materials.concrete,Math.atan2(tx-sx,tz-sz));
+  for(const side of [-1,1]){
+   const joint=gate.width>2&&(side<0?lo:hi)===gate.s;
+   if(joint)piece(side*(width/2-.041),height/2+.04,.065,height-.08,.08);
+   else{
+    const post=side*(width/2-.117);
+    piece(post,height/2-.035,.234,height+.24,.45,materials.concrete,.5);
+    piece(post,height+.118,.295,.08,.535,materials.concrete,.5);
+   }
+  }
+  const count=Math.round(width/.16);
+  for(let i=1;i<count;i++){
+   const u=(i/count-.5)*width;
+   if(Math.abs(u)<width/2-.21)piece(u,height/2+.04,.043,height-.09,.045);
+  }
+  for(const level of [.18,height-.04])piece(0,level,width-.066,.079,.09);
+  piece((middle<gate.s?1:-1)*(width/2-.18),height-.155,.18,.048,.123);
+ }
+ if(gate.width>2){leaf(start,Math.min(end,gate.s));leaf(Math.max(start,gate.s),end);}
+ else leaf(start,end);
+}
+
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
  yield* buildCountyStreets(world,group,ox,oz);
@@ -230,6 +289,11 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const landing=creekApproach(cell);
   for(const wall of vergeWalls(world,cell)){
    const stone=world.wallMaterial||materials.concrete;
+   const gate=world.storyGate?.(cell,wall.side);
+   if(gate){
+    closedVergeGate(cell,wall,gate,stone,materials,quad,box);
+    continue;
+   }
    quad(wall.face,stone,false,null,null,null,null,cell);
    quad(wall.back,stone,false,null,null,null,null,cell);
    quad(wall.top,stone);

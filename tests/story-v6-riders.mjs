@@ -15,6 +15,7 @@ import {roadSedanConfig} from '../src/vehicle-handling.js';
 import {createTurnouts,roadStation} from '../src/narrative/turnouts.js';
 import {safeDoorPath} from '../src/narrative/places.js';
 import {createPassenger} from '../src/narrative/passenger.js';
+import {passengerSight} from '../src/narrative/passenger-cabin.js';
 import {boardingControls,createBoardingCamera} from '../src/narrative/boarding-shot.js';
 import {createDirector} from '../src/narrative/v6-director.js';
 import {createEnding} from '../src/narrative/ending.js';
@@ -87,21 +88,30 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
       eyes.update(frame.dt,cabin,cabin.position,gaze?.yaw??frame.yaw??0,gaze?.pitch??-.248);
     }
     host.frame(cabin);
+    if(id==='photographer'&&status.phase==='entry'&&status.entry>=1.84&&status.entry<4.47)
+      checkCase(man,status.entry);
+    if(host.shot==='profile'){
+      const eye=man.getObjectByName('Bip01_LEyeBlinkTop').getWorldPosition(V()).project(camera);
+      assert.ok(Math.abs(eye.x)<.86&&Math.abs(eye.y)<.79,'Stranger cropped during '+status.phase);
+    }
     // Both tapes must follow the moving metal tongue, including the
     // frames when the passenger pulls the webbing off the jacket.
-    if(host.shot==='buckle'){
+    const fastening=host.shot==='buckle'||host.shot==='profile'&&status.phase==='entry';
+    if(fastening){
       const a=belt().geometry.attributes.position;
       const mean=(i,j)=>V().fromBufferAttribute(a,i).lerp(V().fromBufferAttribute(a,j),.5);
       const clasp=mean(a.count-8,a.count-1);
-      if(status.age>=6.36&&status.age<=6.93){
+      if(status.age>=5.98&&status.age<=6.97)checkGrip(man,clasp);
+      if(status.age>6.78&&status.age<7.12&&!mobile)checkConsole(man);
+      if(host.shot==='buckle'){
         const tip=cabin.localToWorld(clasp.clone()).project(camera);
-        assert.ok(tip.y>-.91&&tip.y<.91,'receiver cropped at '+status.age+' y='+tip.y);
+        assert.ok(Math.abs(tip.y)<.68&&Math.abs(tip.x)<.91,'receiver cropped at '+status.age+' '+tip.toArray());
       }
-      for(const end of [24*6,a.count-14]){
+      for(const end of [24*6,a.count-22]){
         assert.ok(mean(end,end+5).distanceTo(clasp)<.021,'belt detached from clasp');
       }
     }
-    if(host.shot==='buckle'&&status.age>=6.99&&!state.checkedBelt){
+    if(fastening&&status.age>=6.99&&!state.checkedBelt){
       checkShoulderBelt(man);
       state.checkedBelt=true;
     }
@@ -132,6 +142,135 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
   const man=scene.getObjectByName('Passenger · '+id);
   assert.ok(man);
   return {passenger,frame,state,host,tick,run,park,road,close,man};
+}
+
+// The upholstered console is higher than the original slot. Check the
+// skinned fingers against both the pad and the extended receiver, even
+// on the first few frames after the hand lets go.
+function checkConsole(man){
+  man.updateWorldMatrix(true,true);
+  const mesh=man.getObjectByName('Mesh');
+  const mat=cabin.matrixWorld.clone().invert();
+  const faces=[];
+  function append(part,start,end){
+    const {index,attributes:{position}}=part.geometry;
+    const local=mat.clone().multiply(part.matrixWorld);
+    const vertex=i=>V().fromBufferAttribute(position,index.getX(i)).applyMatrix4(local);
+    for(let i=start;i<end;i+=3)faces.push([vertex(i),vertex(i+1),vertex(i+2)]);
+  }
+  append(body,5290*3,5396*3);
+  const end=belt().geometry.index.count;
+  append(belt(),end-72,end-36);
+  const {skinIndex}=mesh.geometry.attributes,point=V(),hit=V();
+  const ray=new T.Ray(V(),V(0,-1,0));
+  mat.multiply(mesh.matrixWorld);
+  for(let i=0;i<skinIndex.count;i++){
+    if(!/^Bip01_R_(Finger|Hand)/.test(mesh.skeleton.bones[skinIndex.getX(i)].name))continue;
+    mesh.getVertexPosition(i,point).applyMatrix4(mat);
+    ray.origin.set(point.x,.85,point.z);
+    for(const [a,b,c] of faces){
+      if(ray.intersectTriangle(a,b,c,false,hit))assert.ok(point.y>=hit.y-.003,'finger through console');
+    }
+  }
+}
+
+function checkCase(man,t){
+  const bag=man.getObjectByName('Case');
+  if(t>=3.76){
+    const rest=cabin.worldToLocal(bag.getWorldPosition(V()));
+    assert.ok(rest.distanceTo(V(-.665,.475,-.59))<.002,'case missed the footwell');
+  }else if(t<=3.56){
+    const bone=name=>bag.worldToLocal(man.getObjectByName('Bip01_R_'+name).getWorldPosition(V()));
+    const wrist=bone('Hand'),tip=bone('Finger22'),middle=bone('Finger21');
+    const bend=wrist.clone().sub(bone('Forearm')).angleTo(bone('Finger2').sub(wrist));
+    assert.ok(bend<Math.PI/4,'case wrist folded at '+t);
+    // The handle lies along local X at y=.098 above a .070 m lid.
+    assert.ok(Math.abs(tip.x)<.052&&Math.abs(tip.z)<.023&&tip.y>.072&&tip.y<.098&&
+      middle.y>.098&&middle.y<.12,'hand left handle at '+t);
+  }
+}
+
+function checkGrip(man,clasp){
+  const bone=name=>cabin.worldToLocal(man.getObjectByName('Bip01_R_'+name).getWorldPosition(V()));
+  const wrist=bone('Hand');
+  const bend=wrist.clone().sub(bone('Forearm')).angleTo(bone('Finger2').sub(wrist));
+  assert.ok(bend<Math.PI/3,'wrist folded back over the belt');
+  const thumb=bone('Finger02'),index=bone('Finger12');
+  assert.ok(thumb.distanceTo(clasp)<.034&&index.distanceTo(clasp)<.034,'loose belt grip');
+  assert.ok(thumb.sub(clasp).dot(index.sub(clasp))<0,'tab outside the pinch');
+}
+
+// Signed gaps to the trousers, measured vertically in the cabin. A heel
+// on the lap can still leave all four fingertips suspended or embedded.
+function checkRestingHands(man){
+  man.updateWorldMatrix(true,true);
+  const mesh=man.getObjectByName('Mesh'),{index,attributes:{skinIndex}}=mesh.geometry;
+  const toCar=cabin.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+  const names=Array.from({length:skinIndex.count},(_,i)=>mesh.skeleton.bones[skinIndex.getX(i)].name);
+  const vertex=i=>mesh.getVertexPosition(i,V()).applyMatrix4(toCar);
+  const ray=new T.Ray(V(),V(0,-1,0)),hit=V();
+  for(const side of ['Bip01_L_','Bip01_R_']){
+    const gaps=new Map(['Hand','Finger12','Finger22','Finger32','Finger42'].map(n=>[side+n,Infinity]));
+    const points=[];
+    for(const [i,name] of names.entries())if(gaps.has(name))points.push([name,vertex(i)]);
+    for(let i=0;i<index.count;i+=3){
+      const ids=[index.getX(i),index.getX(i+1),index.getX(i+2)];
+      if(!ids.every(j=>names[j]===side+'Thigh'||names[j]===side+'Calf'))continue;
+      const [a,b,c]=ids.map(vertex);
+      for(const [name,p] of points){
+        ray.origin.set(p.x,1.1,p.z);
+        if(ray.intersectTriangle(a,b,c,false,hit))gaps.set(name,Math.min(gaps.get(name),p.y-hit.y));
+      }
+    }
+    for(const [name,gap] of gaps)assert.ok(gap>-.005&&gap<.007,name+' gap to lap '+gap);
+  }
+}
+
+function checkSeat(man){
+  // Cast from inside the cabin against the actual upholstered faces.
+  // The underside of the fabric may press into the cushion by a few mm.
+  const cloth=man.getObjectByName('Mesh'),point=V(),ray=new T.Raycaster();
+  man.updateWorldMatrix(true,true);
+  let back=Infinity,base=Infinity,contactShade=1;
+  for(let i=0;i<cloth.geometry.attributes.position.count;i++){
+    const {x,y,z}=cabin.worldToLocal(cloth.getVertexPosition(i,point).applyMatrix4(cloth.matrixWorld));
+    if(Math.abs(x+.405)>.145)continue;
+    if(y>.84&&y<.94&&z>0){
+      ray.set(cabin.localToWorld(V(x,y,0)),V(0,0,1).applyQuaternion(cabin.quaternion));
+      const hit=ray.intersectObject(body)[0];
+      if(hit)back=Math.min(back,hit.distance-z);
+    }
+    if(y<.58&&z>-.18&&z<.13){
+      ray.set(cabin.localToWorld(V(x,.64,z)),V(0,-1,0).applyQuaternion(cabin.quaternion));
+      const hit=ray.intersectObject(body)[0];
+      if(hit){
+        const gap=hit.distance-.64+y;
+        base=Math.min(base,gap);
+        if(gap<.015)contactShade=Math.min(contactShade,cloth.geometry.attributes.color.getX(i));
+      }
+    }
+  }
+  assert.ok(back>-.01&&back<.017,'jacket to backrest '+back);
+  assert.ok(base>-.013&&base<.003,'trousers to cushion '+base);
+  assert.ok(contactShade<.6,'missing contact shade on the fabric');
+}
+
+// A reclined head can extend beyond the mirror test even when the lap
+// and shoes are safely out of view. Check the actual skinned silhouette.
+function checkExitPose({man,frame}){
+  const bounds=[];
+  const sight=passengerSight(cabin,camera,{seesVolume:shape=>{bounds.push(shape);return false;}});
+  sight.seated(frame,.1);sight.seated(frame,.1);
+  assert.ok(bounds.length);
+  man.updateWorldMatrix(true,true);
+  for(const name of ['Details','Mesh_1']){
+    const part=man.getObjectByName(name);
+    const local=cabin.matrixWorld.clone().invert().multiply(part.matrixWorld),point=V();
+    for(let i=0;i<part.geometry.attributes.position.count;i++){
+      part.getVertexPosition(i,point).applyMatrix4(local);
+      assert.ok(bounds.some(shape=>shape.containsPoint(point)),'head outside the unseen-exit check');
+    }
+  }
 }
 
 function checkShoulderBelt(man){
@@ -223,7 +362,9 @@ for(const mobile of [false,true]){
   assert.equal(p.state.restores,1);assert.equal(p.state.kg,71);assert.ok(belt());
   assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
   assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);
+  p.run(5);checkSeat(p.man);
   p.run(3,{exit:true,driving:true});
+  checkExitPose(p);
   p.run(1.9,{driving:false});assert.equal(p.host.shot,null);
   p.run(.2);assert.equal(p.host.shot,'parked');assert.ok(belt());
   p.run(1.4);assert.equal(p.host.shot,'empty');assert.equal(belt(),undefined);
@@ -274,8 +415,14 @@ for(const [id,road,index,d,left] of [
   world.streamRevision=1;seated();
   delete world.chunks;delete world.streamRevision;
   p.run(1.9);assert.equal(p.host.shot,null);
-  p.run(.2);assert.equal(p.host.shot,'parked');assert.ok(belt());
-  p.run(1.4);assert.equal(p.host.shot,'empty');assert.equal(belt(),undefined);
+  const stranger=id==='stranger';
+  p.run(.2);assert.equal(p.host.shot,stranger?'profile':'parked');assert.ok(belt());
+  p.run(1.4);
+  if(stranger){
+    assert.equal(p.host.shot,'road');assert.ok(belt());
+    p.run(.7);
+  }
+  assert.equal(p.host.shot,stranger?'vacant':'empty');assert.equal(belt(),undefined);
   p.run(1.8);
   assert.equal(p.passenger.status.phase,'departed');assert.equal(p.state.kg,0);
   assert.equal(p.host.shot,null);assert.equal(p.state.restores,1);
@@ -321,7 +468,7 @@ for(const mobile of [false,true]){
   p.park();p.run(2.1,{speed:0});assert.equal(p.host.shot,'glass');
   checkFraming(p.man,false);
   p.run(2,{expired:true});checkFraming(p.man,false);
-  p.run(1);assert.equal(p.host.shot,'dashboard');
+  p.run(1);assert.equal(p.host.shot,'lamp');
   p.run(5);assert.equal(p.passenger.status.phase,'riding');
   assert.ok(p.state.checkedBelt);
   assert.equal(p.state.kg,76);assert.ok(belt());
@@ -364,13 +511,32 @@ for(const mobile of [false,true]){
     say(line){heard.push(line.id);},foley(id){heard.push(id);}
   }});
   Object.assign(p.frame,{dt:.1,elapsed:.1,places:{}});
-  p.run(10);p.run(29,{speed:14,yaw:1.5});
+  const head=()=>p.man.getObjectByName('Bip01_Head').getWorldQuaternion(new T.Quaternion());
+  p.run(10);p.run(5.4,{speed:14,yaw:1.5});
+  const windowLook=head();
+  checkSeat(p.man);
+  checkRestingHands(p.man);
+  p.run(7);
+  const lap=head();
+  checkRestingHands(p.man);
+  p.run(6);
+  const glance=head();
+  p.run(10.6);
+  assert.ok(windowLook.angleTo(lap)>.5&&lap.angleTo(glance)>.4,'repeated pose in the silence');
   assert.equal(heard.length,0,'no early dialogue or remembered sound');
-  p.run(200);assert.equal(p.passenger.status.phase,'riding');
+  let before,after;
+  for(let i=0;i<2000;i++){
+    p.tick();
+    if(!before&&p.frame.pageAge>=0)before=head();
+    if(!after&&p.frame.pageAge>1.1)after=head();
+  }
+  assert.ok(before&&after&&before.angleTo(after)>.5,'no listening turn after page');
+  assert.equal(p.passenger.status.phase,'riding');
   const expected=Array.from({length:19},(_,i)=>'stranger'+String(i+1).padStart(2,'0'));
   expected.splice(16,0,'page');
   assert.deepEqual(heard,expected);
-  p.run(3,{yaw:0});assert.equal(p.passenger.status.exitStyle,'unseen');
+  p.run(.2,{yaw:0});checkExitPose(p);
+  p.run(2.8);assert.equal(p.passenger.status.exitStyle,'unseen');
   p.state.director.dispose();p.close();
 }
 {
@@ -419,7 +585,12 @@ for(const mobile of [false,true]){
   for(let i=0;i<79;i++)tick();
   assert.equal(fx.length,count);assert.deepEqual(p.state.fx,[]);
   tick();tick();assert.deepEqual(fx.slice(count),['key']);
+  assert.equal(ending.focus,1);assert.equal(ending.grip(-1),1);
   assert.ok(ending.ready&&director.restart());assert.equal(director.state.reversed,true);
+  ending.restore();
+  assert.equal(ending.grip(1.08),1);
+  assert.ok(Math.abs(ending.grip(1.29)-.5)<1e-6);
+  assert.equal(ending.grip(1.5),0);
   assert.equal(director.restart(),false);
   ending.dispose();director.dispose();p.close();
 }
@@ -450,4 +621,4 @@ for(const [id,raw] of Object.entries(updateTimes)){
   const ms=q=>Number(samples[Math.floor(samples.length*q)].toFixed(3));
   console.log(id,'adapter CPU ms, no rendering',{n:samples.length,p50:ms(.5),p95:ms(.95),p99:ms(.99)});
 }
-console.log('V6 rides passed. GLB bay, hand, stop, abort, glass and dashboard, buckle, quiet cut, resume, unseen and watched.');
+console.log('V6 rides passed. Seated contacts, grip, bay, stop, abort, both camera sequences, silent acting, page response, resume and exits.');

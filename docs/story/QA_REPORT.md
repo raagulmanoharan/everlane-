@@ -4,6 +4,135 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## Scene direction
+
+**West Reach only.** This pass builds on `7c2f439`. The [V6 scene register](PROGRESS.md) lists eligibility, fallbacks and remaining checks. V6 has two physical passengers. June and the researcher are heard from the interview room. The island stays in view through the revelation.
+
+### What the player sees and hears
+
+| Story time on the full route | Direction | What changed after review |
+| --- | --- | --- |
+| 00:00–08:08 | A fragment of the room, rain, the passenger side and then the coast. The player turns the first key. A window makes the first move. | Kept the opening, first bend, regulator, page and empty seat as references for later scenes. A remembered coast works even if the player skips the opening. |
+| 11:55–16:54 | The camera stays by the wing to meet the Photographer. He hails the car and leans into the glass. Follow his case, camera and belt. At the stop, cut outside and back to the seat. His second shutter comes much later. | Cleared the parking symbol, eased the wrist from about 105° to 40°, followed the hand down and brought the receiver up 52 mm. The closest sampled clearance above the console is now 34 mm. Changed the grip and confession gaze. Replaced hollow boarding sounds. |
+| 22:28–27:00 | The trees and the line of the road frame the empty plot. Only a second view can show the house. The cinema has a sheltered entrance. The driver asks about the engine. | Turned the cottage towards the approach, deepened windows and eave shade, gave the cinema a box office and the lab a side entrance. Paths and closed gates interrupt the masonry without opening a driving shortcut. |
+| 32:48–36:48 | A held palm on the upland road. The car comes to a fixed roadside lens. A view over the bonnet gives way to a tight profile. The page turns. At a safe stop the last look, road and empty profile share one sightline. | Settled the shoulders, fingers and attention across his silences. Stabilised coat detail at the verge. Changed the pitch of the camera, driver gaze and falloff across the lamp glass. The pickup still uses the same stopping, hazard and recovery checks. |
+| 40:09–47:33 | A new road, an optional stop and the research approach. The voices notice the car stopping and moving again. | Verified a stopped response at 42:06 and departure at 42:17. Driving straight through expires the optional stop. The facility may also pass outside its time window. |
+| 50:00–52:06 | The road stays under the driver's control. The room comes forward. The reply cuts the interview sound for five seconds, leaving the car. | Restored the room with the next question. Shortened the catch in June's recognition. Rerecorded the off-mic final instruction after the first listener misheard the ending. No camera takeover or score. |
+| 55:16–58:08 | The distance fades before the car goes silent. After eight seconds in the dark the player turns the key. The dashboard lifts into the coast. The original passenger window opens again. The title gives way to driving. | Brought up the actual instruments and glove light. Moved the prompt off the horn in landscape. Connected the existing hand rig to the ignition barrel through spring return. The hand returns to the wheel at 1.50 s. The starter releases the car at 1.65 s. |
+
+### Gallery
+
+These are frames from the game, sampled from several checks. The roadside architecture studies use fixed QA viewpoints and a restored test save. The two cottage states are separated by a return trip in the design. They are shown side by side only for inspection. The key image comes from the later lighting test. The phone control opacity and print brightness were adjusted after the earlier captures.
+
+| Approaching the Photographer | A request through the glass | Stowing the case |
+| --- | --- | --- |
+| [![Approaching the Photographer](evidence/direction-wing.jpg)](evidence/direction-wing.jpg) | [![A request through the glass](evidence/direction-pass.jpg)](evidence/direction-pass.jpg) | [![Stowing the case](evidence/direction-case.jpg)](evidence/direction-case.jpg) |
+
+| The buckle press | Between pictures | The optional stop |
+| --- | --- | --- |
+| [![The buckle press](evidence/direction-latch.jpg)](evidence/direction-latch.jpg) | [![Between pictures](evidence/direction-portrait.jpg)](evidence/direction-portrait.jpg) | [![The optional stop](evidence/direction-stop.jpg)](evidence/direction-stop.jpg) |
+
+| Empty site | Restored on return | Last showing |
+| --- | --- | --- |
+| [![Empty site](evidence/direction-empty.jpg)](evidence/direction-empty.jpg) | [![Restored on return](evidence/direction-house.jpg)](evidence/direction-house.jpg) | [![Last showing](evidence/direction-cinema.jpg)](evidence/direction-cinema.jpg) |
+
+| Waiting in the uplands | Boarding from outside | A sound in the room |
+| --- | --- | --- |
+| [![Waiting in the uplands](evidence/direction-wait.jpg)](evidence/direction-wait.jpg) | [![Boarding from outside](evidence/direction-glass.jpg)](evidence/direction-glass.jpg) | [![A sound in the room](evidence/direction-page.jpg)](evidence/direction-page.jpg) |
+
+| One last look | Eyes back on the road | The same profile |
+| --- | --- | --- |
+| [![One last look](evidence/direction-last.jpg)](evidence/direction-last.jpg) | [![Eyes back on the road](evidence/direction-road.jpg)](evidence/direction-road.jpg) | [![The same profile](evidence/direction-vacant.jpg)](evidence/direction-vacant.jpg) |
+
+| Mere County research | The driver replies | The last memory |
+| --- | --- | --- |
+| [![Mere County research](evidence/direction-facility.jpg)](evidence/direction-facility.jpg) | [![The driver replies](evidence/direction-yes.jpg)](evidence/direction-yes.jpg) | [![The last memory](evidence/direction-loss.jpg)](evidence/direction-loss.jpg) |
+
+| Second ignition | The passenger window | Free to drive |
+| --- | --- | --- |
+| [![Second ignition](evidence/direction-key.jpg)](evidence/direction-key.jpg) | [![The passenger window](evidence/direction-window.jpg)](evidence/direction-window.jpg) | [![Free to drive](evidence/direction-continue.jpg)](evidence/direction-continue.jpg) |
+
+Earlier views of the [dashboard instead of the case](evidence/direction-bag-previous.jpg), [lamp blocks](evidence/direction-oldglass.jpg), [unbroken cottage wall](evidence/direction-oldhouse.jpg) and [restart](evidence/direction-oldkey.jpg) show what prompted the changes. [Hand and prompt correction](evidence/direction-hand.jpg) preceded the last instrument-light adjustment.
+
+### Blind review
+
+Review agents got numbered images or audio without the brief, script, file names that describe the plot, or code. They were asked for their interpretation and faults. Scores are subjective. A 5 on the visual scale means recognisably a game with convincing details. A 10 means it could pass for filmed material. Reviewers and samples changed between rounds, so a change in score is directional. There was no human panel or complete real-time screening.
+
+| Visual selection | Realism / 10 | What reviewers inferred and remaining issues |
+| --- | --- | --- |
+| Previous pass, 48 images | 4.3 overall | Opening 5, coast 4.5, Photographer 4, town 3, Stranger 4, revelation 5, ending 4.5. The two men looked like the same person at different ages. |
+| First revised pass, 53 images | 4.5 overall | Opening 5.5, coast 5, Photographer 4, town 3.5, Stranger 5. The memory of a woman, a second listener and the missing seat read. Belt framing, handbrake icon, flat storefront and stiff poses stood out. |
+| Later journey, 27 images | 5 overall | House 3.5, wet stop 6.5, facility 4.5, reveal 5.5, loss and key 5, last window 6. Dim instruments and buildings without convincing approaches needed attention. |
+| Rider motion samples, 54 and 59 images | Photographer 4, Stranger 5 | The first reviewer caught a finger entering the console. The second read the vanishing cut, scored its staging 7.5 and flagged the collar, fixed hands and low headlamp angle. |
+| Return and roadside studies, 31 images | 5 overall | House 4, cinema 4, research 5, reply 6, loss and key 5, empty seat and onward drive 5.5. The reviewer read a memory experiment and the lost passenger. They noticed the wall and driver grip. The fixed empty/restored pair is a study. It never changes while watched in gameplay. |
+| Revised belt and matched passenger shots, 28 and 18 images | Photographer 4 and 5 across two reviews, Stranger 5 | One reader found the first exit ambiguous. The reader seeing both called the Photographer melancholy and the Stranger threatening. They scored story clarity 8 and 9 respectively. The dashboard obscured the case and the driver stared ahead. The later camera pass follows the bag and gives the driver a glance. |
+| Follow-up on the two doorways, 31 images | Photographer 4, Stranger 5.5 | The later empty profile clearly read as a disappearance. The earlier exit left room for an ordinary drop-off. Following the case exposed a weightless crouch and an abrupt grip release. The next pass led with the shoulders, kept the rear foot planted and fitted the right hand to the handle through release. |
+| Gates, road, reply and restart, 25 images | 5.5 overall | House 4, cinema and facility 3.5, observation 7, revelation 6, blackout and key 5, final window 6. The gate gave the missing house a fixed reference. The reviewer inferred the memory experiment from the road, then loss and continued driving. They were unsure whose voice answered from images alone. Distant trees, shutters, hill shapes and dim hands still showed the renderer. Increased key light and print contrast and adjusted gauge and control brightness. |
+
+**Listening.** The first listener picked up the independent reply and the repeated page sound. A second listener independently understood the brother speaking outside June's memory and driving after contact ended. They scored the complete condensed mix **6.5/10**. Both heard the sequence in 29 parts. An early “Leave it running” sounded like “runny” and was rerecorded. The voices are synthetic. Some metered phrasing, accent drift and high breath noise are still audible.
+
+| Sound in story order | Score / 10 | Follow-up |
+| --- | --- | --- |
+| Opening and coast | 7, 8 | Keep the sea ahead of the window. |
+| Photographer and town | 7, 6 | The first listener raised boarding from 5.5 to 7 after the vehicle recordings replaced the puffs. The revised smile excerpt scored 7.5. |
+| Stranger and observation | 5.5, 6 | Revised Stranger excerpts scored 6.5. “Where did you start?” still shifts accent. |
+| Revelation, loss, last window | 7.5, 6.5, 8 | The revised recognition excerpt scored 8 and the loss excerpt 7.5. The follow-up heard the final instruction correctly. These excerpt scores do not replace a full-mix score. |
+
+**Audio method.** [The offline harness](../../tools/narrative/v6-listen.mjs) plays the actual director, game mixer, recorded dialogue and effects into Web Audio with representative engine speed, road and cabin inputs. It condenses gaps over five seconds to two, except the blackout. [Decoded master](evidence/listening.json) covers 122 distinct lines in 564.12 s. The middle 7.6 s of the eight-second hold is digital silence after excluding the codec edges. The new 31,724-byte [boarding edit](../../public/assets/field-audio/boarding.mp3) uses existing recordings and streams on demand. Thirteen lines have revised takes. Voice inference stays offline.
+
+**Cross-check of sound and picture.** One last unbriefed agent listened to all 29 excerpts, then inspected 47 gameplay and location images. They scored story clarity **8.5**, sound realism **6.5**, visual realism **5** and performances **5** out of 10. They identified June, her brother, the experiment, the unscripted reply and the empty seat. They initially confused the researcher and driver. The Stranger's delivery, hand positions and the repeated windows remained the most distracting. They also heard a missing “June” in the researcher's question. Direct playback of the isolated clip confirmed the omission. We restored the full [question](../../public/audio/story-v6/reveal13.mp3) with the same voice, rebuilt the listening set and kept the original cue duration. The same listener transcribed both uses of “June” from the updated mix and checked ten final captures. They could follow the case, door and belt sequence and read the key and vacant seat. The wrist still looked sharply bent and the handle grip loose in two views despite the measured improvement. The straight stretch in the bend sample and the timing of the subsequent turn deserve a real-time review.
+
+### Verification boundaries
+
+[Browser driver](../../tests/story-v6-driver.js) and [capture runner](../../tests/story-v6-browser.cjs) used Chromium with a landscape phone viewport. The game starts from the menu with real inputs. After first throttle the test driver advances fixed Jolt steps, steers the route and pulls over for departures. Times are game time. Marked images use local asset warm-up, selected orientations and a zero-delta render. The wiper can appear stationary across samples. The cockpit looks are test actions. Full-motion contact timing, fleeting clipping, pop-in, phone heat and full-rate motion still need device testing. Some blind comparisons mixed passes at different odometer readings. No evidence here establishes a frame rate on a phone.
+
+| Build or check | Evidence |
+| --- | --- |
+| [First run](evidence/scene-a.json), [full opening and drive](evidence/scene-b.json) | Skipped opening through the institute and, separately, all 18 entries with continued driving at 58:25. Both automatic pickups began without driver braking. |
+| [Skipped opening and detailed rider frames](evidence/scene-c.json) | Reached continuing play. The narrower facility window expired on this route. The later mandatory conversation still played. |
+| [Revised first 20 minutes](evidence/scene-d.json), [upland section](evidence/scene-e.json) | Rechecked the buckle and stopped departure. The second pass starts at a QA relocation at 25.97 km and 32 minutes, then drives through the Stranger's exit. |
+| [Full retake run](evidence/direction-final.json) | All 18 entries and 122 voice requests with zero missing. Arrivals at 51.5 and 52.4 km/h. Continued at 58:25. This run omitted raster draws. |
+| [Checks](evidence/direction-checks.json) | 23 narrative groups, 12 exploration groups and 32 phone groups. 18 focused rechecks overlap the first groups for 80 distinct tests. The two windows and credits passed 140 speed combinations. The rig tests include fingertip clearance and a real Jolt suspension settle of 9.05 and 9.68 mm. The driver test covers 31 key poses and a steady grip on the other hand. |
+| [Revelation and key](evidence/scene-f.json), [lens retest](evidence/scene-g.json) | Another full drive through all 18 entries, 122 requests and hand on key. The separate uphill retest starts from a marked QA relocation. |
+| [Release replay](evidence/replay-final-cut.json) | An already-watched Story Mode slot opened the replay button. Skip, ignition and throttle worked in the release bundle. This functional browser test suppresses raster draws. |
+| [Last route check](evidence/scene-i.json) | The prior focused capture ended during the second ride. Its runner expected only one pickup before 40 minutes, even when the second rider was already seated. We left the failed assertion out of the pass counts, corrected the partial-run check and repeated the route through both exits. The opening was skipped and the optional facility cue expired. The second ignition, window and continued driving all worked. |
+| [Case and door retest](evidence/scene-j.json) | Started at the beginning of the route and drove through the first pickup. The roof rail briefly obscures his head. The final change to the researcher's question was checked separately in the listening mix after the drives. |
+
+**Rig and contact.** The [passenger check](../../tests/story-v6-riders.mjs) uses the actual skeleton, seat, case, belt and cabin. Across six measured poses the fingers compress the handle by 2.7–3.4 mm and clear the lid by 3.9–8.1 mm. The case-carry wrist bend dropped from 99° to 36° in the sampled action. The [driver check](../../tests/driver-pose-cache.mjs) tests the glance and the second ignition. The [geography check](../../tests/story-v6-geography.mjs) covers tile seams, the three closed gate spans, unchanged collision and culling. Cinema and research trim use 636 and 216 triangles respectively in their existing support batches. No additional cabin or scene light is allocated.
+
+### Matched cost
+
+Each run below used 16 fixed-input frames with readback on Chromium 156 WebGL2, ANGLE and Mesa llvmpipe at 1080 × 499. The timer includes software rendering contention. No passengers were requested at startup. These runs do not measure either rider's rendering cost.
+
+| Build | Load, seconds | Median CPU, ms | Last draws / triangles | Last reported graphics bytes | Transferred bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Previous preview](evidence/p5lastperf.json) | 71.82 | 70.9 | 188 / 412,047 | 135,368,655 | 62,532,147 |
+| [First candidate](evidence/directionperf.json) | 71.60 | 86.9 | 188 / 412,047 | 135,564,881 | 62,536,276 |
+| [Isolated repeat](evidence/directionrepeat.json) | 75.03 | 73.8 | 189 / 412,047 | 135,784,161 | 62,536,373 |
+
+The first candidate included CPU samples of 408.5 and 494.2 ms. Final geometry and draw count were unchanged. The first candidate increased reported graphics allocation by 196,226 bytes. Repeating with the other renders stopped gave a median 2.9 ms above the previous preview, one additional draw at the last frame and 4,226 additional bytes transferred. One 626.8 ms spike remains unresolved. A short benchmark on a CPU rasteriser cannot establish smoothness or rule out a regression. Check sustained gameplay on iPhone and Mac before any production release.
+
+### Reproduce the scene checks
+
+Run the following from the project root on a workstation with Chromium, FFmpeg, Playwright and the installed game dependencies. Use a temporary output directory for renders.
+
+```sh
+VITE_STORY_QA=1 npm run build:game
+KPH=52.75 STOP_AT=2520 WATCH_OPENING=1 END_AT=3600 OUT=artifacts/v6/scene-b node tests/story-v6-browser.cjs --road
+KPH=51 STOP_AT=2520 REEL=1 END_AT=3600 OUT=artifacts/v6/scene-c node tests/story-v6-browser.cjs --road
+OUT=artifacts/direction/gates node tests/story-v6-props.cjs cottage empty cinema meridian
+OUT=artifacts/direction/master node tools/narrative/v6-listen.mjs
+LISTEN_DIR=artifacts/direction/master node tools/narrative/v6-evidence.mjs listening
+node tests/story-v6-riders.mjs
+node tests/story-v6-pull-in.mjs
+node tests/story-v6-geography.mjs
+node tests/story-v6-sequence.mjs --coasts
+node tests/driver-pose-cache.mjs
+TEST_FRAMES=16 node tests/phone-motion.cjs directionrepeat --reference
+npm run build:game
+NO_SHOTS=1 OUT=artifacts/v6/replay-final-cut node tests/story-v6-browser.cjs --replay
+```
+
 ## Phase 5
 
 **What changed.** In Story Mode, approach either rider in the ordinary left lane. Keep driving. The tracking shot begins as the car reaches braking distance. Steering and braking are temporary inputs to the same Jolt car. After a check for stopped wheels and door clearance, the shot moves inside. You drive again as the belt settles. You can lift your foot during the shot. Approaching in the wrong direction, missing the bay or a hazard can still prevent boarding. Drop-offs remain voluntary. Free Roam never invokes the arrival.

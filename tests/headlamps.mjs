@@ -19,6 +19,17 @@ for(let i=0;i<2;i++){
   assert.equal(light.distance,HEADLAMP_PROFILE.range);assert.equal(light.angle,HEADLAMP_PROFILE.coneAngle,'shared volume collector keeps the concentrated core');assert.equal(light.decay,2);
 }
 const lens=cabin.getObjectByName('Fitted headlamp lenses'),lensCount=lens.geometry.attributes.position.count;
+{
+  const car=new THREE.Group(),shot=createHeadlamps(car,geometry,texture,true);
+  const glass=car.getObjectByName('Fitted headlamp lenses');
+  assert.equal(glass.geometry.attributes.uv1.count,lensCount);
+  assert(!lens.geometry.attributes.uv1,'non-story lenses stay unchanged');
+  assert(glass.geometry.attributes.uv1.array.every(x=>Number.isFinite(x)&&Math.abs(x)<1.001));
+  assert.deepEqual(shot.state.lensCenters,rig.state.lensCenters);
+  shot.setLevel(1);
+  assert(shot.lights.every(l=>l.intensity===HEADLAMP_PROFILE.peakIntensity));
+  shot.dispose();
+}
 assert(lensCount<100,'reuse a small fitted portion of the source geometry');
 for(const [position,euler] of [[[10,4,-30],[.2,1.7,-.1]],[[-12,20,400],[-.3,-.8,.25]]]){
   cabin.position.fromArray(position);cabin.rotation.set(...euler);rig.updateWorld();

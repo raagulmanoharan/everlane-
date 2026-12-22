@@ -32,7 +32,7 @@ export async function createNarrative(options,system={createDirector}){
   const initial=options.lab?director.qa.inspect().offer:director.resumeOffer??previewOffer;
   if(initial)await passenger?.ready(initial);
 
-  let impactHold=0,hidden=false,locked=false,blurred=false;
+  let impactHold=0,hidden=false,locked=false,blurred=false,quietView=false;
   let recoveries=physics.recovery?.count;
   const frame={};
   function interrupt(){
@@ -83,6 +83,15 @@ export async function createNarrative(options,system={createDirector}){
     sound.update(dt);
     director.update(frame);
     const state=director.state;
+    // Long takes stay in the player's current view, even when stopped.
+    // Reduce the instruments once per scene, never per line or per frame.
+    if(flags.v6){
+      const key=state.sequence?.key;
+      const quiet=key==='destination'||key==='reveal'||key==='loss'||state.phase==='disconnection'||
+        state.phase==='reversal'||key==='house'||key==='cinema'||key==='meridian'||
+        passenger?.status.phase==='riding';
+      if(quiet!==quietView)app?.classList?.toggle('quiet-view',quietView=quiet);
+    }
     const decline=flags.ending?state.decline:0;
     if(memory)memory.update(frame,passenger&&passenger.status.phase!=='idle',decline);
     else sound.mix({window:0,sea:0,speed:Math.abs(speed)*3.6,rain:frame.rain,decline});
@@ -112,6 +121,8 @@ export async function createNarrative(options,system={createDirector}){
     get riderPhase(){return passenger?.status.phase??'idle';},
     get locked(){return locked;},
     get canTurn(){return ending?.ready;},
+    get keyFocus(){return ending?.focus??0;},
+    keyGrip(time){return ending?.grip(time)??0;},
     get canReplay(){
       return !locked&&!director.state.sequence&&!director.state.finale&&(!passenger||passenger.status.phase==='idle');
     },

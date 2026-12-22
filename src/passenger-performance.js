@@ -125,7 +125,7 @@ function lapContact(man){
   };
 }
 
-export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset,pose,hailDuration=2.89}={}){
+export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset,pose,hailDuration=2.89,carryCase=false}={}){
   const rig=passengerRig(man),contact=lapContact(man);
   let path,clock=0,hailAge=0,lastWave=0,turn=0,speech=0,breath=0;
   function plan(from,heading,surface,departure){
@@ -232,6 +232,16 @@ export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset
     hip.x-=.092*ask;hip.z-=.076*ask+.024*answering;
     if(ask&&windowOffset)hip.addScaledVector(windowOffset,ask);
     if(entry)hip.y+=ground*(1-ease(.6,2.43,t));
+    if(entry&&carryCase){
+      // The heel remains planted until 3.26. Let the shoulders lead the
+      // step through the open door before the hip drops onto the seat.
+      // Both feet and the handle still use their fitted cabin targets.
+      const support=pulse(1.92,2.44,2.61,3.16,t);
+      hip.y+=.059*support;
+      hip.x-=.032*support;
+      a.lean-=.206*support;
+      a.roll-=.091*support;
+    }
     // Release the door, let the cushion take his weight, then fold forward
     // to warm his hands. On the exhale he sinks back against the left bolster.
     const age=ride?t:entry?t-ENTRY_SECONDS:-2;

@@ -6,6 +6,8 @@ Speaker labels are private. The opening uses absolute seconds. Later lines wait 
 
 Phase 5 keeps the 122 approved speaker and text pairs. The [take sheet](../../tools/narrative/voice/v6.py) selects performances by ID. The two parts of the photographer's apology and the two parts of June's recognition each come from a continuous recording split between subtitles. The recognition and the final calls belong to the quiet room. Both riders sit on the near side, with a distinct driver at the answering position. Long pauses remain on the active story clock.
 
+The [scene pass](QA_REPORT.md#scene-direction) changes delivery only. The first hail is muffled by glass. The Stranger leans towards the driver on his warning. The researcher turns away on “Leave it running.” The gap after the driver's “Yes” drops the room only. The short catch in June's voice runs into the second half of the same read. Keep the silent hold and the restarted window free of speech.
+
 | Cue | Speaker | Film second | Words |
 | --- | --- | --- | --- |
 | opening01 | Man | 1.83 | Take your time. |

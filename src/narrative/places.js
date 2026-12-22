@@ -202,8 +202,22 @@ export function createPlaces({world,camera,scene,flags={}}){
   const town=v6?townAddresses(county):null;
   let signs;
   const signPlan=()=>signs??=storySigns(county);
-  if(v6)world.storySigns=signPlan;
-  const clues=v6&&scene?createClues(world,scene,town):null;
+  if(v6){
+    world.storySigns=signPlan;
+    // The cottage is canted to the road. Project its front path onto
+    // the nearside wall. The laboratory doors straddle a station seam.
+    const house={s:town.house.s-3.46,width:1.62,landing:town.house,depth:6.25};
+    const cinema={s:town.cinema.s,width:2.76,landing:town.cinema,depth:1.10};
+    const lab={s:town.meridian.s,width:2.38,landing:town.meridian,depth:.71};
+    world.storyGate=gatePlan;
+    function gatePlan(cell,side){
+      const gate=cell.edge===TOWN_ROAD?(side===0?house:cinema):
+        cell.edge===MERIDIAN.road&&side===0?lab:null;
+      if(gate&&cell.fromS<gate.s+gate.width/2&&cell.toS>gate.s-gate.width/2)return gate;
+    }
+  }
+  const gates=v6?world.storyGate:null;
+  const clues=v6&&scene?createClues(world,scene,town,camera):null;
   const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment);
   const house=town?.house??cottageAddress(county);
   const plan=id=>world.authored().plan(id);
@@ -309,5 +323,6 @@ export function createPlaces({world,camera,scene,flags={}}){
     dispose(){
       interrupt();turnouts.dispose();clues?.dispose();nearby.delete(world);
       if(world.storySigns===signPlan)delete world.storySigns;
+      if(gates&&world.storyGate===gates)delete world.storyGate;
     }};
 }

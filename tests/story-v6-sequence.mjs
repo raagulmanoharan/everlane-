@@ -391,6 +391,10 @@ for(const pause of [4.8,32]){
   assert(Math.abs(reveal[14].start-reveal[13].end-5)<.21);
   assert.deepEqual(v.rooms.slice(0,2).map(r=>r.level),[.82,0]);
   assert.equal(v.rooms[1].at,reveal[13].end);
+  assert.equal(v.rooms[2].at,reveal[14].start);
+  assert.equal(v.rooms[2].level,.58);
+  assert.equal(v.rooms[3].at,reveal[22].end);
+  assert.equal(v.rooms[3].level,0);
   v.tick(52);
   assert(v.state.decline>.3 && v.state.decline<.7);
   assert.equal(v.controller.blackout(),null);
@@ -403,7 +407,7 @@ for(const pause of [4.8,32]){
   assert.equal(v.controller.restart(),false);
   assert.deepEqual(v.controller.blackout(),coast.approach);
   assert(!v.state.reversed && v.state.blackout && !v.state.ride && v.state.echoAt==null);
-  assert.deepEqual(v.effects.map(e=>e.id),['shutter','chair','page','breath','chair','chair']);
+  assert.deepEqual(v.effects.map(e=>e.id),['shutter','record','chair','page','breath','chair','chair']);
   const black=visit(v);
   assert(black.state.started && black.state.blackout);
   black.tick(20,{},0,{engineOn:false});

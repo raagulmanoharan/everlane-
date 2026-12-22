@@ -37,9 +37,11 @@ export function storySigns(county){
 
 export function townAddresses(county){
   // Greyhaven has a gap between lots at s=3681 and s=3777. Three
-  // trees on the left precede the empty plot by 12–24 m.
+  // trees on the left precede the empty plot by 12–24 m. Cant the
+  // doorway up the lane. The near gable breaks cover first, then the
+  // white window frames slide clear before the driver draws level.
   const house=roadStation(county,TOWN_ROAD,463,1,13);
-  house.yaw+=Math.PI/2;
+  house.yaw+=Math.PI/2-.42;
   // Greyhaven lot 6934. Its front door is 4.5 m back from the lot centre.
   const cinema=roadStation(county,TOWN_ROAD,599,1,-6.9);
   cinema.x+=4.5*Math.sin(cinema.yaw);

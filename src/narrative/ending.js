@@ -17,6 +17,10 @@ export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
   let dark=false,age=0,reveal=-1,roll=-1,line=-1,settled=0;
   const smooth=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u);};
   const ready=()=>dark&&(story?age>=hold:age>2.9);
+  // The second start begins with the eye down by the instruments.
+  // Set the mark under black, then look up with the starter. Never
+  // move the physical seat, simulate a key press or wait for throttle.
+  const focus=()=>!story ? 0 : dark ? 1 : reveal<0 ? 0 : 1-smooth((reveal-.24)/1.54);
   button.addEventListener('click',()=>{if(ready())turnKey();});
   const show=alpha=>{layer.style.backgroundColor=(story?'rgba(0,0,0,':'rgba(3,5,6,')+alpha+')';};
   function hide(){
@@ -28,6 +32,14 @@ export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
   return {
     get locked(){return dark;},
     get ready(){return ready();},
+    get focus(){return focus();},
+    // The hand finds the barrel under black. Follow the physical starter
+    // clock through its spring return before reaching back for the rim.
+    grip(engineTime){
+      if(!story||!dark&&reveal<0)return 0;
+      if(dark)return 1;
+      return 1-smooth((engineTime-1.08)/.42);
+    },
     get state(){return {dark,age,reveal,roll,fading};},
     restore(){
       if(!dark)return;
@@ -48,6 +60,7 @@ export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
         dark=true;age=0;show(1);
         // Also restore this exact, silent state if reloaded during the hold.
         sound.stop();sound.fade(0,0,0);rest(blackout());
+        void sound.prepareKey?.();
         return;
       }
       if(!story&&!dark&&state.phase==='disconnection'){
@@ -61,8 +74,8 @@ export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
         const was=age;
         age+=dt;
         if(age<hold)return;
-        if(was<hold){sound.fade(0,0,1);sound.foley('key');}
-        show(1-.29*smooth((age-hold)/1.5));
+        if(was<hold){sound.fade(0,0,1);sound.foley('key');sound.releaseBoarding?.();}
+        show(1-.64*smooth((age-hold)/1.5));
         if(age>=hold+1.5)button.hidden=false;
       }else if(dark){
         const was=age;
@@ -76,7 +89,7 @@ export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
         reveal+=dt;
         // Leave enough time for the real relay, dash and starter to catch.
         if(story)sound.fade(smooth(reveal/3.2),1,1);
-        show((story ? .71 : .99)*(1-smooth((reveal-.16)/3.8)));
+        show((story ? .36 : .99)*(1-smooth((reveal-.16)/3.8)));
         if(reveal>4)hide();
       }
       if(roll>=0){

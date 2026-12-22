@@ -61,7 +61,7 @@ function clippedLens(geometry,fit){
   return {vertices,surface,outward,bounds};
 }
 
-export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
+export function createHeadlamps(cabin,bodyGeometry,bodyTexture,storyLens=false){
   installHeadlampPhotometry();
   const lenses=fittings.map(fit=>({...fit,...clippedLens(bodyGeometry,fit)}));
   const points=[],normals=[],uvs=[];
@@ -73,6 +73,19 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
   // Retain the glass detail but give the lit diffuser an HDR transmission floor,
   // so the existing bloom sees a real luminous source at each beam origin.
   material.emissiveNode=materialReference('emissive','color').mul(materialReference('emissiveIntensity','float')).mul(texture(bodyTexture,uv()).rgb.mul(.6).add(.4));
+  if(storyLens){
+    // From the front of the parked car the 24x HDR floor clipped the
+    // whole glass to white. Fit the reflector footprint to each existing
+    // lens. Leave the dipped beam and its contribution to mist unchanged.
+    const reflectors=[];
+    for(const {vertices,bounds,surface} of lenses){
+      const sx=2/(bounds.max.x-bounds.min.x),sy=2/(bounds.max.y-bounds.min.y);
+      for(const {p} of vertices)reflectors.push((p.x-surface.x)*sx,(p.y-surface.y)*sy);
+    }
+    geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(reflectors,2));
+    const r=uv(1),cup=r.dot(r).mul(1.9).add(1).reciprocal();
+    material.emissiveNode=material.emissiveNode.mul(cup.mul(cup).mul(.84).add(.016));
+  }
   const glass=new THREE.Mesh(geometry,material);glass.name='Fitted headlamp lenses';cabin.add(glass);
   const beamUp=new THREE.Vector3();
   const direction=new THREE.Vector3(0,-HEADLAMP_PROFILE.aimDrop,-1).normalize();
