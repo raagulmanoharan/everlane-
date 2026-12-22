@@ -86,7 +86,7 @@ async function drive() {
     assert.equal(await page.locator('.storm-sound').getAttribute('aria-pressed'),'true');
     if(process.env.PHONE_SHOTS)await shot('menu');
     await tap('.menu-navigation [data-menu-action='+(story?'drive':'free')+']');
-    if(story)await tap('.recollection-skip');
+    if(story){await tap('.recollection-skip');await tap('.story-ignition');}
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     await page.waitForSelector('.storm-scene',{state:'detached'});
     const first=await capture('drive');

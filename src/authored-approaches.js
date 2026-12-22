@@ -469,7 +469,7 @@ export function createAuthoredWayfinding(world){
    }
 
   };
-  if(world.county)for(const sign of countySigns(world.county))if(owns(sign.x,sign.z)){
+  if(world.county)for(const sign of world.storySigns?.()??countySigns(world.county))if(owns(sign.x,sign.z)){
    const p={id:'county:'+sign.id,routeZ:sign.routeZ||0,side:1,journey:{label:'County road'},signSpec:{...sign,oneSided:!!(sign.oneSided||sign.highway||sign.restricted)}};
    const face={title:sign.title,subtitle:sign.subtitle,footer:sign.footer??'MERE COUNTY',arrow:sign.arrow,restricted:!!sign.restricted};
    board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,face]);

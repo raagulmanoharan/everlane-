@@ -1,15 +1,21 @@
 import {MathUtils,Vector3} from 'three';
 
 const hold=new Set(['brake','handbrake']);
+// Seconds on the encounter clock. The actor and camera share the exact
+// cut boundaries, including when a slow frame straddles the empty seat.
+export const riderCut=Object.freeze({dash:2.4,belt:5.2,empty:1.35,return:3.1});
 export function boardingControls(status,input){
   return boardingShot(status)?hold:input;
 }
 
-// The voluntary two-second stop and door clearance live in createEncounter.
-// Only these three phases borrow the camera. A miss or aborted approach
-// takes exactly the same exit as a successful buckle.
+// Only createEncounter can open a camera interval, after a secure stop.
 export function boardingShot(status){
-  if(status?.id!=='photographer')return null;
+  if(status?.id!=='photographer'&&!(status?.v6&&status.id==='stranger'))return null;
+  if(status.v6){
+    if(status.phase==='entry')return status.age<riderCut.dash?'glass':'dashboard';
+    if(status.phase==='exiting')return status.age<riderCut.empty?'parked':'empty';
+    return null;
+  }
   switch(status.phase){
     case 'approach':return status.age<status.walkTime-1.08?'verge':'window';
     case 'asking':return 'window';
@@ -33,12 +39,31 @@ export function createBoardingCamera({camera,cut,begin,restore}){
       }
       if(!shot)previous=begin();
       shot=next;
-      inside=shot==='window'||shot==='seat';
+      inside=shot==='window'||shot==='seat'||shot==='glass'||shot==='dashboard'||shot==='empty';
       cut(inside?'cockpit':'third-person');
     }
     if(!shot)return;
     const {phase,age,entry}=status;
-    if(shot==='verge'){
+    if(shot==='glass'){
+      // Look out through the actual nearside pane. Leave the shoulder
+      // strap and the camera in frame as he bends under the roof rail.
+      fov=52;
+      gaze.yaw=1.83;gaze.pitch=-.158;
+      return gaze;
+    }else if(shot==='dashboard'){
+      // Hold the wheel and wet road while the door, seat and belt are
+      // heard just out of frame. No orbit or visible accelerated motion.
+      fov=49;
+      gaze.yaw=-.038;gaze.pitch=-.394;
+      return gaze;
+    }else if(shot==='parked'){
+      eye.set(.83,1.28,5.08);target.set(-.13,.97,.02);
+      fov=43;
+    }else if(shot==='empty'){
+      fov=68;
+      gaze.yaw=1.535;gaze.pitch=-.324;
+      return gaze;
+    }else if(shot==='verge'){
       // Stay on the carriageway. Look past the end of the car opposite the
       // waiting man so parking slightly ahead of him doesn't hide his face.
       const follow=ease(age,0,status.walkTime);

@@ -7,15 +7,16 @@ const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
 async function route(){
+  const {V6_START}=await import('../src/narrative/v6-route.js');
   const {COUNTY}=await import('../src/county-config.js');
   const {gunzipSync}=require('node:zlib');
   const read=f=>gunzipSync(fs.readFileSync('public'+COUNTY.assetRoot+'/'+f));
   const manifest=JSON.parse(read('manifest.json.gz'));
-  const road=manifest.roads.find(r=>r.id==='coast-feeder-88');
+  const road=manifest.roads.find(r=>r.id===V6_START.road);
   const b=Buffer.concat(manifest.buffers.roads.map(read));
   const p=new Float32Array(b.buffer,b.byteOffset,b.length/4);
   return Array.from({length:420},(_,n)=>{
-    const i=(road.start+776-n)*8;
+    const i=(road.start+V6_START.index-n)*8;
     return [p[i],p[i+2]];
   });
 }
@@ -94,6 +95,7 @@ async function drive(){
       return;
     }
     await page.tap('.recollection-skip');
+    await page.tap('.story-ignition');
     await page.waitForSelector('[data-touch-key=gas]',{state:'visible'});
     const bounds=key=>page.locator('.touch-drive .'+key+' .touch-scale').boundingBox();
     const wheel=await bounds('steering'),gas=await bounds('pedals');
@@ -146,20 +148,9 @@ async function drive(){
       const turn=clamp(Math.sin(angle)*2*speed*speed/(9*dist(aim))*1.25,-.83,.83);
       const power=clamp((65-s.speed)*.035,0,.75);
       await send('touchMove',controls(power,s.speed>6?turn:0));
-      if(encounter&&s.hint&&s.rider==='waiting'&&!report.offer){
-        const pixels=await page.evaluate(()=>{
-          const map=document.querySelector('canvas.driving-map');
-          if(!map||map.hidden)return 0;
-          const data=map.getContext('2d').getImageData(0,0,map.width,map.height).data;
-          let count=0;
-          for(let i=0;i<data.length;i+=4)if(data[i]>data[i+2]+65&&data[i+3]>30)count++;
-          return count;
-        });
-        if(pixels){
-          report.offer={...s,distance,pixels,sinceThrottleMs:s.ms-start.ms};
-          if(raster)await shot('photographer');
-        }
-      }
+      // The opening kilometre stays quiet in V6. The full accepted/ignored
+      // game paths live in story-v6-browser.cjs.
+      if(encounter)assert(!s.hint&&s.rider==='idle','premature encounter during opening kilometre');
       if(raster&&!captured&&distance>110){captured=true;await shot('bend');}
       if(raster&&!midway&&distance>550){midway=true;await shot('coast');}
       if(s.ms-last>(raster?5500:2000)){
@@ -175,8 +166,7 @@ async function drive(){
     report.distance=distance;
     if(encounter){
       assert.equal(report.final.audio,'running');
-      assert(report.offer,'No waiting photographer with a visible minimap hint on the opening drive');
-      assert(report.offer.sinceThrottleMs>=45000,'Offered before 45 seconds of driving');
+      assert.equal(report.final.rider,'idle');
     }
     if(takeoff){
       report.finalMemory=await retained();

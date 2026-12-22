@@ -22,11 +22,11 @@ import {openingCue} from '../src/narrative/opening.js';
 import {createKnowledge} from '../src/narrative/knowledge.js';
 import {createPlaces} from '../src/narrative/places.js';
 import {roadStation} from '../src/narrative/turnouts.js';
-import {createNarrative} from '../src/narrative/index.js';
+import {createNarrative} from './legacy-session.mjs';
 import {readNarrativeState} from '../src/narrative/director.js';
 
-assert.equal(openingCue(26).line.text,'Where were you going?');
-assert.equal(openingCue(29).line.text,'I think I’d recognise it if I saw it.');
+assert.equal(openingCue(31).line.text,'Where were you going?');
+assert.equal(openingCue(39).line.text,"I think I'd recognise it if I saw it.");
 globalThis.self=globalThis;
 globalThis.window=new EventTarget();
 globalThis.document={hidden:false,createElement:()=>({

@@ -1,0 +1,408 @@
+{
+  "run": "third",
+  "errors": [],
+  "section": {
+    "road": "coast-feeder-68",
+    "index": 377,
+    "x": -31221.224609375,
+    "z": -31119.455078125,
+    "tx": 0.8149772882461548,
+    "tz": 0.5794929265975952,
+    "metres": 17650.499877929688
+  },
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 2400.1,
+    "phase": "stranger",
+    "completed": {
+      "opening": "skipped",
+      "window": "skipped",
+      "familiarity": "skipped",
+      "photographer": "skipped",
+      "house": "done",
+      "cinema": "done",
+      "driver": "done",
+      "stranger": "done"
+    },
+    "effects": {
+      "page": 2154.1999999992095
+    },
+    "rides": {
+      "stranger": 2303.7999999990734
+    }
+  },
+  "responses": 31,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.711,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 2.027,
+      "speed": 4.96,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      1322.1,
+      18.121,
+      "house01",
+      "memories"
+    ],
+    [
+      1410.8,
+      19.32,
+      "cinema01",
+      "memories"
+    ],
+    [
+      1620.1,
+      22.176,
+      "driver01",
+      "memories"
+    ],
+    [
+      1964.2,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      1970.4,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      1972.2,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      2014.3,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ],
+    [
+      2149,
+      29.216,
+      "stranger16",
+      "stranger"
+    ],
+    [
+      2304.1,
+      31.233,
+      "stranger-empty",
+      "stranger"
+    ]
+  ],
+  "active": [
+    [
+      1285.1,
+      17.65,
+      "coast-feeder-68",
+      377,
+      "idle",
+      null
+    ],
+    [
+      1322.1,
+      18.121,
+      "coast-feeder-68",
+      436,
+      "idle",
+      "house01"
+    ],
+    [
+      1326.6,
+      18.185,
+      "coast-feeder-68",
+      444,
+      "idle",
+      "house02"
+    ],
+    [
+      1328.5,
+      18.209,
+      "coast-feeder-68",
+      447,
+      "idle",
+      "house03"
+    ],
+    [
+      1333.8,
+      18.281,
+      "coast-feeder-68",
+      456,
+      "idle",
+      "house04"
+    ],
+    [
+      1410.8,
+      19.32,
+      "coast-feeder-68",
+      587,
+      "idle",
+      "cinema01"
+    ],
+    [
+      1417.4,
+      19.408,
+      "coast-feeder-68",
+      598,
+      "idle",
+      "cinema02"
+    ],
+    [
+      1421.2,
+      19.455,
+      "coast-feeder-68",
+      604,
+      "idle",
+      "cinema03"
+    ],
+    [
+      1620.1,
+      22.176,
+      "regional-145/part-3-2",
+      14,
+      "idle",
+      "driver01"
+    ],
+    [
+      1624.3,
+      22.234,
+      "regional-145/part-3-2",
+      21,
+      "idle",
+      "driver02"
+    ],
+    [
+      1626.3,
+      22.258,
+      "regional-145/part-3-2",
+      24,
+      "idle",
+      "driver03"
+    ],
+    [
+      1633.1,
+      22.347,
+      "regional-145/part-3-2",
+      35,
+      "idle",
+      "driver04"
+    ],
+    [
+      1934.2,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      1969.2,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      1976.7,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2007,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2010.9,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2014.3,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2017.4,
+      27.412,
+      "belt--24-3/part-9-2",
+      271,
+      "riding",
+      "stranger04"
+    ],
+    [
+      2020.5,
+      27.453,
+      "belt--24-3/part-9-2",
+      276,
+      "riding",
+      "stranger05"
+    ],
+    [
+      2027.7,
+      27.55,
+      "belt--24-3/part-9-2",
+      288,
+      "riding",
+      "stranger06"
+    ],
+    [
+      2071,
+      28.138,
+      "belt--24-3/part-10-2",
+      34,
+      "riding",
+      "stranger07"
+    ],
+    [
+      2078.5,
+      28.235,
+      "belt--24-3/part-10-2",
+      46,
+      "riding",
+      "stranger08"
+    ],
+    [
+      2081.7,
+      28.275,
+      "belt--24-3/part-10-2",
+      51,
+      "riding",
+      "stranger09"
+    ],
+    [
+      2087.1,
+      28.353,
+      "belt--24-3/part-10-3",
+      2,
+      "riding",
+      "stranger10"
+    ],
+    [
+      2095.2,
+      28.461,
+      "belt--24-3/part-11-1",
+      8,
+      "riding",
+      "stranger11"
+    ],
+    [
+      2103.7,
+      28.579,
+      "belt--24-3/part-11-2",
+      14,
+      "riding",
+      "stranger12"
+    ],
+    [
+      2106.9,
+      28.626,
+      "belt--24-3/part-11-2",
+      20,
+      "riding",
+      "stranger13"
+    ],
+    [
+      2144,
+      29.145,
+      "belt--24-3/part-12-2",
+      7,
+      "riding",
+      "stranger14"
+    ],
+    [
+      2146.7,
+      29.184,
+      "belt--24-3/part-12-2",
+      12,
+      "riding",
+      "stranger15"
+    ],
+    [
+      2149,
+      29.216,
+      "belt--24-3/part-12-2",
+      16,
+      "riding",
+      "stranger16"
+    ],
+    [
+      2155.8,
+      29.305,
+      "belt--24-3/part-12-2",
+      27,
+      "riding",
+      "stranger17"
+    ],
+    [
+      2158.8,
+      29.345,
+      "belt--24-3/part-12-2",
+      32,
+      "riding",
+      "stranger18"
+    ],
+    [
+      2169.3,
+      29.482,
+      "belt--24-3/part-12-2",
+      49,
+      "riding",
+      "stranger19"
+    ],
+    [
+      2302.5,
+      31.233,
+      "belt--24-3/part-15-2",
+      32,
+      "exiting",
+      null
+    ],
+    [
+      2305.6,
+      31.233,
+      "belt--24-3/part-15-2",
+      32,
+      "departed",
+      null
+    ],
+    [
+      2305.7,
+      31.233,
+      "belt--24-3/part-15-2",
+      32,
+      "idle",
+      null
+    ]
+  ]
+}

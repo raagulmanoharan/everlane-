@@ -1,20 +1,16 @@
 import {driveStartPose} from '../drive-starts.js';
+import {V6_COAST} from './v6-route.js';
+import {SCENES} from './v6-sequence.js';
 
 // Imported only by Vite development sessions with ?qa=1. A bookmarked
 // rehearsal never resets ordinary progression or overwrites its ignition.
 export function rehearsal(params,places,county){
   const beat=params.get('story');
   if(!beat)return null;
-  if(beat==='window'||beat==='final'){
-    const pose=driveStartPose(county,{id:'crest',road:'coast-feeder-88',index:47},-1);
-    return {pose,prepare(qa){
-      qa.reset();
-      if(beat==='final')qa.force('reversal');
-      qa.advance(270);
-    }};
-  }
-  if(['disconnect','decline','credits'].includes(beat)){
-    return {prepare(qa){qa.reset();qa.force(beat);}};
+  const scene=({disconnect:'disconnection',decline:'loss',final:'disconnection',reversal:'disconnection'})[beat]||beat;
+  if(Object.hasOwn(SCENES,scene)&&!SCENES[scene].rider){
+    const pose=driveStartPose(county,V6_COAST,V6_COAST.direction);
+    return {pose,prepare(qa){qa.jump(scene);}};
   }
   const site=places.site(params.get('site'))||[...places.sites.values()].find(e=>e.roles.includes(beat));
   if(!site||!site.roles.includes(beat))return null;

@@ -1,25 +1,20 @@
 import {MathUtils} from 'three';
 import {createOpeningLens} from './opening-lens.js';
-import {OPENING_LINES} from './lines.js';
+import {OPENING_LINES} from './v6-lines.js';
 
 const {smoothstep} = MathUtils;
-export const BEATS = Object.freeze([0, 5, 10, 13, 16, 24, 26.5, 29, 32]);
+export const BEATS = Object.freeze([0, 10.45, 13.78, 23.42, 30.21, 40.87, 45]);
 const DURATION = BEATS.at(-1);
-const TURN_KEY = 24.35;
 
 export function openingCue(t) {
   const time = MathUtils.clamp(t, 0, DURATION);
   const beat = BEATS.findLastIndex(at => at <= time && at < DURATION) + 1;
   const line = OPENING_LINES.find(({start, end}) => start <= time && time < end);
-  // Her last answer has a 700 ms hesitation. Let the rest of the thought
-  // appear when she resumes, without starting a second sound or fetch.
-  const caption = line?.id === 'A13'
-    ? (time < 29.19 ? 'I think…' : line.text.slice('I think '.length)) : line?.text;
   return {
-    time, beat, line, caption,
-    shade: 1 - smoothstep(time, .04, 1.65),
-    title: smoothstep(time, 29.1, 29.55) * (1 - smoothstep(time, 31.35, 31.95)),
-    rain: 1 - smoothstep(time, 28.85, 31.7)
+    time, beat, line, caption:line?.text,
+    shade: 1 - smoothstep(time, 10.31, 11.06),
+    title: smoothstep(time, 40.96, 41.94) * (1 - smoothstep(time, 43.73, 44.91)),
+    rain: 1 - smoothstep(time, 40, 44.95)
   };
 }
 
@@ -39,7 +34,7 @@ export function createOpening({
   const glass = cockpit.glazing;
   const lens = createOpeningLens();
   let cue = openingCue(0), active = false, replay = false, disposed = false;
-  let preferred, priorWipers, started, sweeping, returning, previousAngle;
+  let preferred, priorWipers;
   let held = false, blurred = false, discardDelta = false;
   let still, previousTick, wake;
 
@@ -63,8 +58,7 @@ export function createOpening({
     active = true;
     previousTick = performance.now();
     replay = again;
-    started = sweeping = returning = blurred = held = discardDelta = false;
-    previousAngle = 0;
+    blurred = held = discardDelta = false;
     preferred = getView();
     priorWipers = glass.state.wiperMode;
     glass.setWiperMode('Off');
@@ -102,7 +96,7 @@ export function createOpening({
     held = false;
     sound.stop();
     sound.opening(null);
-    audio.finishIgnition();
+    audio.rearmIgnition();
     cockpit.reachKey?.(0);
     glass.recollect();
     if (glass.state.wiperMode !== priorWipers) glass.setWiperMode(priorWipers);
@@ -110,15 +104,12 @@ export function createOpening({
     app.classList.remove('opening-active');
     if (skipped && getView() !== preferred) setView(preferred);
     else if (skipped) cut();
-    if (!disposed) finish({replay, skipped});
+    if (!disposed) finish({replay, skipped, seconds:cue.time});
   }
   const skip = () => end(true);
   button.addEventListener('click', skip);
 
   function drawCue() {
-    // The existing barrel turns on the actual ignition clock. Anticipate it
-    // with the left hand, then release once the starter springs back.
-    cockpit.reachKey?.(smoothstep(cue.time, 23.75, 24.31) * (1 - smoothstep(cue.time, 25.44, 26.09)));
     layer.toggleAttribute('data-quiet', cue.time > 4);
     shade.hidden = cue.shade === 0;
     if (!shade.hidden) shade.style.opacity = String(cue.shade);
@@ -155,7 +146,7 @@ export function createOpening({
     cue = openingCue(last.time + dt);
     const t = cue.time;
     if (t >= DURATION) return end(false);
-    if (last.beat < 8 && cue.beat === 8) glass.setWiperMode(priorWipers);
+    if (last.beat !== cue.beat) cut();
     drawCue();
     sound.opening(t);
     if (cue.line !== last.line) {
@@ -171,29 +162,9 @@ export function createOpening({
     if (cue.line !== last.line || dt > .32) sound.prepare?.(OPENING_LINES.find(line => line.start > t));
     // A long frame skips expired sounds instead of stacking them on resume.
     const crossed = at => last.time < at && at <= t && t - at < .32;
-    if (crossed(.04)) sound.fx('record', .60);
-    if (crossed(1.86)) sound.fx('breath', .23);
-    if (crossed(7.04)) sound.fx('drop', .29);
-    if (crossed(23.78)) sound.fx('fabric', .36);
-    if (crossed(24.16)) sound.fx('key', .58);
-    if (!started && t >= TURN_KEY) {
-      started = true;
-      if (t < BEATS[6]) void audio.startEngine({recollection: true});
-      else audio.finishIgnition();
-    }
-    if (cue.beat === 7) {
-      if (!sweeping) {
-        sweeping = true;
-        glass.control(true);
-      }
-      // Read the same crank that stamps the clearing texture. Wait for its
-      // real reversal even if GPU backpressure delayed a rendered frame.
-      const angle = glass.sweep;
-      if (!returning && angle < previousAngle) {
-        returning = true;
-      }
-      previousAngle = angle;
-    }
+    if (crossed(.23)) sound.fx('chair', .72);
+    if (crossed(.91)) sound.fx('page', .83);
+    if (crossed(10.41)) sound.fx('drop', .29);
   }
 
   return {
@@ -209,10 +180,9 @@ export function createOpening({
     get active() { return active; },
     get held() { return held; },
     get time() { return active ? cue.time : null; },
-    get cabin() { return still ? preferred === 'cockpit' : cue.time >= 14.7 && cue.time < 25.45; },
+    get cabin() { return still ? preferred === 'cockpit' : cue.beat === 2 || cue.beat === 4; },
     get state() {
-      return {active, held, replay, time: cue.time, beat: cue.beat, started,
-        sweeping, returning, preferred, line: active ? cue.line?.id : undefined};
+      return {active, held, replay, time: cue.time, beat: cue.beat, started:false, preferred, line: active ? cue.line?.id : undefined};
     }
   };
 }

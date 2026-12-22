@@ -8,6 +8,14 @@ const ring = (at, span, gain, hz, glide = 0) => ({at, span, gain, hz, glide});
 const clip = (pan, ...layers) => ({pan, layers});
 
 export const FOLEY = Object.freeze({
+  // One folded page lifts, rasps along its neighbour, then settles flat.
+  page: clip(-.14,
+    brush(0,.11,.051,3670,.83,.32),brush(.071,.27,.088,1560,.94,.51),
+    brush(.13,.32,.048,4110,.72,.59),brush(.385,.098,.094,563,1.07,.14),
+    brush(.396,.24,.037,2384,1.3,.19)),
+  chair: clip(.1,
+    brush(0,.32,.067,198,.9,.15),ring(.05,.23,.026,233,-42),
+    brush(.085,.21,.039,885,4.1),ring(.286,.15,.049,101,-15)),
   // A mechanical record latch and the softer transport engaging behind it.
   record: clip(-.16,
     brush(0, .029, .18, 2040, 1.1, .06), ring(.006, .078, .061, 605, -91),

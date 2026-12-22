@@ -16,6 +16,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
   // A suspended sound context must not let a key turn advance off screen.
   // Use the same adjusted wall clock for a muted or unsupported device.
+  let output=1;
   let heldAt=null,heldSeconds=0;
   const running=()=>requested&&heldAt===null&&context?.state==='running';
   const ignitionClock=()=>(heldAt??performance.now()/1000)-heldSeconds;
@@ -32,7 +33,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     return buffer;
   }
   function initialize(){
-    master=context.createGain();master.gain.value=.6*volume;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);
+    master=context.createGain();master.gain.value=.6*volume*output;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);
     weatherBus=context.createGain();weatherBus.connect(master);
     vehicleBus=context.createGain();vehicleBus.connect(master);
     ambienceBus=context.createGain();ambienceBus.connect(vehicleBus);
@@ -159,6 +160,13 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     ignition.finish();disposed=true;requested=false;session(false);status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,holdRecollection,setNarrativeMix,
+    // Keep the user's volume independent of the final master fade. This also
+    // covers switch clicks, wipers and the limiter's other shared sources.
+    storyOutput(level){
+      if(level===output)return;
+      output=level;
+      if(master)master.gain.value=.6*volume*output;
+    },
     wipe(back,duration){
       if(running())foley.stroke(back,duration,(back ? .089 : .102) * (inside ? 1 : .38));
     },
@@ -175,7 +183,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     setPassengerDoor(open){door=open;},
     setVolume(value){
       volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));
-      if(master)master.gain.value=.6*volume;
+      if(master)master.gain.value=.6*volume*output;
       session(volume>0&&running());
     },
     get state(){return{status:running()?'running':status,running:running(),context:context?.state,patrol:patrol?.state,volume,speed,horn:hornOn,foley:foley?.state,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};

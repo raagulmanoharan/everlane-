@@ -13,7 +13,8 @@ import {createPlaces} from './narrative/places.js';
 import {personalArrival} from './narrative/return.js';
 import {createJourneySession,journeyLink,photographerPreview} from './narrative/modes.js';
 import {createKnowledge} from './narrative/knowledge.js';
-import {readNarrativeState} from './narrative/director.js';
+import {readNarrativeState,validStoryRecord} from './narrative/v6-director.js';
+import {V6_START,V6_COAST} from './narrative/v6-route.js';
 import {createNarrative} from './narrative/index.js';
 import './narrative/cinema.css';
 import './narrative/story.css';
@@ -66,7 +67,7 @@ import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
 import {rememberGPUFailure,driveGuard} from './entry-device.js';
 import { createDrivingAudio } from './drive-audio.js';
-import {boardingControls,createBoardingCamera} from './narrative/boarding-shot.js';
+import {boardingControls,boardingShot,createBoardingCamera} from './narrative/boarding-shot.js';
 import { createDrivingCameras, COCKPIT_VIEW } from './cameras.js';
 import { createContactShadow } from './contact-shadow.js';
 import { createPhotography } from './photography.js';
@@ -116,7 +117,7 @@ try {
   // the point of use. The handlers prevent early rejections going unobserved.
   let browserStorage;try{browserStorage=window.localStorage;}catch{}
   const params=new URLSearchParams(location.search);
-  const journey=createJourneySession(params,browserStorage);
+  const journey=createJourneySession(params,browserStorage,validStoryRecord);
   const flags=narrativeFlags(params,journey.mode),qa=params.has('qa');
   const driveStartStorage=journey.free?browserStorage:journey.storage;
   const modeEntry=params.get('entry')==='drive';
@@ -241,18 +242,21 @@ try {
     story:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
   const places=flags.narrative?createPlaces({world,county,scene,camera,flags}):null;
-  const lab=import.meta.env.DEV&&flags.narrative&&params.has('qa')&&!launch.play
+  const lab=__STORY_QA__&&flags.narrative&&params.has('qa')&&!launch.play
     ?(await import('./narrative/lab.js')).rehearsal(params,places,county):null;
   const sound=flags.narrative?createNarrativeSound({app:$('app'),audio:drivingAudio}):null;
   let intro=westStart||flags.narrative?null:crosstownIntro(county,params,driveStartStorage);
-  const arrival=launch.play?null:personalArrival(county,flags,params,driveStartStorage);
+  const arrival=launch.play||flags.v6?null:personalArrival(county,flags,params,driveStartStorage);
   const savedPose=launch.play?null:journey.resume(county,world);
   const pickup=journey.preview==='photographer'?photographerPreview(county,places):null;
-  const firstBend=launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,{id:'elsewhere',road:'coast-feeder-88',index:776},-1):null;
+  // Optical A/B on an identical lane in instrumented builds only.
+  const startStation=__STORY_QA__&&qa&&params.has('referenceStart')
+    ?{...V6_START,index:776}:V6_START;
+  const firstBend=launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,startStation,startStation.direction):null;
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
-  if(launch.play||westStart||lab){
+  if(launch.play||westStart||lab||(!qa&&flags.v6)){
     environment.setState({elapsed:1800*7.35,weatherAmount:.73,cloudCover:.97,wetness:.96,mist:.59,mood:.8,wind:.25});
     forceCloudUpdate=true;
   }
@@ -274,22 +278,34 @@ try {
   const automaticEntry=!launch.play&&!lab&&(!!westStart||params.get('opening')==='0'||!!scenic||params.has('qa'))&&!params.has('menu');
   let started=false,engineTime=-1,engineOff=false,rollingStart=automaticEntry;
   const coast=createCaretakerCoast({scene,world});
-  let pendingReplay=false,openingPending=false,visit=null,initialBrake=!!lab||!!savedPose,padHeld=false;
+  // At the title the physics warm-up can roll a returning car down the
+  // first bend, disabling playback before the driver has even touched it.
+  let pendingReplay=false,openingPending=false,visit=null,initialBrake=!!lab||!!savedPose||!!firstBend,padHeld=false;
   function pressed(){
     const pad=navigator.getGamepads?.()?.[0];
     return !!(pad?.buttons[0]?.pressed||pad?.buttons[9]?.pressed);
   }
+  const startKey=document.createElement('button');
+  startKey.className='story-ignition';
+  startKey.type='button';startKey.hidden=true;
+  startKey.textContent=touchDevice?'Turn the key':'Turn the key  ·  E';
+  startKey.onclick=()=>{if(!paused&&!film?.active)ignitionKey();};
+  if(flags.narrative)$('app').append(startKey);
   const film=flags.intro?createOpening({
     app:$('app'),cockpit,audio:drivingAudio,sound,reducedMotion:reduceMotion,
     getView:()=>cameras.mode,setView:mode=>toggleCamera(mode),cut:()=>post.resetMotion(),
-    finish({replay,skipped}){
+    finish({replay,skipped,seconds}){
       $('app').classList.remove('recollecting');
-      if(!replay){launch.finish();initialBrake=true;}
-      if(visit){
+      if(!visit){
+        // Settings can replay a film from the title screen before this
+        // session has a running motor to return to.
+        initialBrake=true;engineOff=true;rollingStart=false;startKey.hidden=false;
+        if(!replay){launch.finish();story.openingComplete(seconds);}
+      }else{
         // A completed dolly has already settled onto the neutral chase rig.
         if(skipped||reduceMotion.matches){lookYaw=visit.yaw;lookPitch=visit.pitch;}
         engineOff=visit.engineOff;rollingStart=visit.rollingStart;
-        if(engineOff)drivingAudio.rearmIgnition();
+        if(engineOff)drivingAudio.rearmIgnition();else drivingAudio.finishIgnition();
         visit=null;
       }
       engineTime=engineOff?-1:drivingAudio.ignitionTime();
@@ -314,11 +330,29 @@ try {
   const story=flags.narrative?await createNarrative({
     app:$('app'),flags,world,county,scene,camera,cockpit,physics,car,environment,places,sound,
     audio:drivingAudio,storage:journey.storage,qa,lab,knowledge,previewSite:pickup?.site,
+    referenceStart:__STORY_QA__&&qa&&params.has('referenceStart'),
     turnKey:ignitionKey,
-    rest(){
+    rest(approach){
       engineOff=true;engineTime=-1;rollingStart=false;
       drivingAudio.rearmIgnition();drivingAudio.setHorn(false);cockpit.radio.off();
       keys.clear();remoteInput.setBlocked(true);accumulator=0;
+      // Only called under the opaque hold. Validate the remembered lane
+      // against this version of the atlas before moving the actual body.
+      const lane=approach&&Number.isInteger(approach.index)&&Math.abs(approach.direction)===1
+        &&driveStartPose(county,approach,approach.direction);
+      const pose=lane||driveStartPose(county,V6_COAST,V6_COAST.direction);
+      initialBrake=true;drag=null;knowledge?.interrupt();
+      if(pose){
+        const {x,y,z,yaw}=pose,zero={x:0,y:0,z:0};
+        const body=physics.body;
+        body.setTranslation({x,y:y+1.2,z},true);
+        body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);
+        body.setLinvel(zero,true);body.setAngvel(zero,true);physics.resetDrivetrain();
+        for(let i=0;i<90;i++)physics.step(1/60,parked);
+        body.setLinvel(zero,true);body.setAngvel(zero,true);
+      }
+      poses.reset();cameras.reset();toggleCamera('cockpit');syncPose(0);
+      forceCloudUpdate=true;post.resetMotion();world.update(position);
     }
   }):null;
   const boarding=()=>reach.boarding||!!secondBell?.boarding||!!story?.pickup;
@@ -370,8 +404,9 @@ try {
     engineOff=!engineOff;rollingStart=false;keys.clear();
     if(engineOff){drivingAudio.rearmIgnition();notice(touchDevice?'Engine off · Settings → Engine':'Engine off · E to start');}
     else {
+      startKey.hidden=true;
       void drivingAudio.startEngine();
-      if(story?.locked)story.restart();
+      if(story?.locked){story.restart();remoteInput.setBlocked(remoteBlocked());}
     }
   }
   const dispatch=document.createElement('div');
@@ -418,16 +453,16 @@ try {
       if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))film.stop();
       return;
     }
+    if(!paused&&story?.locked){
+      if(!e.repeat&&e.code==='KeyE')ignitionKey();
+      return;
+    }
     if(['loading','error'].includes(document.body.dataset.uiState)||e.defaultPrevented||ui.key(e))return;
     const map=e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea');
     if(e.code==='Escape'&&cockpit.caretaker.logOpen){e.preventDefault();cockpit.caretaker.stowLog();return;}
     if((e.code==='Escape'||map)&&!photography.active&&!photography.galleryOpen){
       e.preventDefault();
       if(!e.repeat&&!phoneHost?.isOpen&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);
-      return;
-    }
-    if(!paused&&story?.locked){
-      if(!e.repeat&&e.code==='KeyE')ignitionKey();
       return;
     }
     if(story?.pickup){if(mapping[e.code])e.preventDefault();return;}
@@ -512,7 +547,7 @@ try {
     rotateLook(THREE.MathUtils.clamp(e.deltaX*unit,-120,120),THREE.MathUtils.clamp(e.deltaY*unit,-120,120));
   },{passive:false});
   renderer.domElement.addEventListener('pointerleave',()=>{if(!photography.active)photography.point(new THREE.Vector2(20,20));});
-  renderer.domElement.addEventListener('pointerdown',e=>{if(paused||story?.pickup||photography.galleryOpen||photography.capturing)return;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);});
+  renderer.domElement.addEventListener('pointerdown',e=>{if(paused||story?.locked||story?.pickup||photography.galleryOpen||photography.capturing)return;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener('pointermove',e=>{
     if(paused||photography.galleryOpen||photography.capturing)return;
     if(cameras.mode==='cockpit'&&!photography.active)photography.point(new THREE.Vector2(e.offsetX/viewport().width*2-1,1-e.offsetY/viewport().height*2));
@@ -593,7 +628,10 @@ try {
       }
       paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();
       if(!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
-      if(first&&!automaticEntry)drivingAudio.startEngine();
+      if(first&&!automaticEntry){
+        if(story?.phase==='disconnection')engineOff=true;
+        else drivingAudio.startEngine();
+      }
       if(resumeRadio){resumeRadio=false;cockpit.radio.power();}
       renderer.domElement.focus({preventScroll:true});
     },
@@ -771,6 +809,8 @@ try {
     if(story){
       story.update(dt,position,-lastVelocity,state,cameras.mode,renderControls,valid,cameras.transitioning,
         engineTime>=readyAt,contact.impacts?.length>0,!!drag||renderControls.size>0,elapsed);
+      // Take a stationary cut on the very frame the actor changes pose.
+      if(pickupCamera.shot!==boardingShot(story.pickup))syncPose(0,alpha);
     }
     reach.update(dt,position,lastVelocity,cameras.mode==='third-person',
       !paused&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked,
@@ -821,7 +861,7 @@ try {
     const input=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
     renderControls=boardingControls(story?.pickup,touch?touch.sample(input):input);
     if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
-    if(film?.active||story?.locked){
+    if(film?.active||story?.locked||!startKey.hidden){
       const down=pressed();
       if(down&&!padHeld){
         if(film?.active)film.skip();
@@ -932,7 +972,16 @@ try {
   });
   window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,recoveryGraphics:reduced,riderPhase:story?.riderPhase,roadsideHint:!!story?.roadsideHint,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
-  if(import.meta.env.DEV&&params.has('qa')&&story)window.__everwild.narrative=story.qa;
+  if(__STORY_QA__&&params.has('qa')&&story)
+  {
+    window.__everwild.narrative=story.qa;
+    if(params.has('roadTest')){
+      const {createRoadTest}=await import('../tests/story-v6-driver.js');
+      window.__everwild.roadTest=createRoadTest({story,county,car,world,physics,poses,cockpit,
+        camera,cameras,position,syncPose,environment,knowledge,render,carYaw,journey,post,
+        engine:()=>{engineTime=engineOff?-1:drivingAudio.ignitionTime();return engineTime>=readyAt;},view:toggleCamera,look:(yaw,pitch)=>{lookYaw=yaw;lookPitch=pitch;}});
+    }
+  }
   if(params.has('qa')){
     qaReplayController=createReplayController({world,environment,renderer,camera,car,cockpit,physics,render,setView:toggleCamera,post,refreshClouds(){forceCloudUpdate=true;},resetPose(){poses.reset();accumulator=0;cameras.reset();}});
     Object.assign(window.__everwild,{

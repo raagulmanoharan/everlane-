@@ -213,7 +213,7 @@ export function createMemoryChart(world,paths,knowledge){
     const left=Math.min(x,bounds.minX),right=Math.max(x,bounds.maxX);
     const top=Math.max(z,bounds.maxZ),bottom=Math.min(z,bounds.minZ);
     const w=Math.max(1600,(right-left)*1.22),h=Math.max(1140,(top-bottom)*1.28);
-    const foot=places.length?Math.min(58,height*.14):0;
+    const foot=places.length&&!knowledge.storyMap?Math.min(58,height*.14):0;
     const scale=Math.min(width/w,(height-foot)/(h*.59));
     const tilt=Math.min(.88,(height-foot)/(h*scale));
     const camera={scale,tilt,x:(left+right)/2,z:(top+bottom)/2-foot/(2*scale*tilt)};
@@ -249,7 +249,7 @@ export function createMemoryChart(world,paths,knowledge){
       m.fillStyle=fade;m.globalAlpha=amount;m.fillRect(u-r,v-r,r*2,r*2);
     }
     wash(position,1);
-    for(const place of places)wash(place,.55);
+    for(const place of places)wash(place,.55*(!knowledge.storyMap||knowledge.visited(place.id)?1:opacity));
     if(opacity>0)for(const region of knowledge.hints())wash(region,.66*opacity);
   }
   function draw(c,view,transform,route,lineScale){
@@ -278,7 +278,8 @@ export function createMemoryChart(world,paths,knowledge){
   function captions(c,view,position,places,selected,hits){
     const {width,height}=view,small=width<990||height<440;
     const [px,py]=project(view,position.x,position.z);
-    const occupied=[[px-52,py-47,px+52,py+40],[0,height-(small?58:80),small?360:470,height]];
+    const occupied=[[px-52,py-47,px+52,py+40]];
+    if(!knowledge.storyMap)occupied.push([0,height-(small?58:80),small?360:470,height]);
     if(!small)occupied.push([width-150,height-108,width,height]);
     for(const p of places){
       if(!knowledge.visited(p.id))continue;
@@ -309,7 +310,8 @@ export function createMemoryChart(world,paths,knowledge){
     for(const p of [...places].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected))){
       const [u,v]=project(view,p.x,p.z),hot=p.id===selected;
       const visited=knowledge.visited(p.id),a=c.measureText(p.name).width*.5+5;
-      if(visited){
+      if(knowledge.storyMap&&!visited&&!opacity)continue;
+      if(visited&&!knowledge.storyMap){
         hits.push({place:p,x:u,y:v,a:16,d:16});
         c.fillStyle=hot?'#fac776':'#eee4cb';c.strokeStyle='#1b2423';c.lineWidth=1.6;
         c.beginPath();c.arc(u,v,hot?4.2:3.3,0,Math.PI*2);c.fill();c.stroke();
@@ -327,14 +329,16 @@ export function createMemoryChart(world,paths,knowledge){
       const [x,y]=label;
       const dx=Math.sign(x-u)*Math.max(0,Math.abs(x-u)-a),dy=y-v;
       const gap=Math.hypot(dx,dy);
-      if(visited&&gap>32){
+      if(visited&&gap>32&&!knowledge.storyMap){
         c.strokeStyle='#efdfb980';c.lineWidth=1;c.beginPath();
         c.moveTo(u+dx*7/gap,v+dy*7/gap);c.lineTo(u+dx*(1-10/gap),v+dy*(1-10/gap));c.stroke();
       }
+      if(knowledge.storyMap&&!visited)c.globalAlpha=opacity;
       c.strokeStyle='#152220ce';c.lineWidth=3.7;c.strokeText(p.name,x,y);
       c.fillStyle=hot?'#ffe2ad':visited?'#f6edd7':'#d9dbce';
       c.fillText(p.name,x,y);
-      if(visited)hits.push({place:p,x,y,a,d:14});
+      if(knowledge.storyMap)c.globalAlpha=1;
+      else if(visited)hits.push({place:p,x,y,a,d:14});
     }
     // A recalled district has no exact pin or hit box. Let its lettering
     // thin from one side with the relief, leaving personal names intact.

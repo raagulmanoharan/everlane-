@@ -1,4 +1,6 @@
-# Elsewhere · Open work by chapter
+# Elsewhere · V3 work archive
+
+**Superseded by [Story Mode V6](../STORY_MODE_V6.md).** Use the [current scene register](../../story/PROGRESS.md) and [QA report](../../story/QA_REPORT.md). Counts below are historical.
 
 **90 open** · 19 closed · 17 chapters. Game `f6bdb1d`. Story spoilers follow. Players can go anywhere.
 
@@ -317,5 +319,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs 3654a6de079d038458aef660d730549c31ede629a217ba11901b66d2ab8b3c45 -->
+<!-- reader inputs a0fb91cc935ff5793113ba4efb0e4e572b54c3e01bc51c4eb6fe94d09c39ffb8 -->
 <!-- reader outputs 241fe2a0d0ff6f6cb7ed19a7c86e0ccd923375fa467215019d3f009effa6ae72 -->

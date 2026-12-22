@@ -87,9 +87,9 @@ export function createGameUI() {
     <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
-      <button type="button" data-menu-action="drive" class="menu-item"><span>New Journey</span></button>
-      <button type="button" data-menu-action="new-journey" class="menu-item" hidden>New Journey</button>
-      <button type="button" data-menu-action="free" class="menu-item">Free Drive</button>
+      <button type="button" data-menu-action="drive" class="menu-item"><span>New Story</span></button>
+      <button type="button" data-menu-action="new-journey" class="menu-item" hidden>New Story</button>
+      <button type="button" data-menu-action="free" class="menu-item">Free Roam</button>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
       <button type="button" data-menu-action="settings" class="menu-item"><span>Settings</span></button>
       <button type="button" id="phone-controller" data-menu-action="phone-controller" class="text-button journey-phone" aria-haspopup="dialog">Phone controller</button>
@@ -100,7 +100,7 @@ export function createGameUI() {
       <section data-menu-panel="map" hidden aria-label="Mere County map"></section>
       <section data-menu-panel="new-journey" class="menu-panel" hidden>
         <h2>Start a new journey?</h2>
-        <p>This replaces your current Elsewhere journey, including the roads you remember. Free Drive and settings stay as they are.</p>
+        <p>This replaces your current Elsewhere journey, including the roads you remember. Free Roam and settings stay as they are.</p>
         <button type="button" data-menu-action="cancel" class="menu-item">Keep current journey</button>
         <button type="button" data-menu-action="start-over" class="menu-item">Start again</button>
         <p data-reset-failed role="alert" hidden>Couldn’t save a new journey. Your current journey is still in place.</p>
@@ -308,11 +308,11 @@ export function createGameUI() {
     const changed=journey?.error==='changed';
     const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
     const openingPreview=journey?.preview==="opening";
-    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":"New Journey";
+    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":"Story Mode";
     primary.hidden=!!journey?.blocked;
     menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney||changed||!!journey?.preview;
     const free=menu.querySelector('[data-menu-action="free"]');
-    free.textContent=started&&journey?.free?"Resume Free Drive":"Free Drive";
+    free.textContent=started&&journey?.free?"Resume Free Roam":"Free Roam";
     const warning=menu.querySelector('[data-save-notice]');
     warning.hidden=!journey?.error&&!journey?.preview;
     warning.textContent=openingPreview?"This preview won’t change your journey.":journey?.preview?"Photographer preview · This drive won’t change your journey.":changed?"Your journey changed in another tab. Reload to continue.":

@@ -1,0 +1,410 @@
+{
+  "run": "accepted",
+  "errors": [],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 1200.039,
+    "phase": "photographer",
+    "completed": {
+      "opening": "skipped",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "done",
+      "echo": "done"
+    },
+    "effects": {
+      "shutter": 768.3393000001066,
+      "echo": 943.1393000001464
+    }
+  },
+  "responses": 23,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.423,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 3.473,
+      "speed": 3.286,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "visit",
+      "elapsed": 141.839,
+      "speed": 54.999,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "coast",
+      "elapsed": 219.939,
+      "speed": 54.293,
+      "off": false,
+      "window": 0,
+      "caption": "You could hear the sea before you could see it."
+    },
+    {
+      "id": "window",
+      "elapsed": 226.739,
+      "speed": 53.245,
+      "off": false,
+      "window": 0.994345442273903,
+      "caption": ""
+    },
+    {
+      "id": "fenwick",
+      "elapsed": 313.039,
+      "speed": 51.233,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "bend",
+      "elapsed": 431.639,
+      "speed": 52.68,
+      "off": false,
+      "window": 0,
+      "caption": "There should be a bend just up ahead."
+    },
+    {
+      "id": "photographer-verge",
+      "elapsed": 652.639,
+      "speed": 41.622,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-glass",
+      "elapsed": 659.639,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "photographer‑dash",
+      "elapsed": 661.439,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-cabin",
+      "elapsed": 687.439,
+      "speed": 53.05,
+      "off": false,
+      "window": 0,
+      "caption": "Beautiful light today."
+    }
+  ],
+  "events": [
+    [
+      141.839,
+      1.989,
+      "visit",
+      "coast"
+    ],
+    [
+      219.939,
+      3.17,
+      "coast",
+      "coast"
+    ],
+    [
+      226.739,
+      3.268,
+      "window",
+      "coast"
+    ],
+    [
+      313.039,
+      4.544,
+      "fenwick",
+      "coast"
+    ],
+    [
+      431.639,
+      6.275,
+      "bend",
+      "coast"
+    ],
+    [
+      652.639,
+      9.521,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      659.639,
+      9.545,
+      "photographer-glass",
+      "photographer"
+    ],
+    [
+      661.439,
+      9.545,
+      "photographer‑dash",
+      "photographer"
+    ],
+    [
+      687.439,
+      9.818,
+      "photographer-cabin",
+      "photographer"
+    ]
+  ],
+  "active": [
+    [
+      5.34,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      209.54,
+      3.016,
+      "coast-feeder-88",
+      62,
+      "idle",
+      "window01"
+    ],
+    [
+      212.64,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      215.34,
+      3.104,
+      "coast-feeder-88",
+      51,
+      "idle",
+      "window03"
+    ],
+    [
+      219.94,
+      3.17,
+      "coast-feeder-88",
+      43,
+      "idle",
+      "window04"
+    ],
+    [
+      224.44,
+      3.236,
+      "coast-feeder-88",
+      35,
+      "idle",
+      null
+    ],
+    [
+      431.64,
+      6.275,
+      "greywater-coast/part-83-1",
+      35,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      443.54,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      445.64,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      448.04,
+      6.518,
+      "greywater-coast/part-83-1",
+      4,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      625.64,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "loading",
+      null
+    ],
+    [
+      625.74,
+      9.124,
+      "greywater-coast/part-78-1",
+      19,
+      "waiting",
+      null
+    ],
+    [
+      658.44,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      null
+    ],
+    [
+      658.94,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      "photographer01"
+    ],
+    [
+      665.94,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      null
+    ],
+    [
+      666.24,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      "photographer02"
+    ],
+    [
+      687.44,
+      9.818,
+      "greywater-coast/part-77-1",
+      4,
+      "riding",
+      "photographer03"
+    ],
+    [
+      691.94,
+      9.889,
+      "greywater-coast/part-76-1",
+      70,
+      "riding",
+      "photographer04"
+    ],
+    [
+      696.44,
+      9.953,
+      "greywater-coast/part-76-1",
+      62,
+      "riding",
+      "photographer05"
+    ],
+    [
+      700.44,
+      10.01,
+      "greywater-coast/part-76-1",
+      55,
+      "riding",
+      "photographer06"
+    ],
+    [
+      734.74,
+      10.524,
+      "greywater-coast/part-75-1",
+      56,
+      "riding",
+      "photographer07"
+    ],
+    [
+      739.44,
+      10.595,
+      "greywater-coast/part-75-1",
+      47,
+      "riding",
+      "photographer08"
+    ],
+    [
+      745.54,
+      10.682,
+      "greywater-coast/part-75-1",
+      36,
+      "riding",
+      "photographer09"
+    ],
+    [
+      751.54,
+      10.777,
+      "greywater-coast/part-75-1",
+      24,
+      "riding",
+      "photographer10"
+    ],
+    [
+      754.94,
+      10.825,
+      "greywater-coast/part-75-1",
+      18,
+      "riding",
+      "photographer11"
+    ],
+    [
+      769.74,
+      11.046,
+      "greywater-coast/part-74-1",
+      56,
+      "riding",
+      "photographer12"
+    ],
+    [
+      771.64,
+      11.07,
+      "greywater-coast/part-74-1",
+      53,
+      "riding",
+      "photographer13"
+    ],
+    [
+      818.34,
+      11.758,
+      "greywater-coast/part-73-1",
+      29,
+      "riding",
+      "photographer14"
+    ],
+    [
+      823.14,
+      11.83,
+      "greywater-coast/part-73-1",
+      20,
+      "departed",
+      null
+    ],
+    [
+      823.24,
+      11.83,
+      "greywater-coast/part-73-1",
+      20,
+      "idle",
+      null
+    ]
+  ]
+}

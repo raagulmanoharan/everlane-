@@ -125,7 +125,7 @@ export function bindCharacter(id,{scene:man,animations}){
 
   function pose(p,{phase,t}){
     // Give the wider coats room beside the door trim when turning inward.
-    if(phase==='riding'&&(id==='fisherman'||id==='hitchhiker')){
+    if(phase==='riding'&&(id==='fisherman'||id==='hitchhiker'||id==='stranger')){
       p.left.elbow.x+=.13*ease(0,.65,t);
     }
     if(!camera&&!stow)return;
@@ -172,7 +172,7 @@ export function bindCharacter(id,{scene:man,animations}){
     }
   }
 
-  function update(dt,{phase,t,distance=0,smile:amount=0,ask=0}){
+  function update(dt,{phase,t,distance=0,smile:amount=0,ask=0,atGlass=false}){
     seconds+=dt;
     const entry=phase==='entry',ride=phase==='riding';
     // A two metre band prevents alternating draws during a stop.
@@ -202,7 +202,10 @@ export function bindCharacter(id,{scene:man,animations}){
       if(settle<1){
         // As the torso folds toward the glass the camera rests higher
         // against the jacket, keeping the lens clear of the painted door.
-        hang.set(.005,1.129+.165*ask,-.18+.045*ask+.006*Math.sin(seconds*3.3)).applyMatrix4(frame);
+        // On the lean, let the weight hang off one shoulder, away from
+        // the chin and just clear of the window sill and coat.
+        hang.set(.005,1.129+(atGlass ? .30 : .165)*ask,-.18+.045*ask+.006*Math.sin(seconds*3.3)).applyMatrix4(frame);
+        if(atGlass){hang.x-=.072*ask;hang.y+=.011*ask;hang.z-=.058*ask;}
         slr.position.lerp(hang,1-settle);
         slr.quaternion.slerp(q.setFromRotationMatrix(frame).normalize(),1-settle);
         if(ask)slr.rotateX(.34*ask);
@@ -253,11 +256,14 @@ export function bindCharacter(id,{scene:man,animations}){
 }
 
 export async function loadCharacter(id='photographer',signal,mobile=false){
-  if(!ids.has(id))throw new Error('Unknown passenger');
+  // The younger green-jacketed Rocketbox cast member already fits this
+  // seat. Keep V6's identity separate from the original asset filename.
+  const model=id==='stranger'?'hitchhiker':id;
+  if(!ids.has(model))throw new Error('Unknown passenger');
   // FileLoader shares in-flight requests by URL even across loading managers.
   // Isolate the cancellable GLB fetch so a reset cannot abort the next rider.
   const base=mobile?'/assets/phone/people/':'/assets/narrative/people/';
-  const url=DefaultLoadingManager.resolveURL(base+id+'.glb');
+  const url=DefaultLoadingManager.resolveURL(base+model+'.glb');
   let data=Cache.get('file:'+url);
   if(data===undefined){
     const response=await fetch(url,{signal});

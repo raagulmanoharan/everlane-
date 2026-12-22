@@ -6,7 +6,7 @@ const loading=offer=>({id:offer.id,site:offer.site,age:0,phase:'loading'});
 const backoff=[1,4,15]; // Active, safe seconds. A reload starts a fresh budget.
 export function createPassenger(options){
   let status=empty(),encounter=null,pending=null,prepared=null,disposed=false;
-  let attempts=0,retryIn=0,warmFor=0;
+  let attempts=0,retryIn=0,warmFor=0,warmId=null;
   function clear(){
     pending?.cancel();
     prepared?.character.dispose();
@@ -14,7 +14,7 @@ export function createPassenger(options){
     encounter?.dispose();
     encounter=null;
     status=empty();
-    attempts=retryIn=warmFor=0;
+    attempts=retryIn=warmFor=0;warmId=null;
   }
   function failed(offer,error){
     // A missed invitation and a failed download are different outcomes.
@@ -43,7 +43,7 @@ export function createPassenger(options){
     const controller=new AbortController();
     const request={};
     pending=request;
-    if(preload)warmFor=45;
+    if(preload){warmFor=45;warmId=offer.id;}
     else status=loading(offer);
     // Startup awaits the first saved ride. Bound even a stalled module
     // import or image decode, then allow slower retries during the drive.
@@ -81,22 +81,27 @@ export function createPassenger(options){
   function update(frame){
     if(disposed)return status;
     if(frame.active===false||frame.paused){encounter?.interrupt();return status;}
-    // Decode off-scene near the end of the opening drive. Only a real
+    // Decode off-scene near the next surveyed lay-by. Only a real
     // invitation chooses the verge. An abandoned approach releases the
     // staged actor, and a failed preload still gets a normal request.
     if(warmFor){
       if(!frame.offer){
-        if((warmFor-=frame.dt)<=0)clear();
+        if(status.phase==='loading'||(warmFor-=frame.dt)<=0)clear();
         return status;
       }
-      if(frame.offer.id!=='photographer')clear();
-      else if(pending)return status;
+      if(frame.offer.id!==warmId)clear();
+      else if(pending){
+        // The invitation is now live. Treat an unfinished staged request
+        // exactly like an on-demand load, including the director's clock.
+        if(status.phase==='idle')status=loading(frame.offer);
+        return status;
+      }
       else{
-        warmFor=0;
+        warmFor=0;warmId=null;
         if(prepared){
           prepared.offer=frame.offer;
           status=loading(frame.offer);
-        }
+        }else status=empty(); // failed preload gets one on-demand attempt below
       }
     }
     if(!frame.offer&&status.phase!=='idle'){
@@ -124,7 +129,8 @@ export function createPassenger(options){
     if(encounter)encounter.update(frame);
     return status;
   }
-  return {update,ready,preloadPhotographer:()=>ready({id:'photographer'},true),reset:clear,get status(){return status;},
+  const preload=id=>ready({id},true);
+  return {update,ready,preload,preloadPhotographer:()=>preload('photographer'),reset:clear,get status(){return status;},
     interrupt(){encounter?.interrupt();},
     dispose(){disposed=true;clear();}};
 }

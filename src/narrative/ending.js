@@ -2,9 +2,11 @@ const credits=['Elsewhere','Mere County','Passengers & driver · Microsoft Rocke
 const secondsPerCard=4.8;
 export const CREDIT_SECONDS=credits.length*secondsPerCard;
 
-// No autonomous drive, timed brake or relocation. The last fade has permission
-// to start only after the player has already parked the car.
-export function createEnding({app,sound,turnKey,rest}) {
+// Wait to suspend physics until a fully opaque frame has been presented.
+export function createEnding({app,sound,turnKey,rest,flags,blackout}) {
+  const story=flags?.v6;
+  const hold=8,fade=4;
+  let fading=0;
   const layer=document.createElement('section');
   layer.className='afterimage';
   layer.hidden=true;
@@ -14,17 +16,19 @@ export function createEnding({app,sound,turnKey,rest}) {
   const button=layer.firstElementChild,credit=layer.lastElementChild;
   let dark=false,age=0,reveal=-1,roll=-1,line=-1,settled=0;
   const smooth=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u);};
-  button.addEventListener('click',()=>{if(dark)turnKey();});
-  const show=alpha=>{layer.style.backgroundColor='rgba(3,5,6,'+alpha+')';};
+  const ready=()=>dark&&(story?age>=hold:age>2.9);
+  button.addEventListener('click',()=>{if(ready())turnKey();});
+  const show=alpha=>{layer.style.backgroundColor=(story?'rgba(0,0,0,':'rgba(3,5,6,')+alpha+')';};
   function hide(){
     layer.hidden=true;button.hidden=true;credit.textContent='';
-    dark=false;age=0;reveal=roll=-1;line=-1;settled=0;show(0);
+    dark=false;age=0;reveal=roll=-1;line=-1;settled=0;fading=0;show(0);
+    if(story)sound.fade(1,1,1);
   }
   hide();
   return {
     get locked(){return dark;},
-    get ready(){return dark&&age>2.9;},
-    get state(){return {dark,age,reveal,roll};},
+    get ready(){return ready();},
+    get state(){return {dark,age,reveal,roll,fading};},
     restore(){
       if(!dark)return;
       dark=false;button.hidden=true;reveal=0;settled=0;
@@ -33,14 +37,34 @@ export function createEnding({app,sound,turnKey,rest}) {
     update(frame,state){
       if(!frame.active)return;
       const dt=frame.dt;
-      if(!dark&&state.phase==='disconnection'){
+      if(story&&!dark&&state.phase==='disconnection'){
+        layer.hidden=false;
+        if(fading<fade&&!state.blackout){
+          fading=Math.min(fade,fading+dt);
+          show(smooth((fading-1)/3));
+          sound.fade(1-smooth(fading/2.15),1-smooth((fading-1.9)/2),1-smooth((fading-3.6)/.4));
+          return;
+        }
+        dark=true;age=0;show(1);
+        // Also restore this exact, silent state if reloaded during the hold.
+        sound.stop();sound.fade(0,0,0);rest(blackout());
+        return;
+      }
+      if(!story&&!dark&&state.phase==='disconnection'){
         const safe=frame.grounded&&!frame.hazard&&Math.abs(frame.speed)<.14&&!frame.driving;
         settled=safe?settled+dt:0;
         if(settled>1.5){
           layer.hidden=false;dark=true;age=0;rest();
         }
       }
-      if(dark){
+      if(story&&dark){
+        const was=age;
+        age+=dt;
+        if(age<hold)return;
+        if(was<hold){sound.fade(0,0,1);sound.foley('key');}
+        show(1-.29*smooth((age-hold)/1.5));
+        if(age>=hold+1.5)button.hidden=false;
+      }else if(dark){
         const was=age;
         age+=dt;
         const opacity=smooth(age/2.65);
@@ -51,7 +75,8 @@ export function createEnding({app,sound,turnKey,rest}) {
       if(reveal>=0){
         reveal+=dt;
         // Leave enough time for the real relay, dash and starter to catch.
-        show(.99*(1-smooth((reveal-.16)/3.8)));
+        if(story)sound.fade(smooth(reveal/3.2),1,1);
+        show((story ? .71 : .99)*(1-smooth((reveal-.16)/3.8)));
         if(reveal>4)hide();
       }
       if(roll>=0){

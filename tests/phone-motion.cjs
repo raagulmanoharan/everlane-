@@ -6,7 +6,8 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {PNG}=require('pngjs');
 const {performance}=require('node:perf_hooks');
-const out='artifacts/phone-motion/'+(process.argv[2]||'check');
+const reference=process.argv.includes('--reference');
+const out=(reference?'artifacts/v6/':'artifacts/phone-motion/')+(process.argv[2]||'check');
 const count=Number(process.env.TEST_FRAMES||32);
 const noRaster=process.argv.includes('--simulation');
 const save=report=>fs.writeFileSync(out+'/run.json',JSON.stringify(report,null,2)+'\n');
@@ -34,8 +35,9 @@ const save=report=>fs.writeFileSync(out+'/run.json',JSON.stringify(report,null,2
       };
       for(const k of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements','blitFramebuffer','clear','generateMipmap','clearBufferfv','clearBufferiv'])gl[k]=()=>{};
     },{noRaster});
+    await page.addInitScript(()=>performance.setResourceTimingBufferSize(5000));
     const start=performance.now();
-    await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/?qa=1&menu=1&opening=1&view=chase');
+    await page.goto('http://127.0.0.1:'+local.httpServer.address().port+'/?qa=1&menu=1&opening=1&view=chase'+(reference?'&referenceStart=1':''));
     await page.waitForFunction(()=>window.__everwild?.driveFrames&& !document.querySelector('#loading'));
     report.loadMs=performance.now()-start;
     report.start=await page.evaluate(()=>{
@@ -65,7 +67,8 @@ const save=report=>fs.writeFileSync(out+'/run.json',JSON.stringify(report,null,2
       if(!noRaster){
         const pixels=Buffer.from(frame.img,'base64');
         if(!i)assert(PNG.sync.read(pixels).data.some((b,j)=>j%4===0&&b>64),'blank frame');
-        fs.writeFileSync(out+'/'+String(i).padStart(3,'0')+'.png',pixels);
+        if(reference){if(i===count-1)fs.writeFileSync(out+'/last.png',pixels);}
+        else fs.writeFileSync(out+'/'+String(i).padStart(3,'0')+'.png',pixels);
         delete frame.img;
       }
       report.frames.push(frame);
@@ -73,6 +76,10 @@ const save=report=>fs.writeFileSync(out+'/run.json',JSON.stringify(report,null,2
     }
     assert.deepEqual(report.errors,[]);
     assert(report.frames.at(-1).speed>report.frames[0].speed);
+    report.resources=await page.evaluate(()=>{
+      const entries=performance.getEntriesByType('resource');
+      return {transferred:entries.reduce((n,e)=>n+e.transferSize,0),count:entries.length,characters:entries.filter(e=>e.name.includes('/people/')).length};
+    });
     report.passed=true;
   }finally{save(report);await browser.close();await new Promise(r=>local.httpServer.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -43,7 +43,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   page.on('response',res=>{if(res.status()>=400)err(res.status()+' '+new URL(res.url()).pathname)});
   page.on('request',req=>{
     const name=new URL(req.url()).pathname;
-    if(name.startsWith('/audio/narrative/'))report.voices.push(name);
+    if(name.startsWith('/audio/story-v6/'))report.voices.push(name);
   });
   await page.addInitScript(()=>{
     let prev;
@@ -69,13 +69,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await page.waitForSelector('.recollection-skip');
     if(!watch)await page.tap('.recollection-skip');
     else await page.waitForSelector('.recollection-skip',{state:'hidden'});
+    await page.tap('.story-ignition');
     await page.waitForSelector('[data-touch-key=gas]');
     page.setDefaultTimeout(150000);
     await page.waitForFunction(()=>window.__everwild.snapshot().frames>=12,null,{polling:400});
     const first=await capture('start');
     assert(first.safe&&first.backend==='WebGL2');
     assert(first.buffer[0]*first.buffer[1]>520000);
-    if(watch)assert(new Set(report.voices).size>=13,'Missed opening speech requests');
+    if(watch)assert(new Set(report.voices).size>=15,'Missed opening speech requests');
     assert.equal(first.engine,'running');
     assert.equal(first.context,'running');
     await shot('start');

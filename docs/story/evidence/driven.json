@@ -1,0 +1,1226 @@
+{
+  "run": "driven",
+  "errors": [],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 3507.5,
+    "phase": "continued",
+    "completed": {
+      "opening": "done",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "done",
+      "echo": "done",
+      "house": "expired",
+      "cinema": "done",
+      "driver": "done",
+      "stranger": "done",
+      "road": "done",
+      "stop": "expired",
+      "meridian": "expired",
+      "destination": "done",
+      "reveal": "done",
+      "loss": "done",
+      "disconnection": "done",
+      "final": "done",
+      "credits": "done"
+    },
+    "effects": {
+      "shutter": 854.4000000001254,
+      "echo": 1037.5000000001517,
+      "page": 2224.2999999990725,
+      "revealChair": 3003.399999998364,
+      "revealPage": 3015.399999998353,
+      "away": 3124.7999999982535,
+      "lossChair": 3391.6999999980108
+    },
+    "rides": {
+      "photographer": 917.4000000001397,
+      "stranger": 2279.1999999990226
+    }
+  },
+  "responses": 108,
+  "missing": [],
+  "frames": [
+    {
+      "id": "interview",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Take your time."
+    },
+    {
+      "id": "drops",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "car",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "There was a car."
+    },
+    {
+      "id": "pane",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "road",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "title",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "key",
+      "elapsed": 45,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 45.4,
+      "speed": 3.309,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-verge",
+      "elapsed": 739.6,
+      "speed": 34.141,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "photographer-glass",
+      "elapsed": 745.7,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Going that way?"
+    },
+    {
+      "id": "stranger-verge",
+      "elapsed": 2034.2,
+      "speed": 35.527,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "stranger-glass",
+      "elapsed": 2040.5,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "black",
+      "elapsed": 3409.3,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "second-key",
+      "elapsed": 3417.2,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "return",
+      "elapsed": 3436.4,
+      "speed": 49.921,
+      "off": false,
+      "window": 0.994345442273903,
+      "caption": ""
+    },
+    {
+      "id": "remember",
+      "elapsed": 3439.2,
+      "speed": 49.559,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "credits",
+      "elapsed": 3465.5,
+      "speed": 49.375,
+      "off": false,
+      "window": 1,
+      "caption": ""
+    },
+    {
+      "id": "continued",
+      "elapsed": 3487.7,
+      "speed": 48.41,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      276,
+      3.161,
+      "coast",
+      "coast"
+    ],
+    [
+      282.8,
+      3.252,
+      "window",
+      "coast"
+    ],
+    [
+      285.4,
+      3.292,
+      "visit",
+      "coast"
+    ],
+    [
+      378.3,
+      4.57,
+      "fenwick",
+      "coast"
+    ],
+    [
+      515.8,
+      6.449,
+      "bend",
+      "coast"
+    ],
+    [
+      739.6,
+      9.529,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      745.7,
+      9.545,
+      "photographer-glass",
+      "photographer"
+    ],
+    [
+      747.5,
+      9.545,
+      "photographer-dash",
+      "photographer"
+    ],
+    [
+      773.5,
+      9.802,
+      "photographer-cabin",
+      "photographer"
+    ],
+    [
+      917.7,
+      11.71,
+      "photographer-empty",
+      "photographer"
+    ],
+    [
+      1480.9,
+      19.32,
+      "cinema01",
+      "memories"
+    ],
+    [
+      1620.2,
+      21.224,
+      "driver01",
+      "memories"
+    ],
+    [
+      2034.2,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ],
+    [
+      2040.5,
+      26.877,
+      "stranger-glass",
+      "stranger"
+    ],
+    [
+      2042.3,
+      26.877,
+      "stranger-dash",
+      "stranger"
+    ],
+    [
+      2084.4,
+      27.371,
+      "stranger-cabin",
+      "stranger"
+    ],
+    [
+      2219.1,
+      29.216,
+      "stranger16",
+      "stranger"
+    ],
+    [
+      2279.5,
+      29.946,
+      "stranger-empty",
+      "stranger"
+    ],
+    [
+      2403.9,
+      31.586,
+      "road01",
+      "observation"
+    ],
+    [
+      2846.3,
+      37.641,
+      "destination06",
+      "observation"
+    ],
+    [
+      3076.4,
+      40.762,
+      "reveal13",
+      "reveal"
+    ],
+    [
+      3388.1,
+      45.051,
+      "loss07",
+      "loss"
+    ],
+    [
+      3409.3,
+      49.233,
+      "black",
+      "disconnection"
+    ],
+    [
+      3417.2,
+      49.233,
+      "second-key",
+      "disconnection"
+    ],
+    [
+      3436.4,
+      49.469,
+      "return",
+      "reversal"
+    ],
+    [
+      3439.2,
+      49.51,
+      "remember",
+      "reversal"
+    ],
+    [
+      3465.5,
+      49.87,
+      "credits",
+      "reversal"
+    ],
+    [
+      3487.7,
+      50.176,
+      "continued",
+      "continued"
+    ]
+  ],
+  "active": [
+    [
+      45.5,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      265.6,
+      3.008,
+      "coast-feeder-88",
+      63,
+      "idle",
+      "window01"
+    ],
+    [
+      268.7,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      271.4,
+      3.096,
+      "coast-feeder-88",
+      52,
+      "idle",
+      "window03"
+    ],
+    [
+      276,
+      3.161,
+      "coast-feeder-88",
+      44,
+      "idle",
+      "window04"
+    ],
+    [
+      280.5,
+      3.219,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ],
+    [
+      503.9,
+      6.284,
+      "greywater-coast/part-83-1",
+      34,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      515.8,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      517.9,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      520.3,
+      6.51,
+      "greywater-coast/part-83-1",
+      5,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      710,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "waiting",
+      null
+    ],
+    [
+      744.5,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      null
+    ],
+    [
+      745,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "entry",
+      "photographer01"
+    ],
+    [
+      752,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      null
+    ],
+    [
+      752.3,
+      9.545,
+      "greywater-coast/part-77-1",
+      38,
+      "riding",
+      "photographer02"
+    ],
+    [
+      773.5,
+      9.802,
+      "greywater-coast/part-77-1",
+      6,
+      "riding",
+      "photographer03"
+    ],
+    [
+      778,
+      9.865,
+      "greywater-coast/part-76-1",
+      73,
+      "riding",
+      "photographer04"
+    ],
+    [
+      782.5,
+      9.92,
+      "greywater-coast/part-76-1",
+      66,
+      "riding",
+      "photographer05"
+    ],
+    [
+      786.5,
+      9.977,
+      "greywater-coast/part-76-1",
+      59,
+      "riding",
+      "photographer06"
+    ],
+    [
+      820.8,
+      10.453,
+      "greywater-coast/part-75-1",
+      65,
+      "riding",
+      "photographer07"
+    ],
+    [
+      825.5,
+      10.516,
+      "greywater-coast/part-75-1",
+      57,
+      "riding",
+      "photographer08"
+    ],
+    [
+      831.6,
+      10.603,
+      "greywater-coast/part-75-1",
+      46,
+      "riding",
+      "photographer09"
+    ],
+    [
+      837.6,
+      10.682,
+      "greywater-coast/part-75-1",
+      36,
+      "riding",
+      "photographer10"
+    ],
+    [
+      841,
+      10.729,
+      "greywater-coast/part-75-1",
+      30,
+      "riding",
+      "photographer11"
+    ],
+    [
+      855.8,
+      10.935,
+      "greywater-coast/part-75-1",
+      4,
+      "riding",
+      "photographer12"
+    ],
+    [
+      857.7,
+      10.967,
+      "greywater-coast/part-75-1",
+      0,
+      "riding",
+      "photographer13"
+    ],
+    [
+      904.4,
+      11.607,
+      "greywater-coast/part-73-1",
+      48,
+      "riding",
+      "photographer14"
+    ],
+    [
+      916.1,
+      11.71,
+      "greywater-coast/part-73-1",
+      35,
+      "exiting",
+      null
+    ],
+    [
+      919.2,
+      11.71,
+      "greywater-coast/part-73-1",
+      35,
+      "departed",
+      null
+    ],
+    [
+      919.3,
+      11.71,
+      "greywater-coast/part-73-1",
+      35,
+      "idle",
+      null
+    ],
+    [
+      1480.9,
+      19.32,
+      "coast-feeder-68",
+      587,
+      "idle",
+      "cinema01"
+    ],
+    [
+      1487.5,
+      19.408,
+      "coast-feeder-68",
+      598,
+      "idle",
+      "cinema02"
+    ],
+    [
+      1491.3,
+      19.455,
+      "coast-feeder-68",
+      604,
+      "idle",
+      "cinema03"
+    ],
+    [
+      1620.2,
+      21.224,
+      "coast-feeder-68",
+      828,
+      "idle",
+      "driver01"
+    ],
+    [
+      1624.4,
+      21.279,
+      "coast-feeder-68",
+      835,
+      "idle",
+      "driver02"
+    ],
+    [
+      1626.4,
+      21.303,
+      "coast-feeder-68",
+      838,
+      "idle",
+      "driver03"
+    ],
+    [
+      1633.2,
+      21.398,
+      "coast-feeder-68",
+      850,
+      "idle",
+      "driver04"
+    ],
+    [
+      2004.3,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      2039.3,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "entry",
+      null
+    ],
+    [
+      2046.8,
+      26.877,
+      "belt--24-3/part-9-2",
+      205,
+      "riding",
+      null
+    ],
+    [
+      2077.1,
+      27.266,
+      "belt--24-3/part-9-2",
+      253,
+      "riding",
+      "stranger01"
+    ],
+    [
+      2081,
+      27.323,
+      "belt--24-3/part-9-2",
+      260,
+      "riding",
+      "stranger02"
+    ],
+    [
+      2084.4,
+      27.371,
+      "belt--24-3/part-9-2",
+      266,
+      "riding",
+      "stranger03"
+    ],
+    [
+      2087.5,
+      27.412,
+      "belt--24-3/part-9-2",
+      271,
+      "riding",
+      "stranger04"
+    ],
+    [
+      2090.6,
+      27.453,
+      "belt--24-3/part-9-2",
+      276,
+      "riding",
+      "stranger05"
+    ],
+    [
+      2097.8,
+      27.55,
+      "belt--24-3/part-9-2",
+      288,
+      "riding",
+      "stranger06"
+    ],
+    [
+      2141.1,
+      28.138,
+      "belt--24-3/part-10-2",
+      34,
+      "riding",
+      "stranger07"
+    ],
+    [
+      2148.6,
+      28.235,
+      "belt--24-3/part-10-2",
+      46,
+      "riding",
+      "stranger08"
+    ],
+    [
+      2151.8,
+      28.275,
+      "belt--24-3/part-10-2",
+      51,
+      "riding",
+      "stranger09"
+    ],
+    [
+      2157.2,
+      28.353,
+      "belt--24-3/part-10-3",
+      2,
+      "riding",
+      "stranger10"
+    ],
+    [
+      2165.3,
+      28.461,
+      "belt--24-3/part-11-1",
+      8,
+      "riding",
+      "stranger11"
+    ],
+    [
+      2173.8,
+      28.579,
+      "belt--24-3/part-11-2",
+      14,
+      "riding",
+      "stranger12"
+    ],
+    [
+      2177,
+      28.626,
+      "belt--24-3/part-11-2",
+      20,
+      "riding",
+      "stranger13"
+    ],
+    [
+      2214.1,
+      29.145,
+      "belt--24-3/part-12-2",
+      7,
+      "riding",
+      "stranger14"
+    ],
+    [
+      2216.8,
+      29.184,
+      "belt--24-3/part-12-2",
+      12,
+      "riding",
+      "stranger15"
+    ],
+    [
+      2219.1,
+      29.216,
+      "belt--24-3/part-12-2",
+      16,
+      "riding",
+      "stranger16"
+    ],
+    [
+      2225.9,
+      29.305,
+      "belt--24-3/part-12-2",
+      27,
+      "riding",
+      "stranger17"
+    ],
+    [
+      2228.9,
+      29.345,
+      "belt--24-3/part-12-2",
+      32,
+      "riding",
+      "stranger18"
+    ],
+    [
+      2239.4,
+      29.482,
+      "belt--24-3/part-12-2",
+      49,
+      "riding",
+      "stranger19"
+    ],
+    [
+      2277.9,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "exiting",
+      null
+    ],
+    [
+      2281,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "departed",
+      null
+    ],
+    [
+      2281.1,
+      29.946,
+      "belt--24-3/part-13-2",
+      27,
+      "idle",
+      null
+    ],
+    [
+      2403.9,
+      31.586,
+      "belt--24-3/part-16-1",
+      9,
+      "idle",
+      "road01"
+    ],
+    [
+      2407.9,
+      31.641,
+      "belt--24-3/part-16-2",
+      5,
+      "idle",
+      "road02"
+    ],
+    [
+      2410.6,
+      31.681,
+      "belt--24-3/part-16-2",
+      10,
+      "idle",
+      "road03"
+    ],
+    [
+      2413.2,
+      31.714,
+      "belt--24-3/part-16-2",
+      14,
+      "idle",
+      "road04"
+    ],
+    [
+      2419,
+      31.794,
+      "belt--24-3/part-16-2",
+      24,
+      "idle",
+      "road05"
+    ],
+    [
+      2820.2,
+      37.294,
+      "belt--24-4/part-7-2",
+      81,
+      "idle",
+      "destination01"
+    ],
+    [
+      2831.1,
+      37.439,
+      "belt--24-4/part-7-2",
+      99,
+      "idle",
+      "destination02"
+    ],
+    [
+      2834.2,
+      37.48,
+      "belt--24-4/part-7-2",
+      104,
+      "idle",
+      "destination03"
+    ],
+    [
+      2837,
+      37.52,
+      "belt--24-4/part-7-2",
+      109,
+      "idle",
+      "destination04"
+    ],
+    [
+      2841.1,
+      37.568,
+      "belt--24-4/part-7-2",
+      115,
+      "idle",
+      "destination05"
+    ],
+    [
+      2846.3,
+      37.641,
+      "belt--24-4/part-7-2",
+      124,
+      "idle",
+      "destination06"
+    ],
+    [
+      2849.9,
+      37.697,
+      "belt--24-4/part-7-2",
+      131,
+      "idle",
+      "destination07"
+    ],
+    [
+      2857.5,
+      37.802,
+      "belt--24-4/part-7-2",
+      144,
+      "idle",
+      "destination08"
+    ],
+    [
+      2869.2,
+      37.972,
+      "belt--24-4/part-7-2",
+      165,
+      "idle",
+      "destination09"
+    ],
+    [
+      3001.4,
+      39.739,
+      "belt--24-4/part-7-2",
+      386,
+      "idle",
+      "reveal01"
+    ],
+    [
+      3004.7,
+      39.778,
+      "belt--24-4/part-7-2",
+      391,
+      "idle",
+      "reveal02"
+    ],
+    [
+      3010.2,
+      39.857,
+      "belt--24-4/part-7-2",
+      401,
+      "idle",
+      "reveal03"
+    ],
+    [
+      3019.3,
+      39.986,
+      "belt--24-4/part-7-2",
+      417,
+      "idle",
+      "reveal04"
+    ],
+    [
+      3023,
+      40.034,
+      "belt--24-4/part-7-2",
+      423,
+      "idle",
+      "reveal05"
+    ],
+    [
+      3025.6,
+      40.066,
+      "belt--24-4/part-7-2",
+      427,
+      "idle",
+      "reveal06"
+    ],
+    [
+      3029.2,
+      40.121,
+      "belt--24-4/part-7-2",
+      434,
+      "idle",
+      "reveal07"
+    ],
+    [
+      3033.1,
+      40.168,
+      "belt--24-4/part-7-2",
+      440,
+      "idle",
+      "reveal08"
+    ],
+    [
+      3042.1,
+      40.294,
+      "belt--24-4/part-7-2",
+      456,
+      "idle",
+      "reveal09"
+    ],
+    [
+      3045.5,
+      40.341,
+      "belt--24-4/part-7-2",
+      462,
+      "idle",
+      "reveal10"
+    ],
+    [
+      3050.6,
+      40.412,
+      "belt--24-4/part-7-2",
+      471,
+      "idle",
+      "reveal11"
+    ],
+    [
+      3053.2,
+      40.443,
+      "belt--24-4/part-7-2",
+      475,
+      "idle",
+      "reveal12"
+    ],
+    [
+      3076.4,
+      40.762,
+      "regional-106/part-1-2",
+      2,
+      "idle",
+      "reveal13"
+    ],
+    [
+      3079.4,
+      40.802,
+      "regional-106/part-1-2",
+      7,
+      "idle",
+      "reveal14"
+    ],
+    [
+      3085.6,
+      40.89,
+      "regional-106/part-1-2",
+      18,
+      "idle",
+      "reveal15"
+    ],
+    [
+      3089.2,
+      40.939,
+      "regional-106/part-1-2",
+      24,
+      "idle",
+      "reveal16"
+    ],
+    [
+      3098.5,
+      41.069,
+      "regional-106/part-1-2",
+      40,
+      "idle",
+      "reveal17"
+    ],
+    [
+      3103.8,
+      41.141,
+      "regional-106/part-1-2",
+      49,
+      "idle",
+      "reveal18"
+    ],
+    [
+      3108.6,
+      41.206,
+      "regional-106/part-1-2",
+      57,
+      "idle",
+      "reveal19"
+    ],
+    [
+      3111.8,
+      41.254,
+      "regional-106/part-1-2",
+      63,
+      "idle",
+      "reveal20"
+    ],
+    [
+      3116.4,
+      41.319,
+      "regional-106/part-1-2",
+      71,
+      "idle",
+      "reveal21"
+    ],
+    [
+      3122.1,
+      41.399,
+      "regional-106/part-1-2",
+      81,
+      "idle",
+      "reveal22"
+    ],
+    [
+      3127.3,
+      41.471,
+      "regional-106/part-1-2",
+      90,
+      "idle",
+      "reveal23"
+    ],
+    [
+      3316.1,
+      44.066,
+      "coast-feeder-88",
+      697,
+      "idle",
+      "loss01"
+    ],
+    [
+      3324.2,
+      44.179,
+      "coast-feeder-88",
+      683,
+      "idle",
+      "loss02"
+    ],
+    [
+      3328.3,
+      44.235,
+      "coast-feeder-88",
+      676,
+      "idle",
+      "loss03"
+    ],
+    [
+      3334.1,
+      44.316,
+      "coast-feeder-88",
+      666,
+      "idle",
+      "loss04"
+    ],
+    [
+      3375.7,
+      44.887,
+      "coast-feeder-88",
+      595,
+      "idle",
+      "loss05"
+    ],
+    [
+      3379.9,
+      44.944,
+      "coast-feeder-88",
+      588,
+      "idle",
+      "loss06"
+    ],
+    [
+      3388.1,
+      45.051,
+      "coast-feeder-88",
+      575,
+      "idle",
+      "loss07"
+    ],
+    [
+      3395.2,
+      45.142,
+      "coast-feeder-88",
+      564,
+      "idle",
+      "loss08"
+    ],
+    [
+      3434.1,
+      49.437,
+      "coast-feeder-88",
+      37,
+      "idle",
+      null
+    ]
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "run": "opening",
+  "errors": [],
+  "interpretation": "Live browser menu, opening and accelerator input",
+  "responses": 15,
+  "missing": [],
+  "frames": [
+    {
+      "id": "interview",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "Take your time."
+    },
+    {
+      "id": "drops",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "car",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "There was a car."
+    },
+    {
+      "id": "pane",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": "No."
+    },
+    {
+      "id": "road",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "title",
+      "elapsed": 0,
+      "speed": 0,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "key",
+      "elapsed": 45,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 45.4,
+      "speed": 3.313,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ]
+}

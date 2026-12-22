@@ -1,0 +1,409 @@
+// Rehearse the production adapter, sedan, rig and camera at a surveyed
+// lay-by. Real geometry and timings, no rasterizer or decoded textures.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {readAtlas} from '../tools/world/read-atlas.mjs';
+import {World} from '../src/world.js';
+import {createCountyRoute} from '../src/county-route.js';
+import {createDriver} from '../src/driver.js';
+import {createDrivingCameras} from '../src/cameras.js';
+import {createJoltVehicle,ColliderDesc} from '../src/vehicle-jolt.js';
+import {roadSedanConfig} from '../src/vehicle-handling.js';
+import {createTurnouts,roadStation} from '../src/narrative/turnouts.js';
+import {safeDoorPath} from '../src/narrative/places.js';
+import {createPassenger} from '../src/narrative/passenger.js';
+import {boardingControls,createBoardingCamera} from '../src/narrative/boarding-shot.js';
+import {createDirector} from '../src/narrative/v6-director.js';
+import {createEnding} from '../src/narrative/ending.js';
+
+globalThis.self=globalThis;
+globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
+const fetchAsset=globalThis.fetch;
+globalThis.fetch=(url,...args)=>typeof url==='string'&&url.startsWith('/assets/')?
+  Promise.resolve(new Response(readFileSync('public'+url))):fetchAsset(url,...args);
+function glb(name){
+  const b=readFileSync('public/assets/'+name+'.glb');
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+}
+const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
+  county,seed:county.manifest.seedNumber,route:createCountyRoute(county),size:64
+});
+const sites=createTurnouts(world,true,true);
+const {scene:cabin}=await glb('uploaded-car'),scene=new T.Scene();
+scene.add(cabin);
+const body=cabin.getObjectByName('Vehicle_Body'),glass=cabin.getObjectByName('Weather_Glass');
+body.material.side=glass.material.side=T.DoubleSide;
+const bodyIndex=body.geometry.index,glassIndex=glass.geometry.index;
+const camera=new T.PerspectiveCamera(76,16/9,.095,48000);
+camera.coordinateSystem=T.WebGPUCoordinateSystem;
+const {steering,vehicleConfig}=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json'));
+const driver=await createDriver({cabin,camera,steering,asset:await glb('anonymous-driver/model')});
+const eyes=createDrivingCameras(camera,world,{driverEye:driver.eye});
+const belt=()=>cabin.getObjectByName('Nearside lap and shoulder belt');
+const V=(...xyz)=>new T.Vector3(...xyz);
+const input=new Set(['gas']);
+const updateTimes={photographer:[],stranger:[]};
+
+async function rehearse({id='photographer',mobile=false,resume=false,approach=false,preload=false}={}){
+  const site=sites.entry(id==='stranger'?'upland-cut':'afterglow'),{stop}=site;
+  const frame={dt:1/30,active:true,mode:'cockpit',speed:0,grounded:true,position:cabin.position,heading:site.heading,
+    offer:{site,id,resume,force:!approach}};
+  camera.aspect=mobile?9/19.5:16/9;
+  const state={kg:0,reflection:false,cuts:[],fx:[],restores:0};
+  world.mobile=mobile;
+  const passenger=createPassenger({flags:{v6:true},world,camera,scene,cockpit:{cabin,mirrors:{seesVolume:()=>state.reflection}},
+    physics:{vehicle:{setPassengerLoad(kg){state.kg=kg;}}},sound:{fx(cue){state.fx.push(cue);}}});
+  const host=createBoardingCamera({camera,begin:()=>frame.mode,restore:mode=>{state.restores++;frame.mode=mode;},
+    cut:mode=>{state.cuts.push(mode);frame.mode=mode;}});
+  function park(offset=0){
+    cabin.position.set(stop.x,stop.y-.02,stop.z);
+    cabin.rotation.set(0,site.heading,0);cabin.translateZ(offset);
+    cabin.updateMatrixWorld(true);
+  }
+  function road(road,index,d,left){
+    const {x,y,z,yaw}=roadStation(county,road,index,d,left);
+    cabin.position.set(x,y-.02,z);
+    frame.heading=yaw;
+    cabin.rotation.set(0,yaw,0);cabin.updateMatrixWorld(true);
+    return {x,y,z,heading:yaw};
+  }
+  function tick(){
+    const controls=boardingControls(passenger.status,input);
+    if(host.shot)assert.ok(controls.has('brake')&&controls.has('handbrake')&&!controls.has('gas'));
+    else assert.equal(controls,input);
+    if(state.director)state.director.update(frame);
+    else{
+      const start=performance.now();
+      passenger.update(frame);
+      updateTimes[id].push(performance.now()-start);
+    }
+    const status=passenger.status;
+    const gaze=host.update(status);
+    if(frame.mode==='cockpit'){
+      eyes.reset();
+      eyes.update(frame.dt,cabin,cabin.position,gaze?.yaw??frame.yaw??0,gaze?.pitch??-.248);
+    }
+    host.frame(cabin);
+    return status.phase;
+  }
+  function run(seconds,changes={}){
+    Object.assign(frame,changes);
+    for(let i=0;i<Math.round(seconds/frame.dt);i++){
+      if(tick()==='departed'&&frame.offer)break;
+    }
+  }
+  function close(){
+    passenger.dispose();passenger.dispose();
+    assert.equal(state.kg,0);assert.equal(belt(),undefined);
+    assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
+    assert.equal(scene.getObjectByName('Rider contact frame'),undefined);
+  }
+  park(approach?160:0);
+  if(preload){
+    const staged=passenger.preload(id);
+    assert.equal(passenger.status.phase,'idle');
+    if(preload==='pending')assert.equal(tick(),'loading','an invitation must expose an unfinished preload');
+    await staged;
+    assert.equal(state.kg,0);
+    assert.equal(scene.getObjectByName('Rider contact frame'),undefined);
+    tick();
+  }else await passenger.ready(frame.offer);
+  const man=scene.getObjectByName('Passenger · '+id);
+  assert.ok(man);
+  return {passenger,frame,state,host,tick,run,park,road,close,man};
+}
+
+function checkFraming(man,photographer=true){
+  man.updateWorldMatrix(true,true);
+  const slr=man.getObjectByName('Reflex');
+  assert.equal(!!slr,photographer);
+  const targets=[man.getObjectByName('Bip01_LEyeBlinkTop').getWorldPosition(V())];
+  if(slr)targets.push(new T.Box3().setFromObject(slr,true).getCenter(V()));
+  for(const point of targets){
+    const xy=point.clone().project(camera);
+    assert.ok(Math.abs(xy.x)<.8&&Math.abs(xy.y)<.8,'face or camera cropped');
+    const direction=point.clone().sub(camera.position);
+    const ray=new T.Raycaster(camera.position,direction.clone().normalize(),0,direction.length());
+    const pane=ray.intersectObject(glass)[0];
+    assert.ok(pane&&pane.faceIndex>=70&&pane.faceIndex<74,'sightline misses wet nearside pane');
+    assert.equal(ray.intersectObject(body).length,0,'face or SLR obscured by door frame');
+  }
+}
+
+function approachGesture(p,kph){
+  // Sample the hand at the distance used by the browser verge capture,
+  // along a braking approach approximated on the bay tangent.
+  const initial=p.frame.dt;p.frame.dt=.1;
+  let left=150;
+  while(left>18){
+    p.frame.speed=Math.min(kph/3.6,Math.sqrt(4.7*left)+.7);
+    left-=p.frame.speed*p.frame.dt;
+    p.park(left);p.tick();
+  }
+  p.frame.dt=initial;
+  const hand=p.man.getObjectByName('Bip01_R_Hand').getWorldPosition(V());
+  assert.ok(hand.y>p.frame.offer.site.y+1.38,'palm dropped on approach at '+kph);
+}
+
+{
+  const p=await rehearse({approach:true});
+  approachGesture(p,55);
+  p.park(-34);assert.equal(p.tick(),'missed');
+  assert.deepEqual(p.state.cuts,[]);assert.deepEqual(p.state.fx,[]);p.close();
+}
+for(const mobile of [false,true]){
+  const p=await rehearse({mobile});
+  p.run(2.6,{speed:.41});p.run(1.9,{speed:0});
+  assert.equal(p.host.shot,null);
+  p.run(.1,{collision:true});p.run(1.9,{collision:false});
+  assert.equal(p.host.shot,null);
+  p.run(.2,{transitioning:true});p.run(1.9,{transitioning:false});
+  assert.equal(p.host.shot,null);
+  p.run(.15);assert.equal(p.host.shot,'glass');
+  p.frame.speaking=true;
+  let duration=0,opened=false;
+  while(p.host.shot&&duration<9){
+    if(p.host.shot==='glass'){
+      if(Math.round(duration*30)%8===0)checkFraming(p.man);
+      assert.equal(p.state.kg,0);
+    }else{
+      assert.equal(p.host.shot,'dashboard');p.frame.speaking=false;
+      if(p.passenger.status.angle>.2)opened=true;
+    }
+    duration+=p.frame.dt;p.tick();
+  }
+  assert.ok(opened&&duration>5&&duration<=8);
+  assert.equal(p.passenger.status.phase,'riding');
+  assert.equal(p.state.restores,1);assert.equal(p.state.kg,71);assert.ok(belt());
+  assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
+  assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);
+  p.run(3,{exit:true,driving:true});
+  p.run(1.9,{driving:false});assert.equal(p.host.shot,null);
+  p.run(.2);assert.equal(p.host.shot,'parked');assert.ok(belt());
+  p.run(1.4);assert.equal(p.host.shot,'empty');assert.equal(belt(),undefined);
+  assert.equal(p.passenger.status.visible,false);
+  p.run(1.8);assert.equal(p.host.shot,null);assert.equal(p.state.restores,2);
+  assert.equal(p.passenger.status.phase,'departed');assert.equal(p.passenger.status.exitStyle,'cut');
+  assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);p.close();
+}
+{
+  const p=await rehearse({resume:true});
+  assert.ok(belt());assert.equal(p.state.kg,71);
+  p.run(3,{exit:true,mode:'third-person',speed:15});
+  p.run(3,{mode:'cockpit',yaw:1.5});
+  p.state.reflection=true;p.run(3,{yaw:0});
+  p.state.reflection=false;p.run(2);p.passenger.interrupt();p.run(2);
+  assert.equal(p.passenger.status.phase,'riding');
+  p.run(.3);
+  assert.equal(p.passenger.status.exitStyle,'unseen');
+  assert.equal(p.passenger.status.phase,'departed');
+  p.frame.offer=null;p.run(1.4);assert.equal(p.state.kg,0);
+  assert.deepEqual(p.state.cuts,[]);assert.deepEqual(p.state.fx,[]);p.close();
+}
+for(const [id,road,index,d,left] of [
+  ['photographer','greywater-coast/part-73-1',35,-1,2.25],
+  ['stranger','belt--24-3/part-12-2',30,1,2.32]
+]){
+  const p=await rehearse({id,resume:true});
+  const kg=p.state.kg;
+  function seated(){
+    p.run(2.4,{exit:true});
+    assert.equal(p.passenger.status.phase,'riding');
+    assert.equal(p.state.kg,kg);assert.ok(belt());
+    assert.equal(p.host.shot,null);
+    assert.equal(boardingControls(p.passenger.status,input),input);
+    p.passenger.interrupt();
+  }
+  p.road(road,index,d,3.37);seated(); // too close to the wall
+  p.road(road,index,d,.8);seated(); // across the centre line
+  p.road(road,1,d,left);seated(); // junction approach
+  const pose=p.road(road,index,d,left);
+  for(const step of [3.1,2.44]){
+    assert.equal(safeDoorPath(world,pose,cabin.localToWorld(V(-step,0,.86))),false);
+  }
+  // A live tree in the strip must veto even the targeted exit.
+  const q=cabin.localToWorld(V(-2.68,0,.86));
+  const key=Math.round(q.x/world.size)+','+Math.round(q.z/world.size);
+  world.chunks=new Map([[key,{group:{userData:{trees:[{wx:q.x,wz:q.z,scale:1}]}}}]]);
+  world.streamRevision=1;seated();
+  delete world.chunks;delete world.streamRevision;
+  p.run(1.9);assert.equal(p.host.shot,null);
+  p.run(.2);assert.equal(p.host.shot,'parked');assert.ok(belt());
+  p.run(1.4);assert.equal(p.host.shot,'empty');assert.equal(belt(),undefined);
+  p.run(1.8);
+  assert.equal(p.passenger.status.phase,'departed');assert.equal(p.state.kg,0);
+  assert.equal(p.host.shot,null);assert.equal(p.state.restores,1);
+  assert.equal(boardingControls(p.passenger.status,input),input);
+  assert.deepEqual(p.state.fx,[]);p.close();
+}
+{
+  const p=await rehearse();
+  p.run(3);assert.equal(p.host.shot,'glass');
+  p.frame.speed=1.6;assert.equal(p.tick(),'missed');
+  assert.equal(p.host.shot,null);assert.equal(p.state.restores,1);p.close();
+}
+{
+  // With a renderer delivering only four frames per second, the secure
+  // stop still needs two simulated seconds. The edit follows real audio.
+  const p=await rehearse(),lines=[],shutters=[];
+  const director=p.state.director=createDirector({flags:{v6:true},passenger:p.passenger,
+    previewOffer:p.frame.offer,sound:{
+      say(line){lines.push(line.id);},
+      foley(id){if(id==='shutter')shutters.push(director.state.elapsed);}
+    }});
+  Object.assign(p.frame,{dt:.1,elapsed:.25,places:{}});
+  p.run(1.9);assert.equal(p.host.shot,null);
+  assert.equal(p.tick(),'entry');
+  let duration=0;
+  while(p.host.shot&&duration<9){p.tick();duration+=p.frame.elapsed;}
+  assert.ok(duration>=7.4&&duration<=7.65);
+  p.run(18,{elapsed:.1,speed:12,yaw:1.5});
+  assert.deepEqual(lines,['photographer01','photographer02']);
+  p.run(180);
+  assert.deepEqual(lines,Array.from({length:14},(_,i)=>'photographer'+String(i+1).padStart(2,'0')));
+  assert.equal(shutters.length,1);assert.equal(p.passenger.status.phase,'riding');
+  p.run(6,{speed:0});
+  assert.equal(p.passenger.status.exitStyle,'cut');
+  const departed=director.state.rides.photographer;
+  p.run(122,{speed:12});
+  assert.equal(shutters.length,2);assert.ok(shutters[1]-departed>=120);
+  director.dispose();p.close();
+}
+for(const mobile of [false,true]){
+  const p=await rehearse({id:'stranger',mobile,preload:mobile?'pending':true,approach:true});
+  approachGesture(p,mobile?51:55);
+  p.park();p.run(2.1,{speed:0});assert.equal(p.host.shot,'glass');
+  checkFraming(p.man,false);
+  p.run(2,{expired:true});checkFraming(p.man,false);
+  p.run(1);assert.equal(p.host.shot,'dashboard');
+  p.run(5);assert.equal(p.passenger.status.phase,'riding');
+  assert.equal(p.state.kg,76);assert.ok(belt());
+  p.run(4,{speed:13,look:'driver',speaking:true,yaw:1.5});
+  p.run(3,{speaking:false,exit:true});assert.equal(p.passenger.status.phase,'riding');
+  p.run(6,{speed:0,driving:false});assert.equal(p.passenger.status.exitStyle,'cut');
+  assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);p.close();
+}
+{
+  const p=await rehearse({id:'stranger'});
+  p.run(.2);p.frame.expired=true;
+  assert.equal(p.tick(),'missed');p.frame.offer=null;p.run(.3);
+  assert.ok(scene.getObjectByName('Passenger · stranger'),'visible actor popped away on expiry');
+  assert.deepEqual(p.state.cuts,[]);p.close();
+}
+{
+  const passenger=createPassenger({flags:{v6:true},world,scene,camera,cockpit:{cabin}});
+  const localFetch=globalThis.fetch;
+  let attempts=0;
+  globalThis.fetch=(...args)=>String(args[0]).endsWith('.glb')&&++attempts===1?
+    Promise.resolve(new Response(null,{status:503})):localFetch(...args);
+  try{
+    const offer={id:'photographer',site:sites.entry('afterglow')};
+    const stage=passenger.preload(offer.id);
+    assert.equal(passenger.update({offer,dt:.1}).phase,'loading');
+    await stage;
+    assert.equal(passenger.update({offer,dt:.1}).phase,'loading');
+    await passenger.ready(offer);
+    assert.equal(attempts,2,'a failed preload must allow a normal request');
+    passenger.reset();
+    await passenger.preload(offer.id);
+    for(let i=0;i<451;i++)passenger.update({dt:.1});
+    await passenger.preload('stranger');
+    assert.equal(attempts,4,'unclaimed off-scene staging should expire after 45 seconds');
+  }finally{passenger.dispose();globalThis.fetch=localFetch;}
+}
+{
+  const p=await rehearse({id:'stranger'}),heard=[];
+  p.state.director=createDirector({flags:{v6:true},passenger:p.passenger,previewOffer:p.frame.offer,sound:{
+    say(line){heard.push(line.id);},foley(id){heard.push(id);}
+  }});
+  Object.assign(p.frame,{dt:.1,elapsed:.1,places:{}});
+  p.run(10);p.run(29,{speed:14,yaw:1.5});
+  assert.equal(heard.length,0,'no early dialogue or remembered sound');
+  p.run(200);assert.equal(p.passenger.status.phase,'riding');
+  const expected=Array.from({length:19},(_,i)=>'stranger'+String(i+1).padStart(2,'0'));
+  expected.splice(16,0,'page');
+  assert.deepEqual(heard,expected);
+  p.run(3,{yaw:0});assert.equal(p.passenger.status.exitStyle,'unseen');
+  p.state.director.dispose();p.close();
+}
+{
+  // Accelerate only the narrative clock while a chase camera keeps the
+  // photographer in view. A retained rider cannot block the interview.
+  const p=await rehearse({resume:true}),lines=[],fx=[],flags={v6:true};
+  const sound={say(cue){lines.push(cue.id);},foley(id){fx.push(id);},fade(){},stop(){}};
+  const director=p.state.director=createDirector({flags,passenger:p.passenger,
+    previewOffer:p.frame.offer,sound,qa:true});
+  Object.assign(p.frame,{dt:.1,elapsed:.1,speed:13,mode:'third-person',places:{},engineOn:true});
+  director.qa.speed(5);p.run(50);
+  assert.ok(director.state.ride?.exit);assert.ok(belt());
+  assert.equal(fx.filter(id=>id==='shutter').length,1);
+  director.qa.advance(2820-director.state.elapsed);
+  director.qa.speed(20);
+  for(let i=0;i<550&&director.state.phase!=='disconnection';i++)p.tick();
+  assert.equal(director.state.phase,'disconnection');
+  assert.ok(lines.includes('destination01')&&lines.includes('reveal01')&&lines.includes('loss08'));
+  assert.equal(p.state.kg,71);assert.ok(belt());
+  director.qa.speed(1);p.frame.speed=0;
+  // Observe the same fade and blackout callback as the game. The small
+  // stand-in for the DOM records CSS only, with no GPU or browser paint.
+  const layer={style:{},firstElementChild:{addEventListener(){}},lastElementChild:{},remove(){}};
+  let ending,rests=0,anchor;
+  globalThis.document={createElement:()=>layer};
+  try{
+    ending=createEnding({flags,sound,app:{append(){}},blackout:()=>director.blackout(),rest(at){rests++;anchor=at;}});
+  }finally{delete globalThis.document;}
+  const tick=()=>{p.tick();ending.update(p.frame,director.state);};
+  const count=fx.length;
+  for(let i=0;i<40;i++){
+    tick();
+    assert.equal(p.passenger.status.phase,'riding');assert.ok(belt());
+    assert.equal(p.frame.exit,false);
+    assert.equal(p.host.shot,null);assert.equal(rests,0);
+  }
+  assert.equal(layer.style.backgroundColor,'rgba(0,0,0,1)');
+  assert.equal(director.restart(),false);
+  tick();
+  assert.equal(rests,1);assert.deepEqual(director.blackout(),anchor);
+  assert.equal(director.state.ride,null);
+  assert.equal(director.state.echoAt,null);assert.equal(director.state.completed.echo,'cancelled');
+  assert.equal(p.passenger.status.phase,'idle');
+  assert.equal(p.state.kg,0);assert.equal(belt(),undefined);
+  assert.equal(scene.getObjectByName('Passenger · photographer'),undefined);
+  for(let i=0;i<79;i++)tick();
+  assert.equal(fx.length,count);assert.deepEqual(p.state.fx,[]);
+  tick();tick();assert.deepEqual(fx.slice(count),['key']);
+  assert.ok(ending.ready&&director.restart());assert.equal(director.state.reversed,true);
+  assert.equal(director.restart(),false);
+  ending.dispose();director.dispose();p.close();
+}
+{
+  // Exercise the real weight hook on level wet asphalt with the same
+  // service and parking brake inputs that the cut holds.
+  const v=await createJoltVehicle(roadSedanConfig(vehicleConfig),0,1.2,0,
+    {surfaceAt:()=> 'asphalt',wetness:()=>1});
+  try{
+    v.sim.createCollider(ColliderDesc.cuboid(30,1,30).setTranslation(0,-1,0).setMaterial('terrain'));
+    const hold={gas:0,brake:1,reverse:0,handbrake:1,steering:0};
+    function settle(kg){
+      v.vehicle.setPassengerLoad(kg);
+      for(let i=0;i<156;i++){v.input(1/60,0,hold);v.sim.step();}
+      assert.ok(v.wheelState().wheels.every(w=>w.contact));
+      return v.body.translation().y;
+    }
+    const empty=settle(0);
+    for(const kg of [71,76]){
+      const mm=(empty-settle(kg))*1000;
+      assert.ok(mm>5&&mm<18);assert.ok(Math.abs(settle(0)-empty)<.001);
+      console.log(kg+' kg passenger settled '+mm.toFixed(2)+' mm');
+    }
+  }finally{v.sim.free();}
+}
+for(const [id,raw] of Object.entries(updateTimes)){
+  const samples=raw.slice(60).sort((a,b)=>a-b);
+  const ms=q=>Number(samples[Math.floor(samples.length*q)].toFixed(3));
+  console.log(id,'adapter CPU ms, no rendering',{n:samples.length,p50:ms(.5),p95:ms(.95),p99:ms(.99)});
+}
+console.log('V6 rides passed. GLB bay, hand, stop, abort, glass and dashboard, buckle, quiet cut, resume, unseen and watched.');

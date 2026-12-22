@@ -1,0 +1,264 @@
+import {BoxGeometry,CanvasTexture,Group,Mesh,SRGBColorSpace} from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {MeshStandardNodeMaterial} from '../render/materials.js';
+import {configureMaterialRelief} from '../material-relief.js';
+import {weatherSignPrint,wornSignFace} from '../sign-wear.js';
+import {MERIDIAN,SHELTER} from './v6-route.js';
+import {roadStation} from './turnouts.js';
+import {restoration} from './restorations.js';
+
+// The county landmarks' survey boards are many kilometres off this circuit.
+// Use the local campaign boards' two-post construction, metal and worn stock.
+// Set behind the outside rail with the lettering aimed at the approach lane.
+export const storyPrints=[
+  {id:'tourism',road:'coast-feeder-88',index:25,left:-11.8,width:8.4},
+  {id:'fenwick',road:'greywater-coast/part-86-1',index:26,left:10.8,width:7.1},
+];
+
+const W=768,H=352,paper='#f1e9cc',ink='#222925';
+function lettering(c,text,style,x,y,max,fill=paper){
+  c.font=style;
+  c.fillStyle=fill;
+  c.fillText(text,x,y,max);
+}
+function tourism(c,photo){
+  c.fillStyle='#40545b';
+  c.fillRect(0,0,W,H);
+  // A print of the game's Keeper Pier. Frame the tower and empty coast
+  // above the boot of the sedan in the original in-engine road photograph.
+  if(photo)c.drawImage(photo,150,0,565,254,0,0,W,H);
+  const wash=c.createLinearGradient(0,0,0,H);
+  wash.addColorStop(0,'#192e3cbd');
+  wash.addColorStop(.47,'#223d4b4a');
+  wash.addColorStop(.72,'#c7ae7730');
+  wash.addColorStop(1,'#142630df');
+  c.fillStyle=wash;c.fillRect(0,0,W,H);
+  c.textAlign='center';
+  c.shadowColor='#1d2f34';
+  c.shadowOffsetY=3;c.shadowBlur=3;
+  lettering(c,'VISIT','bold 48px Georgia,serif',384,67,410);
+  lettering(c,'MERE COUNTY','bold 94px Georgia,serif',384,158,712);
+  lettering(c,"A place you'll always remember.",'italic 47px Georgia,serif',384,309,696);
+}
+function fenwick(c){
+  const silver='#a8a796',red='#a74732';
+  c.fillStyle='#d8cfae';c.fillRect(0,0,W,H);
+  c.fillStyle=red;c.fillRect(0,0,W,117);
+  c.textAlign='left';
+  c.beginPath();c.moveTo(51,32);c.lineTo(126,59);c.lineTo(51,89);c.fillStyle=paper;c.fill();
+  lettering(c,'FENWICK 35','bold 100px Arial,sans-serif',155,96,568);
+  lettering(c,'Keep the','italic 59px Georgia,serif',402,220,328,ink);
+  lettering(c,'moment.','italic 64px Georgia,serif',433,281,284,ink);
+  c.save();c.translate(201,236);c.rotate(-.09);
+  // Two-colour catalogue engraving. Black leatherette, silver pentaprism,
+  // strap lugs, rewind spindle and the concentric knurling of the lens.
+  c.fillStyle=ink;c.fillRect(-137,-66,274,135);
+  c.fillRect(-117,-79,44,18);c.fillRect(74,-75,40,13);
+  c.fillRect(-146,-43,292,12);
+  c.fillStyle=silver;c.fillRect(-131,-61,262,27);c.fillRect(-131,56,262,8);
+  c.beginPath();c.moveTo(-50,-54);c.lineTo(-28,-94);c.lineTo(28,-94);
+  c.lineTo(52,-54);c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+  c.fillStyle=ink;c.fillRect(-112,-55,25,15);c.fillRect(76,-55,15,15);
+  for(const [rad,tone] of [[75,silver],[71,ink],[62,silver],[60,ink],[49,silver],
+    [45,ink],[39,'#354e4e'],[26,ink]]){
+    c.beginPath();c.arc(0,8,rad,0,2*Math.PI);c.fillStyle=tone;c.fill();
+  }
+  c.beginPath();c.arc(-13,-9,8,0,2*Math.PI);c.fillStyle=silver;c.fill();
+  c.restore();
+}
+
+function marquee(c){
+  c.fillStyle='#d4c9aa';c.fillRect(0,0,W,128);
+  c.fillStyle='#796e5c77';
+  for(let y=8;y<128;y+=28)c.fillRect(0,y,W,1);
+  c.textAlign='center';c.shadowColor='#493b31a1';c.shadowOffsetY=2;c.shadowBlur=2;
+  lettering(c,'THE LONG AFTERNOON','bold 52px Arial,sans-serif',384,61,712,ink);
+  lettering(c,'Last showing 8:30','bold 34px Arial,sans-serif',384,105,612,ink);
+}
+
+// No caption on the little contact print. Only the wet road and the car.
+function noticeboard(c){
+  c.fillStyle='#695343';c.fillRect(0,0,512,280);
+  for(let i=0;i<950;i++){
+    c.fillStyle=i%3?'#372b2344':'#a48c6c77';
+    c.fillRect(i*913%512,i*157%280,i%4+1,1);
+  }
+  for(const [x,y,w,h] of [[11,19,102,122],[9,145,118,113],[384,5,112,108],[373,130,88,136]]){
+    c.fillStyle='#b7ad94';c.fillRect(x,y,w,h);c.fillStyle='#63594e99';
+    for(let j=13;j<h-10;j+=5)c.fillRect(x+10,y+j,w-20-j%17,j===13?3:1);
+  }
+}
+function photograph(c,image){
+  noticeboard(c);
+  c.translate(100,50);c.rotate(-.026);
+  c.fillStyle=paper;c.fillRect(0,0,306,188);
+  if(image)c.drawImage(image,8,9,290,164);
+  c.fillStyle='#a89d812b';c.fillRect(8,9,290,164);
+  for(const x of [7,299])for(const y of [7,181]){
+    c.fillStyle='#604433';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
+  }
+}
+
+function recruitment(c){
+  noticeboard(c);
+  c.translate(254,138);c.rotate(.024);
+  c.fillStyle='#e3dac2';c.fillRect(-170,-115,340,230);
+  c.fillStyle='#5c706b';c.fillRect(-156,-101,312,4);
+  c.fillRect(-156,98,312,1);
+  c.textAlign='center';
+  lettering(c,'NORTH MERIDIAN','bold 29px Georgia,serif',0,-57,307,ink);
+  lettering(c,'Participants wanted','bold 30px Georgia,serif',0,6,314,ink);
+  lettering(c,'A study of autobiographical memory','20px Georgia,serif',0,57,314,ink);
+  for(const side of [-1,1]){
+    c.fillStyle='#493d31';c.beginPath();c.arc(side*163,-109,3,0,7);c.fill();
+  }
+}
+function meridian(c){
+  c.fillStyle='#25413e';c.fillRect(0,0,640,192);
+  c.textAlign='center';
+  lettering(c,'NORTH MERIDIAN','bold 49px Georgia,serif',320,65,586);
+  lettering(c,'Research Facility','39px Arial,sans-serif',320,112,590);
+  c.fillStyle='#c0bfac';c.fillRect(15,130,610,47);
+  lettering(c,'Authorised access only','26px Arial,sans-serif',320,163,560,ink);
+}
+
+function printMaterial(draw,width,height,src){
+  const sheet=document.createElement('canvas');
+  sheet.width=width;sheet.height=height;
+  const c=sheet.getContext('2d'),texture=new CanvasTexture(sheet);
+  texture.colorSpace=SRGBColorSpace;
+  texture.anisotropy=4;
+  const material=new MeshStandardNodeMaterial({map:texture,roughness:.91});
+  configureMaterialRelief(material,'print');
+  function paint(photo){
+    c.save();
+    draw(c,photo);
+    c.restore();
+    c.lineWidth=3;c.strokeStyle='#e9debd9a';c.strokeRect(7,7,width-14,height-14);
+    weatherSignPrint(c,width,height,src?183:35);
+    texture.needsUpdate=true;
+  }
+  paint();
+  const coast=src&&new Image();
+  if(coast){
+    coast.decoding='async';
+    coast.onload=()=>paint(coast);
+    coast.src=src;
+  }
+  return {material,dispose(){
+    if(coast)coast.onload=null;
+    material.dispose();texture.dispose();sheet.width=sheet.height=0;
+  }};
+}
+
+export function printAddress(county,ad){
+  const at=roadStation(county,ad.road,ad.index,-1,ad.left);
+  const eye=roadStation(county,ad.road,ad.index+6,-1,1.8);
+  return {...at,yaw:Math.atan2(eye.x-at.x,eye.z-at.z)};
+}
+function campaign(world,ad,p){
+  const root=new Group(),w=ad.width,metal=[];
+  const film=ad.id==='cinema',notice=ad.id==='photograph',
+    shelter=ad.id==='recruitment',lab=ad.id==='meridian';
+  const h=film?w/6:lab?w*.3:notice||shelter?w*280/512:w*H/W;
+  root.name='Mere County / '+ad.id;
+  root.rotation.y=p.yaw;
+  const ground=world.groundHeightAt(p.x,p.z);
+  const center=film?p.y+3.08:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
+  root.position.set(p.x,center,p.z);
+  function box(x,y,z,w,h,d,tilt=0){
+    const g=new BoxGeometry(w,h,d);g.rotateZ(tilt);g.translate(x,y,z);metal.push(g);
+  }
+  // The marquee projects from the existing masonry. Only the freestanding
+  // boards need props, each seated independently into the sloping verge.
+  const depth=film?1:shelter?.06:lab?.44:.22;
+  box(0,0,-depth/2,w+.12,h+.12,depth);
+  box(0,h/2+.08,.01,w+.21,.09,notice?.42:.22);
+  if(!notice&&!film&&!shelter&&!lab)box(.34*w,-h/2-.06,0,w*.29,.09,.14,-.035);
+  if(!film&&!lab&&!shelter)for(const side of [-1,1]){
+    const x=w*.34*side;
+    const foot=world.groundHeightAt(p.x+x*Math.cos(p.yaw),p.z-x*Math.sin(p.yaw))-root.position.y;
+    box(x,(h*.35+foot-.4)/2,-.3,.16,h*.35-foot+.4,.16);
+    box(x,foot,-.3,.4,.62,.4);
+    box(x,0,-.46,.11,h*.88,.12);
+  }
+  const owned=[];
+  if(lab){
+    // Adapt the existing flat-roof civic building. Replace its default shop
+    // plate only on this instance. The bank takes the back of the building.
+    const kit=Object.create(world.buildingKit);
+    kit.townSigns=[null];
+    // The adapted building uses local board coordinates. Keep its vines
+    // disabled rather than sampling unrelated soil near world origin.
+    kit.reclaimedLeaves=null;
+    const building=kit.create({id:'north-meridian:1',width:15.5,height:4.5,depth:6.4,
+      fogTown:true,architectureFamily:'masonry',floorHeight:4.5,
+      countyRoad:MERIDIAN.road,station:p.s,facadeTone:2,decay:.49,
+      x:0,y:-3.65,z:-3.5,angle:Math.PI});
+    root.add(building);
+    owned.push(...building.userData.ownedGeometries);
+    box(0,-3.91,-3.5,15.63,.58,6.54);
+  }else if(shelter){
+    // Same dimensions, roofline and shared glass as the village bus stop.
+    for(const u of [-1.62,1.62])for(const v of [-.1,1.26])box(u,-.31,v,.07,2.54,.07);
+    box(0,.87,.58,3.6,.14,1.6);
+    box(0,-1.05,.41,2.72,.08,.42);
+    for(const u of [-1.17,1.17])box(u,-1.37,.41,.1,.61,.14);
+    box(0,-1.55,.58,3.62,.22,1.72);
+    const g=new BoxGeometry(3.1,1.8,.025);
+    g.translate(0,-.2,-.1);owned.push(g);
+    root.add(new Mesh(g,world.roadsideGlass));
+  }else for(const y of [-h*.33,h*.33])box(0,y,-.41,w-.26,.1,.23);
+  const frame=mergeGeometries(metal);
+  for(const g of metal)g.dispose();
+  const support=new Mesh(frame,world.roadsideMetal);
+  const board=film?printMaterial(marquee,W,128):
+    notice?printMaterial(photograph,512,280,'/assets/story/greywater.webp'):
+    shelter?printMaterial(recruitment,512,280):
+    lab?printMaterial(meridian,640,192):
+    ad.id==='tourism'?printMaterial(tourism,W,H,'/assets/headlands/light.webp'):
+    printMaterial(fenwick,W,H);
+  const print=new Mesh(wornSignFace(w,h,ad.index),board.material);
+  print.position.z=.018;
+  print.receiveShadow=support.receiveShadow=true;
+  root.add(support,print);
+  return {root,dispose(){
+    for(const g of owned)g.dispose();
+    root.removeFromParent();frame.dispose();print.geometry.dispose();board.dispose();
+  }};
+}
+
+// Survey cadence only. No world scan, atlas rewrite, persistent canvas or
+// new lights. Retire the print and its GPU texture once the region unloads.
+export function createClues(world,scene,town){
+  const ads=storyPrints.map(ad=>({ad,p:printAddress(world.county,ad)}));
+  ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
+    {ad:{id:'cinema',index:599,width:9.1},p:town.cinema},
+    {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
+    {ad:{id:'meridian',index:MERIDIAN.index,width:4.45},p:town.meridian});
+  let house,story;
+  return {
+    setStory(state){story=state;},
+    update({x,z}){
+      for(const slot of ads){
+        const {ad,p}=slot,d=(x-p.x)**2+(z-p.z)**2;
+        if(!slot.live&&d<480**2){
+          slot.live=campaign(world,ad,p);
+          scene.add(slot.live.root);
+        }else if(slot.live&&d>570**2){
+          slot.live.dispose();slot.live=null;
+        }
+      }
+      // The director commits only after the first pass and beyond 320 m.
+      // On a return visit, stream the county's existing red timber cottage.
+      const d=(x-town.house.x)**2+(z-town.house.z)**2;
+      if(!story?.variants.house||d>570**2){
+        house?.dispose();house=null;
+      }else if(!house&&d<480**2){
+        house=restoration(world,town.house);
+        scene.add(house.mesh);
+      }
+    },
+    dispose(){for(const slot of ads)slot.live?.dispose();house?.dispose();}
+  };
+}

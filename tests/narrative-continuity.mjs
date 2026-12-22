@@ -12,7 +12,8 @@ const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
   county,size:64,seed:county.manifest.seedNumber,route:createCountyRoute(county)
 });
 const search=s=>new URLSearchParams(s);
-const flags=narrativeFlags(search(''));
+// Exercise the archived five-person survey injected above. V6 has two riders.
+const flags={...narrativeFlags(search('')),v6:false};
 const places=createPlaces({world,flags});
 const roles=['photographer','teacher','fisherman','reluctant','hitchhiker'];
 for(const role of roles)for(const stop of [0,1]){

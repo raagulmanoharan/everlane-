@@ -1,0 +1,114 @@
+import {roadStation} from './turnouts.js';
+import {countySigns} from '../county-wayfinding.js';
+
+// Indices in the shipping county atlas. This is a survey for cues and replay.
+// It never changes the graph, chosen route, steering or speed.
+export const V6_START=Object.freeze({id:'elsewhere',road:'coast-feeder-88',index:430,direction:-1});
+export const V6_COAST=Object.freeze({road:V6_START.road,index:62,direction:-1});
+export const TOWN_ROAD='coast-feeder-68';
+export const SHELTER=Object.freeze({road:'belt--24-4/part-1-2',index:28});
+export const MERIDIAN=Object.freeze({road:'belt--24-4/part-7-2',index:138});
+
+// Six decisions where following the straightest lane can miss the next
+// settlement. Use real road names on the existing county boards. Keep the
+// shared county plan pristine for Free Roam, including its reverse faces.
+export function storySigns(county){
+  const local=new Map([
+    ['coast-feeder-88:coast:88/arm-2:-1',['Greyhaven','GREYWATER COAST ROAD','↖']],
+    ['greywater-coast/part-68-2:coast:68/arm-1:-1',['Greyhaven','HEADLAND APPROACH','↖']],
+    ['regional-145/part-3-2:regional:145:curve:2/arm-1:1',['West Coast Road','VIA MERE COUNTY ROAD','←']],
+    ['regional-145:valley--24-3:access:63/arm-2:1',['West Coast Road','MERE DOWNS','←']],
+    ['belt--24-4/part-7-2:valley--24-4:access:68/arm-0:1',['Mere Downs Lane','HEADLAND APPROACH','←']],
+  ].map(([key,info])=>['county-sign:'+key,info]));
+  const signs=countySigns(county).map(sign=>{
+    const info=local.get(sign.id);
+    if(!info)return sign;
+    const [title,subtitle,arrow]=info;
+    return {...sign,title,subtitle,arrow,oneSided:true};
+  });
+  // The final 85 m fork is too short for the shared generator's 140 m
+  // setback. Put its ordinary advance board on the preceding road piece.
+  const road='regional-106/part-1-2';
+  const p=roadStation(county,road,166,1,county.roads.get(road).width/2+3.2);
+  signs.push({id:'mere-downs:headland',road,x:p.x,z:p.z,heading:p.yaw,routeZ:p.z,
+    title:'Headland Approach',subtitle:'GREYWATER COAST ROAD',arrow:'↖',oneSided:true});
+  return signs;
+}
+
+export function townAddresses(county){
+  // Greyhaven has a gap between lots at s=3681 and s=3777. Three
+  // trees on the left precede the empty plot by 12–24 m.
+  const house=roadStation(county,TOWN_ROAD,463,1,13);
+  house.yaw+=Math.PI/2;
+  // Greyhaven lot 6934. Its front door is 4.5 m back from the lot centre.
+  const cinema=roadStation(county,TOWN_ROAD,599,1,-6.9);
+  cinema.x+=4.5*Math.sin(cinema.yaw);
+  cinema.z+=4.5*Math.cos(cinema.yaw);
+  cinema.s-=4.5;
+  cinema.yaw-=Math.PI/2;
+  const photograph=roadStation(county,'greywater-coast/part-84-1',61,-1,7.55);
+  photograph.yaw+=Math.PI/2-.58;
+  // A glass shelter on the valley road, then the empty civic frontage
+  // on the climb. Both are clear of the county's existing verges.
+  const recruitment=roadStation(county,SHELTER.road,SHELTER.index,1,8.8);
+  recruitment.yaw+=Math.PI/2;
+  const meridian=roadStation(county,MERIDIAN.road,MERIDIAN.index,1,7.9);
+  meridian.yaw+=Math.PI/2;
+  return {house,cinema,photograph,recruitment,meridian};
+}
+
+// Greywater has two exits at the headland. These stations mark the first
+// unmasking of a turn, along the lane in which it was surveyed. The
+// straights by the port and the crossings are deliberately absent.
+const curves=new Map();
+for(const [part,index] of [[87,13],[86,51],[85,31],[83,9],[82,17],[81,7],[80,13],[79,43],
+  [89,30],[91,28],[92,38],[94,32],[95,31],[96,32],[97,31],[98,39],[99,36]]){
+  curves.set('greywater-coast/part-'+part+'-1',{index,direction:part<88?-1:1});
+}
+
+export function sampleBend(county,q,direction,speed){
+  const turn=curves.get(q.edge);
+  if(!turn||turn.direction!==direction||q.structure!=='ground'||speed<2)return null;
+  const metres=(county.points[(q.road.start+turn.index)*8+3]-q.s)*direction;
+  if(metres>=-18&&metres<32)return {bendVisible:q.edge};
+  if(metres>=32+speed*4&&metres<Math.min(235,32+speed*12))return {bendAhead:q.edge};
+  return null;
+}
+
+// Test drivers resolve these arms only on request. Adjacent sections share a
+// common endpoint. Use the atlas's eight-float stations, in the given order.
+export function storyRoute(county){
+  const sections=[];
+  function add(road,direction=1,first){
+    const r=county.roads.get(road);
+    if(!r)throw Error('Missing Story Mode road '+road);
+    sections.push({road,from:first??(direction>0?0:r.count-1),to:direction>0?r.count-1:0,direction});
+  }
+  add(V6_START.road,-1,V6_START.index);
+  add('coast:88/turn-0-2',-1);
+  for(let i=87;i>=69;i--)add('greywater-coast/part-'+i+'-1',-1);
+  add('greywater-coast/part-68-2',-1);
+  add('coast:68/turn-1-2');
+  add('coast-feeder-68');
+  add('network-junction-420/turn-0-2');
+  add('regional-145/part-3-2');
+  add('regional:145:curve:2/turn-1-2');
+  add('regional-145');
+  add('valley--24-3:access:63/turn-1-2',-1);
+  function highway(road,start,end){
+    for(let i=start;i<=end;i++){
+      if(i!==start)add(road+'/part-'+i+'-1');
+      add(road+'/part-'+i+'-2');
+      if(i!==end||road==='belt--24-3')add(road+'/part-'+i+'-3');
+    }
+  }
+  highway('belt--24-3',8,16);
+  add('belt--24-4/part-12-2');
+  highway('belt--24-4',0,7);
+  add('valley--24-4:access:68/turn-0-2');
+  add('regional-106/part-1-2');
+  add('regional-106/part-0-2');
+  add('coast-feeder-88/part-0-2',-1);
+  add(V6_START.road,-1);
+  return sections;
+}

@@ -1,3 +1,11 @@
+.story-ignition{
+  position:absolute; bottom:calc(13% + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  z-index:82; border:0; color:#e8e2cd; padding:1em; cursor:pointer;
+  font:inherit; font-size:clamp(13px,1vw,17px); letter-spacing:.085em;
+  background:radial-gradient(ellipse,#1014115c,transparent 70%); text-shadow:0 1px 5px #061012;
+}
+body:not([data-ui-state="playing"]) .story-ignition,#app.opening-active .story-ignition,
+#app.photo-active .story-ignition{display:none}
 .afterimage {
   position:absolute; inset:0; z-index:82; pointer-events:none;
   color:#e0e3df; text-align:center; font-family:inherit;

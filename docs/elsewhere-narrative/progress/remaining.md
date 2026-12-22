@@ -1,5 +1,7 @@
 # Elsewhere · Chapter work register
 
+> **Archived scope** · [Story Mode V6](../STORY_MODE_V6.md) supersedes these priorities on West Reach. Use [the scene register](../../story/PROGRESS.md) and [current checks](../../story/QA_REPORT.md). These V3 checks document their original revisions. Legacy saves are preserved separately. The five-passenger schedule, early pickup and former ending are retired from the active story.
+
 Internal production notes with spoilers. Game revision `f6bdb1d7d6a915aedeabcc2eaed329b311d93519` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.

@@ -184,6 +184,10 @@ export class Environment {
     if (position) this._anchor.copy(position);
     const county=!!this.world?.county;
     const target = this.climate.sample(this._anchor.z, this.elapsed, this._anchor.y,county?this._anchor.x:0);
+    if(this.storyClimate){
+      const day=this.storyClimate(target);
+      if(day!=null)this.solarElapsed=day*DAY_SECONDS;
+    }
     const nightWeight=1-clamp((Math.sin(this.solarElapsed/DAY_SECONDS*Math.PI*2-Math.PI/2)+.1)/.45,0,1);
     // Cooler air thickens the seeded valley mist gradually after sunset.
     target.mist=clamp(target.mist+nightWeight*.16,0,1);

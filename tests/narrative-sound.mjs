@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
-import {isPassengerLine, LINES, OPENING_LINES} from '../src/narrative/lines.js';
+import {LINES} from '../src/narrative/lines.js';
+import {isPassengerLine, LINES as V6, OPENING_LINES} from '../src/narrative/v6-lines.js';
 import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
-test('every enabled line ships with its matching reviewed performance', () => {
+test('the archived voice bank still matches its original approved hashes', () => {
   const recorded = Object.values(LINES).filter(line => line.recorded);
   const bank=checkBank();
   assert.deepEqual(recorded.map(line => line.id).sort(),bank);
@@ -18,6 +20,22 @@ test('every enabled line ships with its matching reviewed performance', () => {
     assert.ok(LINES[id].text&&LINES[id].seconds>0);
     assert.equal(LINES[id].recorded,true);
     assert(bank.includes(id));
+  }
+});
+
+test('the V6 manifest uses separate, present, size-bounded MP3s and non-overlapping opening cues', () => {
+  for (const line of Object.values(V6)) {
+    assert.ok(line.recorded && line.seconds > 0 && line.text.trim(),line.id);
+    assert.equal(line.file,'/audio/story-v6/'+line.id+'.mp3');
+    const bytes=readFileSync(new URL('../public'+line.file,import.meta.url));
+    assert.ok(bytes.length>256 && bytes.length<=768000,line.id);
+    assert.ok(bytes.toString('ascii',0,3)==='ID3' || (bytes.readUInt16BE()&0xffe0)===0xffe0,line.id);
+  }
+  assert.equal(OPENING_LINES.length,15);
+  let previous=0;
+  for (const line of OPENING_LINES) {
+    assert.ok(line.start>=previous && line.end<=45,line.id);
+    previous=line.end;
   }
 });
 
@@ -97,13 +115,14 @@ test('new approvals require a known cue and one matching file and hash', () => {
   assert.throws(() => reviewedCues(bank, names, () => Buffer.from('changed')), /unreviewed/);
 });
 
-test('each passenger can drive the jaw while the driver, memories and receiver remain separate', async () => {
+test('only V6 passenger voices drive the jaw, including when the driver replies mid-ride', async () => {
   const f = fixture({samples: new Float32Array(24000).fill(.19)});
   try {
     assert.equal(isPassengerLine(undefined), false);
-    for (const {id} of Object.values(LINES)) {
-      const cue = future(id);
-      const speaking = /^[BFTPH]/.test(id) && cue.speaker !== 'Driver';
+    const cues=[...Object.values(V6),future('R08a')];
+    for (const cue of cues) {
+      const {id}=cue;
+      const speaking = /^(photographer|stranger)/.test(id) && cue.speaker !== 'Driver';
       assert.equal(isPassengerLine(cue), speaking, id);
       await f.sound.prepare(cue);
       f.sound.say(cue);
@@ -113,7 +132,7 @@ test('each passenger can drive the jaw while the driver, memories and receiver r
       assert.equal(f.starts.at(-1).offset, 0);
       f.sound.cancel();
     }
-    assert.equal(f.sound.state.starts, Object.keys(LINES).length);
+    assert.equal(f.sound.state.starts, cues.length);
     assert.equal(f.requests.length, f.sound.state.starts);
     assert(f.requests.every(request => request.signal.aborted));
   } finally { f.close(); }
@@ -208,18 +227,20 @@ test('invalid announced size, empty body and oversized body never reach playback
   }
 });
 
-test('unlabelled opening captions keep both voices distinct and do not change passenger captions', async () => {
+test('V6 captions reveal no speaker names and room voices remain distinct from the passenger', async () => {
   const f = fixture();
   try {
-    for (const cue of [LINES.A01, LINES.A02, LINES.A12, LINES.A13, LINES.B03]) {
-      const line = future(cue.id);
+    for (const line of Object.values(V6)) {
       await f.sound.prepare(line);
       f.sound.say(line);
-      const opening = line.id.startsWith('A');
-      assert.equal(f.caption.firstChild.textContent, opening ? '' : cue.speaker);
-      assert.equal(f.caption.lastChild.textContent, cue.text);
-      const pan = f.starts.at(-1).voice.target.target.pan.value;
-      if (opening) assert(Math.abs(pan) < .2 && (cue.speaker === 'Woman' ? pan > 0 : pan < 0));
+      assert.equal(f.caption.firstChild.textContent, '');
+      assert.equal(f.caption.lastChild.textContent, line.text);
+      const first=f.starts.at(-1).voice.target;
+      if(line.id==='opening01'||line.id==='reveal23')assert.equal(first.type,'lowpass');
+      if(line.id==='reveal01'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
+      const pan = (first.type==='lowpass'?first.target:first).target.pan.value;
+      if (isPassengerLine(line)) assert(pan<-.2 && pan>-.65,line.id);
+      else assert(Math.abs(pan)<.2 && (line.speaker==='Man' ? pan<0 : pan>0),line.id);
     }
   } finally { f.close(); }
 });
@@ -228,9 +249,11 @@ test('missing recordings stay readable on muted devices and issue zero requests'
   for (const running of [false, true]) {
     const f = fixture({running});
     try {
-      for (const line of Object.values(LINES).filter(line => !line.recorded)) {
+      const missing = [...Object.values(LINES).filter(line => !line.recorded),
+        {...V6.opening01,recorded:false},{...V6.photographer01,recorded:false}];
+      for (const line of missing) {
         f.sound.say(line);
-        assert.equal(f.caption.firstChild.textContent, line.id.startsWith('A') ? '' : line.speaker);
+        assert.equal(f.caption.firstChild.textContent, '');
         assert.equal(f.caption.lastChild.textContent, line.text);
         f.sound.update(line.seconds - .05);
         assert.equal(f.sound.state.caption, line.text);
@@ -258,23 +281,23 @@ test('the first word plays from sample zero after priming, with just one next ta
   const f = fixture();
   try {
     assert.equal(f.requests.length, 0);
-    const warm = f.sound.prepare(LINES.A01);
-    assert.equal(f.sound.prepare(LINES.A01), warm, 'share an in-flight fetch');
+    const warm = f.sound.prepare(V6.opening01);
+    assert.equal(f.sound.prepare(V6.opening01), warm, 'share an in-flight fetch');
     await warm;
-    f.sound.stop({keep: LINES.A01});
-    assert.deepEqual(f.requests.map(x => x.file), ['/audio/narrative/A01.mp3']);
+    f.sound.stop({keep: V6.opening01});
+    assert.deepEqual(f.requests.map(x => x.file), ['/audio/story-v6/opening01.mp3']);
     assert.equal(f.starts.length, 0);
-    f.sound.say(LINES.A01);
+    f.sound.say(V6.opening01);
     assert.equal(f.starts.length, 1, 'a decoded take starts immediately');
     assert.equal(f.starts[0].offset, 0);
-    assert.equal(f.starts[0].duration, LINES.A01.seconds);
-    await f.sound.prepare(LINES.A02);
-    await f.sound.prepare(LINES.A03);
+    assert.equal(f.starts[0].duration, V6.opening01.seconds);
+    await f.sound.prepare(V6.opening02);
+    await f.sound.prepare(V6.opening03);
     assert(f.requests[1].signal.aborted, 'evicted second cue after a stall');
     assert(!f.requests[0].signal.aborted, 'warming cannot interrupt the speaker');
     f.sound.cancel();
     assert(!f.requests[2].signal.aborted, 'between-phrase silence preserves the next take');
-    f.sound.say(LINES.A03);
+    f.sound.say(V6.opening03);
     assert.equal(f.requests.length, 3);
     assert.equal(f.starts[1].offset, 0);
     f.sound.stop();
@@ -286,14 +309,14 @@ test('the first word plays from sample zero after priming, with just one next ta
 test('skip aborts both the pending phrase and the next decode, even if a replay starts', async () => {
   const f = fixture({delay: true});
   try {
-    void f.sound.prepare(LINES.A01);
-    f.sound.say(LINES.A01);
-    void f.sound.prepare(LINES.A02);
+    void f.sound.prepare(V6.opening01);
+    f.sound.say(V6.opening01);
+    void f.sound.prepare(V6.opening02);
     await flush();
     assert.equal(f.requests.length, 2);
     f.sound.stop();
     assert(f.requests.every(r => r.signal.aborted));
-    f.sound.say(LINES.A01);
+    f.sound.say(V6.opening01);
     await flush();
     f.loaded();
     f.loaded();
@@ -310,15 +333,15 @@ test('muted, locked and failed takes preserve the exact caption without retrying
     const f = fixture(options);
     try {
       if (options.dialogue === 0) f.sound.setVolume('dialogue', 0);
-      await f.sound.prepare(LINES.B03);
-      f.sound.say(LINES.B03);
+      await f.sound.prepare(V6.photographer01);
+      f.sound.say(V6.photographer01);
       await flush();
-      assert.equal(f.sound.state.caption, LINES.B03.text);
+      assert.equal(f.sound.state.caption, V6.photographer01.text);
       assert.equal(f.sound.state.failures, options.fail ? 1 : 0);
       assert.equal(f.requests.length, options.fail ? 1 : 0);
       assert.equal(f.starts.length, 0);
       assert.equal(f.sound.speechLevel, undefined);
-      f.sound.update(LINES.B03.seconds);
+      f.sound.update(V6.photographer01.seconds);
       assert.equal(f.sound.state.caption, '');
     } finally { f.close(); }
   }
@@ -343,7 +366,7 @@ test('a delayed device recovers only the remaining opening or ride phrase', asyn
     assert.equal(f.requests.length, 1);
     f.sound.stop();
     f.context.state = 'suspended';
-    f.sound.say(LINES.B03);
+    f.sound.say(V6.photographer01);
     f.sound.update(.5);
     f.context.state = 'running';
     f.sound.update(.1);
@@ -353,13 +376,13 @@ test('a delayed device recovers only the remaining opening or ride phrase', asyn
     f.sound.cancel();
     for (const action of ['skip', 'mute', 'expire']) {
       f.context.state = 'interrupted';
-      f.sound.say(LINES.B05);
+      f.sound.say(V6.photographer03);
       if (action === 'skip') f.sound.stop();
       if (action === 'mute') {
         f.sound.setVolume('dialogue', 0);
         f.sound.setVolume('dialogue', 1);
       }
-      if (action === 'expire') f.sound.update(LINES.B05.seconds);
+      if (action === 'expire') f.sound.update(V6.photographer03.seconds);
       f.context.state = 'running';
       f.sound.update(.2);
       await flush();
@@ -383,9 +406,9 @@ test('photographer jaw follows the current take, falls still in pauses and ignor
   assert.equal(level(.15), 0);
   const f = fixture({samples});
   try {
-    await f.sound.prepare(LINES.B03);
+    await f.sound.prepare(V6.photographer01);
     assert.equal(f.sound.speechLevel, undefined);
-    f.sound.say(LINES.B03);
+    f.sound.say(V6.photographer01);
     const at = f.context.currentTime;
     f.context.currentTime = at + .045;
     assert(Math.abs(f.sound.speechLevel - 1) < .001);
@@ -397,8 +420,8 @@ test('photographer jaw follows the current take, falls still in pauses and ignor
     assert(f.sound.speechLevel < .001);
     f.sound.cancel();
     assert.equal(f.sound.speechLevel, undefined);
-    await f.sound.prepare(LINES.B11);
-    f.sound.say(LINES.B11);
+    await f.sound.prepare(V6.photographer11);
+    f.sound.say(V6.photographer11);
     f.context.currentTime += .045;
     assert.equal(f.sound.speechLevel, undefined);
   } finally { f.close(); }
@@ -408,13 +431,13 @@ test('recording replacement trims late decode and cancels at a phrase boundary',
   const f = fixture();
   try {
     f.sound.setVolume('dialogue', .32);
-    f.sound.say({...LINES.A01, recorded: true}, 'dialogue', .08);
+    f.sound.say({...V6.opening01, recorded: true}, 'dialogue', .08);
     await flush();
     assert.equal(f.requests.length, 1);
-    assert.equal(f.requests[0].file, LINES.A01.file);
+    assert.equal(f.requests[0].file, V6.opening01.file);
     assert.equal(f.starts.length, 1);
     assert(Math.abs(f.starts[0].offset - .22) < .0001);
-    assert(Math.abs(f.starts[0].duration - (LINES.A01.seconds - .22)) < .0001);
+    assert(Math.abs(f.starts[0].duration - (V6.opening01.seconds - .22)) < .0001);
     assert.equal(f.buses[0].gain.value, .32);
     f.sound.setVolume('effects', .24);
     f.sound.setVolume('radio', .37);
@@ -433,10 +456,10 @@ test('recording replacement trims late decode and cancels at a phrase boundary',
     f.sound.cancel();
     assert(f.starts.every(play => play.voice.stopped));
     assert(f.requests.every(req => req.signal.aborted));
-    f.sound.say({...LINES.B03, file: 'missing', recorded: true});
+    f.sound.say({...V6.photographer01, file: 'missing', recorded: true});
     await flush();
     assert.equal(f.sound.state.failures, 1);
-    assert.equal(f.sound.state.caption, LINES.B03.text);
+    assert.equal(f.sound.state.caption, V6.photographer01.text);
   } finally { f.close(); }
   assert(f.created.every(node => !node.target));
 });
@@ -444,7 +467,7 @@ test('recording replacement trims late decode and cancels at a phrase boundary',
 test('a skipped take cannot leak from a pending decode', async () => {
   const f = fixture({delay: true});
   try {
-    f.sound.say({...LINES.A02, recorded: true});
+    f.sound.say({...V6.opening02, recorded: true});
     await flush();
     f.sound.stop();
     f.loaded();
@@ -457,7 +480,7 @@ test('a skipped take cannot leak from a pending decode', async () => {
 test('a take decoded while held stays queued at the frozen context time', async () => {
   const f = fixture({delay: true});
   try {
-    f.sound.say({...LINES.A03, recorded: true}, 'dialogue', .1);
+    f.sound.say({...V6.opening03, recorded: true}, 'dialogue', .1);
     await flush();
     f.context.state = 'suspended';
     f.loaded();
@@ -473,21 +496,24 @@ test('window opening, wet glass, room and decline share bounded gain paths', () 
   const f = fixture();
   try {
     f.sound.opening(0);
-    assert.equal(f.sound.state.mix.weather, .15);
+    assert.equal(f.sound.state.mix.weather, 0);
     assert.equal(f.sound.state.mix.vehicle, 0);
     assert.deepEqual(f.sound.state.beds, ['room']);
     f.sound.opening(8.6);
+    assert.equal(f.sound.state.mix.weather,0);
+    assert.equal(f.sound.state.mix.rainFloor,0);
+    f.sound.opening(12);
     assert(f.sound.state.mix.weather > 0 && f.sound.state.mix.weather < 1);
+    assert(f.sound.state.mix.rainFloor>0);
     f.sound.opening(24);
-    assert.equal(f.sound.state.mix.weather, .60);
+    assert.equal(f.sound.state.mix.weather,1);
     assert.equal(f.sound.state.mix.vehicle, 0);
     assert.equal(f.sound.state.beds.length, 0);
-    f.sound.opening(26.5);
-    assert.equal(f.sound.state.mix.vehicle, .81);
-    f.sound.opening(32);
-    assert.equal(f.sound.state.mix.weather, 1);
-    assert.equal(f.sound.state.mix.vehicle, 1);
+    f.sound.opening(45);
+    assert.equal(f.sound.state.mix.vehicle,0,'ignition is manual after the film');
+    assert.equal(f.sound.state.mix.rainFloor,0);
     f.sound.opening(null);
+    assert.equal(f.sound.state.mix.vehicle,1);
     assert.equal(f.sound.state.mix.rainFloor, 0);
     const starts = f.starts.length;
     for (let i = 1; i <= 600; i++) {
@@ -506,6 +532,29 @@ test('window opening, wet glass, room and decline share bounded gain paths', () 
     assert.equal(f.sound.state.contacts, 0);
   } finally { f.close(); }
   assert(f.created.every(node => !node.target));
+});
+
+test('the second shutter and recalled page retain the same sample, speed and pan after eviction', () => {
+  const f = fixture();
+  try {
+    function play(id) {
+      assert.ok(f.sound.foley(id));
+      const {voice}=f.starts.at(-1);
+      const take={data:voice.buffer.getChannelData(0),rate:voice.playbackRate.value,pan:voice.target.target.pan.value};
+      voice.onended();
+      return take;
+    }
+    for (const id of ['shutter','page']) {
+      const first=play(id);
+      for (const cue of Object.keys(FOLEY)) if (cue!==id) play(cue);
+      const replay=play(id);
+      assert.notEqual(first.data,replay.data);
+      assert.deepEqual(replay,first);
+      if(id==='shutter')assert.ok(first.pan<0);
+      assert.equal(f.sound.state.cachedEffects,8);
+      assert.equal(f.sound.state.contacts,0);
+    }
+  } finally { f.close(); }
 });
 
 test('all original mono effects have finite, unclipped samples and a bounded cache', () => {

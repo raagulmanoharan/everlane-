@@ -154,34 +154,60 @@ function vergeSegments(county,entry){
   return segments;
 }
 
-export function createTurnouts(world,enabled){
+// Two pull-offs farther along the Greyhaven approach let a quicker driver
+// reach a surveyed shoulder after the earlier bays have passed. These
+// aprons and their matching rail / collision flares belong to V6 only.
+const storyAddresses=[
+  ['greyhaven-bluff',coast('74-1'),33,-1,['photographer']],
+  ['harbour-outlook',coast('70-1'),21,-1,['photographer']],
+  ['upland-cut','belt--24-3/part-9-2',205,1,['stranger']],
+  ['pine-shoulder','belt--24-3/part-11-2',34,1,['stranger']],
+  ['high-brow','belt--24-3/part-15-2',34,1,['stranger']],
+  ['ridge-wood','belt--24-4/part-2-2',34,1,['stranger']],
+  ['last-cut','belt--24-4/part-7-2',90,1,['stranger']],
+];
+// These earlier shoulders are inside Greyhaven parcels. The arterial
+// itself is marked non-urban, so road.urban cannot exclude these lots.
+const storyBays=addresses.filter(([id,,,,roles])=>
+  roles.includes('photographer')&&!['tideline','ebb','long-shore'].includes(id)).concat(storyAddresses);
+
+export function createTurnouts(world,enabled,v6=false,shelter=null){
   const sites=new Map(),byRoad=new Map(),near=new Map();
-  if(enabled)for(const address of addresses){
+  // Story Mode may warm the next actor before the normal 430 m offer.
+  const span=v6?2:1;
+  if(enabled)for(const address of (v6?storyBays:addresses)){
     const entry=makeAddress(world,address);
     if(!entry)continue;
     sites.set(entry.id,siteAt(entry));
     if(!byRoad.has(entry.road))byRoad.set(entry.road,[]);
     byRoad.get(entry.road).push(entry);
     // Pre-expand the neighbouring 512 m bins. One lookup at survey time.
-    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    for(let i=-span;i<=span;i++)for(let j=-span;j<=span;j++){
       const k=key(entry.x+i*512,entry.z+j*512);
       if(!near.has(k))near.set(k,[]);
       near.get(k).push(entry);
     }
   }
+  // The recruitment stop shares the verge clearance pass. Cover the
+  // short concrete pad and the seat, keeping the surrounding banks wild.
+  const stop=shelter&&{
+    x:shelter.x+.58*Math.sin(shelter.yaw),z:shelter.z+.58*Math.cos(shelter.yaw)
+  };
+  const stopGap=(u,v)=>Math.hypot(u-stop.x,v-stop.z)-2.2;
   const bays={
     growthClearance(x,z){
       const list=near.get(key(x,z));
-      if(!list)return null;
+      const pad=stop&&Math.abs(stop.x-x)<42&&Math.abs(stop.z-z)<42?stopGap:null;
+      if(!list)return pad;
       const segments=[];
       for(const entry of list){
         if(Math.abs(x-entry.x)>80||Math.abs(z-entry.z)>80)continue;
         entry.segments??=vergeSegments(world.county,entry);
         segments.push(...entry.segments);
       }
-      if(!segments.length)return null;
+      if(!segments.length)return pad;
       return (u,v)=>{
-        let gap=Infinity;
+        let gap=pad?pad(u,v):Infinity;
         for(const p of segments){
           const dx=u-p.x,dz=v-p.z,s=dx*p.c+dz*p.s;
           if(s< -4||s>p.len+4)continue;
@@ -200,7 +226,7 @@ export function createTurnouts(world,enabled){
       }
       return cell;
     },
-    candidate(position,road,direction,heading,minimum=0){
+    candidate(position,road,direction,heading,minimum=0,warming=false){
       const nearby=near.get(key(position.x,position.z));
       if(!nearby||!road)return null;
       let result=null,closest=Infinity,forward;
@@ -208,15 +234,17 @@ export function createTurnouts(world,enabled){
         if(direction!==entry.direction||entry.parent!==(road.parent??road.id))continue;
         const dx=entry.x-position.x,dz=entry.z-position.z;
         const distance=Math.hypot(dx,dz),ahead=-Math.sin(heading)*dx-Math.cos(heading)*dz;
+        if(warming&&!entry.roles.includes('photographer')&&!entry.roles.includes('stranger'))continue;
         if(minimum&&(distance<minimum||!entry.roles.includes('photographer')))continue;
-        if(distance>(minimum?nextRadius:radius)||ahead< -12||distance>24&&ahead<distance*.62||
+        if(distance>(warming?930:minimum?nextRadius:radius)||ahead< -12||distance>24&&ahead<distance*.62||
           Math.cos(entry.heading-heading)<.55||distance>=closest)continue;
         result=entry;closest=distance;forward=ahead;
       }
+      if(warming)return result?.roles[0]??null;
       return result&&Object.assign(siteAt(result),{distance:closest,ahead:forward});
     },
   };
-  if(enabled)world.narrativeBays=bays;
+  if(enabled||stop)world.narrativeBays=bays;
   return {sites,entry:id=>sites.get(id),candidate:bays.candidate,
     dispose(){if(world.narrativeBays===bays)delete world.narrativeBays;}};
 }

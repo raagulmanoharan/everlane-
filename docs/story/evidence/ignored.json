@@ -1,0 +1,188 @@
+{
+  "run": "ignored",
+  "errors": [],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 1200.084,
+    "phase": "photographer",
+    "completed": {
+      "opening": "skipped",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "missed"
+    },
+    "effects": {}
+  },
+  "responses": 10,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.584,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 1.351,
+      "speed": 4.414,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      139.784,
+      1.989,
+      "visit",
+      "coast"
+    ],
+    [
+      217.884,
+      3.17,
+      "coast",
+      "coast"
+    ],
+    [
+      224.684,
+      3.268,
+      "window",
+      "coast"
+    ],
+    [
+      310.984,
+      4.544,
+      "fenwick",
+      "coast"
+    ],
+    [
+      429.584,
+      6.275,
+      "bend",
+      "coast"
+    ],
+    [
+      650.584,
+      9.521,
+      "photographer-verge",
+      "photographer"
+    ]
+  ],
+  "active": [
+    [
+      1.48,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      207.48,
+      3.016,
+      "coast-feeder-88",
+      62,
+      "idle",
+      "window01"
+    ],
+    [
+      210.58,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      213.28,
+      3.104,
+      "coast-feeder-88",
+      51,
+      "idle",
+      "window03"
+    ],
+    [
+      217.88,
+      3.17,
+      "coast-feeder-88",
+      43,
+      "idle",
+      "window04"
+    ],
+    [
+      222.38,
+      3.236,
+      "coast-feeder-88",
+      35,
+      "idle",
+      null
+    ],
+    [
+      429.58,
+      6.275,
+      "greywater-coast/part-83-1",
+      35,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      441.48,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      443.58,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      445.98,
+      6.518,
+      "greywater-coast/part-83-1",
+      4,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      623.78,
+      9.124,
+      "greywater-coast/part-78-1",
+      19,
+      "loading",
+      null
+    ],
+    [
+      623.88,
+      9.124,
+      "greywater-coast/part-78-1",
+      19,
+      "waiting",
+      null
+    ],
+    [
+      653.68,
+      9.561,
+      "greywater-coast/part-77-1",
+      36,
+      "missed",
+      null
+    ],
+    [
+      653.78,
+      9.569,
+      "greywater-coast/part-77-1",
+      35,
+      "idle",
+      null
+    ]
+  ]
+}

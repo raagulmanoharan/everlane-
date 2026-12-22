@@ -1,5 +1,5 @@
 import {FOLEY, makeFoley} from './foley.js';
-import {isPassengerLine} from './lines.js';
+import {isPassengerLine} from './v6-lines.js';
 
 const unit = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
 const channelOf = line => line?.id?.startsWith('R') ? 'radio' : 'dialogue';
@@ -74,7 +74,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function visibility() {
     caption.hidden = !captions || hidden || !current;
   }
-  function player(buffer, channel, level, pan, {offset = 0, duration, rate = 1, loop = false, hz} = {}) {
+  function player(buffer, channel, level, pan, {offset = 0, duration, rate = 1, loop = false, hz, cutoff} = {}) {
     const context = bus.context, nodes = [];
     const source = context.createBufferSource(), gain = context.createGain();
     nodes.push(source, gain);
@@ -83,11 +83,11 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     source.playbackRate.value = rate;
     gain.gain.value = level;
     let output = source, filter;
-    if (hz) {
+    if (hz || cutoff) {
       filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = hz;
-      filter.Q.value = .72;
+      filter.type = cutoff ? 'lowpass' : 'bandpass';
+      filter.frequency.value = cutoff || hz;
+      filter.Q.value = cutoff ? -.5 : .72;
       nodes.push(filter);
       output.connect(filter);
       output = filter;
@@ -204,10 +204,17 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       const radio = channel === 'radio';
       // Two seats across a table. Keep both close to centre for headphones
       // and rely on the performances for separation on a mono speaker.
-      const pan = line.id[0] === 'A' ? (line.speaker === 'Researcher' ? -.13 : .12)
-        : radio ? -.2 : line.speaker === 'Driver' ? .09 : -.3;
+      const pan = radio ? -.2 : isPassengerLine(line) ? -.42 :
+        line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
+      // Let the distant interview room come into focus. The two people
+      // sitting in the sedan always keep their full recorded bandwidth.
+      const roomVoice=['Woman','Man','June'].includes(line.speaker);
+      const cutoff=!radio&&roomVoice ? line.id==='reveal23' ? 3800
+        : /^(opening|window|familiarity)/.test(line.id) ? 4550
+        : /^(house|cinema|driver)/.test(line.id) ? 6200
+        : /^(road|stop|meridian|destination)/.test(line.id) ? 8300 : 0 : 0;
       cue.voice = player(take.clip, channel, radio ? .94 : 1, pan, {
-        offset: seek, duration, hz: radio ? 1190 : 0
+        offset: seek, duration, cutoff, hz: radio ? 1190 : 0
       });
       if (radio) reception();
       starts++;
@@ -241,7 +248,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     const enabled = audible(line, channel);
     if (!enabled || !matches(prepared, line, channel)) prepare();
     current = {line, channel, offset, remaining: line.seconds - offset};
-    caption.firstChild.textContent = line.id[0] === 'A' ? '' : line.speaker;
+    caption.firstChild.textContent = '';
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
@@ -299,10 +306,19 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     clarity = next;
     reception();
   }
+  let weatherScale=1,engineScale=1;
+  function fade(weather,engine,output) {
+    mixState.weather=weatherScale=weather;
+    mixState.vehicle=engineScale=engine;
+    audio.setNarrativeMix(mixState);
+    audio.storyOutput?.(output);
+  }
   function mix({window = 0, sea = 0, speed = 0, rain = 0, decline = 0} = {}) {
     if (disposed) return;
     const open = unit(window);
     const ambience = 1 - unit(decline);
+    mixState.weather=weatherScale;
+    mixState.vehicle=engineScale;
     mixState.window = open;
     mixState.ambience = ambience;
     audio.setNarrativeMix(mixState);
@@ -322,16 +338,16 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     if (disposed) return;
     const active = t != null;
     if (active && current?.waiting && current.line.start != null) recover(t - current.line.start);
-    // Let distant rain emerge underneath the interview and open out as
-    // the lens clears the rear screen. Keep the last reply above the idle.
-    mixState.weather = active ? .15 + .45 * ramp(t, 2.5, 10.35) + .4 * ramp(t, 28.9, 32) : 1;
-    mixState.vehicle = active ? .42 * ramp(t, 24.18, 24.89) + .39 * ramp(t, 24.98, 25.69)
-      + .19 * ramp(t, 30.9, 32) : 1;
-    mixState.ambience = active ? .28 * ramp(t, .45, 6.2) + .72 * ramp(t, 25.2, 31.95) : 1;
-    mixState.rainFloor = active ? .68 * (1 - ramp(t, 28.85, 31.7)) : 0;
+    mixState.weather = active ? ramp(t,10.35,13.8) : 1;
+    mixState.vehicle = active ? 0 : 1;
+    mixState.ambience = active ? ramp(t,10.54,21) : 1;
+    mixState.rainFloor = active ? .59*ramp(t,10.35,12.55)*(1-ramp(t,40,45)) : 0;
     mixState.window = 0;
     audio.setNarrativeMix(mixState);
-    if (active && connect()) bed('room', .073 * (1 - ramp(t, 7.31, 13.75)), 0, 195, .72);
+    if (active) room(1 - ramp(t, 10.32, 15.75));
+  }
+  function room(level) {
+    if (!disposed && connect()) bed('room', .073 * unit(level), 0, 195, .72);
   }
   function stop({keep} = {}) {
     cancel();
@@ -351,7 +367,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     disposed = true;
   }
   return {
-    say, prepare, cancel, update, fx, foley: fx, mix, opening, stop, dispose, setVolume, setSignal,
+    say, prepare, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
     get speechLevel() {
       if (!current?.voice || !current.take.envelope) return undefined;
       return current.take.envelope(current.offset + (bus.context.currentTime - current.at));

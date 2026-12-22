@@ -398,6 +398,15 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
   }
   function ranges(id) {
     let result = localRanges(id);
+    // V6 doesn't seed the map with suggested destinations. The faint
+    // through-line and nearby branch strokes are the details that recede.
+    // Leave both the travelled intervals and the stored survey untouched.
+    if (story?.version === 6 && result.length) {
+      const fade = opacity();
+      if (fade === 1) return result;
+      if (!fade) return result.filter(([, ,weight]) => weight === 1);
+      return result.map(part => part[2] === 1 ? part : [part[0],part[1],part[2]*fade]);
+    }
     const amount = PREVIEW * opacity();
     if (amount > 0) {
       for (const {road,station} of memories.values()) {
@@ -580,6 +589,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     independentRoad, independent, firstTraversal, hints,
     recalled:id => memories.has(id),
     setStory(state){ story = state; },
+    get storyMap(){ return story?.version === 6; },
     get previewWeight(){ return PREVIEW; },
     get sourceOpacity(){ return opacity(); },
     get persistenceError(){ return store.error; },

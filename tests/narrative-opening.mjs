@@ -2,52 +2,36 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {createDriver} from '../src/driver.js';
 import {createWeatherGlass} from '../src/glass.js';
 import {createDrivingAudio} from '../src/drive-audio.js';
 import {createIgnition, readyAt} from '../src/ignition.js';
 import {BEATS, createOpening, openingCue} from '../src/narrative/opening.js';
-import {OPENING_LINES} from '../src/narrative/lines.js';
+import {OPENING_LINES,LINES} from '../src/narrative/v6-lines.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url));
 const specs = JSON.parse(read('public/assets/uploaded-car-surfaces.json'));
 const eye = new THREE.Vector3(.4, 1.27803493, -.15370193);
-const seconds = stamp => stamp.split(':').reduce((time, part) => time * 60 + Number(part), 0);
-
-test('one 32-second take keeps the timing of the original beats and both V3 replies', () => {
-  const lengths = Array(8).fill(0);
-  for (let frame = 0; frame < 768; frame++) lengths[openingCue(frame / 24).beat - 1]++;
-  assert.deepEqual(lengths, [120, 120, 72, 72, 192, 60, 60, 72]);
-  const reference = ['Opening','Opening-V3']
-    .flatMap(name => String(read('docs/elsewhere-narrative/'+name+'.ass')).split('\n'))
-    .filter(row => row.startsWith('Dialogue:') && row.includes(',Caption,'));
-  assert.equal(reference.length,13);
-  assert.equal(OPENING_LINES.length, reference.length);
-  assert.equal(openingCue(26).line.text,'Where were you going?');
-  assert.equal(openingCue(29).line.text,'I think I’d recognise it if I saw it.');
-  const changes = JSON.parse(read('docs/elsewhere-narrative/Opening-trial.json'));
-  reference.forEach((row, index) => {
-    const [, start, end] = row.split(',');
-    const line = OPENING_LINES[index];
-    const change = changes[line.id];
-    assert.equal(line.start, change?.start ?? seconds(start));
-    assert.equal(line.end, change?.end ?? seconds(end));
-    assert(row.trim().endsWith(line.speaker + '   ' + (change?.replaces ?? line.text)));
-    if (change) assert.equal(line.text, change.text);
-    assert.equal(openingCue(line.start).line, line);
-    assert.equal(openingCue(line.end).line, undefined);
-  });
-  assert.equal(openingCue(0).shade, 1);
-  assert.equal(openingCue(2).shade, 0);
-  assert.equal(openingCue(24).rain, 1);
-  assert.equal(openingCue(32).rain, 0);
-  assert.equal(openingCue(29).caption, 'I think…');
-  assert.equal(openingCue(29.22).caption, 'I’d recognise it if I saw it.');
-  assert.equal(openingCue(29).title, 0);
-  assert.equal(openingCue(30).title, 1);
-  assert.equal(openingCue(32).title, 0);
+test('V6 timed script and production labels match all quotes, in order',()=>{
+  const source=String(read('docs/elsewhere-narrative/STORY_MODE_V6.md'));
+  const words=Array.from(source.matchAll(/^> \*\*(.+?)\*\* “(.+?)”/gm),m=>m.slice(1,3));
+  assert.equal(words.length,122);
+  assert.deepEqual(Object.values(LINES).map(l=>[l.speaker,l.text]),words);
+  assert.equal(OPENING_LINES.length,15);
+  assert.deepEqual(BEATS,[0,10.45,13.78,23.42,30.21,40.87,45]);
+  let last=0;
+  for(const cue of OPENING_LINES){
+    assert(cue.start>last);
+    assert.equal(openingCue(cue.start).line.id,cue.id);
+    assert.equal(openingCue(cue.end).line,undefined);
+    last=cue.end;
+  }
+  assert.equal(openingCue(9.5).shade,1);
+  assert.equal(openingCue(12).shade,0);
+  assert.equal(openingCue(34).line,undefined);
+  assert.equal(openingCue(39).caption,"I think I'd recognise it if I saw it.");
+  assert.equal(openingCue(39).title,0);
+  assert.equal(openingCue(42).title,1);
+  assert.equal(openingCue(45).title,0);
 });
 
 function fixture({view = 'cockpit', mode = 'Auto', still = false} = {}) {
@@ -112,52 +96,34 @@ function fixture({view = 'cockpit', mode = 'Auto', still = false} = {}) {
   };
 }
 
-test('muted opening uses one real stroke including the wiping mask, crank, held road and handoff', () => {
-  for (const view of ['cockpit', 'third-person']) {
-    const f = fixture({view, mode: 'Intermittent'});
-    try {
-      f.car.position.set(-8903.12, 57.292, 217.415);
-      f.car.rotation.set(.041, -1.44, .013);
-      const position = f.car.position.clone(), orientation = f.car.quaternion.clone();
+test('full film uses six camera marks, never cranks, restores rain and wipers and lands on the live chase view',()=>{
+  for(const hz of [24,60]){
+    const f=fixture({view:'third-person',mode:'Low'});
+    try{
+      const live=f.pose();
       f.film.start();
-      let peak = 0;
-      for (let frame = 1; frame <= 1920; frame++) {
-        const t = frame / 60;
-        f.tick(t - f.film.time);
-        const {beat} = f.film.state;
-        assert.equal(f.camera.far, 48000);
-        assert.equal(f.cuts, 1, 'only the incoming menu frame resets motion');
-        assert.equal(f.view, 'third-person');
-        if (t < 26.5) assert.equal(f.glass.sweep, 0);
-        if (t < 24.35) assert.equal(f.cranks, 0);
-        if (t >= 24.35) assert.equal(f.cranks, 1);
-        if (t <= 23.75 || t >= 26.09) assert.equal(f.grip, 0);
-        else if (t >= 24.31 && t <= 25.44) assert.equal(f.grip, 1);
-        else assert(f.grip > 0 && f.grip < 1);
-        if (beat === 7) peak = Math.max(peak, f.glass.sweep);
-        if (frame === 1635) {
-          const track = f.glass.material.glassUniforms.glassSweep.value.image.data;
-          assert(track.some(n => n < 20));
-          assert(f.glass.state.wiperMeshAngles.every(angle => angle < -1.1));
+      const seen=new Set();
+      for(let i=0;i<=45*hz;i++){
+        f.tick(1/hz);
+        const {beat}=f.film.state;
+        seen.add(beat);
+        if(beat===2||beat===4){
+          assert(f.film.cabin);
+          assert(f.camera.position.y>1&&f.camera.position.y<1.3);
+          assert(f.camera.position.x<0);
         }
+        if(beat===3)assert(f.camera.position.z>6);
+        if(beat===5)assert(f.camera.position.z< -2);
+        if(beat===6)assert.deepEqual(f.pose(),live);
       }
-      assert.equal(f.film.active, false);
-      assert.equal(f.view, 'third-person');
-      assert.equal(f.mix, null);
-      assert.equal(f.glass.state.wiperCycles, 1);
-      assert.equal(f.glass.state.wiperMode, 'Intermittent');
-      assert.equal(f.glass.state.wetness, 0);
-      assert.equal(f.glass.material.glassUniforms.glassRain.value, 0);
-      assert(peak > 1.30);
-      assert.deepEqual(f.phrases, OPENING_LINES.map(line => line.id));
-      assert.deepEqual(f.prepared, f.phrases);
-      assert(f.offsets.every(seek => seek === 0));
-      assert.deepEqual(f.effects, [['record', .60], ['breath', .23], ['drop', .29],
-        ['fabric', .36], ['key', .58], ['wipe', 1.43 * .535], ['return', 1.43 - 1.43 * .535]]);
-      assert.deepEqual(f.finishes, [{replay: false, skipped: false}]);
-      assert(f.audio.ignitionTime() >= readyAt);
-      assert(f.car.position.equals(position) && f.car.quaternion.equals(orientation));
-    } finally { f.close(); }
+      assert.equal(seen.size,6);
+      assert.equal(f.cranks,0);
+      assert.equal(f.audio.ignitionTime(),-1);
+      assert.equal(f.glass.state.wiperMode,'Low');
+      assert.deepEqual(f.phrases,OPENING_LINES.map(l=>l.id));
+      assert.deepEqual(f.effects.map(x=>x[0]),['chair','page','drop','wipe']);
+      assert.deepEqual(f.finishes,[{replay:false,skipped:false,seconds:45}]);
+    }finally{f.close();}
   }
 });
 
@@ -176,7 +142,7 @@ test('a stalled renderer cannot swallow the interview or leave a live timer afte
     f.film.start();
     f.film.tick();
     // No animation frames. Also block the JS thread across one whole line.
-    for (let n = 1; n <= 850 && f.film.active; ++n) {
+    for (let n = 1; n <= 1200 && f.film.active; ++n) {
       now += n === 51 ? 8700 : 40;
       callback();
       if (n === 75) {
@@ -191,7 +157,7 @@ test('a stalled renderer cannot swallow the interview or leave a live timer afte
     assert.deepEqual(f.phrases, OPENING_LINES.map(line => line.id));
     assert(f.offsets.every(offset => offset === 0));
     assert.equal(callback, undefined);
-    assert.deepEqual(f.finishes, [{replay: false, skipped: false}]);
+    assert.deepEqual(f.finishes, [{replay: false, skipped: false,seconds:45}]);
     f.film.start({replay: true});
     f.film.tick();
     assert(callback);
@@ -205,15 +171,15 @@ test('the readiness gate primes only the first take, then a single next take fol
   try {
     assert.deepEqual(f.prepared, []);
     f.film.prepare();
-    assert.deepEqual(f.prepared, ['A01']);
+    assert.deepEqual(f.prepared, ['opening01']);
     assert.deepEqual(f.phrases, []);
     f.film.start();
-    f.tick(.26);
-    assert.deepEqual(f.phrases, ['A01']);
-    assert.deepEqual(f.prepared, ['A01', 'A02']);
-    f.tick(4.5);
-    assert.deepEqual(f.phrases, ['A01', 'A03']);
-    assert.deepEqual(f.prepared, ['A01', 'A02', 'A04']);
+    f.tick(1.83);
+    assert.deepEqual(f.phrases, ['opening01']);
+    assert.deepEqual(f.prepared, ['opening01', 'opening02']);
+    f.tick(4.66);
+    assert.deepEqual(f.phrases, ['opening01', 'opening03']);
+    assert.deepEqual(f.prepared, ['opening01', 'opening02', 'opening04']);
     assert(Math.abs(f.offsets[1] - .21) < .001, 'seek after a long stall');
     f.film.skip();
     f.tick(23);
@@ -241,24 +207,24 @@ test('skip every phrase and beat, replay repeatedly and discard stale buttons', 
       assert.equal(f.glass.state.wiperMode, 'Low');
       f.glass.update(0, 0);
       assert.equal(f.glass.material.glassUniforms.glassRain.value, 0);
-      assert(f.audio.ignitionTime() >= readyAt);
-      assert.equal(f.cranks - before, Number(time >= 24.35 && time < 26.5));
+      assert.equal(f.audio.ignitionTime(),-1);
+      assert.equal(f.cranks,before);
     }
     assert.equal(f.finishes.length, times.length);
     assert(f.finishes.every(result => result.skipped && result.replay));
   } finally { f.close(); }
 });
 
-test('a parked cockpit replay reaches the rear glass, but skip returns the driver to their chosen view', () => {
+test('a parked cockpit replay uses the side pane, but skip returns the driver to their chosen view', () => {
   const f = fixture({view: 'cockpit'});
   try {
     f.film.start({replay: true});
     f.tick(26.5);
     assert.equal(f.view, 'third-person');
-    assert(f.camera.position.z > 1.7);
+    assert(f.film.cabin && f.camera.position.z < .2);
     f.film.skip();
     assert.equal(f.view, 'cockpit');
-    assert.deepEqual(f.finishes, [{replay: true, skipped: true}]);
+    assert.deepEqual(f.finishes, [{replay: true, skipped: true,seconds:26.5}]);
   } finally { f.close(); }
 });
 
@@ -282,8 +248,8 @@ test('a background tab and a blurred window hold both clocks and cannot replay t
     assert.equal(f.film.time, 24.5);
     f.film.advance(.25);
     assert.equal(f.film.time, 24.75);
-    assert.equal(f.cranks, 1);
-    f.film.advance(10);
+    assert.equal(f.cranks,0);
+    f.film.advance(21);
     assert.equal(f.view, 'third-person');
     assert.equal(f.glass.state.wiperMode, 'Auto');
     assert.equal(f.finishes.length, 1);
@@ -314,115 +280,17 @@ test('a starter decoded during an intentional hold can queue once, and never aft
   }
 });
 
-test('the camera crosses only the two real panes and never hides the driver', async () => {
-  // Embedded images need no decoding to ray-test the original mesh and skin.
-  globalThis.self = globalThis;
-  globalThis.createImageBitmap = async () => ({width: 1, height: 1, close() {}});
-  async function load(file) {
-    const bytes = read('public/assets/' + file);
-    const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '');
-  }
-  const cabin = new THREE.Group(), camera = new THREE.PerspectiveCamera();
-  const sedan = await load('uploaded-car.glb');
-  sedan.scene.traverse(node => { if (node.isMesh) node.material.side = THREE.DoubleSide; });
-  cabin.add(sedan.scene);
-  const driver = await createDriver({
-    cabin, camera, steering: specs.steering, asset: await load('anonymous-driver/model.glb')
-  });
-  cabin.updateMatrixWorld(true);
-  const f = fixture({view: 'third-person'});
-  const ray = new THREE.Raycaster();
-  const panes = [];
-  const head = driver.eye.clone().add(new THREE.Vector3(0, -.053, .005));
-  const direction = new THREE.Vector3(), ndc = new THREE.Vector3();
-  let minHead = Infinity;
-  try {
-    f.film.start();
-    f.tick(7.5);
-    const from = f.camera.position.clone();
-    // Continuous segment sweeps catch thin triangles even between samples.
-    for (let i = 1; i <= 84; ++i) {
-      f.tick(.25);
-      const at = f.camera.position;
-      minHead = Math.min(minHead, at.distanceTo(head));
-      direction.subVectors(at, from);
-      ray.far = direction.length();
-      ray.set(from, direction.normalize());
-      for (const hit of ray.intersectObject(cabin, true)) {
-        assert.equal(hit.object.name, 'Weather_Glass', 'camera flew through ' + hit.object.name);
-        panes.push(hit.point.z);
-      }
-      if (i === 39) {
-        for (const instrument of ['radio', 'tachometer']) {
-          ndc.fromArray(specs.surfaces[instrument].center).project(f.camera);
-          assert(Math.max(Math.abs(ndc.x), Math.abs(ndc.y)) < .98, instrument);
-        }
-      }
-      from.copy(at);
-    }
-    assert.equal(panes.length, 2);
-    assert(panes[0] < -.55 && panes[1] > 1.1);
-    assert(minHead > .42, 'the external head cull radius must never be entered');
-    console.log({panes, minHead});
-  } finally {
-    f.close();
-    delete globalThis.self;
-    delete globalThis.createImageBitmap;
-  }
-});
-
-test('continuous pullback at film and display cadences, with a zero-speed landing and no intermediate resets', () => {
-  for (const [fps, aspect, replay] of [[24, 16 / 9, false], [60, 21 / 9, false], [60, .68, true]]) {
-    const f = fixture({view: 'third-person'});
-    try {
-      f.camera.aspect = aspect;
-      f.car.position.set(-18001, 187, 24007);
-      f.car.rotation.set(.06, -.78, .026);
-      const inv = f.car.quaternion.clone().invert();
-      const local = () => f.camera.position.clone().sub(f.car.position).applyQuaternion(inv);
-      f.film.start({replay});
-      f.pose();
-      let last = local(), orientation = f.camera.quaternion.clone(), angle = f.camera.fov;
-      let fastest = 0, rotation = 0, lastMoving = 0;
-      assert(last.z < (replay ? -2.25 : -18));
-      for (let frame = 1; frame <= fps * 32; ++frame) {
-        const t = frame / fps;
-        f.tick(t - f.film.time);
-        const now = local();
-        const velocity = last.distanceTo(now) * fps;
-        fastest = Math.max(fastest, velocity);
-        rotation = Math.max(rotation, orientation.angleTo(f.camera.quaternion) * fps);
-        assert(now.z >= last.z - .000001, 'no reversal at ' + t);
-        assert(Math.abs(angle - f.camera.fov) * fps < 9, 'no lens jump at ' + t);
-        assert.equal(f.camera.far, 48000);
-        if (t >= 31.89) lastMoving = Math.max(lastMoving, velocity);
-        last = now;
-        angle = f.camera.fov;
-        orientation.copy(f.camera.quaternion);
-      }
-      assert(fastest < 3.4 && rotation < .12);
-      assert(lastMoving < .09);
-      assert.equal(f.cuts, 1);
-      assert.equal(f.camera.fov, 58);
-      assert.equal(f.camera.near, .28);
-      assert(last.distanceTo(new THREE.Vector3(0, 2.08, 6.6)) < .000001);
-      console.log({fps, aspect, replay, fastest, rotation, lastMoving});
-    } finally { f.close(); }
-  }
-});
-
 test('reduced motion retains the real stationary camera for the whole interview', () => {
   const f = fixture({view: 'third-person', still: true});
   try {
     const parked = f.pose();
     f.film.start();
-    for (const t of [1, 5, 12, 15.8, 17, 22.5, 25, 29, 31.9, 32]) {
+    for (const t of [1, 5, 12, 15.8, 17, 22.5, 25, 29, 31.9, 32, 41, 45]) {
       f.tick(t - f.film.time);
       assert.deepEqual(f.pose(), parked);
       assert(!f.film.cabin);
     }
-    assert.equal(f.cranks, 1);
+    assert.equal(f.cranks,0);
     assert.equal(f.finishes.length, 1);
   } finally { f.close(); }
 });

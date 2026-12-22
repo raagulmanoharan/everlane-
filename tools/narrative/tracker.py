@@ -198,7 +198,10 @@ def open_view(work, chapters, cases, revision):
     risks = [work_link(r) + " " + r["title"] for r in work.values()
              if r["priority"] == "P0" and r["state"] != "Closed"]
     lines = [
-        "# Elsewhere · Open work by chapter", "",
+        "# Elsewhere · V3 work archive", "",
+        "**Superseded by [Story Mode V6](../STORY_MODE_V6.md).** "
+        "Use the [current scene register](../../story/PROGRESS.md) and [QA report](../../story/QA_REPORT.md). "
+        "Counts below are historical.", "",
         f"**{len(work) - counts['Closed']} open** · {counts['Closed']} closed · {len(chapters)} chapters. "
         f"Game `{revision}`. Story spoilers follow. Players can go anywhere.", "",
         "**Open P0 checks** " + " · ".join(risks) if risks else "No P0 checks remain.", "",

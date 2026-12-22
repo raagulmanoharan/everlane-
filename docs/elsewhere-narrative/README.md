@@ -2,7 +2,7 @@
 
 [Open work by chapter](progress/OPEN.md) · [Chapter register](progress/remaining.md) · [V3 exploration brief](Elsewhere-Implementation-Plan-V3.md) · [Map comparisons](progress/map-studies/README.md) · [Implementation and evidence](progress/v3.md)
 
-Begin with the open work for the chapter you are changing. The original brief below defines the narrative. V3 adds two modes, gradual discovery and the loss and reconstruction of map detail. Keep all roads physically accessible in both modes.
+**Current direction** · [Story Mode V6](STORY_MODE_V6.md) supersedes the earlier plans. Start with the [V6 scene register](../story/PROGRESS.md) and [QA evidence](../story/QA_REPORT.md). The five boards and timing studies below are visual references only. The earlier registers preserve the history of compatible systems.
 
 ## The opening and the photographer
 

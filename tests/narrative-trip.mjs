@@ -19,7 +19,7 @@ import {createDriver} from '../src/driver.js';
 import {boardingControls,createBoardingCamera} from '../src/narrative/boarding-shot.js';
 import {createDrivingCameras, COCKPIT_VIEW} from '../src/cameras.js';
 import {createCabinMirrors} from '../src/mirrors.js';
-import {createNarrative} from '../src/narrative/index.js';
+import {createNarrative} from './legacy-session.mjs';
 import {createPlaces, safeDoorPath} from '../src/narrative/places.js';
 import {photographerPreview} from '../src/narrative/modes.js';
 import {roadStation} from '../src/narrative/turnouts.js';

@@ -1,0 +1,307 @@
+{
+  "run": "miss-middle",
+  "errors": [],
+  "interpretation": "Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.",
+  "end": {
+    "active": 2400.035,
+    "phase": "stranger",
+    "completed": {
+      "opening": "skipped",
+      "window": "done",
+      "familiarity": "done",
+      "photographer": "missed",
+      "house": "done",
+      "cinema": "expired",
+      "driver": "done",
+      "stranger": "missed"
+    },
+    "effects": {},
+    "rides": {}
+  },
+  "responses": 19,
+  "missing": [],
+  "frames": [
+    {
+      "id": "key",
+      "elapsed": 0.436,
+      "speed": 0,
+      "off": true,
+      "window": 0,
+      "caption": ""
+    },
+    {
+      "id": "drive",
+      "elapsed": 1.085,
+      "speed": 3.116,
+      "off": false,
+      "window": 0,
+      "caption": ""
+    }
+  ],
+  "events": [
+    [
+      142.135,
+      2.015,
+      "visit",
+      "coast"
+    ],
+    [
+      219.735,
+      3.161,
+      "coast",
+      "coast"
+    ],
+    [
+      226.535,
+      3.268,
+      "window",
+      "coast"
+    ],
+    [
+      315.836,
+      4.57,
+      "fenwick",
+      "coast"
+    ],
+    [
+      445.536,
+      6.449,
+      "bend",
+      "coast"
+    ],
+    [
+      657.236,
+      9.529,
+      "photographer-verge",
+      "photographer"
+    ],
+    [
+      1272.835,
+      18.464,
+      "house01",
+      "memories"
+    ],
+    [
+      1620.135,
+      23.46,
+      "driver01",
+      "memories"
+    ],
+    [
+      1854.435,
+      26.861,
+      "stranger-verge",
+      "stranger"
+    ]
+  ],
+  "active": [
+    [
+      1.24,
+      0,
+      "coast-feeder-88",
+      430,
+      "idle",
+      null
+    ],
+    [
+      209.34,
+      3.008,
+      "coast-feeder-88",
+      63,
+      "idle",
+      "window01"
+    ],
+    [
+      212.44,
+      3.056,
+      "coast-feeder-88",
+      57,
+      "idle",
+      "window02"
+    ],
+    [
+      215.14,
+      3.096,
+      "coast-feeder-88",
+      52,
+      "idle",
+      "window03"
+    ],
+    [
+      219.74,
+      3.161,
+      "coast-feeder-88",
+      44,
+      "idle",
+      "window04"
+    ],
+    [
+      224.24,
+      3.228,
+      "coast-feeder-88",
+      36,
+      "idle",
+      null
+    ],
+    [
+      433.84,
+      6.275,
+      "greywater-coast/part-83-1",
+      35,
+      "idle",
+      "familiarity01"
+    ],
+    [
+      445.54,
+      6.449,
+      "greywater-coast/part-83-1",
+      13,
+      "idle",
+      "familiarity02"
+    ],
+    [
+      447.64,
+      6.48,
+      "greywater-coast/part-83-1",
+      9,
+      "idle",
+      "familiarity03"
+    ],
+    [
+      450.04,
+      6.51,
+      "greywater-coast/part-83-1",
+      5,
+      "idle",
+      "familiarity04"
+    ],
+    [
+      629.24,
+      9.116,
+      "greywater-coast/part-78-1",
+      20,
+      "loading",
+      null
+    ],
+    [
+      629.34,
+      9.124,
+      "greywater-coast/part-78-1",
+      19,
+      "waiting",
+      null
+    ],
+    [
+      659.84,
+      9.569,
+      "greywater-coast/part-77-1",
+      35,
+      "missed",
+      null
+    ],
+    [
+      659.94,
+      9.569,
+      "greywater-coast/part-77-1",
+      35,
+      "idle",
+      null
+    ],
+    [
+      1272.84,
+      18.464,
+      "coast-feeder-68",
+      479,
+      "idle",
+      "house01"
+    ],
+    [
+      1277.34,
+      18.527,
+      "coast-feeder-68",
+      487,
+      "idle",
+      "house02"
+    ],
+    [
+      1279.24,
+      18.551,
+      "coast-feeder-68",
+      490,
+      "idle",
+      "house03"
+    ],
+    [
+      1284.54,
+      18.631,
+      "coast-feeder-68",
+      500,
+      "idle",
+      "house04"
+    ],
+    [
+      1620.14,
+      23.46,
+      "regional-145",
+      55,
+      "idle",
+      "driver01"
+    ],
+    [
+      1624.34,
+      23.527,
+      "regional-145",
+      63,
+      "idle",
+      "driver02"
+    ],
+    [
+      1626.34,
+      23.552,
+      "regional-145",
+      66,
+      "idle",
+      "driver03"
+    ],
+    [
+      1633.14,
+      23.651,
+      "regional-145",
+      78,
+      "idle",
+      "driver04"
+    ],
+    [
+      1826.34,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "loading",
+      null
+    ],
+    [
+      1826.44,
+      26.441,
+      "belt--24-3/part-9-2",
+      152,
+      "waiting",
+      null
+    ],
+    [
+      1856.94,
+      26.893,
+      "belt--24-3/part-9-2",
+      207,
+      "missed",
+      null
+    ],
+    [
+      1857.04,
+      26.901,
+      "belt--24-3/part-9-2",
+      208,
+      "idle",
+      null
+    ]
+  ]
+}

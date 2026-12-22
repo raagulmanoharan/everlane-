@@ -1,0 +1,315 @@
+// Run the actual atlas, survey and director over a continuous lane sample.
+// This is independent of steering, rendering and the passenger model.
+import assert from 'node:assert/strict';
+import {Scene,MeshStandardMaterial} from 'three';
+import {readAtlas} from '../tools/world/read-atlas.mjs';
+import {World} from '../src/world.js';
+import {createCountyRoute} from '../src/county-route.js';
+import {countySigns} from '../src/county-wayfinding.js';
+import {BuildingKit} from '../src/buildings.js';
+import {createPlaces,safeDoorPath} from '../src/narrative/places.js';
+import {roadStation,brakingDistance} from '../src/narrative/turnouts.js';
+import {V6_START,V6_COAST,storyRoute,TOWN_ROAD,townAddresses,MERIDIAN} from '../src/narrative/v6-route.js';
+import {createDirector} from '../src/narrative/v6-director.js';
+import {storyPrints,printAddress} from '../src/narrative/v6-clues.js';
+
+const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
+  county,size:64,seed:county.manifest.seedNumber,route:createCountyRoute(county)
+});
+const flags={v6:true},sections=storyRoute(county),points=[],a=county.points;
+let metres=0,steepest=0,swing=0,loop,coast;
+for(const {road,from,to,direction:d} of sections){
+  const r=county.roads.get(road);
+  for(let j=from;j!==to+d;j+=d){
+    const i=8*(r.start+j),prev=points.at(-1);
+    const p={road,index:j,x:a[i],y:a[i+1],z:a[i+2],tx:d*a[i+4],tz:d*a[i+5]};
+    if(j===from&&prev){
+      assert.ok(Math.hypot(p.x-prev.x,p.z-prev.z,p.y-prev.y)<.02,'gap at '+road);
+      const degrees=Math.acos(Math.max(-1,Math.min(1,p.tx*prev.tx+p.tz*prev.tz)))*180/Math.PI;
+      assert.ok(degrees<25,'abrupt join at '+road);
+      swing=Math.max(swing,degrees);
+      continue;
+    }
+    if(prev){
+      const gap=(a[i+3]-a[i+3-8*d])*d;
+      assert.ok(gap>0);
+      steepest=Math.max(steepest,Math.abs(p.y-prev.y)/gap);
+      metres+=gap;
+    }
+    points.push({...p,metres});
+    if(road===V6_START.road&&j===V6_START.index&&metres)loop=metres;
+    if(road===V6_COAST.road&&j===V6_COAST.index)coast??=metres;
+  }
+}
+assert.ok(loop>45000&&loop<48000);
+assert.ok(coast>3000&&coast<3100);
+console.log({sections:sections.length,loop,coast,metres,steepest,swing});
+const start=roadStation(county,V6_COAST.road,V6_COAST.index,-1,1.8);
+const frame={position:start,heading:start.yaw,dt:.25,speed:14};
+const free=createPlaces({world,flags:{...flags,narrative:false}});
+assert.deepEqual(free.update(frame),{});
+assert.equal(world.narrativeBays,undefined);
+assert.equal(world.storySigns,undefined);
+free.dispose();
+const legacy=createPlaces({world});
+assert.equal(legacy.update(frame).seaCanStart,false);
+assert.equal(legacy.site('greyhaven-bluff'),undefined);
+legacy.dispose();
+const places=createPlaces({world,flags});
+const shared=countySigns(county),signs=world.storySigns();
+const changed=signs.filter((s,i)=>shared[i]!==s);
+assert.equal(changed.length,6);
+assert.equal(signs.length,shared.length+1);
+assert.equal(signs,world.storySigns());
+assert.equal(shared,countySigns(county));
+assert.equal(shared.find(s=>s.road==='regional-145'&&s.id.endsWith('arm-2:1')).arrow,'→');
+for(const s of changed){
+  assert.ok(s.oneSided&&['←','↖'].includes(s.arrow));
+  const q=county.nearest(s.x,s.z,{radius:15});
+  assert.ok(q.edge===s.road&&q.distance>q.width/2+3,s.id);
+}
+assert.ok(places.update(frame).seaCanStart);
+for(const change of [{heading:start.yaw+Math.PI},{speed:-1},{grounded:false},{collision:true},
+  {transitioning:true},{position:{...start,y:start.y+4}}]){
+  assert.equal(places.update({...frame,...change}).seaCanStart,false);
+}
+// Check the forward field at a high chase eye. This is the graded world,
+// not the bare height map. A nearer ocean or a missing ridge invalidates
+// the pre-window interval even when fog would hide the geometry.
+function seaVisible(eye,half=38,reach=340){
+  for(let angle=-half;angle<=half;angle+=4){
+    let horizon=-Infinity;
+    const yaw=eye.yaw+angle*Math.PI/180;
+    for(let d=8;d<=reach;d+=16){
+      const x=eye.x-d*Math.sin(yaw),z=eye.z-d*Math.cos(yaw);
+      const water=world.waterLevelAt(x,z);
+      if(water!=null&&(water-eye.y-2.6)/d>horizon)return true;
+      horizon=Math.max(horizon,(world.groundHeightAt(x,z)-eye.y-2.6)/d);
+    }
+  }
+  return false;
+}
+for(const [road,last] of [[V6_COAST.road,62],['greywater-coast/part-85-1',56]]){
+  for(let i=last;i>=1;i-=3)assert.ok(!seaVisible(roadStation(county,road,i,-1,1.8)),road+' '+i);
+}
+let preceding,continuation;
+for(const [road,end] of [['greywater-coast/part-83-1',1],['greywater-coast/part-82-1',33]]){
+  for(let i=county.roads.get(road).count-2;i>=end;i--){
+    const position=roadStation(county,road,i,-1,1.8);
+    assert.ok(!seaVisible(position,43,400),road+' '+i);
+    const result=places.update({...frame,position,heading:position.yaw,speed:31});
+    assert.ok(result.seaHidden>0&&result.seaHidden<(preceding??Infinity));
+    preceding=result.seaHidden;
+    continuation??=result.seaApproach;
+    assert.equal(result.seaApproach,continuation);
+    assert.ok(places.validWindow(result.approach,continuation));
+  }
+}
+for(const ad of storyPrints){
+  const p=printAddress(county,ad),eye=roadStation(county,ad.road,ad.index+6,-1,1.8);
+  const q=county.nearest(p.x,p.z,{radius:16});
+  assert.ok(q.distance-ad.width/2>q.width*.5+2);
+  const height=world.groundHeightAt(p.x,p.z)+4.1;
+  for(let t=0;t<1;t+=.02){
+    const x=eye.x+(p.x-eye.x)*t,z=eye.z+(p.z-eye.z)*t;
+    assert.ok(world.groundHeightAt(x,z)<(eye.y+1.35)*(1-t)+height*t,ad.id);
+  }
+}
+for(const id of ['tideline','ebb','long-shore'])assert.equal(places.site(id),undefined);
+for(const site of places.sites.values()){
+  // The arterial crosses Greyhaven, despite urban=false. Check station
+  // separation from parcel footprints independently of the car sweep.
+  const lots=world.buildingLotsNear(site.z,75);
+  const blocked=lots.find(l=>Math.hypot(l.x-site.x,l.z-site.z)-Math.hypot(l.width,l.depth)/2<5);
+  assert.ok(!blocked,site.id+' in '+blocked?.id);
+}
+for(const id of ['afterglow','greyhaven-bluff','harbour-outlook',
+    'upland-cut','pine-shoulder','high-brow','ridge-wood','last-cut']){
+  const site=places.site(id),pose={...site.stop,heading:site.heading};
+  for(const point of [site,site.retreat,null])assert.ok(safeDoorPath(world,pose,point),id);
+  assert.equal(safeDoorPath(world,{...pose,heading:site.heading+Math.PI},site),false,id);
+  const mask=world.narrativeBays.growthClearance(Math.round(site.x/64)*64,Math.round(site.z/64)*64);
+  assert.ok(mask(site.x,site.z)<.15);
+  if(site.roles.includes('stranger')){
+    assert.equal(county.roads.get(site.road).urban,false);
+    const position=roadStation(county,site.road,site.index-24,1,1.8);
+    const sample={...frame,position,heading:position.yaw};
+    const result=places.update(sample);
+    assert.equal(result.strangerBay.id,id);
+    assert.equal(result.firstBay,null);
+    assert.equal(places.update({...sample,speed:-14}).strangerBay,null);
+  }
+}
+const town=townAddresses(county);
+const shelter=town.recruitment;
+const pad=world.narrativeBays.growthClearance(Math.round(shelter.x/64)*64,Math.round(shelter.z/64)*64);
+for(const end of [-1,1])for(const dx of [0,1.4]){
+  const c=Math.cos(shelter.yaw),s=Math.sin(shelter.yaw);
+  assert.ok(pad(shelter.x+1.8*end*c+dx*s,shelter.z-1.8*end*s+dx*c)<0);
+}
+assert.ok(pad(shelter.x+5,shelter.z)>1);
+const edge=roadStation(county,TOWN_ROAD,460,1,12);
+const trees=world.treesAt(Math.round(edge.x/64),Math.round(edge.z/64));
+assert.ok(trees.filter(t=>Math.hypot(t.wx-edge.x,t.wz-edge.z)<24).length>=3);
+assert.equal(world.buildingLotsNear(town.house.z,25).some(l=>Math.hypot(l.x-town.house.x,l.z-town.house.z)<28),false);
+assert.ok(world.buildingLotsNear(town.cinema.z,25).some(l=>l.id==='greyhaven:lot:6934'));
+const townInput=i=>{
+  const position=roadStation(county,TOWN_ROAD,i,1,1.8);
+  return {...frame,position,heading:position.yaw};
+};
+assert.ok(places.update(townInput(440)).houseAhead);
+places.interrupt();
+assert.equal(places.update(townInput(510)).housePassed,false);
+const cine=places.update(townInput(592));
+assert.ok(cine.cinema&&cine.screenFacing);
+assert.equal(places.update(townInput(604)).screenFacing,false);
+function facilityAt(i,direction=1,speed=14){
+  const position=roadStation(county,MERIDIAN.road,i,direction,1.8);
+  return places.update({...frame,position,heading:position.yaw,speed}).meridianApproach;
+}
+assert.equal(facilityAt(125),false);
+assert.equal(facilityAt(127),true);
+assert.equal(facilityAt(130,1,-11),false);
+assert.equal(facilityAt(141),false);
+assert.equal(facilityAt(142,-1),true);
+assert.equal(places.update(frame).meridianApproach,false);
+for(const opening of [0,45])for(const kph of [45,50,55,60,65,80,85,88,90,95,100,110,120]){
+  places.interrupt();
+  const speed=kph/3.6,dt=.25,events=[],director=createDirector({
+    flags,passenger:{update(f){return {phase:f.offer?'waiting':'idle'};}},
+    onEvent(id,data){events.push({id,data});}
+  });
+  director.openingComplete(opening);
+  let startTime,lower,bend,seen,offered,bay,i=1;
+  for(let t=0;t+opening<1200;t+=dt){
+    const distance=t*speed;
+    while(points[i].metres<distance)i++;
+    const p=points[i-1],q=points[i],f=(distance-p.metres)/(q.metres-p.metres);
+    const dx=q.x-p.x,dz=q.z-p.z,heading=Math.atan2(-dx,-dz);
+    const position={x:p.x+dx*f-1.8*Math.cos(heading),z:p.z+dz*f+1.8*Math.sin(heading),y:p.y+(q.y-p.y)*f+.055};
+    const input={dt,speed,position,heading,engineOn:true};
+    input.places=places.update(input);
+    const state=director.update(input);
+    if(state.sequence?.key==='window')startTime??=state.elapsed;
+    if(state.completed.window==='done')lower??=state.elapsed;
+    if(kph>65&&lower)break;
+    if(state.sequence?.key==='familiarity'){
+      bend??=state.elapsed;
+      if(state.sequence.seen)seen??=state.elapsed;
+    }
+    if(state.waiting){
+      bay=state.waiting.site.id;
+      offered=state.elapsed;
+      assert.ok(input.places.firstBay.distance>brakingDistance(speed));
+      break;
+    }
+  }
+  console.log({opening,kph,startTime,lower,bend,seen,bay,offered});
+  assert.ok(startTime>=180&&startTime<=300);
+  assert.ok(lower-startTime>=13&&lower-startTime<18);
+  if(kph<=65){
+    assert.ok(bend>=420&&bend<540&&seen-bend>=3&&seen-bend<26);
+    assert.ok(offered>=600&&offered<1200);
+    assert.equal(director.state.completed.familiarity,'done');
+  }
+  assert.equal(events.filter(e=>e.id==='window').length,1);
+  const {entry,approach,coast}=director.state.memories.window;
+  for(const pose of [entry,approach]){
+    assert.ok(places.validWindow(pose,coast));
+    assert.ok(places.validWindow({...pose,hidden:undefined},coast));
+    assert.ok(!places.validWindow(pose,'unknown'));
+    for(const change of [{index:0},{hidden:-50},{hidden:pose.hidden+50},
+      {direction:-pose.direction},{heading:pose.heading+1},{position:{...pose.position,x:0}}]){
+      assert.ok(!places.validWindow({...pose,...change},coast));
+    }
+  }
+  assert.ok(places.update({...frame,...approach,speed:0}).seaCanOpen);
+  director.dispose();
+}
+places.dispose();
+assert.equal(world.narrativeBays,undefined);
+assert.equal(world.storySigns,undefined);
+
+// Exercise the real board meshes, scene lifetimes and paper copy without a
+// GPU. A camera capture is still required for wear, colour and legibility.
+const copy=[],scene=new Scene();
+const paint=new Proxy({
+  fillText(text){copy.push(text);},
+  createLinearGradient(){return {addColorStop(){}};}
+},{get:(o,k)=>o[k]??(()=>{})});
+globalThis.document={createElement(){return {getContext:()=>paint};}};
+globalThis.Image=class{};
+world.roadsideMetal=new MeshStandardMaterial();
+world.roadsideGlass=new MeshStandardMaterial();
+world.buildingKit=Object.assign(Object.create(BuildingKit.prototype),{townWalls:[world.roadsideMetal]});
+const props=createPlaces({world,scene,flags});
+const away={...frame,position:roadStation(county,V6_START.road,150,-1,1.8)};
+for(const ad of storyPrints){
+  const position=roadStation(county,ad.road,ad.index+6,-1,1.8);
+  props.update({...frame,position,heading:position.yaw});
+  assert.equal(scene.children.length,1);
+  const [board]=scene.children;
+  assert.equal(board.children.length,2);
+  const print=board.children[1].material.map.image;
+  assert.equal(print.width,768);
+  props.update(away);
+  assert.equal(scene.children.length,0);
+  assert.equal(print.width,0);
+}
+assert.deepEqual(copy,['VISIT','MERE COUNTY',"A place you'll always remember.",'FENWICK 35','Keep the','moment.']);
+const story={variants:{house:false}};
+props.setStory(story);
+props.update(townInput(462));
+assert.equal(scene.children.length,0);
+props.update(townInput(595));
+assert.ok(copy.includes('THE LONG AFTERNOON')&&copy.includes('Last showing 8:30'));
+story.variants.house=true;
+props.update(townInput(462));
+assert.equal(scene.children.length,1);
+assert.equal(scene.children[0].position.x,town.house.x);
+props.update({...frame,position:town.photograph});
+assert.equal(scene.children[0].name,'Mere County / photograph');
+props.update({...frame,position:town.recruitment});
+assert.equal(scene.children[0].name,'Mere County / recruitment');
+assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Participants wanted','A study of autobiographical memory']);
+props.update({...frame,position:town.meridian});
+const facility=scene.children[0];
+assert.equal(facility.name,'Mere County / meridian');
+assert.equal(facility.children[0].userData.architectureTreatment,'civic');
+assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Research Facility','Authorised access only']);
+props.dispose();
+assert.equal(scene.children.length,0);
+delete globalThis.document;
+delete globalThis.Image;
+
+if(process.argv.includes('--bench')){
+  // Isolate the survey on a warm continuous opening drive. Geometry and
+  // the scene are omitted so the legacy and V6 samples measure the same
+  // work per frame. Do not read CPU times here as in-game FPS.
+  const frames=[];
+  for(let i=1;i<points.length&&points[i].metres<14000;i++){
+    const p=points[i-1],q=points[i],gap=q.metres-p.metres;
+    const heading=Math.atan2(p.x-q.x,p.z-q.z);
+    for(let d=0;d<gap;d+=55/3.6/60){
+      frames.push({speed:55/3.6,dt:1/60,heading,position:{
+        x:p.x+(q.x-p.x)*d/gap-1.8*Math.cos(heading),
+        y:p.y+(q.y-p.y)*d/gap+.055,
+        z:p.z+(q.z-p.z)*d/gap+1.8*Math.sin(heading)
+      }});
+    }
+  }
+  const results=[[],[]];
+  for(let run=0;run<4;run++)for(const k of run%2?[1,0]:[0,1]){
+    const probe=createPlaces({world,flags:{v6:!!k}});
+    for(const f of frames){
+      const t=performance.now();probe.update(f);
+      if(run)results[k].push((performance.now()-t)*1000);
+    }
+    probe.dispose();
+  }
+  for(const [k,samples] of results.entries()){
+    samples.sort((a,b)=>a-b);
+    const percentile=p=>Number(samples[Math.floor(samples.length*p)].toFixed(2));
+    console.log({v6:!!k,samples:samples.length,unit:'microseconds',p50:percentile(.5),p95:percentile(.95),p99:percentile(.99)});
+  }
+}

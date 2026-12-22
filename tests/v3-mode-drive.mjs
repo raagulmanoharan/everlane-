@@ -23,7 +23,7 @@ import {firstLaunch,narrativeFlags} from '../src/narrative/flags.js';
 import {createKnowledge} from '../src/narrative/knowledge.js';
 import {createDirector,readNarrativeState} from '../src/narrative/director.js';
 import {createPlaces} from '../src/narrative/places.js';
-import {createNarrative} from '../src/narrative/index.js';
+import {createNarrative} from './legacy-session.mjs';
 import {roadStation} from '../src/narrative/turnouts.js';
 import {mapRoads} from '../src/map-roads.js';
 
@@ -98,7 +98,7 @@ function start(mode){
   const href='https://example.test/?mood=night&weather=rain&time=night&route=keeper&view=cockpit';
   const params=new URL(journeyLink(href,mode)).searchParams;
   assert.deepEqual([...params.keys()].sort(),['entry','mode']);
-  const session=createJourneySession(params,storage),flags=narrativeFlags(params,session.mode);
+  const session=createJourneySession(params,storage),flags={...narrativeFlags(params,session.mode),v6:false};
   assert.equal(session.mode,mode);
   assert.equal(flags.narrative,!session.free);
   if(session.free)assert(!Object.values(flags).some(Boolean));

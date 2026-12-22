@@ -41,6 +41,7 @@ const suites = {
     'v3-map-menu','v3-browser-history','v3-presentation-browser','v3-legacy-browser',
   ],
   narrative: [
+    'story-v6-foundation', 'story-v6-sequence', 'story-v6-geography', 'story-v6-turnout-clearance', 'story-v6-riders',
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
     'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger', 'photographer-cut', 'coachwork',
     'narrative-director', 'narrative-foundations', 'narrative-ride-retry', 'narrative-variants', 'narrative-trip',

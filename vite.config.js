@@ -13,6 +13,7 @@ export default defineConfig(({command, mode}) => {
   // In linked worktrees serve WASM from the local dependency path. Keep
   // Vite's filesystem allowlist scoped to this project.
   if (command !== 'build') return {
+    define:{__STORY_QA__:true},
     build:entries,
     resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
   };
@@ -22,7 +23,9 @@ export default defineConfig(({command, mode}) => {
   const pavement=buildPhonePavement(countyDir);
   const phoneManifest=buildPhoneManifest(countyDir);
   return {
-    define:{__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    // A static boolean removes the optional test driver and rehearsal
+    // imports before Vite discovers chunks for a West Reach release.
+    define:{__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',

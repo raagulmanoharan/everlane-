@@ -1,18 +1,19 @@
+import {driveStartPose} from '../drive-starts.js';
 import {boardingShot} from './boarding-shot.js';
-import {createDirector} from './director.js';
+import {createDirector} from './v6-director.js';
 import {createPassenger} from './passenger.js';
-import {createVariants} from './variants.js';
 import {createWindowMemory} from './window.js';
-import {rememberedAir} from './return.js';
+import {bindStoryWeather} from './v6-weather.js';
 import {createEnding} from './ending.js';
 
 // The host samples the car once. No second update loop and no new renderer.
-export async function createNarrative(options){
+export async function createNarrative(options,system={createDirector}){
   const {flags,app,places,physics,cockpit,car,sound,environment,storage,qa,knowledge}=options;
   const passenger=flags.passenger?createPassenger({...options,mirrors:cockpit.mirrors}):null;
   const memory=flags.memory?createWindowMemory(options):null;
-  const ending=flags.ending?createEnding(options):null;
-  const variants=flags.variants?createVariants(options):null;
+  const ending=flags.ending?createEnding({...options,blackout:()=>director.blackout()}):null;
+  const variants=flags.variants&&system.createVariants?.(options);
+
   function onEvent(type,data){
     if(type==='window')return memory?.play(data) ?? false;
     if(type==='restart'){places.interrupt?.();ending?.restore();}
@@ -22,7 +23,11 @@ export async function createNarrative(options){
     }
   }
   const previewOffer=passenger&&options.previewSite?{id:'photographer',site:options.previewSite}:null;
-  const director=createDirector({flags,sound,passenger,storage,qa,knowledge,onEvent,previewOffer});
+  const director=system.createDirector({flags,sound,passenger,storage,qa,knowledge,onEvent,previewOffer,
+    validateApproach:(a,coast)=>!!driveStartPose(options.county,a,a.direction)&&
+      (places.validWindow?.(a,coast)??true)});
+  places.setStory?.(director.state);
+  if(flags.v6&&environment&&!options.referenceStart)bindStoryWeather(environment,director.state);
   options.lab?.prepare(director.qa);
   const initial=options.lab?director.qa.inspect().offer:director.resumeOffer??previewOffer;
   if(initial)await passenger?.ready(initial);
@@ -33,7 +38,7 @@ export async function createNarrative(options){
     if(hidden)return;
     director.interrupt();
     passenger?.interrupt();
-    variants?.interrupt();
+    variants?.interrupt?.();
     places.interrupt?.();
     hidden=true;
   }
@@ -68,19 +73,18 @@ export async function createNarrative(options){
     const driving=controls.has('gas')||controls.has('reverse');
     const hazard=collision||!grounded||Math.abs(speed)>4&&steering>.15;
     Object.assign(frame,{dt,elapsed,position,speed,heading,mode,active,paused:false,grounded,transitioning,
-      engineOn,collision,hazard,unsafe:collision||!grounded,input,driving,
+      engineOn,collision,hazard,braking:controls.has('brake')||controls.has('handbrake'),unsafe:collision||!grounded,input,driving,
       climate:weather,weather:weather.weather,daylight:weather.daylight,wetness:weather.wetness,rain:weather.rainIntensity});
     frame.places=places.update(frame);
     sound.update(dt);
     director.update(frame);
     const state=director.state;
-    if(!variants)sound.setSignal(state.reversed||state.phase==='disconnection'?0:frame.places.signal);
     const decline=flags.ending?state.decline:0;
     if(memory)memory.update(frame,passenger&&passenger.status.phase!=='idle',decline);
     else sound.mix({window:0,sea:0,speed:Math.abs(speed)*3.6,rain:frame.rain,decline});
-    variants?.update(frame,state,director.witness);
+
+    variants?.update?.(frame,state,director.witness);
     if(ending){
-      environment.recollectionAir=rememberedAir(state,position);
       environment.recollectionMist=Math.max(0,decline-.58)*.012;
       cockpit.caretaker.setDecline(decline);
       ending.update(frame,state);
@@ -89,7 +93,8 @@ export async function createNarrative(options){
       }
     }
   }
-  return {update,interrupt,save,
+  return {update,interrupt,save,openingComplete:director.openingComplete,
+    get elapsed(){return director.state.elapsed;},
     get phase(){return director.state.phase;},
     get roadsideHint(){return hidden?null:director.roadsideHint;},
     get pickup(){const status=passenger?.status;return boardingShot(status)?status:null;},
@@ -99,14 +104,14 @@ export async function createNarrative(options){
     get canReplay(){
       return !locked&&!director.state.sequence&&!director.state.finale&&(!passenger||passenger.status.phase==='idle');
     },
-    restart(){director.restart();},
+    restart(){director.restart();locked=ending.locked;app.classList.toggle('disconnected',locked);},
     qa:qa?{
       ...director.qa,
       sites:()=>[...places.sites.values()],
       context:()=>({variants:variants?.state,sound:sound.state,where:frame.places,rider:passenger?.status,window:memory?.state,ending:ending?.state}),
       reset(){
         places.interrupt?.();
-        passenger?.reset();director.qa.reset();ending?.reset();memory?.reset();sound.stop();
+        director.qa.reset();ending?.reset();memory?.reset();sound.stop();
         impactHold=0;locked=false;app.classList.remove('disconnected');
       },
     }:undefined
