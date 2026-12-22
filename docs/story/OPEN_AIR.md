@@ -14,7 +14,23 @@ The old screen sat between two mill buildings. From a passing car it was hard to
 
 The new screen stands on its own about 301 metres farther uphill. From the road you can see under the projection panel and between the seats. Six rows of wooden benches share a central aisle. The sign for *The Long Afternoon* sits apart from the screen. The [design study](../art-direction/west-reach/open-air-study.webp) shows the intention.
 
+![The new Greyhaven field from a road-height camera](evidence/wr3-field.jpg)
+
+**After** · Desktop WebGPU, 1600 × 900. This is the same camera study on the new approach. The locations differ. Both are real game frames. Tap either image to enlarge it.
+
+**Blind identification.** The reviewer saw the new image first with no description. They called it “a roadside outdoor movie theater, probably a drive-in” and gave 9/10 confidence that it was a cinema. They read the sign but briefly mistook the screen for a billboard. The previous image looked like an exposed auditorium to them. This tests recognition from a still. It says nothing about whether a moving player will look right in time.
+
 The cinema conversation is optional. The driver has to see the front of the screen during the 23–27 minute window. Passing the old site, looking away, passing too early or coming back in the opposite direction should leave only the sound of the drive.
+
+## At the wheel
+
+![The almost-white sedan above the coast](evidence/wr3-car.jpg)
+
+**00:16** · The opening camera on the desktop build. The reviewers received the prologue without the premise.
+
+![Greywater at the reply to the prediction](evidence/wr3-bend.jpg)
+
+**07:30** · The player is doing 47 km/h as the road bends out of sight. The line is tied to a visible curve.
 
 ## Does the story hold together?
 
