@@ -1,0 +1,18 @@
+[
+  {
+    "profile": "iPhone 13 landscape",
+    "errors": [],
+    "noRaster": true,
+    "passed": true,
+    "visible": false,
+    "mode": "third-person"
+  },
+  {
+    "profile": "iPhone 13 landscape",
+    "errors": [],
+    "noRaster": true,
+    "passed": true,
+    "visible": true,
+    "mode": "cockpit"
+  }
+]
