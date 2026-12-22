@@ -128,7 +128,7 @@ const script = [
 // cue prefix (the driver speaks in both rides) or changes when June is named.
 const CAST = Object.freeze({Man:'researcher', Woman:'june', June:'june',
   Photographer:'photographer', Stranger:'stranger', Driver:'driver'});
-export const CAST_VERSION = '19448080cd46';
+export const CAST_VERSION = '7b0e2bb1004e';
 export const LINES = Object.fromEntries(script.map(([id,speaker,seconds,text,start]) =>
   [id, { id, speaker, seconds, text, start, end:start == null ? undefined : start+seconds,
     voice: CAST[speaker], recorded:true, file:'/audio/story-v6/'+id+'.mp3?cast='+CAST_VERSION }]));

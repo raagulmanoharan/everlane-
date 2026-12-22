@@ -10,6 +10,26 @@
 
 **13 open items at [c5d1411](https://github.com/raagulmanoharan/everlane-/commit/c5d14114136fd36f8e7b832676248b8a6d905835)** · 5 priority fixes, 2 further fixes, 4 findings to reproduce in motion and 2 verification tasks. Scope is V6 only. The archived chapter counts are unchanged. The PDF is a dated snapshot. Change status here and add a revision, evidence and a reviewer result when work passes. Hardware and human checks stay open until performed.
 
+### Second field review
+
+**Scope** · The previous West Reach preview was `e0a3300`. This pass keeps all identifiers and the approved script. Review samples are from automated runs and independent AI critics. The targets below remain targets. The project has no new full-game score or physical handset result.
+
+| ID | Change and evidence | Remaining acceptance |
+|---|---|---|
+| WR01 | The Stranger now varies pressure at the knuckles and follows his eyes with a lighter shoulder movement. Both rig levels passed [rider checks](../../tests/story-v6-riders.mjs). | Watch “Wait” through the empty seat at normal speed, including reflected movement. |
+| WR02 | Photographer grip, transfer, case support and step framing revised. Three of three blind reviewers preferred the new entry. | The case bottom and buckle remain partly hidden. Review hand clearance in motion, including the portrait insert. |
+| WR03 | Rehearsed two variants of the three reflective Stranger lines. The previous performance won both blind comparisons. Kept its recordings and breath. | Listen to the whole conversation on phone speakers. The pause can still sound rehearsed. |
+| WR04 | [Four replacement lines](../../tools/narrative/voice/v6-cast.json) in the final loss sequence. Three blind votes for the firmer call. The earlier revelation performance won out. [Full mixer check](evidence/wr2-rides.json) passed. | Full live cabin, headphones and phone transcription. June’s last word divided the second panel. |
+| WR05 | Framed the court screen, added raked seating and broke up the concrete beneath it. Forward cockpit and chase, reverse, pier and sign-only tests in [geography](../../tests/story-v6-geography.mjs). | Human recognition of the screen through the full approach. |
+| WR06 | Hold the empty site in cabin mirrors. Reverse and saved returns passed. Eleven mills changed. The two behind the house keep their original windows after three reviewers preferred the quieter background. | Observe both revisits without QA positioning. |
+| WR07 | Three reviewers preferred Meridian’s revised entrance. Title projection passed in 12 speed, direction and view combinations. | Timed reading by an unfamiliar driver and tile time on hardware. |
+| WR08 | A reply now requires a current view with forward motion. Departures while the prediction plays invalidate it. Stops, reverse, direction change, missed road and timeout pass in [sequence](../../tests/story-v6-sequence.mjs). | Unscripted turnoffs and reversals on the road. |
+| WR09 | Tree rotation now seeds distant crown variation in the existing [card shader](../../src/render/forest-nodes.js). No extra sample, texture or draw. | Check continuous pans through the detail transitions on both target GPUs. |
+| WR10 | [WebKit and Chromium](evidence/wr2-audio.json) passed the gesture, visibility and suspended-start tests. No new sample requests on return. | Physical lock screen, speaker, Bluetooth and call interruptions during a drive. |
+| WR11 | The existing cabin light now follows the key and the phone prompt is larger. | Hand contact and outdoor contrast on hardware. |
+| WR12 | Fixed WebGL input and matched renderer measurements remain separate from hardware approval. | Cold and warm loads, heat and timing with both passengers on iPhone and Intel Mac. |
+| WR13 | The V6 script, focused regression checks and anonymised excerpts remain distinct from the full experience. | Three first-time human accounts, uninterrupted full-speed drives, matched scores and both devices. |
+
 ### West Reach cast revision
 
 [Current evidence, frames and blind comparisons](QA_REPORT.md#west-reach-cast) · [Test register](evidence/wr-checks.json) · [Cast 19448080cd46](../../tools/narrative/voice/v6-cast.json)

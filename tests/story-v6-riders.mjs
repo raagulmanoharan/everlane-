@@ -88,7 +88,7 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
       eyes.update(frame.dt,cabin,cabin.position,gaze?.yaw??frame.yaw??0,gaze?.pitch??-.248);
     }
     host.frame(cabin);
-    if(id==='photographer'&&status.phase==='entry'&&status.entry>=1.84&&status.entry<4.6)
+    if(id==='photographer'&&status.phase==='entry'&&status.entry>=.99&&status.entry<4.6)
       checkCase(man,status.entry);
     if(host.shot==='profile'){
       const eye=man.getObjectByName('Bip01_LEyeBlinkTop').getWorldPosition(V()).project(camera);
@@ -181,7 +181,7 @@ function checkCase(man,t){
     const rest=cabin.worldToLocal(bag.getWorldPosition(V()));
     assert.ok(rest.distanceTo(V(-.665,.475,-.59))<.002,'case missed the footwell');
   }
-  if(t<=3.7){
+  if(t>=1.84&&t<=3.7){
     const bone=name=>bag.worldToLocal(man.getObjectByName('Bip01_R_'+name).getWorldPosition(V()));
     const wrist=bone('Hand'),tip=bone('Finger22'),middle=bone('Finger21');
     assert.ok(middle.z<-.008&&bone('Finger02').z>.008,'thumb on wrong side of case grip at '+t);
@@ -196,21 +196,28 @@ function checkCase(man,t){
   const mesh=man.getObjectByName('Mesh'),{skinIndex}=mesh.geometry.attributes;
   const intoBag=bag.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
   const v=V(),contacts=Array(5).fill(Infinity);
+  let left=Infinity;
   for(let i=0;i<skinIndex.count;i++){
     const name=mesh.skeleton.bones[skinIndex.getX(i)].name;
-    if(name.startsWith('Bip01_R_Finger')){
+    if(name.startsWith('Bip01_R_Finger')||name.startsWith('Bip01_L_Finger')){
       mesh.getVertexPosition(i,v).applyMatrix4(intoBag);
       const digit=Number(name[14]);
       const dx=Math.max(0,Math.abs(v.x)-.052),dz=Math.max(0,Math.abs(v.z)-.008);
       const dy=Math.max(0,Math.abs(v.y-.098)-.003);
-      contacts[digit]=Math.min(contacts[digit],Math.hypot(dx,dy,dz));
+      const gap=Math.hypot(dx,dy,dz);
+      if(name.startsWith('Bip01_L_'))left=Math.min(left,gap);
+      else contacts[digit]=Math.min(contacts[digit],gap);
       if(Math.abs(v.x)<.071&&Math.abs(v.z)<.037)assert.ok(v.y>.07,'finger through case lid at '+t);
     }else if(/_(Foot|Calf)$/.test(name)){
       mesh.getVertexPosition(i,v).applyMatrix4(intoBag);
       assert.ok(Math.abs(v.x)>.083||Math.abs(v.y)>.07||Math.abs(v.z)>.043,'boot in case at '+t);
     }
   }
-  if(t<=3.7)assert.ok(contacts.every(gap=>gap<.005),'loose case grip at '+t+' '+contacts);
+  // Both hands share the handle briefly. Test each side through the
+  // overlap so an early drop cannot hide in a test of the right alone.
+  if(t<=1.71)assert.ok(left<.004,'left hand dropped case at '+t);
+  if(t>=1.64&&t<=3.7)assert.ok(Math.min(...contacts)<.004,'right hand missed case at '+t);
+  if(t>=1.84&&t<=3.7)assert.ok(contacts.every(gap=>gap<.005),'loose case grip at '+t+' '+contacts);
   if(t>=3.95)assert.ok(contacts.every(gap=>gap>.018),'case still held after release');
 }
 
@@ -297,6 +304,8 @@ function checkPageActing(p){
   p.run(2.2,{look:'window',passengerLine:'stranger16',speaking:false});
   checkRestingHands(p.man);
   const face=head(),palm=hand(),original=eyes.map(eye=>eye.quaternion.clone());
+  const knuckles=['L_Finger21','R_Finger41'].map(bone);
+  const rest=knuckles.map(node=>node.quaternion.clone());
   let blink=0;
   for(let i=0;i<130;i++){
     p.frame.pageAge=i*p.frame.dt;
@@ -311,6 +320,7 @@ function checkPageActing(p){
     if(i===36){
       assert.ok(head().angleTo(face)>.5,'no head follow-through');
       assert.ok(hand().distanceTo(palm)>.02,'palm stuck through turn');
+      assert.ok(knuckles.every((node,j)=>node.quaternion.angleTo(rest[j])>.09),'fingers stayed rigid through turn');
       checkRestingHands(p.man);
       checkSeat(p.man);
       checkCollar(p.man);
@@ -441,7 +451,7 @@ for(const mobile of [false,true]){
   assert.equal(p.host.shot,null);
   p.run(.15);assert.equal(p.host.shot,'glass');
   p.frame.speaking=true;
-  let duration=0,opened=false,buckled=false,releaseSamples=0;
+  let duration=0,opened=false,buckled=false,releaseSamples=0,sharedSamples=0,heel;
   while(p.host.shot&&duration<9){
     if(p.host.shot==='glass'){
       if(Math.round(duration*30)%8===0)checkFraming(p.man);
@@ -454,11 +464,24 @@ for(const mobile of [false,true]){
       if(p.passenger.status.angle>.2)opened=true;
     }
     const t=p.passenger.status.entry;
-    p.frame.dt=t>=3.25&&t<4.55?1/240:1/30;
+    p.frame.dt=t>=1&&t<2.07||t>=3.25&&t<4.55?1/240:1/30;
+    if(t>=1.64&&t<=1.71)sharedSamples++;
+    if(t>=2.1&&t<=3.25){
+      const joint=name=>p.man.getObjectByName('Bip01_'+name).getWorldPosition(V());
+      const foot=cabin.worldToLocal(joint('L_Foot'));
+      heel??=foot;
+      assert.ok(heel.distanceTo(foot)<.001,'supporting foot slid during step');
+      if(t>=2.24&&t<=2.8){
+        const a=joint('L_Finger2').project(camera),b=joint('R_Finger2').project(camera);
+        assert.ok(Math.abs(a.x-b.x)*camera.aspect*195>35,'case hand obscures door hand at '+t);
+        const ankle=cabin.localToWorld(foot.clone()).project(camera);
+        assert.ok(Math.abs(ankle.x)<1&&Math.abs(ankle.y)<.85,'planted foot cropped at '+t);
+      }
+    }
     if(t>=3.64&&t<=3.92)releaseSamples++;
     duration+=p.frame.dt;p.tick();
   }
-  assert.ok(releaseSamples>=20,'insufficient release coverage');
+  assert.ok(sharedSamples>=7&&releaseSamples>=20,'insufficient transfer or release coverage');
   assert.ok(opened&&buckled&&p.state.checkedBelt&&duration>5&&duration<=8);
   assert.equal(p.passenger.status.phase,'riding');
   assert.equal(p.state.restores,1);assert.equal(p.state.kg,71);assert.ok(belt());

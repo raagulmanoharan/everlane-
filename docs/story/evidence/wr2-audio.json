@@ -1,0 +1,37 @@
+{
+  "test": "node tests/phone-audio-lifecycle.mjs",
+  "webkitFlag": "--webkit",
+  "profile": "Playwright iPhone 13 landscape emulation on Linux",
+  "method": "Production Web Audio mixer, V6 opening and input handlers in an isolated browser page. Peak absolute master signal before the limiter, sampled 18 times at 40 ms intervals. Effects muted to isolate opening01. Touring idle at 850 RPM in cockpit view. Volume 0.7.",
+  "simulated": "Visibility, blur, focus, rejected and pending resume. The test advances the opening clock directly and uses real context suspension, touch and keyboard input.",
+  "checks": "Silent entry, pre-roll hold, interrupted first line, gesture recovery, gameplay background return, stale resume, pause, mute and unmute.",
+  "runs": [
+    {
+      "engine": "Chromium 156.0.8078.79",
+      "firstLinePeak": 0.195543,
+      "idleAfterBackgroundPeak": 0.010687,
+      "idleAfterPauseAndMutePeak": 0.009793,
+      "contexts": 1,
+      "firstLineStarts": 1,
+      "firstLineRequests": 1,
+      "uniqueEngineFiles": 8,
+      "repeatEngineRequests": 0,
+      "voiceFailures": 0,
+      "pageErrors": 0
+    },
+    {
+      "engine": "WebKit 26.5",
+      "firstLinePeak": 0.195596,
+      "idleAfterBackgroundPeak": 0.010143,
+      "idleAfterPauseAndMutePeak": 0.009803,
+      "contexts": 1,
+      "firstLineStarts": 1,
+      "firstLineRequests": 1,
+      "uniqueEngineFiles": 8,
+      "repeatEngineRequests": 0,
+      "voiceFailures": 0,
+      "pageErrors": 0
+    }
+  ],
+  "untested": "Physical iPhone Safari, speaker audibility, ringer and Bluetooth routing, real lock screens, incoming calls and continuous gameplay."
+}

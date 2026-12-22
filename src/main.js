@@ -67,6 +67,7 @@ import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
 import {rememberGPUFailure,driveGuard} from './entry-device.js';
 import { createDrivingAudio } from './drive-audio.js';
+import { bindDrivingAudio } from './drive-audio-lifecycle.js';
 import {boardingControls,boardingShot,createBoardingCamera} from './narrative/boarding-shot.js';
 import { createDrivingCameras, COCKPIT_VIEW } from './cameras.js';
 import { createContactShadow } from './contact-shadow.js';
@@ -222,11 +223,6 @@ try {
   const renderWithDust=post.render.bind(post);
   post.render=(dt=0,state)=>{lightDust.update(camera,state??environment.state,nightLighting.dustSources,headlamps.beams,headlamps.level);renderWithDust(dt);};
   const audioForward=new THREE.Vector3();let acousticEmitters=[],acousticRevision=-1;
-  document.addEventListener('pointerdown',()=>{if(!paused)void drivingAudio.unlock();},{passive:true});
-  document.addEventListener('touchend',()=>{
-    if(!paused&&!drivingAudio.running)void drivingAudio.unlock();
-  },{passive:true,capture:true});
-  document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
   const driverEye=cockpit.driverEye||new THREE.Vector3(-.20,1.015,.18);
   const destination=world.authored().plan(params.get('destination'));
   const secondBell=params.get('encounter')==='second-bell'?await import('./second-bell-browser.js').then(m=>m.installSecondBell({world,params,scene,cockpit,audio:drivingAudio,onTransition:()=>keys.clear()})):null;
@@ -241,7 +237,7 @@ try {
   const knowledge=flags.narrative?createKnowledge({world,storage:journey.storage,qa,camera,
     story:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
-  const places=flags.narrative?createPlaces({world,county,scene,camera,flags}):null;
+  const places=flags.narrative?createPlaces({world,county,scene,camera,cockpit,flags}):null;
   const lab=__STORY_QA__&&flags.narrative&&params.has('qa')&&!launch.play
     ?(await import('./narrative/lab.js')).rehearsal(params,places,county):null;
   const sound=flags.narrative?createNarrativeSound({app:$('app'),audio:drivingAudio}):null;
@@ -714,7 +710,7 @@ try {
     story?.interrupt();
     cockpit.radio.suspend();
     film?.dispose();
-    drivingAudio.dispose();
+    unbindDrivingAudio();drivingAudio.dispose();
   };
   async function openPhoneController(){
     if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
@@ -983,16 +979,16 @@ try {
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
     keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;
-    // The opening holds its own clock and any pending starter decode.
-    // Ordinary gameplay pause instead settles the starter at idle.
-    const filmOwnsSound=openingPending||film?.active;
     if(document.hidden){
       saveJourney();story?.interrupt();secondBell?.suspend();reach.suspend();
-      if(!filmOwnsSound)void drivingAudio.pause();
     }else{
       previous=performance.now();
-      if(!paused){reach.resume();if(!filmOwnsSound)void drivingAudio.unlock();}
+      if(!paused)reach.resume();
     }
+  });
+  // Let the story release its current take before the mixer suspends.
+  const unbindDrivingAudio=bindDrivingAudio(drivingAudio,{
+    playing:()=>!paused&&!phoneHost?.isOpen,pending:()=>openingPending,film
   });
   window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,recoveryGraphics:reduced,riderPhase:story?.riderPhase,roadsideHint:!!story?.roadsideHint,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});

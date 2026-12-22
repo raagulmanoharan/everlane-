@@ -143,7 +143,7 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     if(rider==='waiting'&&frame.offer&&dist(frame.offer.site)<18)mark=role+'-verge';
     if(rider==='entry'&&current.rider.age>1.18){
       const age=current.rider.age;
-      mark=role+(age>7.07?'-settled':age>6.77?'-latch':age>6.18?'-belt':age>3?'-dash':'-glass');
+      mark=role+(age>7.09?'-settled':age>6.85?'-contact':age>6.77?'-latch':age>6.18?'-belt':age>3?'-dash':'-glass');
     }
     if(pulling&&current.rider.approachZ> -9)mark=role+(current.rider.stopped>.5?'-wait':'-hail');
     if(rider==='riding'&&line&&line.endsWith('03'))mark=role+'-cabin';
@@ -159,12 +159,16 @@ export function createRoadTest({story,county,car,world,physics,poses,cockpit,
     if(rider==='entry'&&current.rider.age>=3.45&&current.rider.age<3.64)mark=role+'-middle';
     if(rider==='entry'&&role==='photographer'){
       const age=current.rider.age;
+      if(age>=3.12&&age<3.31)mark='photographer-handoff';
+      if(age>=4.11&&age<4.27)mark='photographer-ground';
       if(age>=3.89&&age<4.08)mark='photographer-lean';
       if(age>=4.27&&age<4.46)mark='photographer-release';
     }
     if(rider==='riding'&&role==='stranger'){
       const age=current.rider.age,turn=story.elapsed-(frame.effects.page??Infinity);
       for(const t of [6,13,19])if(age>=t&&age<t+.19)mark='wait-'+t+'-cabin';
+      for(const [t,label] of [[.16,'early'],[.6,'look'],[2.5,'hold'],[4.15,'rest']])
+        if(turn>=t&&turn<t+.19)mark='paper-'+label+'-cabin';
       if(turn>=1.24&&turn<1.43)mark='paper-cabin';
     }
     if(rider==='exiting'){

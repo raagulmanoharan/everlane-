@@ -188,7 +188,9 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       state.lossStart = state.elapsed;
       room(.38);
     }
-    if (id === 'familiarity') state.sequence.bend = p.bendAhead;
+    if (id === 'familiarity') Object.assign(state.sequence, {
+      bend:p.bendAhead, road:p.road, direction:p.direction
+    });
     if (id === 'house') state.sequence.road = p.road;
     prepare(SCENES[id].beats[0]?.id);
     save();
@@ -233,7 +235,11 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     const q = state.sequence;
     if (!q) return;
     const p = frame.places || {};
-    if (q.key === 'familiarity' && p.bendVisible && p.bendVisible === q.bend) q.seen = true;
+    // Let the prediction finish even if the driver turns off mid-sentence.
+    // A fleeting glimpse before the question is due isn't a confirmation.
+    if (q.key === 'familiarity' && q.index <= 1 && !q.forced &&
+        (frame.speed < -.35 || (q.road && p.road && p.road !== q.road) ||
+         (q.direction && p.direction && p.direction !== q.direction))) q.left = true;
     if (state.line) {
       remaining -= seconds;
       if (remaining > 1e-6) return;
@@ -258,9 +264,9 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       if (q.wait > 12) return finish(frame);
       if (!moving) return;
     }
-    if (beat.gate === 'bend' && !q.seen && !q.forced) {
-      if (q.wait > 24 || frame.speed < 0 || p.bendAhead && p.bendAhead !== q.bend) finish(frame,false);
-      return;
+    if (beat.gate === 'bend' && !q.forced) {
+      if (q.wait > 24 || q.left || (p.bendAhead && p.bendAhead !== q.bend)) return finish(frame,false);
+      if (!moving || p.bendVisible !== q.bend) return;
     }
     if (q.wait + 1e-6 < beat.wait) return;
     if (beat.effect) {

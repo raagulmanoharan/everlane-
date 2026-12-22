@@ -102,6 +102,33 @@ function expression(man,trackEyes){
   };
 }
 
+// The fingers of the resting hands have different lengths and pressure.
+// Ease back at the knuckle while bending the next joint, keeping the
+// fingertips on the knee. The rig resets each joint before this pass.
+function restingFingers(part){
+  const joints=[],turn=new Quaternion();
+  for(const side of ['L','R']){
+    const finger=n=>part('Bip01_'+side+'_Finger'+n);
+    const axis=finger(4).getWorldPosition(V()).sub(finger(1).getWorldPosition(V())).normalize();
+    const left=side==='L';
+    for(let f=1;f<=4;f++){
+      const pressure=(left?[.08,.13,.052,.019]:[.027,.061,.11,.145])[f-1];
+      for(const [suffix,amount] of [['',-1],['1',1.88]]){
+        const node=finger(f+suffix);
+        const local=axis.clone().applyQuaternion(node.getWorldQuaternion(turn).invert());
+        joints.push({node,local,left,bend:(left?1:-1)*amount*pressure});
+      }
+    }
+  }
+  return (t,release)=>{
+    const rest=ease(2.08,3.21,t);
+    for(const {node,local,left,bend} of joints){
+      const weight=left?1-.69*release:.55+.45*release;
+      node.quaternion.multiply(turn.setFromAxisAngle(local,rest*bend*weight));
+    }
+  };
+}
+
 export function bindCharacter(id,{scene:man,animations}){
   man.name='Passenger · '+id;
   man.updateMatrixWorld(true);
@@ -118,6 +145,7 @@ export function bindCharacter(id,{scene:man,animations}){
     mesh.quaternion.copy(full.quaternion);
   }
   const expressionPose=expression(man,id==='stranger');
+  const fingers=id==='stranger'&&restingFingers(part);
   const spine=anchor(man,part('Bip01_Spine2'));
   const left=part('Bip01_L_Finger2');
   const bend=strap&&leather(strap,slr);
@@ -131,7 +159,12 @@ export function bindCharacter(id,{scene:man,animations}){
   const matPoint=carry&&stow.point.clone(),matAngle=carry&&stow.q.clone();
   function placeCase(t){
     stow.sample(t);
-    if(!carry||t<=2.98)return;
+    if(!carry)return;
+    // Feed the case through the doorway ahead of the rising knee. The
+    // two forearms should separate before the left hand finds the pull.
+    const lead=ease(1.75,2.23,t)*(1-ease(2.44,3.07,t));
+    stow.point.z-=.177*lead;
+    if(t<=2.98)return;
     const set=ease(2.98,planted,t);
     stow.point.lerp(matPoint,set);
     stow.q.slerp(matAngle,set);
@@ -170,7 +203,7 @@ export function bindCharacter(id,{scene:man,animations}){
       p.left.knee+=.56*arc;
     }
     if(stow&&!ride){
-      const take=entry?ease(1.20,1.86,t):0;
+      const take=entry?(carry?ease(1.71,2.04,t):ease(1.20,1.86,t)):0;
       p.left.curl=MathUtils.lerp(.85,p.left.curl,take);
       p.left.reach.lerp(dir.set(0,-1,-.06),1-take);
       p.left.edge.lerp(dir.set(0,0,1),1-take);
@@ -183,11 +216,22 @@ export function bindCharacter(id,{scene:man,animations}){
       }
       if(entry&&t>=1&&t<4.31){
         placeCase(t);
-        const receive=ease(1.03,1.70,t)*(1-ease(1.63,1.99,t));
-        const lower=ease(1.28,1.83,t)*(1-(carry?ease(3.77,4.31,t):ease(3.37,4.13,t)));
+        const receive=carry?ease(1.02,1.61,t)*(1-ease(1.74,2.04,t)):ease(1.03,1.70,t)*(1-ease(1.63,1.99,t));
+        const lower=carry?ease(1.18,1.69,t)*(1-ease(3.77,4.31,t)):ease(1.28,1.83,t)*(1-ease(3.37,4.13,t));
         for(const side of [-1,1]){
           const hand=side<0?p.left:p.right;
           const w=side<0?receive:lower;
+          if(side<0&&carry){
+            // Keep the same hook as the hanging carry. Slide it to the
+            // outer end of the handle, then lift before turning to the door.
+            const lift=ease(1.71,1.89,t);
+            target.set(-.055,.217+.082*lift,-.023).applyQuaternion(stow.q).add(stow.point).applyMatrix4(inverse);
+            hand.wrist.lerp(target,w);
+            hand.reach.lerp(dir.set(.06,-1,0).applyQuaternion(stow.q).applyQuaternion(q),w);
+            hand.edge.lerp(dir.set(-1,0,.14).applyQuaternion(stow.q).applyQuaternion(q),w);
+            hand.curl=MathUtils.lerp(hand.curl,.85-.48*lift,w);
+            continue;
+          }
           if(side>0&&carry){
             // Carry the handle in the crook of the fingers. Lead the
             // case over the knee with the forearm, not a folded wrist.
@@ -196,9 +240,11 @@ export function bindCharacter(id,{scene:man,animations}){
             const release=ease(planted,3.93,t);
             // Keep the thumb on the near side of the grip. Lift the heel
             // of the palm as the fingers uncurl, clear of the leather lid.
-            target.set(.003,.139+.038*release,-.015).applyQuaternion(stow.q).add(stow.point)
+            const pass=1-ease(1.72,1.84,t);
+            target.set(.003+.038*pass,.139+.038*release,-.015).applyQuaternion(stow.q).add(stow.point)
               .addScaledVector(dir,-.092).applyMatrix4(inverse);
             hand.wrist.lerp(target,w);
+            hand.wrist.y+=.085*4*w*(1-w)*pass;
             hand.reach.lerp(dir.applyQuaternion(q),w);
             hand.edge.lerp(dir.set(.89,.07,-.43).applyQuaternion(q),w);
             hand.elbow.lerp(dir.set(.95,-.53-.24*ease(2.98,3.58,t),.17),w);
@@ -231,7 +277,7 @@ export function bindCharacter(id,{scene:man,animations}){
     }
   }
 
-  function update(dt,{phase,t,distance=0,smile=0,ask=0,atGlass=false,eyeYaw=0,eyePitch=0}){
+  function update(dt,{phase,t,distance=0,smile=0,ask=0,atGlass=false,eyeYaw=0,eyePitch=0,release=0}){
     seconds+=dt;
     const entry=phase==='entry',ride=phase==='riding';
     // A two metre band prevents alternating draws during a stop.
@@ -248,6 +294,7 @@ export function bindCharacter(id,{scene:man,animations}){
       return;
     }
     if(close)expressionPose(smile,eyeYaw,eyePitch);
+    if(fingers&&ride)fingers(t,release);
     if(!camera&&!stow)return;
     man.updateMatrix();
     inverse.copy(man.matrix).invert();
@@ -286,10 +333,17 @@ export function bindCharacter(id,{scene:man,animations}){
         left.updateWorldMatrix(true,false);
         temp.setFromMatrixPosition(left.matrixWorld);
         man.worldToLocal(temp);
-        temp.x+=.024;
-        temp.y-=.127;
-        bag.position.lerp(temp,1-pass);
         bag.quaternion.slerp(q.setFromAxisAngle(dir.set(0,1,0),1.43),1-pass);
+        // During the turn the knuckle is the pivot. Interpolating the
+        // case centre separately makes the handle leave the fingers.
+        if(carry){
+          dir.set(.0034+.0462*pass,-.127,.0238-.0008*pass).applyQuaternion(bag.quaternion);
+          bag.position.copy(temp).add(dir);
+        }else{
+          temp.x+=.024;
+          temp.y-=.127;
+          bag.position.lerp(temp,1-pass);
+        }
       }
       proxy(distantBag,bag,!close);
     }

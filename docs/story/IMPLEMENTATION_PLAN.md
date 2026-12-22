@@ -27,6 +27,15 @@ The fixed reference is [c5d1411](https://github.com/raagulmanoharan/everlane-/co
 | 3 · Listen and restart on the device | D owns WR10. Lead and C own WR11. E repeats WR12 throughout. | Compare the live phone mix with the same engine state. Check the ignition by touch and keyboard, first and last window in sequence, camera handoff, mobile map and controls after restart. Link every confirmed defect to a retest. |
 | 4 · Re-run without a brief | E owns WR13. Lead records release decisions. | Compare anonymised cuts and complete journeys only when the relevant fixes have passed their technical checks. Record response and score before revealing the premise. A failed criterion goes back to its original owner. |
 
+### Second West Reach review
+
+Use the existing thirteen IDs in [the scene register](PROGRESS.md#west-reach-open-work). Compare against the last deployed build, `e0a3300`, including its cast `19448080cd46`. Keep the original four ratings as historical estimates.
+
+1. **Hands and eyelines · WR01, WR02.** Sample the transfer, first step, lean, footwell contact, release, latch and clear hand in that order. Check the page turn before and after the head follows. Review the same instants from the previous drive alongside the candidate. Keep cinema framing separate from evidence of physical contact.
+2. **Voice and mobile sound · WR03, WR04, WR10.** Blind the mixes, retain the stronger readings and inspect any cut syllables. Recheck the dialogue manifest, live context recovery, first spoken line, mixer clock and engine idle. Preserve the five seconds of unanswered speech in the reveal.
+3. **County · WR05–09.** Survey both cameras and both directions. Try a wrong turn and a reversal while the first line is playing. Check the plot in the door mirrors. Compare fixed views, count local geometry and inspect the coast in rain and dry weather. Keep approach captures distinct from actual motion.
+4. **Handoff and evidence · WR11–13.** Try premature input, touch restart, keyboard restart, menu and throttle after the return. Repeat the route on the selected dialogue, record what was actually rendered, verify the public game bundle and compare mobile frame submissions on the same renderer. Keep human and hardware sign-off open until witnessed.
+
 ### How to decide whether the scores improved
 
 - **Paired comparison.** For each of at least three fresh independent reviewers, randomise neutral A and B labels and alternate viewing order. Keep capture time, lens, route, speaker volume and display size matched. Include a quiet stretch and both complete encounters. Supply clips without issue annotations, targets or character names. The marked report and listening reel are developer material and would bias this test.

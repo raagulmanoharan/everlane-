@@ -118,9 +118,11 @@ export function createBoardingCamera({camera,cut,begin,restore}){
       // and the sill, then let him lean into frame before following the
       // handle down. The buckle stays a separate, tighter shot.
       const cross=ease(age,2.53,3.88),settle=ease(age,3.69,4.55),up=ease(age,4.9,5.97);
-      fov=49-6*cross-3*settle;
-      gaze.yaw=1.738-.503*cross-.138*settle+.24*up;
-      gaze.pitch=-.28+.088*cross-.294*settle+.115*up;
+      const step=ease(age,2.86,3.51)*(1-ease(age,3.65,4.02));
+      const narrow=camera.aspect<1?step:0;
+      fov=49-6*cross-3*settle+8*step+5*narrow;
+      gaze.yaw=1.738-.503*cross-.138*settle+.24*up+.174*narrow;
+      gaze.pitch=-.28+.088*cross-.294*settle+.115*up-.203*step;
       return gaze;
     }else if(shot==='buckle'){
       // An insert on the real belt. Follow the hand down the jacket

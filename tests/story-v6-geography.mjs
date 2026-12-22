@@ -1,8 +1,11 @@
 // Run the actual atlas, survey and director over a continuous lane sample.
 // This is independent of steering, rendering and the passenger model.
 import assert from 'node:assert/strict';
-import {Scene,Group,MeshStandardMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three';
+import {readFileSync} from 'node:fs';
+import {Scene,Group,Matrix4,Mesh,MeshStandardMaterial,PerspectiveCamera,Raycaster,Vector3,WebGPUCoordinateSystem} from 'three';
 import {createDrivingCameras,COCKPIT_VIEW} from '../src/cameras.js';
+import {fitVehicleMirrors} from '../src/vehicle-fit.js';
+import {createCabinMirrors} from '../src/mirrors.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
@@ -333,7 +336,10 @@ for(const opening of [0,45])for(const kph of [43,45,50,52.75,55,60,65,75,80,85,8
     if(kph>75&&lower)break;
     if(state.sequence?.key==='familiarity'){
       bend??=state.elapsed;
-      if(state.sequence.seen)seen??=state.elapsed;
+      if(state.line==='familiarity02'&&seen==null){
+        assert.equal(input.places.bendVisible,state.sequence.bend,'response must coincide with a visible turn');
+        seen=state.elapsed;
+      }
     }
     if(state.waiting){
       bay=state.waiting.site.id;
@@ -407,6 +413,36 @@ assert.deepEqual(new Set(samples.keys()),new Set(kit.townWalls));
 const besideHouse=county.districts.lots.filter(lot=>lot.countyRoad===TOWN_ROAD&&
   lot.station>3650&&lot.station<3810);
 assert.deepEqual(new Set(besideHouse.map(lot=>frontageWall(kit,lot))),new Set(kit.townWalls.slice(1)));
+{
+  // Hold materials, owners and massing constant. Compare actual meshed
+  // parcels, including the wings behind the street-facing blocks.
+  const plain=Object.create(kit),profiles=new Set(),cost=[0,0];
+  plain.storyElevation=null;
+  let count=0,draws=0;
+  for(const lot of county.districts.lots.filter(l=>l.countyRoad===TOWN_ROAD)){
+    if(!kit.storyElevation(lot))continue;
+    const before=plain.create(lot),after=kit.create(lot);
+    assert.equal(before.userData.architectureFamily,'loft');
+    assert.equal(after.userData.architectureFamily,'loft');
+    assert.equal(after.userData.colliderBoxes,before.userData.colliderBoxes);
+    profiles.add(after.userData.architectureTreatment);
+    const materials=b=>new Set(b.children.map(m=>m.material));
+    assert.deepEqual(materials(before),materials(after));
+    assert.equal(after.children.length,before.children.length);
+    count++;draws+=after.children.length;
+    for(const [i,b] of [before,after].entries())for(const g of b.userData.ownedGeometries){
+      cost[i]+=g.index.count/3;
+      g.dispose();
+    }
+  }
+  assert.equal(count,11);
+  const backdrop=besideHouse.filter(l=>l.station>3750&&l.station<3800);
+  assert.equal(backdrop.length,2);
+  assert.ok(backdrop.every(lot=>!kit.storyElevation(lot)));
+  assert.deepEqual(profiles,new Set(['bay-front','civic','warehouse']));
+  assert.ok(cost[1]<=cost[0]);
+  console.log('Greyhaven house approach',{count,draws,triangles:cost});
+}
 for(const [finish,lot] of samples){
   // The detailed mesh and the skyline lookup must agree even if the
   // parcel was evicted from the mobile cache and decoded again.
@@ -568,6 +604,15 @@ const level=town.cinema.y;
       if(!result.screenFacing)continue;
       assert.ok(result.cinema);
       assert.ok(hit?.point.distanceTo(target)<.01,'centre of screen visible at '+mode+' '+index);
+      // Check a patch across the image. The court seats and proscenium
+      // must not leave only a slit visible through the earlier mill.
+      for(const u of [-.28,.28])for(const v of [-.28,.28]){
+        const {x,y,z,width,height}=COURT_SCREEN;
+        const sample=cinema.localToWorld(new Vector3(x,level+y+v*height-cinema.position.y,z+u*width));
+        ray.set(lens.position,sample.clone().sub(lens.position).normalize());
+        const [first]=ray.intersectObjects([...buildings,cinema]);
+        assert.ok(first?.point.distanceTo(sample)<.01,'screen occluded at '+mode+' '+index);
+      }
       visible++;
       lens.rotateY(Math.PI);
       assert.equal(sight.update(pose).screenFacing,false);
@@ -601,8 +646,56 @@ assert.equal(facility.name,'Mere County / meridian');
 assert.equal(facility.children[0].userData.architectureTreatment,'civic');
 assert.deepEqual(copy.slice(-3),['NORTH MERIDIAN','Research Facility','Authorised access only']);
 assert.ok(printFromLane(facility,roadStation(county,MERIDIAN.road,133,1,1.8),2.8)>.92);
+assert.ok(printFromLane(facility,roadStation(county,MERIDIAN.road,143,-1,1.8),2.8)>.92);
 supportBudget(facility,260);
 const labBase=world.groundHeightAt(town.meridian.x,town.meridian.z);
+{
+  // Project the title area on each end of the building before drawing
+  // level. Measure CSS pixels in the standard phone view without zoom.
+  const lens=new PerspectiveCamera(58,844/390,.1,600),car=new Group();
+  const views=createDrivingCameras(lens,world,{setViewMode(){}});
+  const print=facility.children.at(-1);
+  const {position,normal}=print.geometry.attributes;
+  const sides=[];
+  for(const direction of [1,-1]){
+    const vertices=[];
+    for(let i=0;i<position.count;i++)if(normal.getX(i)*direction<-.99)
+      vertices.push(new Vector3().fromBufferAttribute(position,i));
+    assert.ok(vertices.length,'missing end plate');
+    const lo=vertices.reduce((p,v)=>p.min(v),vertices[0].clone());
+    const hi=vertices.reduce((p,v)=>p.max(v),vertices[0].clone());
+    // Inset the corners just inside the dark type and weathered edge.
+    const title=[];
+    for(const u of [.06,.94])for(const v of [.61,.87])title.push(facility.localToWorld(
+      new Vector3(lo.x,lo.y+v*(hi.y-lo.y),lo.z+u*(hi.z-lo.z))));
+    for(const mode of ['cockpit','third-person'])for(const kph of [25,50,75]){
+      views.setMode(mode,{immediate:true});
+      const speed=kph/3.6;
+      let frames=0;
+      for(let metres=42;metres>10;metres-=speed*.2){
+        const i=MERIDIAN.index-direction*metres/8,lo=Math.floor(i);
+        const a=roadStation(county,MERIDIAN.road,lo,direction,1.8);
+        const b=roadStation(county,MERIDIAN.road,lo+1,direction,1.8);
+        car.position.copy(a).lerp(b,i-lo);car.position.y+=.27;
+        car.rotation.y=a.yaw;
+        views.reset();
+        views.update(.1,car,car.position,0,mode==='cockpit'?COCKPIT_VIEW.pitch:.025,speed);
+        const ndc=title.map(p=>p.clone().project(lens));
+        if(ndc.some(p=>Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>=1))continue;
+        const width=Math.abs(ndc[0].x-ndc[2].x)*422,height=Math.abs(ndc[0].y-ndc[1].y)*195;
+        if(width<64||height<6)continue;
+        for(const p of title){
+          const cast=new Raycaster(lens.position,p.clone().sub(lens.position).normalize());
+          assert.equal(cast.intersectObject(facility)[0]?.object,print,'title behind trim');
+        }
+        frames++;
+      }
+      assert.ok(frames>=2,'small Meridian title '+[direction,mode,kph,frames]);
+      sides.push(frames);
+    }
+  }
+  console.log('Meridian title at least 64 x 6 px, 5 Hz samples in each pass',sides);
+}
 // Both uprights must be vertical and the steel leaves stand forward of
 // the old shop opening. A colour passed as a roll angle used to cant them.
 for(const side of [-1,1]){
@@ -614,26 +707,47 @@ for(const [x,z] of [[0,.6],[4,.3],[8.5,.3],[8.5,-3]])
   assert.ok(surface(facility,labBase,x,z)<1.5);
 props.dispose();
 assert.equal(kit.storyWall,undefined);
+assert.equal(kit.storyElevation,undefined);
 assert.ok(waterfront.every(lot=>frontageWall(kit,lot)===kit.townWalls[1]));
 assert.equal(scene.children.length,0);
 
 // Drive both directions through the real plot in quarter-second lane
 // samples. Look back across the 320 m commit point, then look ahead.
 // The player may turn around without seeing the house materialise.
-const camera=new PerspectiveCamera(65,16/9,.1,600);
-const pass=createPlaces({world,scene,flags,camera});
-const memory=createDirector({flags});
+const camera=new PerspectiveCamera(COCKPIT_VIEW.fov,844/390,.095,48000);
+camera.coordinateSystem=WebGPUCoordinateSystem;
+// Real mirror fittings and reflection apertures. Only rasterisation is
+// stubbed. The moving cabin is separate from the counted scenery roots.
+const model=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json'));
+fitVehicleMirrors(model);
+const cabin=new Group(),reflections=new Scene();
+reflections.add(cabin);
+const mirrors=createCabinMirrors({surfaces:model.surfaces,cabin,camera,scene:reflections,
+  renderer:{coordinateSystem:camera.coordinateSystem,autoClear:true,autoClearColor:true,
+    autoClearDepth:true,autoClearStencil:true,getRenderTarget(){},setRenderTarget(){},render(){}},
+  surface(def,geometry,material,depth){
+    const mesh=new Mesh(geometry,material),v=a=>new Vector3().fromArray(a);
+    mesh.position.copy(v(def.center)).addScaledVector(v(def.normal),depth);
+    mesh.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(v(def.u),v(def.v),v(def.normal)));
+    cabin.add(mesh);
+    return {mesh};
+  }
+});
+const storage={setItem(k,v){this[k]=v;},getItem(k){return this[k];}};
+let pass=createPlaces({world,scene,flags,camera,cockpit:{cabin,mirrors}});
+let memory=createDirector({flags,storage});
 memory.openingComplete();
 Object.assign(memory.state,{started:true,elapsed:1300});
 pass.setStory(memory.state);
-function lane(i,direction=1,back=false){
+function lane(i,direction=1,back=false,mode='third-person'){
   const lo=Math.floor(i),a=roadStation(county,TOWN_ROAD,lo,direction,1.8);
   const b=roadStation(county,TOWN_ROAD,lo+1,direction,1.8);
   const position=new Vector3(a.x,a.y,a.z).lerp(new Vector3(b.x,b.y,b.z),i-lo);
-  camera.position.copy(position);
-  camera.position.y+=1.45;
-  camera.rotation.y=a.yaw+(back?Math.PI:0);
-  const input={...frame,position,heading:a.yaw,speed:16.2,engineOn:true};
+  cabin.position.copy(position);cabin.rotation.y=a.yaw;
+  camera.position.copy(cabin.localToWorld(new Vector3().fromArray(model.driverEye)));
+  camera.rotation.set(0,a.yaw+(back?Math.PI:0),0,'YXZ');
+  if(mode==='cockpit')mirrors.update(mode);
+  const input={...frame,position,heading:a.yaw,speed:16.2,engineOn:true,mode};
   memory.update({...input,places:pass.update(input)});
 }
 for(let i=428;i<=507;i+=.5){
@@ -642,6 +756,9 @@ for(let i=428;i<=507;i+=.5){
 }
 assert.equal(memory.state.completed.house,'done');
 assert.ok(memory.state.variants.housePassed&&memory.state.variants.house);
+lane(507.5,1,false,'cockpit');
+assert.ok(mirrors.state.some(m=>m.visible&&m.updates));
+assert.equal(scene.children.length,0,'the plot remains in the rear mirror');
 lane(508);
 assert.equal(scene.children.length,1);
 const returned=scene.children[0];
@@ -673,12 +790,29 @@ for(const x of [-5.53,5.53])for(const z of [-3.9,3.9]){
   const lane=county.nearest(corner.x,corner.z,{radius:24});
   assert.ok(lane.distance>lane.width/2+3);
 }
-for(let i=508;i>=451;i-=.5){
+for(let i=508;i>=428;i-=.5){
   lane(i,-1);
   assert.equal(scene.children[0],returned);
 }
 pass.dispose();memory.dispose();
 assert.equal(scene.children.length,0);
+// Resume the same slot on the other side of the trees. The restored
+// geometry persists through another forward pass without repeating lines.
+memory=createDirector({flags,storage});
+assert.equal(memory.state.variants.house,true);
+pass=createPlaces({world,scene,flags,camera,cockpit:{cabin,mirrors}});
+pass.setStory(memory.state);
+for(let i=428;i<=475;i+=.5){
+  lane(i);
+  assert.equal(scene.children.length,1);
+  assert.equal(scene.children[0].position.x,town.house.x);
+  assert.notEqual(memory.state.sequence?.key,'house');
+}
+const replay=scene.children[0].children.find(m=>m.material.vertexColors);
+assert.deepEqual(replay.geometry.attributes.position.array,vertices.array);
+pass.dispose();memory.dispose();
+assert.equal(scene.children.length,0);
+console.log('Greyhaven empty plot, mirror hold, reverse and saved forward return passed');
 delete globalThis.document;
 delete globalThis.Image;
 

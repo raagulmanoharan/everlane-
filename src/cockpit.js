@@ -244,7 +244,10 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // Reuse the warm cabin fill as the courtesy lamp while the
       // passenger door swings. Never add or switch lights mid-shot.
       const courtesy=vehicleState.doorLight?THREE.MathUtils.smoothstep(vehicleState.doorLight,0,.35)*.49:0;
-      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1))+1.27*returning+courtesy;
+      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1))+2.1*returning+courtesy;
+      // Move the existing courtesy bounce towards the barrel only for
+      // the return. Keep the unpowered instruments dark until ignition.
+      fill.position.set(.15-.17*returning,1.36-.12*returning,-.33-.12*returning);
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);

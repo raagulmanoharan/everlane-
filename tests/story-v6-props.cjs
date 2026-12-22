@@ -12,6 +12,7 @@ const assert=require('node:assert/strict');
   const county=readAtlas(),a=county.points;
   const {storyPrints,printAddress}=await import('../src/narrative/v6-clues.js');
   const {TOWN_ROAD,townAddresses,SHELTER,MERIDIAN,COURT_SCREEN}=await import('../src/narrative/v6-route.js');
+  const {roadStation}=await import('../src/narrative/turnouts.js');
   const town=townAddresses(county);
   const {readNarrativeState,STORY_KEY}=await import('../src/narrative/v6-director.js');
   const save=readNarrativeState();
@@ -42,6 +43,7 @@ const assert=require('node:assert/strict');
     await page.waitForFunction(()=>!__everwild.snapshot().paused);
     assert.ok(await page.evaluate(()=>{__everwild.stopNativeLoop();return __everwild.narrative.inspect().variants.house;}));
     console.log('Loaded QA story with a restored house.');
+    const plates={};
     async function frame(name,road,index,p,range,skew,eyeY,aimY,aim){
       if(process.argv.length>2&&!process.argv.slice(2).includes(name))return;
       const r=county.roads.get(road),i=(r.start+index)*8;
@@ -62,14 +64,24 @@ const assert=require('node:assert/strict');
       // Let the two local image decoders finish before submitting the frame.
       const src=name==='tourism'?'/assets/headlands/light.webp':name==='photograph'?'/assets/story/greywater.webp':null;
       if(src)await page.evaluate(async src=>{const i=new Image();i.src=src;await i.decode();},src);
-      const picture=await page.evaluate(({road,station,shot})=>{
+      const {picture,cost}=await page.evaluate(({road,station,shot})=>{
         __everwild.countyFrame(road,station,shot);
-        return document.getElementById('mobile-surface').toDataURL('image/jpeg',.94).split(',')[1];
+        const {chunks,render}=__everwild.snapshot();
+        return {picture:document.getElementById('mobile-surface').toDataURL('image/jpeg',.94).split(',')[1],
+          cost:{chunks,render}};
       },{road,station,shot});
       fs.writeFileSync(out+'/'+name+'.jpg',Buffer.from(picture,'base64'));
-      console.log(name,result);
+      plates[name]={...result,chunks:cost.chunks,draws:cost.render.calls,triangles:cost.render.triangles};
+      console.log(name,result,cost);
       assert.ok(picture.length>10000);
       assert.deepEqual(errors,[]);
+    }
+    // Same road eye height and offset in either lane. As in the other
+    // plates the camera is aimed at the frontage, without changing FOV.
+    function lane(name,road,index,direction,p,aimY){
+      const eye=roadStation(county,road,index,direction,1.8);
+      const dx=eye.x-p.x,dz=eye.z-p.z,s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+      return frame(name,road,index,p,dx*s+dz*c,dx*c-dz*s,eye.y-p.y+1.55,aimY);
     }
     for(const ad of storyPrints)await frame(ad.id,ad.road,ad.index+5,printAddress(county,ad),14,1,2.65,4.1);
     await frame('photograph','greywater-coast/part-84-1',64,town.photograph,3.35,-.5,1.45,1.45);
@@ -78,8 +90,42 @@ const assert=require('node:assert/strict');
     await frame('cinema',TOWN_ROAD,595,town.cinema,11,-2,2.12,2.7);
     await frame('recruitment',SHELTER.road,SHELTER.index,town.recruitment,3.2,.24,1.69,1.42);
     await frame('meridian',MERIDIAN.road,MERIDIAN.index,town.meridian,12,3,2.39,2.52);
+    await lane('meridian-lane',MERIDIAN.road,135,1,town.meridian,2.52);
+    await lane('meridian-return',MERIDIAN.road,141,-1,town.meridian,2.52);
     await frame('cottage',TOWN_ROAD,459,town.house,16,-4,2.35,3.2);
+    await lane('cottage-return',TOWN_ROAD,465,-1,town.house,3.2);
     await frame('empty',TOWN_ROAD,459,town.house,16,-4,2.35,3.2);
+    if(process.argv.includes('trees')){
+      // Fixed road eye. Compare silhouettes at two sampled view scales,
+      // in the same weather pair, without reallocating the scene targets.
+      const road='greywater-coast/part-85-1',index=27;
+      const station=index/(county.roads.get(road).count-1);
+      const aim=roadStation(county,road,index,-1,0);
+      const s=Math.sin(aim.yaw),c=Math.cos(aim.yaw);
+      await page.evaluate(([road,t])=>{__everwild.relocateCounty(road,t);},[road,station]);
+      for(const wet of [false,true]){
+        await page.evaluate(wet=>{__everwild.climate({solarElapsed:13320,elapsed:13320,
+          weatherAmount:wet?.87:.12,wetness:wet?.92:.14,snowBlend:0,mist:.68,wind:.15});},wet);
+        for(const back of [0,42])for(const pan of [-.26,-.15,-.04]){
+          const label=['trees',wet?'rain':'dry',back,Math.round(100*pan)].join('-');
+          const shot={x:s*back,y:3.6+back*.15,z:c*back,targetX:-Math.sin(aim.yaw+pan)*110,
+            targetY:13,targetZ:-Math.cos(aim.yaw+pan)*110};
+          const result=await page.evaluate(({road,station,shot})=>{
+            const e=__everwild,{weather}=e.countyFrame(road,station,shot);
+            const {chunks,render}=e.snapshot();
+            const image=document.getElementById('mobile-surface').toDataURL('image/jpeg',.95).split(',')[1];
+            return {image,rain:weather.rainIntensity,weather:weather.weather,chunks,draws:render.calls,triangles:render.triangles};
+          },{road,station,shot});
+          const {image,...metrics}=result;
+          assert.ok(image.length>10000);
+          assert.deepEqual(errors,[]);
+          plates[label]=metrics;
+          fs.writeFileSync(out+'/'+label+'.jpg',Buffer.from(image,'base64'));
+          console.log(label,metrics);
+        }
+      }
+    }
+    fs.writeFileSync(out+'/plates.json',JSON.stringify(plates,null,2)+'\n');
   }finally{
     await browser?.close();await new Promise(r=>local.httpServer.close(r));
   }

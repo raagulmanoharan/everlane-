@@ -13,9 +13,10 @@ export function createFogTownBuilding(kit,lot){return finishBuild(buildFogTownBu
 export function* buildFogTownBuilding(kit,lot){
   const group=new THREE.Group();group.name=`County ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
   const plan=countyBuildingMassing(lot),parts=new Map(),random=Alea(lot.id,'facade-v2');
+  const elevation=kit.storyElevation?.(lot)??plan.elevation;
   const period=frontage(lot),wall=frontageWall(kit,lot,period),glass=kit.townGlass||kit.glass;
   group.userData.architectureFamily=plan.family;
-  group.userData.architectureTreatment=plan.elevation?.name||plan.family;
+  group.userData.architectureTreatment=elevation?.name||plan.family;
   const append=(g,m,metric=true,transform=null)=>{
     if(!m)return;
     if(!parts.has(m))parts.set(m,{positions:[],normals:[],uvs:[],indices:[]});
@@ -38,7 +39,7 @@ export function* buildFogTownBuilding(kit,lot){
   box(0,-.06,0,lot.width+.12,.36,lot.depth+.12,kit.brick);
   for(const m of plan.masses){
     yield;
-    const base=m.y-m.h/2,top=m.y+m.h/2,front=m.z-m.d/2,storey=plan.storey,elevation=plan.elevation,treatment=elevation?.name,
+    const base=m.y-m.h/2,top=m.y+m.h/2,front=m.z-m.d/2,storey=plan.storey,treatment=elevation?.name,
       columns=countyElevationColumns(m.w,elevation||{bayWidth:plan.family==='loft'?3.9:3.05}),bays=columns.count,bay=columns.pitch,inset=elevation?.wallInset||0;
     // The shallow frontage recess lives inside the existing mass/collider.
     // The core sits behind every glass/reveal layer, including bay cheeks.
@@ -129,7 +130,7 @@ export function* buildFogTownBuilding(kit,lot){
       for(const side of [-1,1])box(m.x+side*m.w/2,top+.19,m.z,.20,.38,m.d,wall);
       box(m.x+m.w*.22,top+.42,m.z+m.d*.20,Math.min(2,m.w*.18),.72,1.4,kit.metal);
     }
-    if(plan.family==='loft')for(let b=0;b<=bays;b++)box(m.x-m.w/2+b*bay,m.y,front-.13,.25,m.h,.27,kit.brick);
+    if(plan.family==='loft'&&!elevation)for(let b=0;b<=bays;b++)box(m.x-m.w/2+b*bay,m.y,front-.13,.25,m.h,.27,kit.brick);
     if(treatment==='warehouse'){
       for(let b=0;b<=bays;b++){const x=m.x-m.w/2+b*bay,lower=door&&Math.abs(x-m.x)<1.45?Math.min(top,3.05):base;box(x,(lower+top)/2,front+.17,.50,top-lower,.40,kit.brick);}
       for(let y=base+storey;y<top-.1;y+=storey)box(m.x,y,front+.20,m.w,.25,.32,kit.townTrim);

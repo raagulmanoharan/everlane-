@@ -194,6 +194,35 @@ for (const intro of [0,45]) {
   assert.equal(again.state.completed.echo,'done');
 }
 {
+  const turn={road:'a',direction:1,bendAhead:'ridge'}, inView={...turn,bendVisible:'ridge'};
+  function prediction(){
+    const v=visit({qa:true});
+    v.controller.qa.jump('familiarity');
+    v.tick(.6,turn);
+    v.tick(.2,inView);
+    assert.equal(v.calls.at(-1).line,'familiarity01');
+    return v;
+  }
+  for(const [places,speed] of [[inView,-1],[{...inView,direction:-1},8],[{...inView,road:'b'},8]]){
+    const v=prediction();
+    v.tick(.4,places,speed);
+    v.tick(6,inView);
+    assert.equal(v.state.completed.familiarity,'missed');
+    assert.equal(v.calls.length,1,'returning to a view does not undo leaving the approach');
+  }
+  const held=prediction();
+  held.tick(7,inView,0);
+  held.tick(1,turn);
+  assert.equal(held.calls.length,1,'a stopped or occluded view cannot confirm a prediction');
+  held.tick(1,inView);
+  assert.equal(held.calls.at(-1).line,'familiarity02');
+  const expired=prediction();
+  expired.tick(30,turn,0);
+  expired.tick(4,inView);
+  assert.equal(expired.state.completed.familiarity,'missed');
+  assert.equal(expired.calls.length,1);
+}
+{
   const v=visit({qa:true}), d=v.controller;
   assert.equal(d.qa.jump('familiarity'),420);
   assert.equal(d.qa.speed(5),5);

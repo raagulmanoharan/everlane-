@@ -1,0 +1,417 @@
+{
+  "count": 122,
+  "seconds": 738.12,
+  "method": "Offline game mixer, all cues in order. Mock boarding, asphalt at 14 m/s and 1750 rpm or idle, story weather targets. Pauses over 5 s reduced to 2 s except blackout and passenger conversations. Each cue has story time t and edited time at in seconds.",
+  "verifiedSilentInteriorSeconds": 7.6,
+  "clips": [
+    {
+      "name": "01.mp3",
+      "start": 0,
+      "end": 18.745,
+      "peak": 0.249,
+      "speech": [
+        "opening01",
+        "opening02",
+        "opening03",
+        "opening04",
+        "opening05",
+        "opening06",
+        "opening07"
+      ]
+    },
+    {
+      "name": "02.mp3",
+      "start": 18.745,
+      "end": 37.105,
+      "peak": 0.227,
+      "speech": [
+        "opening08",
+        "opening09",
+        "opening10",
+        "opening11",
+        "opening12",
+        "opening13",
+        "opening14"
+      ]
+    },
+    {
+      "name": "03.mp3",
+      "start": 37.105,
+      "end": 54.86,
+      "peak": 0.236,
+      "speech": [
+        "opening15",
+        "window01",
+        "window02"
+      ]
+    },
+    {
+      "name": "04.mp3",
+      "start": 54.86,
+      "end": 72.01,
+      "peak": 0.194,
+      "speech": [
+        "window03",
+        "window04"
+      ]
+    },
+    {
+      "name": "05.mp3",
+      "start": 72.01,
+      "end": 91.055,
+      "peak": 0.263,
+      "speech": [
+        "familiarity01",
+        "familiarity02",
+        "familiarity03",
+        "familiarity04",
+        "photographer01"
+      ]
+    },
+    {
+      "name": "06.mp3",
+      "start": 91.055,
+      "end": 103.7,
+      "peak": 0.241,
+      "speech": [
+        "photographer02"
+      ]
+    },
+    {
+      "name": "07.mp3",
+      "start": 103.7,
+      "end": 122.2,
+      "peak": 0.24,
+      "speech": [
+        "photographer03",
+        "photographer04"
+      ]
+    },
+    {
+      "name": "08.mp3",
+      "start": 122.2,
+      "end": 145.9,
+      "peak": 0.238,
+      "speech": [
+        "photographer05",
+        "photographer06"
+      ]
+    },
+    {
+      "name": "09.mp3",
+      "start": 145.9,
+      "end": 164.95,
+      "peak": 0.194,
+      "speech": [
+        "photographer07"
+      ]
+    },
+    {
+      "name": "10.mp3",
+      "start": 164.95,
+      "end": 188.35,
+      "peak": 0.201,
+      "speech": [
+        "photographer08",
+        "photographer09",
+        "photographer10",
+        "photographer11"
+      ]
+    },
+    {
+      "name": "11.mp3",
+      "start": 188.35,
+      "end": 220.95,
+      "peak": 0.239,
+      "speech": [
+        "photographer12",
+        "photographer13"
+      ]
+    },
+    {
+      "name": "12.mp3",
+      "start": 220.95,
+      "end": 246.9,
+      "peak": 0.2,
+      "speech": [
+        "photographer14"
+      ]
+    },
+    {
+      "name": "13.mp3",
+      "start": 246.9,
+      "end": 266.89,
+      "peak": 0.255,
+      "speech": [
+        "house01",
+        "house02",
+        "house03",
+        "house04"
+      ]
+    },
+    {
+      "name": "14.mp3",
+      "start": 266.89,
+      "end": 287.87,
+      "peak": 0.213,
+      "speech": [
+        "cinema01",
+        "cinema02",
+        "cinema03",
+        "driver01"
+      ]
+    },
+    {
+      "name": "15.mp3",
+      "start": 287.87,
+      "end": 305.865,
+      "peak": 0.242,
+      "speech": [
+        "driver02",
+        "driver03",
+        "driver04"
+      ]
+    },
+    {
+      "name": "16.mp3",
+      "start": 305.865,
+      "end": 323.96,
+      "peak": 0.251,
+      "speech": [
+        "stranger01",
+        "stranger02",
+        "stranger03",
+        "stranger04"
+      ]
+    },
+    {
+      "name": "17.mp3",
+      "start": 323.96,
+      "end": 354.94,
+      "peak": 0.238,
+      "speech": [
+        "stranger05",
+        "stranger06"
+      ]
+    },
+    {
+      "name": "18.mp3",
+      "start": 354.94,
+      "end": 381.62,
+      "peak": 0.245,
+      "speech": [
+        "stranger07"
+      ]
+    },
+    {
+      "name": "19.mp3",
+      "start": 381.62,
+      "end": 406.65,
+      "peak": 0.258,
+      "speech": [
+        "stranger08",
+        "stranger09",
+        "stranger10",
+        "stranger11"
+      ]
+    },
+    {
+      "name": "20.mp3",
+      "start": 406.65,
+      "end": 432.63,
+      "peak": 0.255,
+      "speech": [
+        "stranger12",
+        "stranger13"
+      ]
+    },
+    {
+      "name": "21.mp3",
+      "start": 432.63,
+      "end": 451.91,
+      "peak": 0.247,
+      "speech": [
+        "stranger14",
+        "stranger15"
+      ]
+    },
+    {
+      "name": "22.mp3",
+      "start": 451.91,
+      "end": 469.09,
+      "peak": 0.25,
+      "speech": [
+        "stranger16",
+        "stranger17",
+        "stranger18"
+      ]
+    },
+    {
+      "name": "23.mp3",
+      "start": 469.09,
+      "end": 486.77,
+      "peak": 0.246,
+      "speech": [
+        "stranger19",
+        "road01",
+        "road02",
+        "road03"
+      ]
+    },
+    {
+      "name": "24.mp3",
+      "start": 486.77,
+      "end": 505.18,
+      "peak": 0.232,
+      "speech": [
+        "road04",
+        "road05",
+        "stop01",
+        "stop02",
+        "stop03"
+      ]
+    },
+    {
+      "name": "25.mp3",
+      "start": 505.18,
+      "end": 524.05,
+      "peak": 0.215,
+      "speech": [
+        "stop04",
+        "meridian01",
+        "meridian02",
+        "meridian03",
+        "meridian04",
+        "meridian05"
+      ]
+    },
+    {
+      "name": "26.mp3",
+      "start": 524.05,
+      "end": 543.99,
+      "peak": 0.214,
+      "speech": [
+        "meridian06",
+        "destination01",
+        "destination02",
+        "destination03",
+        "destination04"
+      ]
+    },
+    {
+      "name": "27.mp3",
+      "start": 543.99,
+      "end": 566.13,
+      "peak": 0.245,
+      "speech": [
+        "destination05",
+        "destination06",
+        "destination07",
+        "destination08"
+      ]
+    },
+    {
+      "name": "28.mp3",
+      "start": 566.13,
+      "end": 587.29,
+      "peak": 0.263,
+      "speech": [
+        "destination09",
+        "reveal01",
+        "reveal02",
+        "reveal03"
+      ]
+    },
+    {
+      "name": "29.mp3",
+      "start": 587.29,
+      "end": 604.57,
+      "peak": 0.207,
+      "speech": [
+        "reveal04",
+        "reveal05",
+        "reveal06",
+        "reveal07"
+      ]
+    },
+    {
+      "name": "30.mp3",
+      "start": 604.57,
+      "end": 624.22,
+      "peak": 0.261,
+      "speech": [
+        "reveal08",
+        "reveal09",
+        "reveal10",
+        "reveal11",
+        "reveal12"
+      ]
+    },
+    {
+      "name": "31.mp3",
+      "start": 624.22,
+      "end": 644.98,
+      "peak": 0.258,
+      "speech": [
+        "reveal13",
+        "reveal14",
+        "reveal15",
+        "reveal16",
+        "reveal17"
+      ]
+    },
+    {
+      "name": "32.mp3",
+      "start": 644.98,
+      "end": 662.13,
+      "peak": 0.195,
+      "speech": [
+        "reveal18",
+        "reveal19",
+        "reveal20",
+        "reveal21"
+      ]
+    },
+    {
+      "name": "33.mp3",
+      "start": 662.13,
+      "end": 681.3,
+      "peak": 0.167,
+      "speech": [
+        "reveal22",
+        "reveal23",
+        "loss01",
+        "loss02"
+      ]
+    },
+    {
+      "name": "34.mp3",
+      "start": 681.3,
+      "end": 699.9,
+      "peak": 0.252,
+      "speech": [
+        "loss03",
+        "loss04",
+        "loss05",
+        "loss06"
+      ]
+    },
+    {
+      "name": "35.mp3",
+      "start": 699.9,
+      "end": 724.76,
+      "peak": 0.206,
+      "speech": [
+        "loss07",
+        "loss08"
+      ]
+    },
+    {
+      "name": "36.mp3",
+      "start": 724.76,
+      "end": 738.12,
+      "peak": 0.12,
+      "speech": []
+    }
+  ]
+}

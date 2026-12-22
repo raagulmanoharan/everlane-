@@ -193,7 +193,7 @@ export function createEncounter({
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
   let returning=null,reboard=false,failed=false,released=false;
   let blend=null,listen=0,seatedTime=0,shaded=false;
-  let shoulders=0,unfold=0,page=-1,eyeYaw=0,eyePitch=0,lookTime=0;
+  let shoulders=0,unfold=0,page=-1,eyeYaw=0,eyePitch=0,lookTime=0,release=0;
   const performance=createPerformance(man,{
     warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,carryCase:v6&&photograph,
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
@@ -258,7 +258,7 @@ export function createEncounter({
           const folded=phase==='riding'?pulse(9.3,11.8,14.7,16.8,age):0;
           p.roll-=.018*listen+.044*folded;
           p.pitch+=.076*listen-.135*folded;
-          p.right.drop+=.008*listen;
+          p.right.drop+=.015*listen;
           p.stoop+=.013*folded-.009*listen;
           p.twist-=.047*listen;
           // The Stranger draws one shoulder in and lets his fingers
@@ -277,7 +277,7 @@ export function createEncounter({
           p.twist+=.117*follow;
           p.yaw-=.057*follow;
           p.roll+=.042*follow;
-          p.left.drop+=.006*follow+.008*drape;
+          p.left.drop+=.006*follow+.008*drape+.008*release;
           p.right.drop-=.011*follow;
           p.right.elbow.z-=.14*follow;
           p.lean-=.038*Math.abs(follow);
@@ -305,7 +305,7 @@ export function createEncounter({
           p.right.wrist.y+=.008*slide+.0016*follow-.0032*across;
           p.right.reach.y-=.081*slide;
           p.right.curl+=.030*slide;
-          p.right.elbow.x-=.18*slide;
+          p.right.elbow.x-=.18*slide+.18*release;
         }else if(lowerEyes){
           // His shoulders fold a beat behind his eyes, towards the SLR.
           p.pitch-=.173*lowerEyes;
@@ -323,7 +323,7 @@ export function createEncounter({
       if(v6&&!photograph){
         // Hold the first fixation through the sound, then blink once as
         // his head catches up. Let his eyelids soften on the last line.
-        const lid=.17+.09*eyeContact+.06*listen;
+        const lid=.17+.09*eyeContact+.08*listen;
         const blink=Math.max(p.blink*(1-pulse(-.08,.03,.89,1.1,page)),
           pulse(.83,.93,.954,1.09,page),pulse(.39,.48,.51,.64,lookTime));
         p.blink=lerp(lid,1,blink);
@@ -430,7 +430,7 @@ export function createEncounter({
     // In the locked verge shot the Stranger stays a few metres from the
     // lens even with the sedan far away. Keep the jacket and hair stable.
     const close=v6&&!photograph&&motion==='waiting'&&status.pullIn;
-    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',eyeYaw,eyePitch});
+    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',eyeYaw,eyePitch,release});
     if(v6&&ride&&!shaded){
       shadeSeatContact(man,cabin,!photograph);
       shaded=true;
@@ -444,6 +444,9 @@ export function createEncounter({
     listen=pulse(.17,.59,1.35,3.4,page);
     const turn=frame.look==='driver'||stranger&&frame.passengerLine==='stranger19';
     if(stranger){
+      // The breath comes out after the head turns. Relax the far hand
+      // and let the near fingers take the weight as the paper settles.
+      release=pulse(.46,1.41,2.83,4.62,page);
       const across=turn||frame.look==='across';
       const question=frame.passengerLine==='stranger07'||frame.passengerLine==='stranger11'||
         frame.passengerLine==='stranger14'||frame.passengerLine==='stranger16';
@@ -581,8 +584,13 @@ export function createEncounter({
     if(!released){
       if(moved){change('riding');return;}
       if(age<exitCut.empty){
-        if(!photograph)eyeContact=damp(eyeContact,1,4.6,dt);
-        act(dt,'riding',seatedTime+age,frame,0,photograph?0:driverLook);
+        if(!photograph){
+          eyeYaw=-.164*pulse(0,.09,.19,.61,age);
+          // Keep the fixation acquired during the last line. Starting
+          // another ramp at zero made his eyes slide past the driver.
+          eyeContact=damp(eyeContact,1,4.6,dt);
+        }
+        act(dt,'riding',seatedTime+age,frame,0,photograph?0:lerp(.06,driverLook,ease(.085,.24,age)));
         return;
       }
       removeActor();status.exitStyle='cut';

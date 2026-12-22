@@ -46,7 +46,7 @@ function listen(name){
     }
     return {name,start:round(start),end:round(end),peak:round(peak),speech};
   });
-  if(name==='wr-rides'){
+  if(['wr-rides','wr2-rides'].includes(name)){
     for(const role of ['photographer','stranger']){
       const ride=clips.flatMap(c=>c.cues).filter(c=>c.kind==='say'&&c.id.startsWith(role));
       assert.deepEqual(ride.map(c=>c.id),Object.keys(LINES).filter(id=>id.startsWith(role)));
@@ -61,8 +61,8 @@ function listen(name){
   evidence(name,{count,seconds:round(length),method,verifiedSilentInteriorSeconds:silence,clips:output});
 }
 for(const name of process.argv.slice(2)){
-  if(['listening','wr-listening','wr-rides'].includes(name)){listen(name);continue;}
-  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf','wrprev','wrnext','wrrepeat'].includes(name)){
+  if(['listening','wr-listening','wr-rides','wr2-rides'].includes(name)){listen(name);continue;}
+  if(['pre','post','phase5','directionperf','directionrepeat','p5lastperf','wrprev','wrnext','wrrepeat','wr2perf','wr2repeat'].includes(name)){
     const {profile,browser,start,frames,resources,loadMs,errors,noRaster}=load(name,'run');
     assert(!noRaster);
     evidence(name,{profile,browser,start,resources,loadMs:round(loadMs),errors,frames:frames.map(f=>({
@@ -70,7 +70,7 @@ for(const name of process.argv.slice(2)){
     }))});
     continue;
   }
-  const {trace,frames,errors,audio,section,speed,cast,profile}=load(name);
+  const {trace,frames,errors,audio,section,speed,cast,profile,secondIgnition,mapReturn}=load(name);
   if(name.startsWith('replay-')){
     assert(speed>3);
     evidence(name,{run:name,errors,speed,operation:'Seen opening, touch replay from title, skip, ignition and keyboard throttle',audio});
@@ -95,7 +95,7 @@ for(const name of process.argv.slice(2)){
   }
   const events=trace?.filter(t=>t.mark).map(t=>[round(t.at),round(t.km),t.mark,t.phase]);
   const approaches=trace?.flatMap(t=>t.log.filter(l=>l.automatic));
-  evidence(name,{run:name,errors,section,speed,profile,approaches,cast,fullCast,uniqueAudio:new Set(audio.map(([name])=>name)).size,
+  evidence(name,{run:name,errors,section,speed,profile,approaches,cast,secondIgnition,mapReturn,fullCast,uniqueAudio:new Set(audio.map(([name])=>name)).size,
     interpretation:trace?'Active seconds, station kilometres, road, atlas index, rider, speaking cue. Accelerated fixed-step Jolt. Kilometres are route stations, including the final coastal return.':'Live browser menu, opening and accelerator input',
     end:final&&{active:round(final.at),phase:final.phase,completed:final.completed,effects:final.effects,rides:final.rides},
     responses:audio.length,missing:audio.filter(([,s])=>s!==200),

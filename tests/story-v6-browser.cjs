@@ -135,6 +135,8 @@ const report={errors:[],audio:[],frames:[]};
         if(step.rider==='loading')await page.waitForTimeout(70);
         if(step.mark==='black'){
           assert.equal(step.locked,true);
+          await page.keyboard.press('m');
+          assert.equal(await page.evaluate(()=>__everwild.ui().screen),'playing','map must stay closed during disconnect');
           assert(await page.evaluate(()=>__everwild.patrol().engineOff));
           assert.equal(await page.locator('.afterimage button').isVisible(),false);
           await page.keyboard.press('e');
@@ -142,10 +144,30 @@ const report={errors:[],audio:[],frames:[]};
         }
         if(step.mark==='second-key'){
           assert(step.ending.age>=8&&step.ending.age<10);
-          await page.tap('.afterimage button');
+          report.secondIgnition=process.env.KEY_RETURN?'keyboard':'touch';
+          if(process.env.KEY_RETURN)await page.keyboard.press('e');
+          else await page.tap('.afterimage button');
           await page.waitForFunction(()=>!__everwild.patrol().engineOff&&__everwild.roadTest.engine());
         }
-        if(step.phase==='continued'&&step.at>report.trace.find(s=>s.phase==='continued').at+8)break;
+        if(step.phase==='continued'&&step.at>report.trace.find(s=>s.phase==='continued').at+8){
+          const read=()=>page.evaluate(()=>{
+            const e=window.__everwild, s=e.snapshot();
+            return {ui:e.ui(),speed:s.speed,position:s.position,off:e.patrol().engineOff};
+          });
+          const before=await read();
+          await page.keyboard.press('m');
+          const open=await read();
+          await page.keyboard.press('m');
+          const back=await read();
+          report.mapReturn={before,open,back};
+          assert.equal(open.ui.panel,'map');
+          assert.equal(open.ui.screen,'paused');
+          assert.equal(back.ui.screen,'playing');
+          assert.equal(back.off,false);
+          assert.deepEqual(back.position,before.position,'map displaced the car');
+          assert(before.speed>3&&back.speed>3,'driving speed must survive map handoff');
+          break;
+        }
         assert(step.seconds<end+260,'clock stopped');
         assert.deepEqual(report.errors,[]);
       }while(step.at<end);

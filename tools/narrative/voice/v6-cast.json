@@ -316,26 +316,26 @@
     "loss06": {
       "role": "researcher",
       "text": "June?",
-      "seed": 24242,
-      "source": "87331787be17f99c98e0bbc9f769ce797d8617129b5a3fa7a2fa54e3c04b4f5a",
-      "seconds": 0.659,
-      "sha256": "3974507087324ecdeaa5de712a7622a3ba24578f42042d73d0dfccc2e9ef0d75"
+      "seed": 540,
+      "source": "363edd193c1166f2887c745bd1567d476df9267388dd14c6f76a202e685fced2",
+      "seconds": 0.6697,
+      "sha256": "08053930ca8723d55a6c7de6864b07b3e5f07bb942198038018012a791d65cab"
     },
     "loss07": {
       "role": "researcher",
       "text": "June, can you hear me?",
-      "seed": 654736,
-      "source": "3af9fb003d602828620af83052d4d0d8029c30a2a116268b2933526960c48c6f",
-      "seconds": 1.891,
-      "sha256": "8ab9fe3366c206c4fc3317b7622a626cfbbfe40183a06830e5864742c1bbbd3c"
+      "seed": 540,
+      "source": "363edd193c1166f2887c745bd1567d476df9267388dd14c6f76a202e685fced2",
+      "seconds": 1.796,
+      "sha256": "0570d040c8db1df682bb058eb2e191ec1dc79b12cdc682c498c21eb342646327"
     },
     "loss08": {
       "role": "researcher",
       "text": "We've lost her.",
-      "seed": 4263,
-      "source": "cf83425968f6835480dfca0b91b0dcc9f4ca12bbb99d51027b3b37ec3e90d938",
-      "seconds": 0.9294,
-      "sha256": "0cc56527d3fca906b3bdcbed4623c4406d5765968fd807d3a2a716e4dbd5e910"
+      "seed": 540,
+      "source": "363edd193c1166f2887c745bd1567d476df9267388dd14c6f76a202e685fced2",
+      "seconds": 0.8783,
+      "sha256": "d85da652ab6087800deeea13495aec4d9a22ff1e87b79b6a046e405061ba449e"
     },
     "photographer11": {
       "role": "driver",
@@ -804,10 +804,10 @@
     "loss05": {
       "role": "june",
       "text": "I can't remember who.",
-      "seed": 935503,
-      "source": "65e5b8da2fc2de52614eb75b80d83787f1788382cd56b4b595757dddf4ba787f",
-      "seconds": 2.45,
-      "sha256": "7e3fb1533ce406049931666485a2e28eb425a3ae15a09cb273c2c220be998d6b"
+      "seed": 4821,
+      "source": "67df4502c6f5a405ca1b198a04e5d82060a7836db18db1fdb4d74b74d987c9e3",
+      "seconds": 2.4476,
+      "sha256": "643ae2708f53d16e606a7c7841359cdc4175ed630e54e9bab01473caf9a12e1a"
     },
     "stranger01": {
       "role": "stranger",
@@ -1026,5 +1026,5 @@
       "sha256": "4b942970eede7ce6924cd970e213547cfe40e4f5159091ec0cd257748ac311f4"
     }
   },
-  "revision": "19448080cd46"
+  "revision": "7b0e2bb1004e"
 }

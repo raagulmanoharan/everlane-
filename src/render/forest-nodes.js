@@ -10,8 +10,14 @@ export function configureForestCards(material,u,mobile=false){
   const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
   material.positionNode=Fn(()=>{
     const right=vec3(facing.y,0,facing.x.negate()),stretch=shape.y,scale=shape.x.div(10);
-    const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch)).toVar();
-    const elevation=positionGeometry.y.mul(12).add(5).mul(scale);
+    // Compress only the dense, distant stand. Use each tree's original
+    // orientation for stable variation, shared across the tier crossfade.
+    // The trunk foot and the close match to the mesh stay fixed.
+    const stand=smoothstep(115,340,dist);
+    const width=float(1).sub(stand.mul(fract(shape.w.mul(3.17)).mul(.18).add(.065)));
+    const leader=float(1).add(stand.mul(fract(shape.w.mul(1.37)).sub(.5)).mul(.21));
+    const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch).mul(width)).toVar();
+    const elevation=positionGeometry.y.mul(12).add(5).mul(scale).mul(leader);
     p.y.addAssign(elevation);
     // The nearest integer is still the distance tier. Its fractional
     // residual carries the leader's wind lean with no extra buffer.

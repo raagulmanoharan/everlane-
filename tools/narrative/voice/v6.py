@@ -78,12 +78,16 @@ SEEDS = {
     'opening15':4263, 'stranger02':4262, 'stranger06':4828, 'stranger07':4262,
     'stranger10':4264, 'stranger13':4263, 'stranger19':4262, 'reveal01':4262,
     'reveal12':4263, 'reveal13':4263, 'reveal14':4263, 'reveal17':4262,
-    'reveal18':4264, 'reveal21':4263, 'loss08':4263
+    'reveal18':4264, 'reveal21':4263, 'loss05':4821
 }
 # A linked performance is split in the silent gaps between lines. The
 # director still controls both captions and the other character's reply.
 # A missing in point means that prompt line only provides context.
 LINKED = [
+    # Keep both calls and the last answer in the same take. Split
+    # only in the recorded pauses so the second call can build naturally.
+    (540,"June? June, can you hear me? We've lost her.",
+     [('loss06',0,.61),('loss07',1.85,3.54),('loss08',4.25,None)]),
     (540, "Take your time. What's the first thing you remember?",
      [('opening01',0,1.02),('opening03',1.90,None)]),
     (879, "I used to photograph absolutely everything. My wife hated it.",

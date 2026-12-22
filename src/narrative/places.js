@@ -196,7 +196,7 @@ function viewFrom(world,camera){
 
 const distance=(a,b)=>b?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
 
-export function createPlaces({world,camera,scene,flags={}}){
+export function createPlaces({world,camera,scene,cockpit,flags={}}){
   const enabled=flags.narrative!==false,county=world.county;
   const v6=enabled&&flags.v6===true;
   const town=v6?townAddresses(county):null;
@@ -217,7 +217,7 @@ export function createPlaces({world,camera,scene,flags={}}){
     }
   }
   const gates=v6?world.storyGate:null;
-  const clues=v6&&scene?createClues(world,scene,town,camera):null;
+  const clues=v6&&scene?createClues(world,scene,town,camera,cockpit):null;
   const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment);
   const house=town?.house??cottageAddress(county);
   const plan=id=>world.authored().plan(id);
@@ -255,7 +255,7 @@ export function createPlaces({world,camera,scene,flags={}}){
   const ready=plan=>!world.authoredSiteInstances||world.authoredSiteInstances.has(plan.id);
   let previous=null,x=Infinity,z=Infinity,until=0,lastHeading,lastSpeed,lastValid,pass;
   function interrupt(){previous=null;pass=null;}
-  function update({position,heading,dt=0,speed=0,wetness=0,grounded=true,collision=false,transitioning=false}){
+  function update({position,heading,mode,dt=0,speed=0,wetness=0,grounded=true,collision=false,transitioning=false}){
     if(!enabled)return {};
     const valid=grounded&&!collision&&!transitioning&&dt>=0&&dt<=.25;
     if(valid!==lastValid)interrupt();
@@ -265,7 +265,7 @@ export function createPlaces({world,camera,scene,flags={}}){
       (!previous.seaApproach||Math.abs(speed-lastSpeed)<Math.min(.4,.03*speed)||speed===lastSpeed))return previous;
     const elapsed=.2-until;
     until=.2;x=position.x;z=position.z;
-    clues?.update(position);
+    clues?.update(position,mode,transitioning);
     lastHeading=heading;lastSpeed=speed;lastValid=valid;
     const q=county.nearest(x,z,{radius:13});
     const onRoad=q&&q.distance<=q.width*.5+ROAD_SHOULDER&&

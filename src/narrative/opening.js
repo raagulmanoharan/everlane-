@@ -37,6 +37,7 @@ export function createOpening({
   let preferred, priorWipers;
   let held = false, blurred = false, discardDelta = false;
   let still, previousTick, wake;
+  let interrupted, grace;
 
   function hold() {
     const next = document.hidden || blurred;
@@ -59,6 +60,8 @@ export function createOpening({
     previousTick = performance.now();
     replay = again;
     blurred = held = discardDelta = false;
+    interrupted = audio.interrupted;
+    grace = 0;
     preferred = getView();
     priorWipers = glass.state.wiperMode;
     glass.setWiperMode('Off');
@@ -142,6 +145,21 @@ export function createOpening({
     if (!active || held) return;
     if (discardDelta) { discardDelta = false; return; }
     if (!Number.isFinite(dt) || dt <= 0) return;
+    // Give a previously live device a short chance to unfreeze mid-word.
+    // A denied or unavailable device must still get the captioned film.
+    if (audio.interrupted) {
+      if (!interrupted) grace = .3;
+      interrupted = true;
+      const wait = Math.min(grace, dt);
+      grace -= wait;
+      dt -= wait;
+      if (!dt) return;
+    } else if (interrupted) {
+      interrupted = false;
+      // A tap in the lead-in can still prime the first consonant. Recovery
+      // within a spoken line is handled by sound.opening at its live offset.
+      if (audio.running && !cue.line) sound.prepare?.(OPENING_LINES.find(line => line.start > cue.time));
+    }
     const last = cue;
     cue = openingCue(last.time + dt);
     const t = cue.time;

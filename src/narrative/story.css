@@ -24,7 +24,8 @@ body:not([data-ui-state="playing"]) .afterimage,
   max-width:84%; text-shadow:0 1px 6px #071011;
 }
 .afterimage button {
-  color:#c6c3b6; border:0; background:none; letter-spacing:.08em;
+  color:#eee9db; border:0; background:none; letter-spacing:.065em;
+  font-size:clamp(14px,1vw,17px); min-height:48px;
   pointer-events:auto; cursor:pointer; padding:1em;
 }
 @media (min-aspect-ratio:1/1) {

@@ -1,5 +1,6 @@
-import {BoxGeometry,BufferAttribute,CanvasTexture,Color,Group,Mesh,PlaneGeometry,SRGBColorSpace,Vector3} from 'three';
+import {BoxGeometry,BufferAttribute,CanvasTexture,Color,Group,Mesh,PlaneGeometry,SRGBColorSpace,Sphere,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {countyBuildingElevation} from '../county-building-massing.js';
 import {MeshStandardNodeMaterial} from '../render/materials.js';
 import {configureMaterialRelief} from '../material-relief.js';
 import {weatherSignPrint,wornSignFace} from '../sign-wear.js';
@@ -115,12 +116,12 @@ function recruitment(c){
 }
 function meridian(c){
   // Dark enamel on weathered ivory reads in the shade of the eaves.
-  c.fillStyle='#d8d5bd';c.fillRect(0,0,640,192);
+  c.fillStyle='#efe9d3';c.fillRect(0,0,640,192);
   c.textAlign='center';
-  lettering(c,'NORTH MERIDIAN','bold 55px Arial,sans-serif',320,66,588,ink);
-  lettering(c,'Research Facility','39px Arial,sans-serif',320,112,590,ink);
-  c.fillStyle='#25413e';c.fillRect(11,127,618,55);
-  lettering(c,'Authorised access only','29px Arial,sans-serif',320,164,560);
+  lettering(c,'NORTH MERIDIAN','bold 82px Arial,sans-serif',320,78,592,'#14201e');
+  lettering(c,'Research Facility','38px Arial,sans-serif',320,121,590,ink);
+  c.fillStyle='#233c39';c.fillRect(11,134,618,48);
+  lettering(c,'Authorised access only','29px Arial,sans-serif',320,168,560);
 }
 
 function printMaterial(draw,width,height,src){
@@ -162,11 +163,20 @@ export function printAddress(county,ad){
 // existing support draw. Each approach runs along the inside of the verge
 // wall, with no suggestion of a drive through the stonework.
 const iron=0x373633,brass=0xc4a474,oxide=0x793328,cream=0xbfb398,glass=0x233034;
+// BoxGeometry groups in local coordinates. Drop concealed faces from
+// inset plates, abutting treads and the deep lintels against the wall.
+const right=0,left=1,top=2,bottom=3,front=4,back=5;
+const flush=[front],ledge=[right,left,top,bottom,front],upright=[right,left,front];
 function tint(g,tone){
   const c=new Color(tone),rgb=new Float32Array(g.attributes.position.count*3);
   for(let i=0;i<rgb.length;i+=3)c.toArray(rgb,i);
   g.setAttribute('color',new BufferAttribute(rgb,3));
   return g;
+}
+function darkenBase(g,mid,shade){
+  const {position,color}=g.attributes;
+  for(let i=0;i<position.count;i++)if(position.getY(i)<mid)
+    color.setXYZ(i,color.getX(i)*shade,color.getY(i)*shade,color.getZ(i)*shade);
 }
 function cinemaFront(box){
   // Local +Z faces the street. The loft's centre brick pier stands
@@ -175,19 +185,19 @@ function cinemaFront(box){
   box(0,1.48,-.51,7.94,2.65,.42,iron);
   for(const side of [-1,1]){
     box(.63*side,1.43,-.21,1.24,2.4,.20,oxide);
-    box(.63*side,1.72,-.10,1.04,1.53,.04,cream);
-    box(.63*side,1.72,-.07,.95,1.43,.04,glass);
+    box(.63*side,1.72,-.10,1.04,1.53,.04,cream,flush);
+    box(.63*side,1.72,-.07,.95,1.43,.04,glass,flush);
     box(.21*side,1.49,.035,.075,.68,.11,brass);
-    for(const y of [1.19,1.79])box(.21*side,y,-.025,.075,.07,.15,brass);
+    for(const y of [1.19,1.79])box(.21*side,y,-.025,.075,.07,.15,brass,[right,left,top,bottom]);
     const x=2.62*side;
     box(x,1.43,-.16,2.58,2.45,.49,oxide);
-    box(x,1.89,.10,1.68,1.34,.08,cream);
-    box(x,1.89,.15,1.51,1.19,.055,glass);
-    box(x,1.89,.19,.07,1.19,.065,brass);
+    box(x,1.89,.10,1.68,1.34,.08,cream,flush);
+    box(x,1.89,.15,1.51,1.19,.055,glass,flush);
+    box(x,1.89,.19,.07,1.19,.065,brass,upright);
     box(x,1.22,.21,1.91,.11,.4,cream);
     box(1.41*side,1.49,.025,.22,2.58,.38,cream);
-    box(3.75*side,1.42,.89,.24,2.62,.25,oxide);
-    box(3.75*side,1.42,1.02,.085,2.61,.04,cream);
+    box(3.75*side,1.42,.89,.24,2.62,.25,oxide,[right,left,front,back]);
+    box(3.75*side,1.42,1.02,.085,2.61,.04,cream,flush);
     box(3.75*side,2.60,.89,.44,.22,.43,cream);
   }
   // A level soffit spans the full frontage under the splayed letterboard.
@@ -195,7 +205,8 @@ function cinemaFront(box){
   box(0,2.78,1.44,9.43,.17,.12,oxide);
   box(0,2.67,1.45,9.48,.055,.15,cream);
   box(0,.20,.24,3.24,.11,.98,cream);
-  for(let i=-3;i<=3;i++)box(i*3,-.21,.22,2.98,.68,1.83,i%2?0x847f72:0x8c887d);
+  for(let i=-3;i<=3;i++)box(i*3,-.21,.22,3,.68,1.83,i%2?0x847f72:0x8c887d,
+    i===-3?[top,front,left]:i===3?[top,front,right]:[top,front]);
 }
 
 // The Picture Field's 82:42 screen scaled to the mill court. The braced
@@ -203,20 +214,49 @@ function cinemaFront(box){
 function courtScreen(box,metal,p,world){
   const {x,y,z,width:w,height:h}=COURT_SCREEN;
   const level=y-3.68;
-  box(x-.14,level,z,.2,h+.42,w+.42,0,iron);
+  box(x-.14,level,z,.2,h+.42,w+.42,0,0x252423,[left,right]);
   for(const side of [-1,1]){
     const u=x-.21,v=z+side*(w/2-.32),s=Math.sin(p.yaw),c=Math.cos(p.yaw);
     const foot=world.groundHeightAt(p.x+c*u+s*v,p.z-s*u+c*v)-p.y-3.68;
-    const top=level+h/2+.36;
-    box(u,(foot+top)/2,v,.2,top-foot,.21,0,iron);
-    box(u-.76,foot-.09,v,2.22,.64,.54,0,0x847f72);
+    const head=level+h/2+.36;
+    box(u,(foot+head)/2,v,.2,head-foot,.21,0,iron,[left,right,front,back]);
+    box(u-.76,foot-.09,v,2.22,.64,.54,0,0x847f72,[left,right,top,front,back]);
     const rise=level-foot;
-    box(u-.76,foot+rise/2,v,.13,Math.hypot(rise,1.52),.14,-Math.atan2(1.52,rise),0x625a4c);
-    box(x-.09,level+(h/2+.155)*side,z,.34,.1,w+.65,0,0x635f55);
+    box(u-.76,foot+rise/2,v,.13,Math.hypot(rise,1.52),.14,-Math.atan2(1.52,rise),0x625a4c,[left,right,front,back]);
+    // Repeat the ticket canopy's red returns and pale piping on the
+    // projection opening. The two wings frame the full unlit cloth.
+    const wing=z+side*(w/2+.5);
+    darkenBase(box(x-.07,level-.58,wing,.76,h+1.76,.75,0,oxide),level-.58,.52);
+    box(x+.34,level-.58,wing,.08,h+1.76,.12,0,cream,[right]);
+  }
+  box(x-.12,level-h/2-.85,z,.25,1.6,w+.3,0,0x433a34,[left,right,bottom]);
+  box(x+.1,level+h/2+.34,z,1.26,.26,w+2.14,0,oxide);
+  box(x+.74,level+h/2+.24,z,.06,.065,w+2.14,0,cream,[right]);
+  // The ground falls away from the screen. Set the existing civic bench
+  // sections on three stepped concrete risers with an aisle up the middle.
+  for(let i=0;i<3;i++){
+    const u=x+4.8+1.21*i,seat=-3.27+i*.21;
+    // Rain-dark footing, capped steps and iron ties across the high
+    // retaining face. Only the final tier exposes its back to the road.
+    const steps=box(u,seat-1.72,z,1.21,2.52,7.52,0,i===1?0x535448:0x606156,
+      i===2?[left,right,front,back]:[left,front,back]);
+    darkenBase(steps,seat-1.72,.075);
+    const tread=i===2?1.29:1.21;
+    box(u+(tread-1.21)/2,seat-.46,z,tread,.11,7.63,0,0x777669,
+      i===2?[left,right,top,front,back]:[left,top,front,back]);
+    for(const side of [-1,1]){
+      const v=z+1.98*side;
+      if(i===2)box(u+.61,seat-1.74,v,.04,2.49,.11,0,iron,[right]);
+      box(u,seat-.22,v,.39,.45,2.74,0,0x45433b,[left,right,front,back]);
+      box(u,seat,v,.52,.085,3.02,0,0x986858,[left,top,front,back]);
+      const slats=box(u+.28,seat+.23,v,.09,.54,3.02,-.09,i===1?oxide:0x994737,[left,right,top,front,back]);
+      darkenBase(slats,seat+.23,.18);
+      box(u+.33,seat+.19,v,.04,.62,.075,-.09,iron,[right]);
+    }
   }
   // Bake rain streaks and the dark lip under the top channel into 36
   // vertices of the existing support draw. The cloth never emits light.
-  const face=tint(new PlaneGeometry(w,h,8,3),0xb7b3a1);
+  const face=tint(new PlaneGeometry(w,h,8,3),0xd2cfbf);
   const {position,color}=face.attributes;
   for(let i=0;i<position.count;i++){
     const row=Math.floor(i/9),u=i%9;
@@ -304,8 +344,14 @@ function campaign(world,ad,p){
   const ground=world.groundHeightAt(p.x,p.z);
   const center=film?p.y+3.68:ground+(notice?1.69:shelter?1.48:lab?3.65:4.1);
   root.position.set(p.x,center,p.z);
-  function box(x,y,z,w,h,d,tilt=0,tone=0x45544f){
-    const g=new BoxGeometry(w,h,d);g.rotateZ(tilt);g.translate(x,y,z);
+  function box(x,y,z,w,h,d,tilt=0,tone=0x45544f,faces){
+    const g=new BoxGeometry(w,h,d);
+    if(faces){
+      const indices=[];
+      for(const f of faces)indices.push(...g.index.array.subarray(f*6,f*6+6));
+      g.setIndex(indices);
+    }
+    g.rotateZ(tilt);g.translate(x,y,z);
     if(film||lab)tint(g,tone);
     if(film&&tone===glass){
       // Sky above, street below, with the ticket counter in shadow.
@@ -317,6 +363,7 @@ function campaign(world,ad,p){
       }
     }
     metal.push(g);
+    return g;
   }
   // The marquee projects from the existing masonry. Only the freestanding
   // boards need props, each seated independently into the sloping verge.
@@ -332,13 +379,13 @@ function campaign(world,ad,p){
     box(x,0,-.46,.11,h*.88,.12);
   }
   const owned=[];
-  const splay=.224,projection=.61;
+  const splay=.224,projection=.61,endWidth=5.98,endHeight=2.04;
   if(film){
     // Only the letterboard turns towards the approaching lane. The
     // doors, rain cover and pavement follow the original brickwork.
     box(0,-h/2-.08,0,w+.14,.11,.18,0,oxide);
     for(const g of metal)g.rotateY(splay).translate(0,0,projection);
-    cinemaFront((x,y,z,w,h,d,tone)=>box(x,y-3.68,z,w,h,d,0,tone));
+    cinemaFront((x,y,z,w,h,d,tone,faces=ledge)=>box(x,y-3.68,z,w,h,d,0,tone,faces));
     courtScreen(box,metal,p,world);
   }else if(lab){
     // Adapt the existing flat-roof civic building. Replace its default shop
@@ -354,25 +401,34 @@ function campaign(world,ad,p){
       x:0,y:-3.65,z:-3.5,angle:Math.PI});
     root.add(building);
     owned.push(...building.userData.ownedGeometries);
-    box(0,-3.91,-3.5,15.63,.58,6.54);
-    // The end wall faces the climb, well before the entrance can be
-    // seen. Wrap the same enamel sign stock onto that elevation.
-    box(-7.88,-.21,-3.5,.44,h+.12,w+.12);
-    box(-8.11,h/2-.13,-3.5,.22,.09,w+.21);
+    box(0,-3.91,-3.5,15.63,.58,6.54,0,0x45544f,[right,left,front,back]);
+    // The long approach sees the end first. Wrap the existing print
+    // around both ends just under the coping, above the bank and rails.
+    for(const side of [-1,1]){
+      box(7.88*side,-.35,-3.5,.44,endHeight+.12,endWidth+.12,0,0x24332f,[front,back,bottom,side<0?left:right]);
+      box(8.11*side,.76,-3.5,.34,.12,endWidth+.28,0,0x9d9e90);
+    }
     // Set the civic lintel forward of the paired piers. A deep strip of
     // shadow separates the closed door from the narrow ribbon of glass.
-    box(0,-.84,-.02,2.99,.16,1.42);
+    box(0,-.93,.01,3.62,.24,1.42,0,0x9b9b8f,ledge);
+    box(0,-1.04,.72,3.64,.09,.08,0,cream,flush);
     for(const side of [-1,1]){
-      box(1.16*side,-2.41,.41,.18,3.04,.19,0,cream);
-      box(.68*side,-2.32,-.14,.12,2.39,.33,0,cream);
+      box(1.16*side,-2.41,.25,.26,2.73,.92,0,0x918f82,upright);
+      box(.68*side,-2.32,-.14,.12,2.39,.33,0,cream,upright);
     }
     // Dead steel service leaves in the shadow under the concrete lintel.
-    box(0,-1.02,.03,2.55,.21,.73,0,0x272f2d);
-    for(const side of [-1,1])box(.32*side,-2.34,.07,.61,2.32,.085,0,side<0?0x374946:0x46544d);
+    box(0,-1.13,.16,2.08,.16,.92,0,0x202b29,[front,bottom]);
+    for(const side of [-1,1]){
+      box(.32*side,-2.34,.07,.61,2.32,.085,0,side<0?0x435653:0x55615b,upright);
+      box(.32*side,-1.79,.12,.36,.68,.04,0,0x192421,flush);
+      box(.11*side,-2.4,.16,.055,.44,.11,0,cream,upright);
+      // Broad concrete eyebrows shade the paired laboratory windows.
+      box(4.1*side,-1.14,-.08,3.39,.18,.85,0,0x868878,ledge);
+    }
     // On the falling side the footway turns around the end of the lab.
-    box(4,-3.83,.21,10.42,.61,1.10,0,0x8c887d);
-    box(8.51,-3.84,-3.53,1.4,.61,6.35,0,0x8c887d);
-    for(let i=0;i<5;i++)box(1.27+i*1.94,-3.05,.69,.07,1.09,.07);
+    box(4,-3.83,.21,10.42,.61,1.10,0,0x8c887d,[left,right,top,front]);
+    box(8.51,-3.84,-3.53,1.4,.61,6.35,0,0x8c887d,[top,right,back]);
+    for(let i=0;i<5;i++)box(1.27+i*1.94,-3.05,.69,.07,1.09,.07,0,0x45544f,[right,left,front,back]);
     box(5.15,-2.54,.69,7.94,.08,.08,0,cream);
   }else if(shelter){
     // Same dimensions, roofline and shared glass as the village bus stop.
@@ -397,9 +453,10 @@ function campaign(world,ad,p){
   let face=wornSignFace(w,h,ad.index).translate(0,0,.018);
   if(film)face.rotateY(splay).translate(0,0,projection);
   if(lab){
-    const end=wornSignFace(w,h,ad.index+1).rotateY(-Math.PI/2).translate(-8.118,-.21,-3.5);
-    const wrap=mergeGeometries([face,end]);
-    face.dispose();end.dispose();face=wrap;
+    const ends=[-1,1].map(side=>wornSignFace(endWidth,endHeight,ad.index+side)
+      .rotateY(side*Math.PI/2).translate(side*8.118,-.35,-3.5));
+    const wrap=mergeGeometries([face,...ends]);
+    face.dispose();for(const g of ends)g.dispose();face=wrap;
   }
   const print=new Mesh(face,board.material);
   print.receiveShadow=support.receiveShadow=true;
@@ -439,22 +496,36 @@ function waterfront(kit){
   };
 }
 
+// Refit just the old mills around the gap with the county's existing
+// shop bays, paired sashes and warehouse lights. Keep the loft footprints,
+// stories, roofs and materials. Wider spacing budgets for the deeper bays.
+function millElevation(lot){
+  if(lot.countyRoad!==TOWN_ROAD||lot.architectureFamily!=='loft'||
+      lot.station<3480||lot.station>3840)return;
+  // Keep the courtyard's immediate backdrop quiet. Deep storefront bays
+  // at this oblique angle read as bright vertical slits beside the cottage.
+  if(lot.station>3750&&lot.station<3800)return;
+  const windows=countyBuildingElevation({...lot,architectureFamily:'masonry'});
+  return {...windows,bayWidth:windows.bayWidth*1.24};
+}
+
 // Survey cadence only. No world scan, atlas rewrite, persistent canvas or
 // new lights. Retire the print and its GPU texture once the region unloads.
-export function createClues(world,scene,town,camera){
+export function createClues(world,scene,town,camera,cockpit){
   const kit=world.buildingKit;
   const finish=kit&&waterfront(kit);
-  if(kit)kit.storyWall=finish;
+  if(kit){kit.storyWall=finish;kit.storyElevation=millElevation;}
   const ads=storyPrints.map(ad=>({ad,p:printAddress(world.county,ad)}));
   ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
     {ad:{id:'cinema',index:599,width:9.1},p:town.cinema},
     {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
-    {ad:{id:'meridian',index:MERIDIAN.index,width:4.45},p:town.meridian});
+    {ad:{id:'meridian',index:MERIDIAN.index,width:5.36},p:town.meridian});
   let house,story,emptySeen=false;
   const look=new Vector3();
+  const plot=new Sphere(new Vector3(),12);
   return {
     setStory(state){story=state;},
-    update({x,z}){
+    update({x,z},mode,transitioning){
       for(const slot of ads){
         const {ad,p}=slot,d=(x-p.x)**2+(z-p.z)**2;
         if(!slot.live&&d<480**2){
@@ -478,6 +549,14 @@ export function createClues(world,scene,town,camera){
           const eye=camera.position;
           if((town.house.x-eye.x)*look.x+(town.house.z-eye.z)*look.z+
               (town.house.y+3-eye.y)*look.y> -12)return;
+          // Mirror apertures are stored in the cabin's local coordinates.
+          // Use the entire plot including the steps, even at the far edge.
+          if(transitioning)return;
+          if(mode==='cockpit'&&cockpit?.mirrors?.seesVolume){
+            plot.center.set(town.house.x,town.house.y+3,town.house.z);
+            cockpit.cabin.worldToLocal(plot.center);
+            if(cockpit.mirrors.seesVolume(plot))return;
+          }
         }
         emptySeen=false;
         house=restoration(world,town.house);
@@ -487,6 +566,7 @@ export function createClues(world,scene,town,camera){
     },
     dispose(){
       if(kit&&kit.storyWall===finish)delete kit.storyWall;
+      if(kit?.storyElevation===millElevation)delete kit.storyElevation;
       for(const slot of ads)slot.live?.dispose();
       house?.dispose();
     }
