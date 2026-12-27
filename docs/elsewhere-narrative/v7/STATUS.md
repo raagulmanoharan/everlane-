@@ -17,6 +17,25 @@ Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29
 | 07 | Full run, route matrix, performance and blind review | 06 | Provisional | [Evidence](#task-07) |
 
 
+## Current production register
+
+Owner · Integration lead. Chapter V implemented. Current work is Task 07. The game build is [895af0f](https://github.com/raagulmanoharan/everlane-/commit/895af0fbf226d02e4353c8c95669572263bf23ea). Later evidence and tracker commits do not change the version in the game mirror. [Checkpoints, owners and complete file lists](evidence/checkpoints.md) · [review notes](evidence/review-ledger.md) · [timings](evidence/performance.md).
+
+Run `npm ci` in a fresh checkout, then `npm run build:game` and `node node_modules/vite/bin/vite.js preview --outDir dist-game --host 127.0.0.1 --port 4173`. Open [Story Mode](http://127.0.0.1:4173/?story=v7&mode=elsewhere). Use a fresh Chrome profile to hear the first question again without changing an existing save. Keep this URL to resume. Default V6 and Free Roam remain separate. The private preview is a temporary mirror of the portable build.
+
+The sequence for every row was planned → in progress → implemented → tested → visually inspected → blind reviewed → correction pass. The first two rows used existing game and rehearsal images. The remaining reviews used gameplay samples. “Open” in the acceptance column preserves human, art and performance gates regardless of test counts.
+
+| Task | Implemented | Tested | Visually inspected | Blind reviewed | Corrections complete | Accepted |
+|---|---|---|---|---|---|---|
+| 00 | Audit | Baseline | County | Survey | Inventory complete | Open |
+| 01 | Yes | 336 hours | Rehearsal | Early interface | Separate clocks | Open |
+| 02 | Yes | 3 schedules | In car | Two openings | Mix, Skip and crossing | Open |
+| 03 | Yes | Both orders | In car and Blender | Entries and stills | Further hand and age work | Open |
+| 04 | Yes | Both paths | Field and inland | Repeated projection | Lamp clarity still partial | Open |
+| 05 | Yes | All 7 pairs | Selected paths | Identity, letter | Age prompt restored to samples | Open |
+| 06 | Yes | Six restore points | Driver and chase | Ending | Light, wrist, tunnel and reply | Open |
+| 07 | Yes | Route and browser checks | Game and return | Combined and specialist | See last entry | Open |
+
 ## Evidence and decisions
 
 
@@ -101,3 +120,7 @@ The [first quick sweep](evidence/quick-before.json) passed 218/220. The [road-en
 Integration, animation and visual fixes. The second unaccelerated run on 40b36c2 played A4-06 but missed its visible caption at 649.41 s. The next visible start now limits only frames more than 250 ms late. Eight additional stalling simulations retain every line once. Targeted six V7 tests plus sound and passenger passed. The unchanged county atlas, geometry and ten Jolt arrival drives passed the Narrows fix. [Counts](evidence/narrows-tests.txt). No test budget was lowered.
 
 The projector now moves in on the back row. The crossing uses a surveyed nearer route clear of the interior mirror. A 67 m ferry spans at most 55.44 m each way from its surveyed midpoint across the movement. Revised the second tunnel to spill light onto the actual arch. Inspected [actor contact](evidence/contacts.md) and both windows. A blind observer found stale refraction through the detached door. Reproduced this in a regression test, restored the pane refresh binding, and reran glass, fit and passenger tests. See [independent reviews](evidence/review-ledger.md). The screen series predates the last door change and the slightly taller crossing. Follow up with a matching in-game capture. The hands still clip briefly while lifting the tin. Both full recordings are still running on earlier builds.
+
+### Screen the revised door and the last minute
+
+Task 07 · 895af0f. R11 and R12 used isolated contexts with only the first-drive sheet and actual game recordings or stills. See [their observations](evidence/review-ledger.md#second-ending-and-revised-passenger-glass), [the native retake](evidence/ending-retake.json) and the [separate fixed-step camera trace](evidence/last-minute.json). The revised hinged window removes the extra torso. The last 60 s stay in the cockpit for 600 consecutive game samples. The office switches on at 59:22, E5-03 begins at 59:29 and one visible sweep follows. This does not measure Mac frame rate or the listener’s emotional response. The first 1.054 s of the raw ending belong to a previous test bookmark and are omitted from the screening copy. There are audio gaps in the native recordings. The next pass covers the culvert, grips and unaccelerated sessions.

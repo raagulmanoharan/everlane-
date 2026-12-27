@@ -14,6 +14,7 @@ parser.add_argument('folder', type=Path)
 parser.add_argument('output', type=Path)
 parser.add_argument('start', type=float, nargs='?', default=0)
 parser.add_argument('end', type=float, nargs='?', default=float('inf'))
+parser.add_argument('--origin',type=float,help='recording start as UNIX seconds, if captured separately')
 args = parser.parse_args()
 folder=args.folder.resolve()
 frames=[]
@@ -22,10 +23,14 @@ with (folder/'frames.log').open() as stream:
         name, token = line.strip().split(' ')
         timestamp = float(token)
         if not frames:
-            first = timestamp
+            first = args.origin if args.origin is not None else timestamp
         if not name.startswith('f') or not name.endswith('.jpg') or not name[1:-4].isdigit():
             raise ValueError('Invalid frame name')
-        frames.append((name,timestamp-first))
+        frames.append((name,max(0,timestamp-first)))
+# A slow first presentation can leave a gap before the first available
+# image. Hold that image back to the audio origin, without shifting later
+# presentations or moving sound to compensate for missed visual frames.
+frames[0]=(frames[0][0],0)
 bounds = min(args.end,frames[-1][1])
 assert 0 <= args.start < bounds
 with tempfile.NamedTemporaryFile(mode='w', dir=folder,suffix='.ffconcat') as manifest:

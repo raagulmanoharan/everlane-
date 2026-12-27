@@ -1,0 +1,345 @@
+{
+  "path": "Test bookmark at 57:26, normal clock through title and 14 s of return",
+  "audio": "MediaRecorder cabin capture with real gaps",
+  "first": {
+    "n": 0,
+    "wall": 0.005,
+    "t": 3446,
+    "starts": 4,
+    "rider": "idle",
+    "ts": 303356.7999999998
+  },
+  "last": {
+    "n": 439,
+    "wall": 170.082,
+    "t": 3600,
+    "starts": 10,
+    "rider": "idle",
+    "ts": 473433.8999999999
+  },
+  "samples": 439,
+  "events": {
+    "3450": [
+      {
+        "n": 4,
+        "wall": 5.979,
+        "t": 3449.7998,
+        "starts": 4,
+        "rider": "idle",
+        "ts": 309330.2000000002
+      },
+      {
+        "n": 5,
+        "wall": 6.271,
+        "t": 3451.0997,
+        "starts": 4,
+        "rider": "idle",
+        "ts": 309621.8999999999
+      }
+    ],
+    "3456": [
+      {
+        "n": 12,
+        "wall": 11.099,
+        "t": 3455.8829,
+        "starts": 5,
+        "rider": "idle",
+        "ts": 314450.3999999999
+      },
+      {
+        "n": 13,
+        "wall": 11.29,
+        "t": 3456,
+        "line": "E4-01",
+        "starts": 5,
+        "rider": "idle",
+        "ts": 314642.7999999998
+      }
+    ],
+    "3470": [
+      {
+        "n": 49,
+        "wall": 25.277,
+        "t": 3469.7827,
+        "starts": 6,
+        "rider": "idle",
+        "ts": 328630
+      },
+      {
+        "n": 50,
+        "wall": 25.471,
+        "t": 3470.2161,
+        "line": "E4-02",
+        "starts": 6,
+        "rider": "idle",
+        "ts": 328822.7999999998
+      }
+    ],
+    "3485": [
+      {
+        "n": 95,
+        "wall": 40.212,
+        "t": 3484.8322,
+        "starts": 6,
+        "rider": "idle",
+        "ts": 343550.5
+      },
+      {
+        "n": 96,
+        "wall": 40.415,
+        "t": 3485.1821,
+        "starts": 6,
+        "rider": "idle",
+        "ts": 343766.1000000001
+      }
+    ],
+    "3504": [
+      {
+        "n": 155,
+        "wall": 59.194,
+        "t": 3503.6314,
+        "starts": 7,
+        "rider": "idle",
+        "ts": 362543
+      },
+      {
+        "n": 156,
+        "wall": 59.398,
+        "t": 3504.1147,
+        "line": "E4-03",
+        "starts": 7,
+        "rider": "idle",
+        "ts": 362749.2999999998
+      }
+    ],
+    "3524": [
+      {
+        "n": 210,
+        "wall": 79.205,
+        "t": 3523.6306,
+        "starts": 7,
+        "rider": "idle",
+        "ts": 382556.7999999998
+      },
+      {
+        "n": 211,
+        "wall": 79.404,
+        "t": 3524.0306,
+        "starts": 7,
+        "rider": "idle",
+        "ts": 382751.1000000001
+      }
+    ],
+    "3540": [
+      {
+        "n": 255,
+        "wall": 95.294,
+        "t": 3539.7799,
+        "starts": 7,
+        "rider": "idle",
+        "ts": 398631.2999999998
+      },
+      {
+        "n": 256,
+        "wall": 95.497,
+        "t": 3540.1966,
+        "starts": 7,
+        "rider": "idle",
+        "ts": 398846.6000000001
+      }
+    ],
+    "3548": [
+      {
+        "n": 276,
+        "wall": 103.267,
+        "t": 3547.763,
+        "starts": 8,
+        "rider": "idle",
+        "ts": 406619.3999999999
+      },
+      {
+        "n": 277,
+        "wall": 103.508,
+        "t": 3548.0796,
+        "line": "E5-01",
+        "starts": 8,
+        "rider": "idle",
+        "ts": 406843.8999999999
+      }
+    ],
+    "3555": [
+      {
+        "n": 295,
+        "wall": 110.109,
+        "t": 3554.646,
+        "starts": 9,
+        "rider": "idle",
+        "ts": 413449.8999999999
+      },
+      {
+        "n": 296,
+        "wall": 110.3,
+        "t": 3555.0127,
+        "line": "E5-02",
+        "starts": 9,
+        "rider": "idle",
+        "ts": 413651
+      }
+    ],
+    "3562": [
+      {
+        "n": 315,
+        "wall": 117.724,
+        "t": 3561.979,
+        "starts": 9,
+        "rider": "idle",
+        "ts": 421073.6000000001
+      },
+      {
+        "n": 316,
+        "wall": 117.928,
+        "t": 3562.5124,
+        "starts": 9,
+        "rider": "idle",
+        "ts": 421273.8999999999
+      }
+    ],
+    "3569": [
+      {
+        "n": 333,
+        "wall": 124.592,
+        "t": 3568.9954,
+        "starts": 10,
+        "rider": "idle",
+        "ts": 427941.5
+      },
+      {
+        "n": 334,
+        "wall": 124.787,
+        "t": 3569,
+        "line": "E5-03",
+        "starts": 10,
+        "rider": "idle",
+        "ts": 428132.2999999998
+      }
+    ],
+    "3595": [
+      {
+        "n": 412,
+        "wall": 150.692,
+        "t": 3594.7489,
+        "starts": 10,
+        "rider": "idle",
+        "ts": 454044.1000000001
+      },
+      {
+        "n": 413,
+        "wall": 150.903,
+        "t": 3595.149,
+        "starts": 10,
+        "rider": "idle",
+        "ts": 454247
+      }
+    ],
+    "3600": [
+      {
+        "n": 427,
+        "wall": 155.777,
+        "t": 3599.8988,
+        "starts": 10,
+        "rider": "idle",
+        "ts": 459129.2999999998
+      },
+      {
+        "n": 428,
+        "wall": 156.011,
+        "t": 3600,
+        "starts": 10,
+        "rider": "idle",
+        "ts": 459360.1000000001
+      }
+    ]
+  },
+  "captions": [
+    {
+      "caption": "DANIELIf you could keep one minute of this island, which one would you keep?",
+      "t": 3456,
+      "at": 314575.5
+    },
+    {
+      "caption": "ELIASThere\u2019s a road by the water.",
+      "t": 3470.2161,
+      "at": 328806.2999999998
+    },
+    {
+      "caption": "ELIASI lose him just here. Twice.",
+      "t": 3504.1147,
+      "at": 362733
+    },
+    {
+      "caption": "MARADo you know who\u2019s driving?",
+      "t": 3548.0796,
+      "at": 406671.7999999998
+    },
+    {
+      "caption": "ELIASNo.",
+      "t": 3555.0127,
+      "at": 413584.2999999998
+    },
+    {
+      "caption": "ELIASI want him to know I can see him.",
+      "t": 3569,
+      "at": 428060.3999999999
+    }
+  ],
+  "story": {
+    "version": 7,
+    "elapsed": 3600,
+    "phase": "continued",
+    "camera": "cockpit",
+    "district": null,
+    "affinity": null,
+    "local": "garden",
+    "first": "Arthur",
+    "lifts": {
+      "B1": {
+        "who": "Arthur",
+        "take": "radio",
+        "at": 810,
+        "site": null
+      },
+      "B3": {
+        "who": "Clara",
+        "take": "radio",
+        "at": 1200,
+        "site": null
+      }
+    },
+    "cinema": {
+      "take": "radio",
+      "at": 1925
+    },
+    "effects": {},
+    "facts": {},
+    "progress": {},
+    "memory": "rain",
+    "heard": {
+      "E4-01": 3456,
+      "E4-02": 3470,
+      "E4-03": 3504,
+      "E5-01": 3548,
+      "E5-02": 3555,
+      "E5-03": 3569
+    },
+    "line": null,
+    "offset": 0,
+    "offer": null,
+    "departed": true
+  },
+  "window": {
+    "lastUnlit": "f00315.jpg",
+    "darkWall": 117.23156905174255,
+    "firstLit": "f00316.jpg",
+    "lightWall": 117.78154802322388
+  }
+}

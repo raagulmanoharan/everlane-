@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Screen the revised door and the last minute](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Protect short captions and refresh the hinged pane](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Keep the listener still when another voice speaks](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
