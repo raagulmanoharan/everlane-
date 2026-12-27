@@ -447,7 +447,9 @@ export class World {
     // County cut/fill may pass close to an authored driveway. Preserve the
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
-    const base=THREE.MathUtils.lerp(this.county.grade(x,z,h,distant),h,this.authored().groundRoadWeight(x,z));
+    const sites=this.authored();
+    const graded=THREE.MathUtils.lerp(this.county.grade(x,z,h,distant),h,sites.groundRoadWeight(x,z));
+    const base=sites.entranceGrade(x,z,graded);
     const grade=arrivalGrade(this.county,x,z,worksGrade(this.county,x,z,civicGrade(this.county,x,z,base)));
     const field=this.storyField;
     return field&&Math.abs(field.x-x)<96&&Math.abs(field.z-z)<96?field.grade(x,z,grade):grade;

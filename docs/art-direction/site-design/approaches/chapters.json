@@ -1,0 +1,188 @@
+{
+  "fps": 15,
+  "width": 512,
+  "height": 288,
+  "duration": 87.06666666666666,
+  "chapters": [
+    {
+      "id": "high-pass",
+      "name": "High Pass",
+      "start": 0.0,
+      "duration": 9.733333333333333,
+      "speed": 3,
+      "firstFrame": 0,
+      "frames": 146
+    },
+    {
+      "id": "crescent",
+      "name": "Crescent Water",
+      "start": 9.733333333333333,
+      "duration": 8.933333333333334,
+      "speed": 3,
+      "firstFrame": 146,
+      "frames": 134
+    },
+    {
+      "id": "greyhaven_field",
+      "name": "Greyhaven",
+      "start": 18.666666666666668,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 280,
+      "frames": 50
+    },
+    {
+      "id": "sound",
+      "name": "The Narrows",
+      "start": 22.0,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 330,
+      "frames": 50
+    },
+    {
+      "id": "west-reach",
+      "name": "West Reach",
+      "start": 25.333333333333332,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 380,
+      "frames": 50
+    },
+    {
+      "id": "dunwich",
+      "name": "Dunwich",
+      "start": 28.666666666666668,
+      "duration": 4.0,
+      "speed": 1,
+      "firstFrame": 430,
+      "frames": 60
+    },
+    {
+      "id": "crosstown",
+      "name": "Crosstown Hill",
+      "start": 32.666666666666664,
+      "duration": 4.0,
+      "speed": 1,
+      "firstFrame": 490,
+      "frames": 60
+    },
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "start": 36.666666666666664,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 550,
+      "frames": 50
+    },
+    {
+      "id": "north_observatory",
+      "name": "North Meridian Observatory",
+      "start": 40.0,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 600,
+      "frames": 50
+    },
+    {
+      "id": "last_mile_overlook",
+      "name": "Last Mile Survey Terrace",
+      "start": 43.333333333333336,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 650,
+      "frames": 50
+    },
+    {
+      "id": "reservoir_steps",
+      "name": "Stillwater Gauge House",
+      "start": 46.666666666666664,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 700,
+      "frames": 50
+    },
+    {
+      "id": "orchard_screen",
+      "name": "Orchard Picture Field",
+      "start": 50.0,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 750,
+      "frames": 50
+    },
+    {
+      "id": "departure_court",
+      "name": "Mere Departure Court",
+      "start": 53.333333333333336,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 800,
+      "frames": 50
+    },
+    {
+      "id": "relay_garden",
+      "name": "Hollow Relay Station",
+      "start": 56.666666666666664,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 850,
+      "frames": 50
+    },
+    {
+      "id": "blue_hour_lido",
+      "name": "Blue Hour Baths",
+      "start": 60.0,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 900,
+      "frames": 50
+    },
+    {
+      "id": "echo_underpass",
+      "name": "Return Crossing",
+      "start": 63.333333333333336,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 950,
+      "frames": 50
+    },
+    {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "start": 66.66666666666667,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 1000,
+      "frames": 50
+    },
+    {
+      "id": "hollow_grove",
+      "name": "The Old-Growth Grove",
+      "start": 70.0,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 1050,
+      "frames": 50
+    },
+    {
+      "id": "sad_hill",
+      "name": "Sad Hill Cemetery",
+      "start": 73.33333333333333,
+      "duration": 3.3333333333333335,
+      "speed": 3,
+      "firstFrame": 1100,
+      "frames": 50
+    },
+    {
+      "id": "last_mile_parking",
+      "name": "Last Mile parking",
+      "start": 76.66666666666667,
+      "duration": 10.4,
+      "speed": 3,
+      "firstFrame": 1150,
+      "frames": 156
+    }
+  ]
+}

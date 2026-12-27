@@ -141,11 +141,12 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
       const cinema=plan.id==='greyhaven_field',key=cinema?'cinema':plan.id;
       const [from,to,offset,height]={
         cinema:[606,618,-19,27], sound:[18,31,-24,41],
-        'high-pass':[116,119,7.5,2.3],crescent:[25,29,6.8,2.4],'west-reach':[155,151,1.8,2.2]
+        'high-pass':[116,119,7.5,2.3],crescent:[39,42,6.8,2.4],'west-reach':[155,151,1.8,2.2]
       }[key];
       const station=plan.stations[Math.max(0,from-plan.start)],target=plan.stations[to-plan.start];
       const i=(county.roads.get(plan.road).start+from)*8;
-      const eye={x:a[i]+station.nx*offset,y:a[i+1]+height,z:a[i+2]+station.nz*offset,yaw:0};
+      const eye=plan.gravel&&height<5?{x:station.left[0]+station.nx*.75,y:station.y+height,z:station.left[2]+station.nz*.75,yaw:0}:
+          {x:a[i]+station.nx*offset,y:a[i+1]+height,z:a[i+2]+station.nz*offset,yaw:0};
       const aim=ROAD_SITE_ANCHORS.find(q=>q.id===key);
       const focus=height>10?target:aim;
       await frame(key+'-drive',plan.road,cinema?622:to,eye,0,0,0,focus.y-eye.y+2,{x:focus.x-eye.x,z:focus.z-eye.z});

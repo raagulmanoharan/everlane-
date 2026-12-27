@@ -4,7 +4,54 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## The turn you almost miss
+
+[Measured site plan and unprompted reviews](../art-direction/site-design/discovery.md) · [Film](../art-direction/site-design/approaches/approaches.mp4) · [Parking results](../art-direction/site-design/parking.md) · [Roads](../art-direction/site-design/arrival-campus.json) · [Shoulders and vegetation](../art-direction/site-design/drives/sightlines.json)
+
+The test boundary is the 12 county destinations, five visitor lanes and two town street fronts. The 25 Blender additions are distributed across those places. A service door, utility cabinet or the town clock does not need its own driveway. This entry supersedes the open driving and survey items in the earlier visitor study below.
+
+| Check | Evidence |
+| --- | --- |
+| Twelve road-to-road drives in both directions | Touring Jolt, 60 Hz, 0.8 wetness. Full run repeated after tapering. Repeat both directions again at the wharf, terrace and baths after lowering soil. 24 passes include two manoeuvres at Return Crossing. The pilot slows and merges early. Rejoining too late can still hit a rail. |
+| Eleven remaining parking branches | 22/22 turns in, four grounded wheels at zero speed, arrival recognised, back out, drive forward at least 30 m. Nearest parked corner at Last Mile went from 3.94 m inside the moving lane to 5.019 m clear or better. Sad Hill went from under 0.4 m clear to 2.428 m or more. The survey now recognises the actual bay on the access spur. The two directions always start on the campus street. |
+| Five short approaches | [Ten wet runs](../art-direction/site-design/drives/checks.json) covered 3,079.4 m with three-second stops, max error 0.603 m, zero recoveries. Separate drive-bys checked the two urban streets in each direction. |
+| Pavement and ground | 90,625 paired samples across the visitor drives. At the 12 primary forks, 1,095 points on tapered entrances clear soil by at least 13 mm. The first check failed on up to 48 mm of soil. Local cuts fixed those three mouths. The tree pass retains 311 additions in ten groups of sites, at least 6.007 m from a road edge in the sampled data. |
+| Memory and signage | The two upland stops keep the old map addresses. A moving sightline can suggest a roof without visiting it. The previous 38 stop alternatives, saved visits and the lower cinema bay still pass. Plate alignment, orientation, entrance direction and a separate face for the cinema turn on the port board have automated checks. |
+| Recordings | 19 places, 31 on-demand recordings and 21,176 poses. Camera replays use the actual desktop scene and recorded car translations and rotations. Wheels and chase smoothing are reconstructed. The edited film samples a 15 Hz recording at labelled rates, using Three's WebGL compatibility backend on a software renderer. A 512 × 288 silent review copy does not measure GPU frame rate. Some shots precede the final sign print and outer white line changes. The [paired runs](../art-direction/site-design/drives/pose-deltas.json) differ by at most 0.116 m across 600 approach positions. Scanned props in the physics harness use simplified test meshes. The film uses game assets. |
+
+The [final film](../art-direction/site-design/drives/film-index.jpg) has 1,306 decodable frames and 20 chapter keyframes in 87.067 seconds. Town shots play at 1×, the rest at 3×. A local range-enabled Chromium check at 390 and 1,280 CSS pixels opened the parking chapter by hash, played, wrapped to the first chapter, jumped between six clips and checked replay destinations and layout width. These are browser viewport checks. The recording is silent. The review pages are supplementary and never start during a normal drive.
+
+### Cost and follow-up
+
+The point array for the two maps now costs 9,600 bytes shared, previously 6,592. The visitor drives cost 145 pavement panels and 280 triangles before skirts, previously 98 and 186. The 32 m drive index and cached 64 m vegetation tiles limit local work. At most 20 new trees were retained on any one sampled tile. Node timings under other rendering loads are in the survey data. Compare on the same GPU before attributing any performance change. A local Chromium test of the earlier preview build on the safe preset checked first load, play, the Last Mile bay, reverse lamps and switching to High Pass. It saw no added visits, localStorage writes or IndexedDB databases. Only the chosen parking trace loaded. A local ordinary release build excluded the review HTML, the film directory and the replay hook. The road-only suite passed, including the first two unrailed flare panels and 112 rail panels on 11 tiles. The five visitor lanes passed both routing directions, hidden pins and through traffic checks.
+
+The map-free checks use unbriefed agents on numbered gameplay frames. Human recognition at natural speed in different weather, real-time native rendering, steering feel, moving mirrors and every possible path through a parking area remain unverified. A reviewer who decides to stay on the highway has made a valid choice.
+
+### Reproduce
+
+From the repository root run the following against the published county atlas.
+
+```sh
+node tests/arrival-campus.mjs
+node tests/arrival-campus.mjs --stops
+node tests/arrival-campus.mjs --parking
+node tests/arrival-driving.mjs
+node tests/arrival-geometry.mjs
+node tests/road-site-anchors.mjs
+node tests/approach-discovery.mjs
+node tests/story-v6-reach.mjs
+node tests/arrival-signs.mjs
+node tests/arrival-navigation.mjs
+npm run test:road-only
+node tests/field-records.mjs
+VERCEL_ENV=preview npm run build:game
+```
+
+Serve the preview build locally. Pass the local origin to `node tests/approach-film.mjs` and `node tests/field-gallery-smoke.mjs`. For an offline re-render with Chromium, the local asset server and FFmpeg, run `PACKED=1 WEBGL=1 node tools/site_design/drive-capture.mjs artifacts/render all` followed by `python3 tools/site_design/drive-export.py artifacts/render artifacts/clips --reel artifacts/approaches.mp4`. Fresh renders use current print, terrain and lighting. Expect small version differences from the field film.
+
 ## Visitor drives
+
+Earlier survey, retained for comparison. See [the current tests](#the-turn-you-almost-miss) for revised measurements and completed parking runs.
 
 [Image study, actual captures and lane plans](../art-direction/site-design/arrivals.md) · [Navigation at the wharf](../art-direction/site-design/arrival-signs.md) · [Survey data](../art-direction/site-design/drives/checks.json) · [Campus tests and unresolved risks](../art-direction/site-design/arrival-campus.md)
 

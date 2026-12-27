@@ -433,7 +433,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    }
   }else for(const rail of deckRailQuads(cell))quad(rail,!rail.steel&&cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
   if(!cell.county&&!valleyRail&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
-  const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
+  const mainOverlap=cell.sharedMouth||cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=cell.crosstown?cell.role==='fork'||world.county.manifest.crosstown.centres.some(j=>Math.hypot(cell.center.x-j.x,cell.center.z-j.z)<(cell.laneLayout==='four-lane'?13:14)):junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
   if(cell.crosstown&&cell.role!=='fork'){
@@ -452,6 +452,13 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }
+  if(cell.outerMark!==undefined&&!unpaved&&!cell.finish&&!atWorks&&!cell.crossing){
+   const side=cell.outerMark===0?1:-1;
+   // Give the white line time to peel away from the county stripe. Clip
+   // it against the same road polygons as the pavement below.
+   const start=Math.max(0,(1.5-cell.fromS)/(cell.toS-cell.fromS));
+   if(start<1)strip(cell,side*(cell.width/2-.22),.13,world.paintMaterial||materials.concrete,.025,false,start);
+  }
   if(cell.role!=='return-apron'&&!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved&&!cell.crossing){
    const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
    for(const side of [-1,1]){
@@ -459,7 +466,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     if(urbanLocal||cell.edgePaint?.[index]===false&&cell.splitInside===undefined&&!cell.junctionArm)continue;
     const offset=side*(cell.width/2-(cell.structure==='deck'?.7:.22));
     const paint=world.paintMaterial||materials.concrete;
-    if(cell.turnout?.parking&&cell.turnout.side===index||cell.arrival?.side===index&&cell.arrival.mouth){
+    if(cell.branchSide===index||cell.turnout?.parking&&cell.turnout.side===index||cell.arrival?.side===index&&cell.arrival.mouth){
      // One metre of worn edge paint every three metres across the opening.
      for(const [start,end] of laneDashes(cell.fromS*4,cell.toS*4))
       strip(cell,offset,.13,paint,.025,true,start,end);
@@ -559,6 +566,15 @@ export function createAuthoredWayfinding(world){
    c.fillStyle='#c5c7bd';c.fillRect(0,0,w,h);c.strokeStyle='#3d4645';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12);
    c.fillStyle='#8b302b';c.beginPath();c.ellipse(w*.5,h*.35,w*.15,h*.28,0,0,Math.PI*2);c.fill();c.fillStyle='#e8e5d7';c.fillRect(w*.39,h*.30,w*.22,h*.10);
    c.fillStyle='#202a2b';c.textAlign='center';c.font='bold 34px Arial';c.fillText('NO ENTRY',w*.5,h*.78,w*.88);c.font='20px Arial';c.fillText('ONCOMING TRAFFIC',w*.5,h*.93,w*.88);c.textAlign='left';weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else if(content?.fingerpost){
+   // At a distance even the dark end of the board must indicate the turn.
+   const left=content.arrow==='←',x=left?184:23;
+   c.fillStyle='#dbd6bd';c.fillRect(0,0,w,h);
+   c.fillStyle=c.strokeStyle='#253630';c.lineWidth=6;c.strokeRect(7,7,w-14,h-14);
+   c.font='bold 59px Arial';c.fillText(content.title,x,102,305);
+   c.font='38px Arial';c.fillText(content.footer,x,168,305);
+   drawWayfindingArrow(c,content.arrow,left?97:415,112,146);
+   weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }else if(content&&plan.signSpec?.cinema){
    // The old field signs are porcelain enamel. Two lines of dark type on
    // bone white read in the rain without an emissive face or extra lamp.
@@ -573,6 +589,15 @@ export function createAuthoredWayfinding(world){
     c.font='bold 47px Arial';c.fillText(content.subtitle,256,195,460);
    }
    c.textAlign='left';weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else if(content?.localTurn){
+   c.fillStyle='#26393b';c.fillRect(0,0,w,h);c.strokeStyle='#9ba69e';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
+   c.font='bold 46px Arial';c.fillText(content.title.toUpperCase(),23,58,365);
+   drawWayfindingArrow(c,content.arrow,449,54,67);
+   c.font='bold 30px Arial';c.fillText(content.subtitle,23,101,416);
+   c.fillStyle='#dbd6bd';c.fillRect(13,117,w-26,94);c.fillStyle='#253630';
+   c.font='bold 70px Arial';c.fillText(content.localTurn,23,189,348);
+   drawWayfindingArrow(c,'↗',436,165,100);
+   weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }else if(content&&plan.signSpec?.highway){
    const print=COUNTY_GUIDE_PRINT;
    c.fillStyle='#183332';c.fillRect(0,0,w,h);c.strokeStyle='#d1d9cc';c.lineWidth=3.5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#f6f4de';
@@ -623,8 +648,9 @@ export function createAuthoredWayfinding(world){
   };
   if(world.county)for(const sign of world.storySigns?.()??countySigns(world.county))if(owns(sign.x,sign.z)){
    const p={id:'county:'+sign.id,routeZ:sign.routeZ||0,side:1,journey:{label:'County road'},signSpec:{...sign,oneSided:!!(sign.oneSided||sign.highway||sign.restricted)}};
-   const face={title:sign.title,subtitle:sign.subtitle,footer:sign.footer??'MERE COUNTY',arrow:sign.arrow,restricted:!!sign.restricted};
-   board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,face]);
+   const face={title:sign.title,subtitle:sign.subtitle,footer:sign.footer??'MERE COUNTY',arrow:sign.arrow,restricted:!!sign.restricted,fingerpost:sign.fingerpost};
+   const back=sign.reverseTurn?{...face,localTurn:sign.reverseTurn}:face;
+   board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,back]);
   }
   for(const p of world.authored().near(oz,240)){
    for(const sign of journeyWayfinding(world,p))board(p,sign.x,sign.z,false,sign.heading,false,false,p.side,p.journey.label,sign.faces);

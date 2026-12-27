@@ -2,6 +2,8 @@
 
 [Phone guide](Visitor-Drives.pdf) · [The twelve campuses](arrival-campus.md) · [Approach boards](arrival-signs.md) · [Driving data](drives/checks.json)
 
+The visitor guide and stills below show the first pass. The [current approaches](discovery.md) move High Pass and Crescent Water uphill. The access table uses the new lane survey.
+
 ## Design brief
 
 A visitor used to leave the fast road, slow down among trees, recognise a place from the side, stop clear of traffic and find a way out. Reconstruct that sequence. Some destinations grew around a public court, others around a piece of equipment, a passing place or an ordinary street. The county is still deserted.
@@ -33,8 +35,8 @@ The [prompt](arrivals.prompt.txt) follows the brief and plan above. The study se
 | --- | ---: | ---: | --- |
 | Greyhaven Picture Field | 159 m | 29.1 m | Three parallel spaces on the upper terrace, plus the old viewing bay |
 | The Narrows | 191 m | 37.6 m | Gravel on the water side of the daymark |
-| High Pass | 184 m | 15.5 m | Narrow turnout by the snow fence |
-| Crescent Water | 84 m | 7.5 m | Sheltered recess below the steps |
+| High Pass | 364 m | 50.4 m | Woodland climb to the snow fence |
+| Crescent Water | 252 m | 43.2 m | Raised bend beyond the gravel fork |
 | West Reach | 48 m | 6.1 m | Fan house pull-in |
 | Return Crossing | 40 m | Measured from the booth lane centre | Three nose-in spaces on the original paved apron |
 

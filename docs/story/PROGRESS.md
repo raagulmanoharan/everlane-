@@ -6,13 +6,15 @@
 
 ## Visitor drives
 
+[Approach study and blind reviews](../art-direction/site-design/discovery.md) · [Chapter film](../art-direction/site-design/approaches/approaches.mp4) · [Latest checks](QA_REPORT.md#the-turn-you-almost-miss)
+
 [Field guide](../art-direction/site-design/Visitor-Drives.pdf) · [Site plans and views](../art-direction/site-design/arrivals.md) · [Test scope](QA_REPORT.md#visitor-drives)
 
 | Scope | Owner and status | Change and evidence | Remaining checks |
 | --- | --- | --- | --- |
-| WR05 · Greyhaven | World and story · Tested | Two advance signs, a marked fork, upper bays, original strip and the relocated projection room. Camera, terrain, both directions and stop memory checked in the [approach study](../art-direction/site-design/arrivals.md). | The final reader found a bay but missed the turn from the distant still. Check recognition at driving speed and watch the memory from both parking areas in native play. |
-| WR12 · Driving | World and integration · Tested | 98 pavement panels follow the tyre mesh. [Ten wet entry and exit tests](../art-direction/site-design/drives/checks.json) and all 24 [campus routes](../art-direction/site-design/arrival-campus.md) passed with Jolt under automation. | Late merges remain tight. Measure native GPU frame times, mirror and streamed chunk transitions in motion. |
-| WR13 · Optional sites | Map and narrative · Tested | Five visitor lanes, the Return Crossing apron, [revised physical signs](../art-direction/site-design/arrival-signs.md), real visit regions and known lane ranges survive save and reversal. The six scenic places and twelve primary destinations retain their IDs. | Drive the eleven other parking manoeuvres, check both signs from the car under low visibility and observe a new player finding the lanes. |
+| WR05 · Greyhaven | World and story · Tested | Two advance signs, a marked fork, upper bays, original strip and the relocated projection room. Camera, terrain, both directions and stop memory checked in the [approach study](../art-direction/site-design/arrivals.md). | The follow-up reader chose right at the revised Port board. Check recognition time at full speed and watch the memory from both parking areas in native play. |
+| WR12 · Driving | World and integration · Tested | 145 local panels. [Ten wet drives](../art-direction/site-design/drives/checks.json), 24 [road-to-road tests](../art-direction/site-design/arrival-campus.md) and [22 parking runs](../art-direction/site-design/parking.md) with the Touring sedan. The parking drives cover the eleven outstanding branches. Return Crossing parking is included in the 24. | Late merges remain tight. Measure native GPU times and streamed transitions during continuous manual drives. |
+| WR13 · Optional sites | Map and narrative · Tested and seen | High Pass and Crescent now climb away behind trees. [Branch details and vegetation](../art-direction/site-design/drives/sightlines.json), closer plates, tapered seams, two longer parking spurs and real arrival checks. Existing discovery IDs survive. Map-free agent reviews of recorded approaches. | A fresh human playthrough should check early commitment in fog, both sign faces at speed, late merges and reading the market frontage. |
 
 ## Sites of Mere County
 

@@ -27,22 +27,42 @@ const designs=[
       [45,2.4,10.4,-.68],[46,.3,8,-.28],[47,0,5.75,0],[48,0,3.4,0],
       [49,0,1.55,0],[50,0,0,0]
     ]},
-  {id:'high-pass',road:'regional-148/part-1-1',side:0,stop:[116,119],gravel:true,walk:119,
+  // Follow the uphill contour past a wooded spur. The climbing road
+  // bends below the exposed mast, then turns back on a shallower shelf.
+  {id:'high-pass',road:'regional-148/part-1-1',side:0,stop:[117,120],gravel:true,walk:119,
     sections:[
-      [103,0,0,0],[104,0,2.5,0],[105,0,6.3,0],[106,1.9,9.8,.22],
-      [107,5.2,12.3,.56],[108,7.3,14.1,.92],[109,8.6,15.2,1.21],
-      [110,9,15.5,1.39],[111,8.6,15.2,1.42],[112,7.7,14.3,1.33],
-      [113,6.1,12.8,1.13],[114,4.2,11,.94],[115,2.4,9.1,.73],
-      [116,1.45,8.1,.54],[117,1.3,8,.41],[118,1.3,7.75,.31],
-      [119,1.25,7.65,.22],[120,.85,7.55,.12],[121,0,6.9,0],
-      [122,0,5.1,0],[123,0,2.15,0],[124,0,0,0]
+      [103,0,0,0],[104,0,2.6,0],[105,0,6,0],[106,2.3,9.35,.28],
+      [107,6.4,14,.86],[108,11,18.8,1.65],[109,16.1,24,2.62],
+      [110,20,27.2,3.57],[111,22,28.7,4.46],[112,22.8,29.5,5.39],
+      [113,23.6,30.4,6.4],[114,25.7,33,7.52],[115,29.5,37.3,8.69],
+      [116,34.3,42.2,9.84],[117,38.2,46.8,10.78],[118,41,49,11.33],
+      [119,42.4,50.4,11.62],[120,42.3,50.3,11.65],[121,41.2,48.2,11.55],
+      [122,39,46,11.35],[123,35.6,42.9,10.98],[124,32.3,39.45,10.53],
+      [125,29.6,36.7,9.99],[126,28.1,34.9,9.36],[127,27.8,34.4,8.74],
+      [128,28.3,35,8.1],[129,29.4,36.2,7.44],[130,30.2,36.85,6.83],
+      [131,30.3,36.8,6.22],[132,29.65,36.4,5.58],[133,28.2,35,4.98],
+      [134,25.4,32.4,4.32],[135,21.8,29,3.58],[136,17.4,25,2.8],
+      [137,12.7,20.2,2.07],[138,8.4,15.7,1.4],[139,4.8,11.96,.83],
+      [140,1.95,8.5,.35],[141,0,6.1,0],[142,0,3.5,0],[143,0,1.3,0],[144,0,0,0]
     ]},
-  {id:'crescent',road:'peninsula-crescent',side:0,stop:[27,30],gravel:true,walk:28,
+  // Clear the parallel regional lane before climbing to a shelf above
+  // Crescent Water. Leave two shallow mouths on the original road.
+  {id:'crescent',road:'peninsula-crescent',side:0,stop:[40,43],gravel:true,walk:42,
     sections:[
-      [20,0,0,0],[21,0,1.5,0],[22,0,3.6,0],[23,0,5.4,0],
-      [24,.3,6.45,0],[25,.75,7.1,0],[26,1,7.4,0],[27,1.1,7.5,0],
-      [28,1.1,7.45,0],[29,1.1,7.4,0],[30,1,7.35,0],[31,.76,7,0],
-      [32,.25,6.3,0],[33,0,5.3,0],[34,0,3.55,0],[35,0,1.5,0],[36,0,0,0]
+      [20,0,0,0],[21,0,1.55,0],[22,0,3.5,0],[23,0,6,0],[24,1.4,7.9,.13],
+      [25,3.8,10.7,.44],[26,6.7,13.9,.94],[27,10,17.15,1.56],
+      [28,13.1,20.2,2.26],[29,15.3,22.1,2.99],[30,16.6,23,3.7],
+      [31,16.9,23.15,4.38],[32,17.15,23.5,5.04],[33,17.9,24.5,5.7],
+      [34,19.6,26.7,6.45],[35,22.25,29.45,7.23],[36,25.4,32.65,8.02],
+      [37,28.8,36.15,8.84],[38,31.6,38.7,9.53],[39,33.4,40.48,10.09],
+      [40,34.25,42,10.45],[41,34.82,42.9,10.62],[42,35,43.15,10.67],
+      [43,34.8,42.6,10.6],[44,34.1,41.15,10.36],[45,32.5,39.3,10],
+      [46,30.3,37.25,9.47],[47,27.5,34.54,8.83],[48,24.45,31.55,8.1],
+      [49,21.1,28.27,7.35],[50,17.6,24.9,6.55],[51,14.3,21.37,5.76],
+      [52,11.5,18.5,5.04],[53,9.24,15.89,4.32],[54,7.35,13.98,3.65],
+      [55,5.95,12.5,2.98],[56,4.7,11.32,2.32],[57,3.4,9.9,1.68],
+      [58,2,8.45,1.05],[59,.88,7.18,.48],[60,0,6,0],[61,0,3.5,0],
+      [62,0,1.55,0],[63,0,0,0]
     ]},
   {id:'west-reach',road:'cross-4-5/part-1-2',side:1,stop:[152,153],finish:.44,
     sections:[[150,0,0,0],[151,0,2.7,0],[152,0,5.7,0],[153,0,6.1,0],
@@ -86,6 +106,10 @@ function survey(atlas){
     plan.path={id:'arrival:'+id,kind:'approach',width:6,start:0,count:stations.length,
       receiving:road,entrance:stations[0].s,exit:stations.at(-1).s,
       surface:plan.gravel?'gravel':'asphalt',length:0,connections:[]};
+    // A level outcrop carries the hut. Register the bench with the
+    // stations instead of introducing a second world height function.
+    const gate=stations.find(q=>q.walk);
+    const bench=gate&&{x:gate.right[0],z:gate.right[2],y:gate.right[1]-.16,nx:gate.nx,nz:gate.nz};
     stations[0].arc=0;
     plans.push(plan);byRoad.set(road,plan);
     for(let i=1;i<stations.length;i++){
@@ -95,7 +119,7 @@ function survey(atlas){
       plan.path.length=b.arc;
       const points=[a.left,a.right,b.left,b.right];
       const width=(a.outer-a.inner+b.outer-b.inner)/2;
-      const panel={id,side,road:r,a,b,dx,dz,tx:dx/len,tz:dz/len,len,width,points,
+      const panel={id,side,bench,road:r,a,b,dx,dz,tx:dx/len,tz:dz/len,len,width,points,
         center:{x:(a.x+b.x)/2,z:(a.z+b.z)/2},
         mouth:a.inner===a.apron&&b.inner===b.apron,
         centers:[[a.x,a.y,a.z],[b.x,b.y,b.z]],gravel:plan.gravel,
@@ -104,7 +128,7 @@ function survey(atlas){
         b.outer===b.inner?[a.left,a.right,b.left]:points;
       plan.panels.push(panel);
       // Only the bins touched by a lane and its soil feather are queried.
-      const reach=(id==='greyhaven_field'?26:12)+Math.max(a.outer-a.inner,b.outer-b.inner)/2;
+      const reach=(id==='greyhaven_field'||bench?26:12)+Math.max(a.outer-a.inner,b.outer-b.inner)/2;
       const lo=Math.floor((Math.min(a.x,b.x)-reach)/32),hi=Math.floor((Math.max(a.x,b.x)+reach)/32);
       for(let x=lo;x<=hi;x++)for(let z=Math.floor((Math.min(a.z,b.z)-reach)/32);z<=Math.floor((Math.max(a.z,b.z)+reach)/32);z++){
         const k=x*65536+z;
@@ -197,6 +221,7 @@ export function arrivalGap(list,x,z,bed){
     if(gap>=best)continue;
     best=gap;
     if(bed){
+      bed.bench=p.bench;
       bed.cut=p.id==='greyhaven_field'&&u*nx+v*nz>0;
       // Continue the pavement plane to the lattice just beyond each edge.
       const along=((x-a.x)*nz-(z-a.z)*nx)/(p.dx*nz-p.dz*nx);
@@ -212,8 +237,8 @@ export function arrivalGrade(atlas,x,z,base){
   const gap=arrivalGap(list,x,z,bed);
   // The screen approach crosses a rising bank. Lay back the cut
   // across the higher ground and leave the inside of the fork intact.
-  const extent=bed.cut&&base>bed.y?23:10;
-  if(gap>=extent)return base;
+  const extent=bed.bench?19:bed.cut&&base>bed.y?23:10;
+  if(gap>=extent&&!bed.bench)return base;
   // A four-metre grid triangle has a diagonal of 5.66 m. Keep the bank
   // clear across that whole footprint, feathering only outside it.
   const t=clamp((gap-5.8)/(extent-5.8)),target=bed.y-.16;
@@ -223,7 +248,15 @@ export function arrivalGrade(atlas,x,z,base){
   const reserve=q?.edge==='coast-feeder-68'&&q.s>5041?10:5.8;
   const keep=q&&q.distance<=q.width/2+reserve;
   const graded=keep?base:Math.min(target,Math.max(target-.23,base));
-  return mix(graded,base,t*t*(3-2*t));
+  const roadbed=mix(graded,base,t*t*(3-2*t));
+  if(!bed.bench)return roadbed;
+  const b=bed.bench,dx=x-b.x,dz=z-b.z;
+  const across=b.nx*dx+b.nz*dz,along=b.nx*dz-b.nz*dx;
+  const rim=clamp(Math.max((Math.abs(along)-7)/7,(across-13)/9,(1.5-across)/3));
+  // The lower corner of the landing must still drain away from
+  // the road. Never fill over an adjacent pavement triangle.
+  const shelf=gap<5.8?Math.min(b.y,bed.y-.16):b.y;
+  return mix(shelf,roadbed,rim*rim*(3-2*rim));
 }
 
 export function withArrival(world,cell){

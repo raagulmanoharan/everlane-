@@ -57,10 +57,23 @@ export function receivingCell(world,cell){
   });
  }
  const coast=rural&&cell.role==='coast';
- const plans=coast||rails[0]||rails[1] ? world.authored().near(cell.center.z,coast?COAST_APPROACH+10:80) : [];
+ const plans=world.authored().near(cell.center.z,coast?COAST_APPROACH+10:80);
+ let branchSide;
  for(const plan of plans){
   if(plan.receivingRoad?.id!==cell.edge)continue;
   const road=siteReceivingRoad(world,plan);
+  // Break the solid shoulder line where the access drive starts. A
+  // continuous stripe through the turn reads as a non-driving shoulder.
+  for(const j of plan.journey.junctions){
+   if(j.edge!=='main'||Math.abs(cell.center.z-j.z)>32)continue;
+   const ds=cell.station-road.receivingSample(j.z).s;
+   if(Math.abs(ds)>24)continue;
+   const side=(cell.points[0][0]-cell.center.x)*j.side>0?0:1;
+   const a=cell.points[side],b=cell.points[side+2];
+   const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
+   if(Math.abs(ds)<6||roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(q=>q.edge==='main'&&q.distance<q.width/2+1))
+    branchSide=side;
+  }
   const approach=coast&&plan.journey.junctions.some(j=>Math.abs(road.receivingSample(j.z).s-cell.station)<COAST_APPROACH);
   rails=rails.map((on,side)=>{
    if(!on&&!(approach&&cell.edgePaint[side]))return false;
@@ -81,7 +94,7 @@ export function receivingCell(world,cell){
    return true;
   });
  }
- const connected=rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails};
+ const connected=branchSide===undefined&&rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails,branchSide};
  const result=withArrival(world,world.narrativeBays?.adapt(connected)??connected);
  cache.set(cell,result);return result;
 }

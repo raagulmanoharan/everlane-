@@ -9,6 +9,7 @@ import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
 import {nearestRoadSurface,indexRoadNetwork,connectRoadNetwork,vergeClearance} from './destination-road-network.js';
+import {markRoadEndings} from './road-endings.js';
 import {addReturnAccess} from './return-crossing-access.js';
 import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
 import {returnCrossingPreview} from './return-crossing-clue.js';
@@ -20,9 +21,28 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 
 /** Ten finite addresses. Natural terrain sampling never calls the developed-site planner. */
 export function createAuthoredSites(world){
+ const entranceCuts=new Map();
  const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  if(world.county)for(const stored of world.county.sites){
   const p=structuredClone(stored);engineerHeadland(p);
+  if(p.id==='last_mile_overlook'||p.id==='sad_hill'){
+   // The old atlas ends four metres from the centreline, leaving a
+   // parked car in traffic. Sad Hill had only 39 cm to spare behind
+   // the sedan. Both stops fit inside their existing level clearings.
+   // Retain the stone surface at the cemetery and the slab at Last Mile.
+   p.campus=AUTHORED_DISCOVERY_BY_ID[p.id].campus;
+   const bay=p.campus.photo,edge=p.journey.edges.find(e=>e.id==='photo');
+   const origin=edge.points[0],dx=bay.x-origin.x,dz=bay.z-origin.z,length=Math.hypot(dx,dz);
+   const count=Math.ceil(length/2);
+   edge.length=length;
+   edge.points=Array.from({length:count+1},(_,i)=>{
+    const s=length*i/count;
+    return {...origin,x:origin.x+dx*i/count,z:origin.z+dz*i/count,s};
+   });
+   Object.assign(p.journey.stops.find(q=>q.name===bay.name),bay);
+   connectRoadNetwork(p,p.journey);
+   markRoadEndings(p.journey);
+  }
   if(p.id==='echo_underpass'){
    // Retire the old outlying photo pad in the saved plan. The access and
    // markings now share the level, already supported booth apron.
@@ -31,6 +51,14 @@ export function createAuthoredSites(world){
    p.arrivalVolumes=p.campus.arrivalVolumes;
    addReturnAccess(p.journey,p.y);
    connectRoadNetwork(p,p.journey);
+  }
+  // On these crossfalls the 4 m terrain triangles bridge the lip of the
+  // new taper by up to 48 mm. Recess only the shallow bed under the join.
+  const cut={keeper_pier:.081,last_mile_overlook:.085,blue_hour_lido:.047}[p.id];
+  if(cut){
+   const {x,z}=p.journey.junctions.find(q=>q.edge==='main');
+   const bed={x,z,cut};
+   for(let row=Math.floor((z-24)/32);row<=Math.floor((z+24)/32);row++)entranceCuts.set(row,bed);
   }
   p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
@@ -166,6 +194,11 @@ export function createAuthoredSites(world){
    if(clueFootprintContains(c,x,z,margin))return true;
   }
   return false;
+ }
+ function entranceGrade(x,z,base){
+  const bed=entranceCuts.get(Math.floor(z/32));
+  if(!bed||Math.abs(x-bed.x)>24)return base;
+  return base-bed.cut*(1-smooth(12,24,Math.hypot(x-bed.x,z-bed.z)));
  }
  function groundRoadWeight(x,z){
   let weight=0;
@@ -371,7 +404,7 @@ export function createAuthoredSites(world){
   if(accessCache.size>=1024)accessCache.delete(accessCache.keys().next().value);accessCache.set(key,open);return open;
  }
  function underpassAt(z){for(const p of near(z,32)){const u=p.journey.underpass;if(u&&Math.abs(z-u.z)<u.halfLength+18)return u;}return null;}
- return {plan,near,influence,groundcoverExcludes,groundRoadWeight,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,highwayAccess,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
+ return {plan,near,influence,groundcoverExcludes,groundRoadWeight,entranceGrade,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,highwayAccess,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
 }
 
 export function discoveryDirections(plan,seed,origin){

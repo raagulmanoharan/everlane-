@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141917">
+<title>Elsewhere · The roads in</title>
+<style>
+:root{color-scheme:dark;--ink:#e8e5d7;--dim:#b0b9ad;--rule:#3b4640;--accent:#e4cb92}
+*{box-sizing:border-box}
+body{margin:0;background:#141917;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{width:min(1100px,91%);margin:auto;padding:clamp(16px,4vh,56px) 0 max(54px,env(safe-area-inset-bottom))}
+header,nav,.now,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:10px 0}
+header,.kicker,time,footer{color:var(--dim);font:12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid var(--rule)}
+header span{color:var(--ink);letter-spacing:.26em}
+h1,h2{font:normal clamp(38px,6vw,64px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:.45em 0}
+h2{font-size:clamp(25px,3.2vw,33px);margin:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,button:hover{color:white}
+p{color:var(--dim);margin:.7em 0}
+button{background:none;border:none;color:inherit;cursor:pointer;font:inherit;padding:0}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(285px,1fr);gap:clamp(18px,3vw,38px)}
+video{display:block;aspect-ratio:16/9;background:#080c0c;width:100%;object-fit:contain}
+nav{padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+nav button,nav a{padding:10px 0}
+.now{margin:20px 0 4px;align-items:baseline}
+.now time{flex:none}
+#note{max-width:58ch}
+.list{max-height:min(76vh,716px);overflow:auto;scrollbar-width:thin;scrollbar-color:#546459 transparent;overscroll-behavior:contain}
+.list button{display:flex;align-items:baseline;text-align:left;gap:13px;width:100%;padding:13px 8px;border-bottom:1px solid var(--rule);font-size:15px}
+.list time{letter-spacing:0;font-variant-numeric:tabular-nums}
+.list [aria-current=true],.list [aria-current=true] time{color:var(--accent);background:#202821}
+#replays{display:flex;gap:20px;flex-wrap:wrap;margin:18px 0;font-size:15px}
+details{margin:22px 0 14px;border-block:1px solid var(--rule);padding:16px 0}
+summary{cursor:pointer;color:var(--ink)}
+details p{max-width:74ch;font-size:15px}
+footer{flex-wrap:wrap;font-size:11px;gap:4px}
+@media(max-width:810px){.layout{display:block}.list{max-height:none;overflow:visible}nav{font-size:13px}header{font-size:10px}#note{font-size:15px}.now{margin-top:14px}.now time{display:none}nav{gap:10px}.list button{padding:13px 2px}h1{font-size:36px}}
+</style>
+</head>
+<body><main>
+<header><span>Elsewhere</span>West Reach &nbsp; / &nbsp; Field film</header>
+<h1>The roads in</h1>
+<div class="layout">
+<section aria-label="Approach film">
+<video id="film" src="./approaches.mp4" poster="./poster.jpg" preload="metadata" playsinline controls muted aria-label="A wet drive through Mere County, recorded in the chase camera"></video>
+<nav aria-label="Film controls">
+<button id="back" type="button">← Previous</button>
+<a href="./approaches.mp4" download="Mere-County.mp4">Save MP4</a>
+<button id="next" type="button">Next →</button>
+</nav>
+<div class="now"><h2 id="name">High Pass</h2><time id="duration"></time></div>
+<p id="note">Take the gravel lane into the fog. A break in the wood opens onto the weather station.</p>
+<div id="replays"><a id="replay" href="/field-drives.html">Replay in the game</a><a id="park" href="/field-drives.html?site=last_mile_overlook&amp;clip=parking">Watch Last Mile parking</a></div>
+</section>
+<aside aria-label="Jump to a place"><div id="chapters" class="list"></div></aside>
+</div>
+<details>
+<summary>How the drives were recorded</summary>
+<p>The sedan drove each road under automated steering, throttle and braking in Elsewhere’s Touring physics. The film replays those recorded movements through the desktop game renderer. The map and driving prompts are hidden.</p>
+<p>This is a silent 512 × 288 review copy. The label on each clip shows its playback speed. The replay links open the longer drives at their original pace in the game engine, which needs a graphics-capable browser. For phones, start with the film.</p>
+<p>Town streets front the market and fire hall directly. In the hills, look for the break in the rail, a change of surface or a gap in the trees. The full story and driving controls are in the <a href="/?mode=elsewhere">West Reach preview</a>.</p>
+</details>
+<footer><span>Mere County &nbsp; / &nbsp; Wet weather</span><span>Chase camera &nbsp; / &nbsp; Map off</span></footer>
+</main>
+<script type="module" src="./player.js"></script>
+</body></html>

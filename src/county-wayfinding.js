@@ -225,8 +225,13 @@ export function countySigns(atlas) {
   }
   // Both ends of the cinema lane were public. The letter board over
   // the footgate is too far beyond the uphill decision to serve as a turn sign.
-  const field=arrivalPlans({county:atlas}).find(plan=>plan.id==='greyhaven_field');
+  const drives=arrivalPlans({county:atlas});
+  const field=drives.find(plan=>plan.id==='greyhaven_field');
   if(field){
+    // The city limit board sits between the two cinema signs. Keep its
+    // speed limit and indicate both choices before the island separates.
+    const limit=result.find(s=>s.id==='district:greyhaven:'+field.road+':-1');
+    if(limit)limit.reverseTurn='CINEMA';
     const r=atlas.roads.get(field.road),p=atlas.points;
     for(const [dir,index] of [[1,field.start-6],[-1,field.stations.at(-1).index+10]]){
       if(index<0||index>=r.count)continue;
@@ -247,6 +252,32 @@ export function countySigns(atlas) {
         title:stop?'P':'Cinema',subtitle:stop?'VIEWING BAYS':'PICTURE FIELD',cinema:true,
         footer:'GREYHAVEN',width:stop?1.44:3.35,height:stop?1.21:1.54,
         center:stop?1.92:2.35,arrow:stop?'':'↗'});
+    }
+  }
+  // This is the fan house service bay, not a branch of the tunnel.
+  // Put the parking plate just behind the wall at its widest station.
+  const service=drives.find(p=>p.id==='west-reach');
+  if(service){
+    const q=service.stations.find(q=>q.index===153);
+    const [x,,z]=q.right;
+    result.push({id:'ventilation:bay',road:service.road,routeZ:z,
+      x:x+q.nx*.92,z:z+q.nz*.92,heading:Math.atan2(q.nz,-q.nx),
+      title:'P',subtitle:'SERVICE BAY',footer:'VENTILATION',cinema:true,
+      width:1.12,height:1.32,center:2.02,arrow:''});
+  }
+  // Modest lane plates face approaching traffic. Give the track a name
+  // without advertising the destination beyond the trees.
+  for(const {id,road,gravel,stations} of drives){
+    if(!gravel)continue;
+    const r=atlas.roads.get(road),p=atlas.points;
+    for(const dir of [1,-1]){
+      const i=(r.start+(dir===1?stations[0].index:stations.at(-1).index)-dir*2)*8;
+      const tx=p[i+4],tz=p[i+5],d=r.width*.5+2.65;
+      result.push({id:'lane:'+id+':'+dir,road,routeZ:p[i+2],oneSided:true,
+        x:p[i]+tz*d,z:p[i+2]-tx*d,heading:Math.atan2(-tx*dir,-tz*dir),
+        title:id==='high-pass'?'Mast Lane':id==='crescent'?'Water Lane':'Sound Track',
+        subtitle:'GRAVEL',footer:'UNSEALED',fingerpost:true,
+        width:1.78,height:.78,center:1.63,arrow:dir===1?'↖':'↗'});
     }
   }
   cache.set(atlas, result);

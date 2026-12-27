@@ -83,7 +83,7 @@ export async function inspectStop(world,p,config){
     const pos=car.body.translation(),drift=Math.hypot(pos.x-x,pos.z-z);
     const grounded=car.wheelState().wheels.filter(w=>w.contact).length;
     const edgeOnly=margin<=0;
-    const passed=(!edgeOnly||p.id==='last_mile_overlook')&&
+    const passed=!edgeOnly&&
       gap<.08&&!wet&&!missing&&!mesh.count&&!impacts&&!scrapes&&drift<.2&&grounded===4&&
       !car.recovery.pending&&!car.recovery.count;
     return {passed,edgeOnly,length:round(edge.length),surface:roadContactSurface(edge,q.s),margin:round(margin),

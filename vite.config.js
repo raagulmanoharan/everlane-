@@ -9,11 +9,14 @@ import {buildPhonePavement} from './tools/world/phone-pavement.mjs';
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
 export default defineConfig(({command, mode}) => {
-  const entries={rollupOptions:{input:{game:resolve('index.html'),controller:resolve('controller.html')}}};
+  const fieldReview=process.env.VITE_FIELD_REVIEW==='1'||process.env.VERCEL_ENV==='preview';
+  const input={game:resolve('index.html'),controller:resolve('controller.html')};
+  if(fieldReview)input.fieldDrives=resolve('field-drives.html');
+  const entries={rollupOptions:{input}};
   // In linked worktrees serve WASM from the local dependency path. Keep
   // Vite's filesystem allowlist scoped to this project.
   if (command !== 'build') return {
-    define:{__STORY_QA__:true},
+    define:{__FIELD_REVIEW__:fieldReview,__STORY_QA__:true},
     build:entries,
     resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
   };
@@ -25,7 +28,7 @@ export default defineConfig(({command, mode}) => {
   return {
     // A static boolean removes the optional test driver and rehearsal
     // imports before Vite discovers chunks for a West Reach release.
-    define:{__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    define:{__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
@@ -35,6 +38,9 @@ export default defineConfig(({command, mode}) => {
         this.emitFile(phoneManifest);
       },
       writeBundle(options) {
+        // No film, field-player assets or drive records in the normal game.
+        if(fieldReview)cpSync(resolve('docs/art-direction/site-design/approaches'),
+          resolve(options.dir,'approaches'),{recursive:true});
         const publicDir = resolve('public');
         // The source checkout keeps the comparison and bake inputs. Neither
         // distribution needs to copy the old world or descend into its trees.

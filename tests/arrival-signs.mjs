@@ -100,10 +100,7 @@ for(const p of world.authored().all()){
       }
       const face=sign.faces[alignment>0?0:1];
       assert.match(face.subtitle,/DEAD END/);
-      if(p.id==='last_mile_overlook'){
-        assert.match(face.subtitle,/ROADSIDE STOP/);
-        assert.doesNotMatch(face.title+' '+face.subtitle,/PARKING/);
-      }else assert.match(face.title+' '+face.subtitle,/PARKING/);
+      assert.match(face.title+' '+face.subtitle,/PARKING/);
       fromRoad(p,edge,fork.s,dir);
       const local=car.worldToLocal(new Vector3(end.x,at.y,end.z));
       assert.equal(face.arrow,local.x>0?'→':'←',sign.id+' bay on wrong side');

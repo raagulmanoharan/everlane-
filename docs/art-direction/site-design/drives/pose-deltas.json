@@ -1,0 +1,84 @@
+{
+  "metric": "Maximum 3D distance between recorded Jolt chassis positions at matching timestamps in each filmed entrance window.",
+  "reference": "Automated campus drives used for the film, before the entrance taper.",
+  "comparison": "Automated campus drives repeated after the entrance taper.",
+  "frameIndex": "Zero-based in the original 15 Hz drive, including the run-up.",
+  "sourceHz": 15,
+  "stride": 3,
+  "samplesPerSite": 50,
+  "maxDeltaMetres": 0.11502,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "startFrame": 190,
+      "peakFrame": 301,
+      "maxDeltaMetres": 0.011881
+    },
+    {
+      "id": "north_observatory",
+      "startFrame": 108,
+      "peakFrame": 159,
+      "maxDeltaMetres": 0.041788
+    },
+    {
+      "id": "last_mile_overlook",
+      "startFrame": 106,
+      "peakFrame": 175,
+      "maxDeltaMetres": 0.02467
+    },
+    {
+      "id": "reservoir_steps",
+      "startFrame": 114,
+      "peakFrame": 231,
+      "maxDeltaMetres": 0.03125
+    },
+    {
+      "id": "orchard_screen",
+      "startFrame": 109,
+      "peakFrame": 226,
+      "maxDeltaMetres": 0.034647
+    },
+    {
+      "id": "departure_court",
+      "startFrame": 114,
+      "peakFrame": 177,
+      "maxDeltaMetres": 0.046266
+    },
+    {
+      "id": "relay_garden",
+      "startFrame": 114,
+      "peakFrame": 168,
+      "maxDeltaMetres": 0.033012
+    },
+    {
+      "id": "blue_hour_lido",
+      "startFrame": 160,
+      "peakFrame": 253,
+      "maxDeltaMetres": 0.007892
+    },
+    {
+      "id": "echo_underpass",
+      "startFrame": 108,
+      "peakFrame": 243,
+      "maxDeltaMetres": 0.051041
+    },
+    {
+      "id": "winter_conservatory",
+      "startFrame": 113,
+      "peakFrame": 158,
+      "maxDeltaMetres": 0.04911
+    },
+    {
+      "id": "hollow_grove",
+      "startFrame": 142,
+      "peakFrame": 232,
+      "maxDeltaMetres": 0.010911
+    },
+    {
+      "id": "sad_hill",
+      "startFrame": 115,
+      "peakFrame": 163,
+      "maxDeltaMetres": 0.11502
+    }
+  ]
+}

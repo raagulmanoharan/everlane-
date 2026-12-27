@@ -10,7 +10,7 @@
     {
       "name": "greyhaven_field 1",
       "metres": 264,
-      "maxError": 0.48,
+      "maxError": 0.482,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
@@ -18,55 +18,55 @@
     {
       "name": "greyhaven_field -1",
       "metres": 264.2,
-      "maxError": 0.543,
+      "maxError": 0.542,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "sound 1",
-      "metres": 295.6,
-      "maxError": 0.609,
+      "metres": 295.5,
+      "maxError": 0.599,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "sound -1",
-      "metres": 296.6,
-      "maxError": 0.41,
+      "metres": 296.5,
+      "maxError": 0.414,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "high-pass 1",
-      "metres": 289,
-      "maxError": 0.594,
+      "metres": 468.8,
+      "maxError": 0.481,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "high-pass -1",
-      "metres": 286.4,
-      "maxError": 0.42,
+      "metres": 469.2,
+      "maxError": 0.398,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "crescent 1",
-      "metres": 189.1,
-      "maxError": 0.42,
+      "metres": 357.1,
+      "maxError": 0.53,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
     },
     {
       "name": "crescent -1",
-      "metres": 188.6,
-      "maxError": 0.385,
+      "metres": 356.9,
+      "maxError": 0.349,
       "heldSeconds": 3,
       "recoveries": 0,
       "emergencyBuilds": 0
@@ -111,9 +111,9 @@
     },
     {
       "id": "high-pass",
-      "samples": 13125,
-      "minMain": 0.049622,
-      "minGap": 0.137385,
+      "samples": 25625,
+      "minMain": 0.045474,
+      "minGap": 0.107184,
       "trees": 0,
       "low": 0,
       "escapes": 0,
@@ -121,9 +121,9 @@
     },
     {
       "id": "crescent",
-      "samples": 10000,
-      "minMain": 0.095156,
-      "minGap": 0.145092,
+      "samples": 26875,
+      "minMain": 0.053652,
+      "minGap": 0.123614,
       "trees": 0,
       "low": 0,
       "escapes": 0,
@@ -148,13 +148,13 @@
   ],
   "profile": {
     "node": "v24.22.3",
-    "panels": 98,
-    "triangles": 186,
-    "chartPointBytes": 6592,
+    "panels": 145,
+    "triangles": 280,
+    "chartPointBytes": 9600,
     "medianMicroseconds": {
-      "outside": 0.652,
-      "localSurface": 1.768,
-      "localGrade": 42.93
+      "outside": 0.236,
+      "localSurface": 1.047,
+      "localGrade": 12.593
     }
   },
   "cinema": {

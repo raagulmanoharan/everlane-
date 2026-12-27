@@ -7,7 +7,7 @@ const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).for
 const layouts={
  sad_hill:{
   width:440,depth:440,through:[[0,-155],[0,174],[176,174],[176,-155]],
-  photo:{x:8,z:0,name:'The stone circle',noPad:true},outbound:[176,-155],
+  photo:{x:10,z:0,name:'The stone circle',noPad:true},outbound:[176,-155],
   foundations:[],arrivalVolumes:[{x:0,z:0,width:29,depth:29}],
  },
  hollow_grove:{
@@ -30,7 +30,7 @@ const layouts={
  },
  last_mile_overlook:{
   width:240,depth:240,through:[[0,-48],[0,68],[82,68],[82,-65]],
-  photo:{x:53,z:64,name:'Sanctuary valley court'},outbound:[82,-65],
+  photo:{x:53,z:55,name:'Sanctuary valley court'},outbound:[82,-65],
   foundations:[{x:0,z:15,width:188,depth:142},{x:-63,z:-49,width:34,depth:30}],arrivalVolumes:[{x:0,z:40,width:150,depth:92}],
  },
  reservoir_steps:{

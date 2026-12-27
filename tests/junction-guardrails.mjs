@@ -3,6 +3,7 @@ import { World } from '../src/world.js';
 import { createCountyRoute } from '../src/county-route.js';
 import { readAtlas } from '../tools/world/read-atlas.mjs';
 import { authoredRoadCellsForTile, authoredRoadCellsNear, deckRailQuads, receivingCell } from '../src/authored-road-surfaces.js';
+import { siteReceivingRoad } from '../src/site-receiving-road.js';
 import { vergeWalls } from '../src/road-corridor.js';
 
 const county = readAtlas();
@@ -68,5 +69,17 @@ for (const c of spans(-50,-15)) check(c, [true,true]);
 for (const c of spans(0,55)) check(c, [false,true]);
 const spur = cells.filter(c => c.edge === 'main' && c.fromS < 55);
 assert.ok(spur.length > 15);
-for (const c of spur) check(c, [true,false]);
+// The new flare starts exactly on the coast road. A rail on either of
+// the first two tapered panels would place metal in the merging shoulder.
+// Check both meshes from the very first panel beyond the clearance line.
+const road = siteReceivingRoad(world,site);
+const gap = ([x,,z]) => Math.abs(x-road.roadCenter(z))-road.roadHalfWidth(z);
+spur.sort((a,b)=>a.fromS-b.fromS);
+assert.ok(Math.abs(gap(spur[0].points[0]))<.05,'taper must begin at road edge');
+assert.ok(spur[2].fromS<6,'keep the protected run close to the fork');
+for(const [index,c] of spur.entries()){
+  const setback=Math.min(gap(c.points[0]),gap(c.points[2]));
+  assert.equal(setback>=2.5,index>=2,c.id+' coastal rail clearance');
+  check(c,[index>=2,false]);
+}
 console.log({panels, tiles:tiles.size});

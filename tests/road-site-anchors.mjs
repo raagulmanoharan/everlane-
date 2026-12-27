@@ -1,3 +1,4 @@
+import {traceDrive} from './arrival-trace.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -32,12 +33,12 @@ for(const {id,x,y,z,yaw,foundation=0} of ROAD_SITE_ANCHORS){
   assert(gap>0,id+' vegetation mask leaked into the terrain material');
   // The front points into the road. Project the full exported envelope
   // into the live road survey, including bends near the corners.
-  const road=county.nearest(x,z,{radius:32});
+  const road=county.nearest(x,z,{radius:80});
   assert((road.worldX-x)*c-(road.worldZ-z)*s<0,id+' faces away');
   let clearance=Infinity;
   for(let i=0;i<=10;i++)for(let j=0;j<=16;j++){
     const u=min.x+(max.x-min.x)*i/10,v=min.z+(max.z-min.z)*j/16;
-    const q=county.nearest(x+u*c+v*s,z-u*s+v*c,{radius:40});
+    const q=county.nearest(x+u*c+v*s,z-u*s+v*c,{radius:80});
     clearance=Math.min(clearance,q.distance-q.width/2);
   }
   if(id==='dunwich'){
@@ -82,7 +83,9 @@ for(const dir of [1,-1]){
     const p=avenueAt(county,530+dir*(i*2-60));
     return {x:p.x+dir*p.tz*1.925,z:p.z-dir*p.tx*1.925,y:p.y,width:7.7};
   });
-  const report=await drive('Crosstown fire hall '+dir,lane,45/3.6,{trackImpacts:true});
+  const trace=traceDrive('crosstown',dir);
+  const report=await drive('Crosstown fire hall '+dir,lane,45/3.6,{trackImpacts:true,onStep:trace?.step});
+  trace?.write();
   assert(report.completed && !report.recoveries && !report.strikes.impacts && !report.strikes.scrapeTicks);
   console.log('Crosstown',dir,report.strikes);
 }
@@ -94,7 +97,7 @@ for(const [id,roadId,s] of [
   ['west-reach','cross-4-5/part-1-2',1221.35],
   ['dunwich','dunwich:east:8/part-8-2',72.65],
   ['sound','peninsula-sound',164.97],
-  ['crescent','peninsula-crescent',144.97]
+  ['crescent','peninsula-crescent',209.96]
 ]){
   const road=county.roads.get(roadId);
   const start=Math.max(0,Math.min(road.length-120,s-60));
@@ -104,7 +107,9 @@ for(const [id,roadId,s] of [
       const offset=dir*Math.min(1.85,road.width/4);
       return {x:p.x+offset*p.tz,z:p.z-offset*p.tx,y:p.y,width:road.width};
     });
-    const report=await drive(id+' '+dir,lane,45/3.6,{trackImpacts:true});
+    const trace=id==='dunwich'?traceDrive(id,dir):undefined;
+    const report=await drive(id+' '+dir,lane,45/3.6,{trackImpacts:true,onStep:trace?.step});
+    trace?.write();
     assert(report.length>115&&report.completed&&!report.recoveries&&!report.strikes.impacts&&!report.strikes.scrapeTicks,id);
   }
 }

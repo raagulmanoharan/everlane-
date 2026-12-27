@@ -1,0 +1,67 @@
+{
+  "sites": 12,
+  "lanes": [
+    {
+      "id": "greyhaven_field",
+      "metres": 158.8,
+      "edge": 29.1,
+      "rise": null
+    },
+    {
+      "id": "sound",
+      "metres": 191,
+      "edge": 37.6,
+      "rise": null
+    },
+    {
+      "id": "high-pass",
+      "metres": 363.9,
+      "edge": 50.4,
+      "rise": 11.66
+    },
+    {
+      "id": "crescent",
+      "metres": 251.6,
+      "edge": 43.15,
+      "rise": 10.71
+    },
+    {
+      "id": "west-reach",
+      "metres": 48.3,
+      "edge": 6.1,
+      "rise": null
+    }
+  ],
+  "panels": 145,
+  "shoulders": 60,
+  "points": 1095,
+  "minSoil": 0.013012588080698606,
+  "minGap": 4.0209037677112,
+  "candidates": {
+    "reservoir_steps": 51,
+    "orchard_screen": 68,
+    "departure_court": 34,
+    "relay_garden": 68,
+    "blue_hour_lido": 51,
+    "winter_conservatory": 85,
+    "greyhaven_field": 6,
+    "sound": 17,
+    "high-pass": 95,
+    "crescent": 66
+  },
+  "counts": {
+    "reservoir_steps": 37,
+    "orchard_screen": 30,
+    "departure_court": 5,
+    "relay_garden": 39,
+    "blue_hour_lido": 38,
+    "winter_conservatory": 50,
+    "greyhaven_field": 6,
+    "sound": 10,
+    "high-pass": 53,
+    "crescent": 43
+  },
+  "trees": 311,
+  "maximumPerTile": 20,
+  "minVerge": 6.007417470892522
+}

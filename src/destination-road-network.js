@@ -195,6 +195,29 @@ export function nearestRoadSurface(p,x,z,{structure=null,height=null,worldSpace=
   deckThickness,surfaceY:bestY+ROAD_SURFACE_OFFSET,underY:bestY+ROAD_SURFACE_OFFSET-deckThickness,cell:edge+':'+index};
 }
 
+// The first centreline station meets the *edge* of the receiving road.
+// A full-width cross section there used to leave a square 4 m lip in the
+// grass and paint two coincident lane lines. Ease the outside shoulder back
+// to the verge. The road graph stays put. Paving and Jolt share every vertex.
+function flareEntrance(p,station){
+ const road=p.journey.world,gate=p.journey.junctions?.find(j=>j.edge==='main');
+ if(!gate||!road?.highwayProfile||!road.county)return;
+ const outside=gate.side<0?'left':'right';
+ const bank=gate.side<0?0:-1;
+ const travel=Math.sign(station[0].center[2]-station[1].center[2]);
+ if(!travel)return;
+ for(const row of station){
+  const s=row.source.s;
+  if(s>=14||row.source.structure==='deck')break;
+  const rim=row[outside],t=clamp(s/14),ease=(1-t)**2;
+  const z=rim[2]+travel*ease*8;
+  const shoulder=road.highwayProfile(z)?.at(bank);
+  if(!shoulder)break;
+  const original=gate.side*(rim[0]-road.roadCenter(rim[2]))-road.roadHalfWidth(rim[2]);
+  const reach=original*(1-ease);
+  row[outside]=[shoulder[0]+gate.side*reach,mix(rim[1],shoulder[1],ease),z];
+ }
+}
 export function roadCells(p,{deckOnly=false}={}){
  const cached=cellCache.get(p.journey);if(cached)return deckOnly?cached.deck:cached.all;
  const cells=[];
@@ -205,10 +228,24 @@ export function roadCells(p,{deckOnly=false}={}){
    const left=worldRoadPoint(p,v.x+nx*half,v.z+nz*half),right=worldRoadPoint(p,v.x-nx*half,v.z-nz*half),center=worldRoadPoint(p,v.x,v.z);
    return{left:[left.x,v.y+ROAD_SURFACE_OFFSET,left.z],right:[right.x,v.y+ROAD_SURFACE_OFFSET,right.z],center:[center.x,v.y+ROAD_SURFACE_OFFSET,center.z],source:v};
   });
+  const main=edge.id==='main'&&p.journey.world?.county;
+  const gate=main&&p.journey.junctions?.find(j=>j.edge==='main');
+  if(main)flareEntrance(p,station);
   for(let i=1;i<station.length;i++){
    const a=station[i-1],b=station[i],structure=(a.source.structure==='deck'||b.source.structure==='deck')?'deck':'ground';
    const thickness=edge.deckThickness||ROAD_DECK_THICKNESS,points=[a.left,a.right,b.left,b.right];
    cells.push({id:`${p.id}:${edge.id}:${i-1}`,edge:edge.id,edgeId:edge.id,headland:p.headland,index:i-1,fromS:a.source.s,toS:b.source.s,station:(a.source.s+b.source.s)/2,points,centers:[a.center,b.center],center:{x:(a.center[0]+b.center[0])/2,y:(a.center[1]+b.center[1])/2,z:(a.center[2]+b.center[2])/2},structure,deckThickness:thickness,underY:Math.min(...points.map(q=>q[1]))-thickness,width:edge.width,role:edge.role,surface:edge.surface,targetSpeed:edge.targetSpeed??(edge.role==='campus'?5:12)});
+   if(main&&a.source.s<115&&structure==='ground'){
+    const road=p.journey.world,[x,,z]=a.center;
+    if(Math.abs(x-road.roadCenter(z))<road.roadHalfWidth(z)+half+1){
+     const cell=cells.at(-1);
+     cell.sharedMouth=true;
+     // Carry just the outside edge around a diverging paved mouth.
+     // The inside edge and centreline still overlap the main carriageway.
+     if(gate&&edge.surface!=='gravel'&&edge.surface!=='dirt')
+      cell.outerMark=gate.side<0?0:1;
+    }
+   }
   }
  }
  prepareJourneyRails(p,cells);

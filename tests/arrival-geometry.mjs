@@ -14,6 +14,10 @@ const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
 const places=createPlaces({world,flags:{v6:true}});
 const signs=countySigns(county).filter(q=>q.id.startsWith('picture-field:'));
 assert.equal(signs.length,2);
+const limit=countySigns(county).filter(q=>q.reverseTurn==='CINEMA');
+assert.equal(limit.length,1);
+assert(!limit[0].oneSided&&limit[0].subtitle.includes('40 KM/H'));
+assert.equal(limit[0].road,arrivalPlans(world)[0].road);
 for(const sign of signs){
   const q=county.nearest(sign.x,sign.z,{radius:12});
   assert(q&&q.edge===sign.road&&q.distance>q.width/2+3);

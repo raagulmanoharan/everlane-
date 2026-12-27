@@ -1,5 +1,6 @@
-// Run from the repository root. One atlas, one car at a time. No trace files.
-// Optional site IDs run a subset. Pass --record for the full compact evidence.
+// Run from the repository root. One atlas, one car at a time. Pass site IDs
+// for a subset, --stops for straight-line checks or --parking for local drives.
+// --record writes full evidence. ARRIVAL_TRACES selects an optional pose folder.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
@@ -15,7 +16,9 @@ import {createCountyRoute} from '../src/county-route.js';
 import {COUNTY} from '../src/county-config.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {createScannedProps} from '../src/scanned-props.js';
+import {traceDrive} from './arrival-trace.mjs';
 import {driveReturn,verifyReturn} from './arrival-campus-return.mjs';
+import {driveParking} from './arrival-campus-parking.mjs';
 import {inspectStop} from './arrival-campus-stops.mjs';
 
 const root='public'+COUNTY.assetRoot;
@@ -116,6 +119,7 @@ async function drive(plan,base,direction){
   const points=stationPath(direction===1?base:[...base].reverse());
   const [first,next]=points, length=points.at(-1).s;
   const yaw=Math.atan2(-(next.x-first.x),-(next.z-first.z));
+  const trace=traceDrive(plan.id,direction);
   const car=await createPhysics(world,first.x,first.z,config,{deferRecovery:true});
   const result={direction,length:round(length),passed:false};
   const visited=new Set(),hall=CAMPUS_LAYOUTS[plan.id].hall;
@@ -127,6 +131,7 @@ async function drive(plan,base,direction){
     car.body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);
     for(let i=0;i<120;i++)car.step(1/60,new Set(['handbrake']));
     for(;steps<length/4.7*108+2400;steps++){
+      trace?.step(car,steps);
       const pos=car.body.translation(),near=nearestStation(points,pos,progress);
       assert(near,'lost progress');
       progress=near.s;
@@ -163,6 +168,7 @@ async function drive(plan,base,direction){
     for(const id of ['highway',...plan.journey.primaryItinerary.map(q=>q.edge)])assert(visited.has(id),'skipped '+id);
     assert(!impacts&&!scrapes,'collision');
     result.passed=true;
+    trace?.write();
   }catch(error){
     result.failure=error.message;
     result.position=car.body.translation();
@@ -177,7 +183,9 @@ async function drive(plan,base,direction){
 }
 
 const stops=process.argv.includes('--stops');
-const ids=process.argv.slice(2).filter(id=>id!=='--record'&&id!=='--stops');
+const parking=process.argv.includes('--parking');
+assert(!(stops&&parking),'Choose either --parking or --stops');
+const ids=process.argv.slice(2).filter(id=>!['--record','--stops','--parking'].includes(id));
 const record=process.argv.includes('--record');
 assert(!record||(!ids.length&&!stops),'Only a complete run updates the evidence');
 const plans=world.authored().all();
@@ -188,7 +196,7 @@ const summary={atlas:COUNTY.assetRoot,seed:world.seed,tune:config.drivingTune,we
 try{
   for(const p of plans){
     if(ids.length&&!ids.includes(p.id))continue;
-    if(stops&&p.id==='echo_underpass')continue;
+    if((stops||parking)&&p.id==='echo_underpass')continue;
     const fixed=county.sites.find(r=>r.id===p.id);
     assert.equal(fixed.x,p.x);
     assert.equal(fixed.z,p.z);
@@ -204,18 +212,19 @@ try{
     }
     const stop=p.id==='echo_underpass';
     if(stop)verifyReturn(world,p,fixed);
-    const base=stop?null:itineraryPoints(p);
+    const base=stop||parking?null:itineraryPoints(p);
     const site={id:p.id,receiving:p.receivingRoad?.id||'trunk',routes:[]};
     summary.sites.push(site);
     for(const direction of [1,-1]){
       console.log('Starting',p.id,direction);
-      const result=stop?await driveReturn(world,p,config,direction):await drive(p,base,direction);
+      const result=parking?await driveParking(world,p,config,direction):
+        stop?await driveReturn(world,p,config,direction):await drive(p,base,direction);
       site.routes.push(result);
       console.log(p.id,JSON.stringify(result));
       if(!result.passed)process.exitCode=1;
     }
   }
-  if(record)writeFileSync('docs/art-direction/site-design/arrival-campus.json',JSON.stringify(summary,null,2)+'\n');
+  if(record)writeFileSync('docs/art-direction/site-design/'+(parking?'parking':'arrival-campus')+'.json',JSON.stringify(summary,null,2)+'\n');
 }finally{
   world.scannedProps.dispose();
   world.authoredRenderer.dispose();

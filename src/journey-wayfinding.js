@@ -59,7 +59,7 @@ export function journeyWayfinding(world,p){
  for(const j of p.journey.junctions){
   const incoming=j.edge==='main',offsets=incoming?[8,120,-120]:[8];
   for(const offset of offsets){
-   const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+6.5),advance=Math.abs(offset)>20;
+   const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+(incoming&&offset===8?3.45:6.5)),advance=Math.abs(offset)>20;
    const distance=distanceLabel(routeDistance(world,z,entry.routeZ));
    const faces=[-1,1].map(travel=>{
     const ahead=(entry.routeZ-z)*travel>0,turn=j.side*travel<0?'RIGHT':'LEFT';
@@ -69,7 +69,8 @@ export function journeyWayfinding(world,p){
      ahead?p.mapCode+' · STAY ON COUNTY ROAD':`${p.mapCode} · ${distance} BACK ALONG COUNTY ROAD`,ahead?'↑':'↓');
     if(!ahead)return face(p.name.toUpperCase(),'MAIN ENTRANCE BEHIND',`${p.mapCode} · ${distance} BACK ALONG COUNTY ROAD`,'↓');
     if(advance)return face(p.name.toUpperCase(),`MAIN ENTRANCE ${distance} AHEAD`,`TURN ${turn} AT ${p.mapCode}`,'↑');
-    return face(p.name.toUpperCase(),'MAIN ENTRANCE',p.mapCode+' · '+distanceLabel(p.approachLength),turn==='RIGHT'?'→':'←');
+    // Keep the plate close to the rail end. The large arrow sits on the turn side.
+    return {...face(p.name.toUpperCase(),'MAIN ENTRANCE',p.mapCode+' · '+distanceLabel(p.approachLength),turn==='RIGHT'?'→':'←'),fingerpost:true};
    });
    signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:roadApproachHeading(world,x,z),faces,target:{edge:'main',s:0}});
   }
@@ -120,8 +121,8 @@ export function journeyWayfinding(world,p){
    const right=rightOf(road,spur.tx,spur.tz)>0;
    const title=branch.id==='photo'?(p.pilotRevision?'RECEPTION':parkingNames[p.id]):
     p.id==='keeper_pier'?'HARBOUR LOOKOUT':'PUMP APRON';
-   // A 5.1 m parking space must fit past the road edge. At Valley Terrace
-   // the stop is on the verge and a parked sedan would occupy the lane.
+   // A 5.1 m parking space must fit past the road edge. A shorter
+   // spur in a legacy survey is a roadside stop.
    const subtitle=branch.length-e.width/2<5.1?'ROADSIDE STOP · DEAD END':
     branch.role==='return-apron'?'DEAD END':'PARKING · DEAD END';
    const bay=arrow=>face(title,subtitle,p.mapCode,arrow);

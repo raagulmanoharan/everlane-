@@ -18,6 +18,7 @@ import {destinations} from '../src/map-destinations.js';
 import {createRoutePlanner} from '../src/county-route-planner.js';
 import {mapRoads} from '../src/map-roads.js';
 import {arrivalPlans,arrivalSurface,arrivalPaths} from '../src/site-arrivals.js';
+import {ROAD_SITE_ANCHORS} from '../src/road-site-anchors.js';
 
 const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
   county,size:64,seed:county.manifest.seedNumber,route:createCountyRoute(county)
@@ -62,10 +63,12 @@ for(const rank of [2,3]){
   assert.equal(chart().length,rank===3?18:0);
   assert(!chart().some(p=>p.echo));
 }
-// A quick pass in either direction still identifies the landmark. Only
+// A highway pass identifies exposed sites, but the two relocated hill
+// buildings can only be glimpsed across the lower shoulder. Only
 // West Reach is a through destination. Neither the gate nor an overflight
 // can stand in for the visitor court.
 for(const [id,plan] of drives){
+  const hidden=id==='high-pass'||id==='crescent';
   const p=id===FIELD_ID?roadStation(county,TOWN_ROAD,parking.index):catalogue.find(p=>p.id===id);
   const q=county.nearest(p.x,p.z,{radius:8});
   for(const d of [-1,1]){
@@ -74,7 +77,10 @@ for(const [id,plan] of drives){
       const a=sampleCountyRoad(county,q.road,q.s+s*d);
       memory.update({position:a,heading:Math.atan2(-d*a.tx,-d*a.tz),speed:32,dt:.5});
     }
-    assert.equal(memory.level(id),roadside(id)?3:2,id+' through lane');
+    if(hidden){
+      assert(memory.level(id)<2,id+' highway reveals a hidden name');
+      assert(!memory.chartPlaces(catalogue).some(p=>p.id===id));
+    }else assert.equal(memory.level(id),roadside(id)?3:2,id+' through lane');
     assert(memory.ranges(plan.path.id).every(([a,b,weight])=>weight<1&&b-a<=20),id+' drive-by');
     assert.equal(memory.atDetour(p),roadside(id)?id:undefined);
     story.reversed=true;
@@ -82,7 +88,17 @@ for(const [id,plan] of drives){
   }
   const gate=plan.stations.find(p=>p.outer-p.inner>2&&!p.stop&&arrivalSurface(world,p.x,p.z)?.stop===false);
   assert(gate,id+' approach');
-  for(const [position,expected] of [[gate,2],[{...court(plan),y:court(plan).y+8},0]]){
+  if(hidden){
+    const hut=ROAD_SITE_ANCHORS.find(a=>a.id===id);
+    const near=plan.stations[plan.stations.findIndex(p=>p.stop)-1];
+    const heading=Math.atan2(near.x-hut.x,near.z-hut.z);
+    for(const back of [false,true]){
+      const memory=createKnowledge({world,story:{version:6}});
+      for(let i=0;i<3;i++)memory.update({position:near,heading:heading+(back?Math.PI:0),dt:.2});
+      assert.equal(memory.level(id),back?1:2,id+' near bend, facing '+(back?'away':'toward the roof'));
+    }
+  }
+  for(const [position,expected] of [[gate,hidden?1:2],[{...court(plan),y:court(plan).y+8},0]]){
     const memory=createKnowledge({world,story:{version:6}});
     for(let i=0;i<3;i++)memory.update({position,heading:0,dt:.2});
     assert.equal(memory.level(id),expected,id+' access');

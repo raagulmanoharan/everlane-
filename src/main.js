@@ -118,6 +118,12 @@ try {
   // the point of use. The handlers prevent early rejections going unobserved.
   let browserStorage;try{browserStorage=window.localStorage;}catch{}
   const params=new URLSearchParams(location.search);
+  // The preview gallery owns an inert, same-origin view. Leave the drive
+  // paused throughout so replay cannot start a session, save or mark a visit.
+  const fieldReview=__FIELD_REVIEW__&&params.has('qa')&&params.has('fieldReview')&&
+    params.get('entry')==='drive'&&params.get('mode')==='free'&&params.get('view')==='chase'&&parent!==window
+    ?(await import('../tools/site_design/field-playback.js')).connectGallery():null;
+  if(__FIELD_REVIEW__&&fieldReview)browserStorage=undefined;
   const journey=createJourneySession(params,browserStorage,validStoryRecord);
   const flags=narrativeFlags(params,journey.mode),qa=params.has('qa');
   const driveStartStorage=journey.free?browserStorage:journey.storage;
@@ -315,6 +321,7 @@ try {
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
+  if(__FIELD_REVIEW__&&fieldReview)position.fromArray(fieldReview.start);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
   await Promise.all([world.scannedProps.prepare(position),world.headlandModels?.prepare(position)]);
@@ -525,7 +532,7 @@ try {
   let priorPhotoView=null;
   // Photograph the resident scene. Waiting for every queued forest job made
   // the shutter depend on distant scenery and forced unbounded upload bursts.
-  const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!story?.locked&&!film?.active&&!physics.recovery.pending&&!recoveryTransition.active&&!boarding(),
+  const photography=__FIELD_REVIEW__&&fieldReview?fieldReview.photography:createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!story?.locked&&!film?.active&&!physics.recovery.pending&&!recoveryTransition.active&&!boarding(),
     onEnter(){story?.interrupt();reach.photo(true);cockpit.caretaker.stowLog();ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();sceneBudget.reset();previousCpuMs=null;},
     onExit(){reach.photo(false);keys.clear();drag=null;toggleCamera(priorPhotoView.mode);lookYaw=priorPhotoView.yaw;lookPitch=priorPhotoView.pitch;poses.reset();accumulator=0;previous=performance.now();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   });
@@ -950,7 +957,7 @@ try {
       stopDrive();
     }
   }
-  if(!graphicsLost)renderer.setAnimationLoop(animateGame);
+  if(!graphicsLost&&(!__FIELD_REVIEW__||!fieldReview))renderer.setAnimationLoop(animateGame);
   // Setting canvas.width or height clears the presented WebGL frame. On a
   // slow GPU WebKit can show black while the replacement waits in the queue.
   // Keep the phone's drawing buffer and post targets at their launch size.
@@ -1213,6 +1220,9 @@ try {
   // Selecting a different journey navigates to a new document. WebKit
   // does not transfer the previous document's activation to the opening.
   const needsAudioGesture=touchDevice&&launch.play&&!navigator.userActivation?.hasBeenActive;
-  if(!graphicsLost)ui.ready({autoStart:(automaticEntry||modeEntry)&&!needsAudioGesture&&(journey.free||!journey.blocked)});
+  if(__FIELD_REVIEW__&&!graphicsLost&&fieldReview){
+    await fieldReview.mount({renderer,world,camera,cameras,physics,cockpit,car,position,environment,render,post,
+      usePose(pose){qaReplayController=pose;forceCloudUpdate=true;}});
+  }else if(!graphicsLost)ui.ready({autoStart:(automaticEntry||modeEntry)&&!needsAudioGesture&&(journey.free||!journey.blocked)});
   usageEvent('game_loaded');
 }catch(error){console.error(error);ui.fail();if(error.code==='WEBGPU_UNAVAILABLE'){const detail=document.querySelector('#error p');if(detail)detail.textContent=error.message;}}

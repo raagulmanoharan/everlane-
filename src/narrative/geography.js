@@ -5,6 +5,13 @@ import {atSurveyArrival, surveyEntrance} from '../survey-wayfinding.js';
 import {journeyWayfinding} from '../journey-wayfinding.js';
 import {siteReceivingRoad} from '../site-receiving-road.js';
 import {arrivalSurface,hasArrival} from '../site-arrivals.js';
+import {ROAD_SITE_ANCHORS} from '../road-site-anchors.js';
+
+// Survey marks for these two hills still lie down on the receiving road.
+// The roof, not the old pin, is what can actually be glimpsed from there.
+const hillside=new Map(ROAD_SITE_ANCHORS
+  .filter(p=>p.id==='high-pass'||p.id==='crescent')
+  .map(p=>[p.id,{x:p.x,y:p.y+(p.id==='high-pass'?5.7:3.9),z:p.z}]));
 
 export {independentRoad, recallSite} from './geography-associations.js';
 
@@ -102,9 +109,20 @@ export function createGeography({world,camera}) {
   function observe({position,heading,road,speed,visibility=1,arrivals=false},mark,level) {
     const {x,y,z} = position;
     if (!Number.isFinite(y)) return;
+    const range = Math.max(0,Math.min(1,visibility));
     if (arrivals) {
       const access = accessAt(position);
-      if (access) mark(access.arrivalId,access.stop ? 3 : 2);
+      if (access) {
+        const roof=hillside.get(access.arrivalId);
+        if (roof && !access.stop) {
+          const d=Math.hypot(roof.x-x,roof.z-z);
+          // A lane plate describes the way in. It cannot identify the
+          // building until the driver actually sees it around the bend.
+          const seen=d<25+55*range&&visible(position,roof,heading,d)&&clear(position,roof,5);
+          return mark(access.arrivalId,seen?2:1);
+        }
+        mark(access.arrivalId,access.stop ? 3 : 2);
+      }
     }
     const entry = local.get(road), gate = gates.get(road);
     const plan = entry?.plan ?? (!road && precincts.get(cell(x,z)));
@@ -117,9 +135,15 @@ export function createGeography({world,camera}) {
         if (Math.abs(y-end.y)<3 && Math.hypot(end.x-x,end.z-z)<27) return mark(plan.id,3);
       }
     }
-    const range = Math.max(0,Math.min(1,visibility));
     const area = scenic.get(road);
     if (area && level?.(area.id) !== 3 && Math.abs(area.y-y)<4) {
+      const roof=arrivals&&needsCourt(area.id)&&hillside.get(area.id);
+      if (roof) {
+        const d=Math.hypot(roof.x-x,roof.z-z);
+        if (!level?.(area.id)&&d<70+range*105&&visible(position,roof,heading,d)&&clear(position,roof))
+          mark(area.id,1);
+        return;
+      }
       const d = Math.hypot(area.x-x,area.z-z);
       if (d<33) return mark(area.id,arrivals && needsCourt(area.id) ? 2 : 3);
       if (d<70+range*105 && visible(position,area,heading,d)) return mark(area.id,d<68?2:1);

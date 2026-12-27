@@ -1,3 +1,4 @@
+import {approachStand} from './approach-woods.js';
 import {greywaterBed} from './greywater.js';
 import Alea from 'alea';
 
@@ -78,6 +79,8 @@ export function* roadWoods(world,cx,cz,trees){
     }
   }
   // Existing native and reserve crowns have first claim on their sites.
+  const approach=approachStand(world,cx,cz);
+  if(approach)roots.push(...approach);
   if(coastal)for(const t of coastal.trees)if(t.coppice)roots.push(t);
   for(const t of roots){
     yield;

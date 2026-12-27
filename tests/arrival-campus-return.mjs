@@ -1,3 +1,4 @@
+import {traceDrive} from './arrival-trace.mjs';
 // Used by arrival-campus.mjs on the same installed release and Touring sedan.
 import assert from 'node:assert/strict';
 import {createPhysics} from '../src/physics.js';
@@ -53,6 +54,8 @@ export async function driveReturn(world,p,config,direction){
   const {bay}=secondBellAnchors(p),course=pilotCourse(world,{siteId:p.id,direction});
   const [first,next]=course.phases[0].points;
   const yaw=Math.atan2(-(next.x-first.x),-(next.z-first.z));
+  // Include the centre stall and the departure for optional replay.
+  const trace=traceDrive(p.id,direction,{seconds:240});
   const car=await createPhysics(world,first.x,first.z,config,{deferRecovery:true});
   const result={direction,length:round(course.length),passed:false};
   let steps=0,impacts=0,scrapes=0,airborne=0,maxSpeed=0;
@@ -63,6 +66,7 @@ export async function driveReturn(world,p,config,direction){
     for(let i=0;i<120;i++)car.step(1/60,new Set(['handbrake']));
     driver.start();
     for(;steps<course.length*32;steps++){
+      trace?.step(car,steps);
       car.step(1/60,driver.sample(1/60));
       const contacts=car.audioState(),speed=Math.abs(car.speed());
       impacts+=contacts.impacts.length;
@@ -90,6 +94,7 @@ export async function driveReturn(world,p,config,direction){
     assert(!impacts&&!scrapes,'collision');
     assert(!car.recovery.pending&&!car.recovery.count,'recovery');
     result.passed=true;
+    trace?.write();
   }catch(error){
     result.failure=error.message;
     result.position=car.body.translation();

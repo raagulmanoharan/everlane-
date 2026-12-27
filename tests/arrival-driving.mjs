@@ -1,3 +1,4 @@
+import {traceDrive} from './arrival-trace.mjs';
 // Take the real Touring sedan from the receiving lane through each visitor
 // court and back. Only the initial yaw is set. Every later change of pose
 // comes from Jolt, using the same pedals, steering and brake as normal play.
@@ -71,6 +72,7 @@ async function drive(plan,direction){
   const track=itinerary(plan,direction),[start,next]=track.points;
   const yaw=Math.atan2(start.x-next.x,start.z-next.z);
   const memory=createKnowledge({world,story:{version:6}});
+  const trace=traceDrive(plan.id,direction);
   const car=await createPhysics(world,start.x,start.z,config,{deferRecovery:true,yieldOpening:async()=>{}});
   const input={gas:0,brake:0,steering:0,handbrake:0,reverse:0};
   let held=0,departed=false,maxError=0,travelled=0;
@@ -80,6 +82,7 @@ async function drive(plan,direction){
     for(let i=0;i<120;i++)car.step(dt,brakes);
     car.audioState();
     for(let tick=0;tick<(track.length/4+20)/dt;tick++){
+      trace?.step(car,tick);
       const position=car.body.translation(),r=car.body.rotation(),speed=-car.speed();
       const heading=Math.atan2(2*(r.x*r.z+r.w*r.y),1-2*(r.x*r.x+r.y*r.y));
       const {s,distance}=track.project(position);
@@ -132,7 +135,7 @@ async function drive(plan,direction){
     assert.equal(car.collisionStreaming.emergencyBuilds,0,name+' emergency collider rebuild');
     return {name,metres:+travelled.toFixed(1),maxError:+maxError.toFixed(3),heldSeconds:held*dt,
       recoveries:car.recovery.count,emergencyBuilds:car.collisionStreaming.emergencyBuilds};
-  }finally{car.dispose();}
+  }finally{trace?.write();car.dispose();}
 }
 
 const results=[],errors=[];

@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Site approaches
+
+[The turn you almost miss](site-design/discovery.md) applies the hilltop reference to the existing county. The brief and measured plan precede the [ImageGen study](site-design/discovery.webp). Compare with the [approach film](site-design/approaches/approaches.mp4) and [parking record](site-design/parking.md). This pass moves the existing Blender work, shapes its ground and reconnects it to the road.
+
 ## Sites of Mere County
 
 [Site design](site-design/README.md) includes four briefs with measured site plans, five ImageGen studies including the revised sign, [18 photographic sources](site-design/photos.md), an [editable Blender library](site-design/Mere-County.blend), 25 separate geometry views and desktop captures. The four groups are public works, community buildings, roadside structures and the story circuit. The art and sources stay outside the shipping game.

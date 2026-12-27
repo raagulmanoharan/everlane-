@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#111a18">
+    <meta name="robots" content="noindex">
+    <title>Elsewhere · Field drives</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/tools/site_design/field-gallery.css">
+  </head>
+  <body>
+    <header>
+      <h1>Elsewhere <span>Field drives</span></h1>
+      <div class="choices">
+        <select id="site" aria-label="Location" disabled></select>
+        <select id="clip" aria-label="Recorded drive" disabled></select>
+      </div>
+      <div class="step">
+        <button id="previous" aria-label="Previous location" disabled>←</button>
+        <span id="count"></span>
+        <button id="next" aria-label="Next location" disabled>→</button>
+      </div>
+    </header>
+    <main>
+      <iframe id="view" inert tabindex="-1" title="Chase camera replay"></iframe>
+      <div id="notice" role="status">Opening the drive…</div>
+    </main>
+    <footer>
+      <button id="play" disabled>Play</button>
+      <button id="restart" disabled>Restart</button>
+      <input id="seek" type="range" min="0" max="1" value="0" disabled aria-label="Replay position">
+      <time id="time"></time>
+      <a href="/approaches/">Watch footage</a>
+      <button id="expand" title="Toggle fullscreen">Fullscreen</button>
+    </footer>
+    <script type="module" src="/tools/site_design/field-gallery.js"></script>
+  </body>
+</html>

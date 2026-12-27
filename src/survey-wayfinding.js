@@ -25,6 +25,11 @@ export function surveyEntrance(plan){
 export function atSurveyArrival(plan,position){
  const angle=plan.angle||0,c=plan.c??Math.cos(angle),s=plan.s??Math.sin(angle),dx=position.x-plan.x,dz=position.z-plan.z;
  const x=c*dx-s*dz,z=s*dx+c*dz;
+ // Some public courts have a separate stop just beyond the building's
+ // arrival box. Recognise the actual stall without widening the whole site.
+ const bay=plan.campus?.photo;
+ if(bay&&!bay.noPad&&Math.abs(x-bay.x)<2.5&&Math.abs(z-bay.z)<2.5&&
+    (!Number.isFinite(position.y)||Math.abs(position.y-plan.y)<2.5))return true;
  const volumes=plan.arrivalVolumes?.length?plan.arrivalVolumes:[plan.forecourt||{x:0,z:0,width:30,depth:30}];
  return volumes.some(v=>{
   const a=v.angle||0,vc=Math.cos(a),vs=Math.sin(a),lx=vc*(x-v.x)-vs*(z-v.z),lz=vs*(x-v.x)+vc*(z-v.z);
