@@ -136,3 +136,7 @@ The [first real-time hour](evidence/parked-hour.json) missed E1-05 in the visibl
 ### Recover the V7 launch when Chrome has no GPU adapter
 
 Task 07 · delivery and QA. The desktop V7 route now retries the existing WebGL2 compatibility mode once on an unavailable native adapter. Checked URL flags and non-story modes, then tested the normal Story Mode and Continue buttons on the portable build at 960 × 540. No change to successful WebGPU starts. The second real-time drive reached the credits, restored the chase camera and continued for two minutes. Both hours, both isolated caption misses, the corrected scene tests and the remaining limits are in [the real-time report](evidence/real-time.md). The mobile and exploration runs finished at 32/32 and 12/12.
+
+### Keep the outer boot planted through the step
+
+Task 07 · passenger follow-up. The two V7 lifts now use the existing loaded step, with separate timings for the two props. The time adjustment starts after the latch, relaxes at the door and ends before the belt. The other rides and control handoff retain their timing. Verified the [sampled positions](evidence/step-fit.csv), [two driving-camera studies](evidence/review-ledger.md#the-revised-step) and 60 consecutive frames per actor through the opening, step, turn and closure. The outside squat still looks too deep and the handle is partly obscured. No human or character sign-off. The portable build and the six targeted checks passed.

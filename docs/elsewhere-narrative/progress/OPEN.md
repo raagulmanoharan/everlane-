@@ -319,5 +319,5 @@ Each V3 §17 case links to its owning task and evidence. Scope describes what wa
 | Performance09 | Map changes during deterioration. | [FADE01](remaining.md#fade01--let-recalled-geography-lose-definition) | [Measured](map-studies/README.md) | The fading and reconstructed studies keep the same personal distance. The map test also checks path reuse. |
 | Performance10 | Reconstruction after ignition. | [FADE02](remaining.md#fade02--rebuild-from-personal-roads-after-ignition) | [Partial](../../../tests/v3-browser-history.mjs) | The restored map accepts new geography after simulated reversal. Measure the actual ignition, window and map together on hardware. |
 
-<!-- reader inputs 5925e85cbe3d1560493d542fc8dd5025478ed347a635851705e4eac130430fe0 -->
+<!-- reader inputs 5e565e216f5c27f48ff31ee88ac973dc02331c7a36527f91d8d8d2ca9ec75a64 -->
 <!-- reader outputs 17dcef71a98602dae6c535a014c9b9707e8f2db2970c977b948b326edccb063b -->

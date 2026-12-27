@@ -62,3 +62,9 @@ R15 saw both ten-second, fixed-step game entrances and two four-second samples o
 - **Clip 03** · Clara’s avoidance and a small movement of her fingers at 00:01.6 read on a second look. The observer saw a finger shift around 00:05.8–00:07.0 for Arthur. Both still seemed stiff through the shoulders. The difference was clearest in the words and belongings.
 
 The next boarding pass changes the transfer of weight. The fitted outer heel remains at its original mark until the first foot has crossed. The torso tips forward and the hip comes down later. Arthur takes more time over this step. The change ends before the belt draw and does not move the dialogue or change V6.
+
+### The revised step
+
+R16 saw two silent 2.5 s segments at 30 fixed samples per second, ending as the foot crosses the sill. At 00:00.93 the camera cut from the eyes to the seat interrupts the movement. The door latch was hidden. At 00:01.53 the parcel string seemed balanced on open fingers. At 00:01.67 there was a patch of fingers on the far side of the tin. These points remain open. At 00:01.90–00:02.30 the planted boot and lifting knee were visible. The squat remained too deep. At 00:02.33–00:02.47 the foot, duck and reaching hand made the transfer clearer.
+
+The [sampled rig](step-fit.csv) confirms the outer foot is planted. That does not prove a convincing shift of weight. At 3.6 s on the boarding clock the vertical hip correction against the earlier pose measured 45 mm for Clara and 27 mm for Arthur. Actor, prop, door, footsteps and suspension load now share the adjusted clock. The scale and path of the doorway limit room to push the hips higher with the current skeleton. Keep the visible issue open for bespoke step animation. Compare [Arthur lifting his knee](sill-A19.jpg), [Arthur turning into the seat](sill-A26.jpg), [Clara lifting her knee](sill-C19.jpg) and [Clara turning](sill-C26.jpg).

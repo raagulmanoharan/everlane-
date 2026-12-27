@@ -153,7 +153,8 @@ export function createEncounter({
   const targetEye=v(),driverEye=cockpit.driverEye||v(.4,1.278,-.154);
   let intent=0,fixation=0,shoulderTurn=0;
   const performance=createPerformance(man,{
-    warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,carryCase:v6&&photograph,
+    warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,
+    carryCase:(v6&&photograph)||(hour&&(id==='teacher'||id==='fisherman')),
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
       fixation=intent=0;
       if(v6){
@@ -615,7 +616,13 @@ export function createEncounter({
     door??=frontDoor(cabin,mirrors?.left);
     const t=age<riderCut.belt?ENTRY_SECONDS*(age-riderCut.dash)/(riderCut.belt-riderCut.dash):
       ENTRY_SECONDS+age-riderCut.belt;
-    moveDoor(dt,frame,t);
+    // Leave time to work the leading foot over the sill while the other
+    // heel bears weight. Arthur approaches the step sooner and lingers.
+    // The door, luggage, cushion load and Foley all follow this same time.
+    // Leave the first latch, the belt and every interview timestamp intact.
+    const step=hour&&id==='fisherman'?.25:hour&&id==='teacher'?.13:0;
+    const move=step*(ease(.8,2.08,t)-2*ease(2.08,3.68,t)+ease(3.68,5.6,t));
+    moveDoor(dt,frame,t+move);
     if(entry>=seatedAt){latch();change('riding');}
   }
   function leaveCut(frame,dt,moved){
