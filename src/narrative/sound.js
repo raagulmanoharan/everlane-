@@ -196,7 +196,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
         const samples = clip.getChannelData(0);
         trimSlate(samples,clip.sampleRate);
         if(isPassengerLine(line)) take.envelope = speechEnvelope(samples,clip.sampleRate);
-      } else if (take.channel === 'dialogue' && (line.seated || isPassengerLine(line))) {
+      } else if (take.channel === 'dialogue' && (line.seated || (line.cue==='E1' && line.actor==='Elias') || isPassengerLine(line))) {
         take.envelope = speechEnvelope(clip.getChannelData(0), clip.sampleRate);
       }
       take.clip = clip;

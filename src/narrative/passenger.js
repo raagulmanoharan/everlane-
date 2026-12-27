@@ -130,7 +130,7 @@ export function createPassenger(options){
     return status;
   }
   const preload=id=>ready({id},true);
-  return {update,ready,preload,preloadPhotographer:()=>preload('photographer'),reset:clear,get status(){return status;},
+  return {update,ready,preload,preloadPhotographer:()=>preload('photographer'),reset:clear,get status(){return status;},get preparedId(){return prepared?.offer.id;},
     interrupt(){encounter?.interrupt();},
     dispose(){disposed=true;clear();}};
 }

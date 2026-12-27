@@ -11,8 +11,29 @@ export function createLifts(options){
   const stage=createPassenger({...options,mirrors:options.cockpit.mirrors});
   let tail=false,warming=false;
   function reset(){stage.reset();tail=warming=false;}
-  function update(s,f,t,seconds){
+  function update(s,f,t,seconds,facts){
     if(!options.flags.passenger)return;
+    const safe=facts.quiet&&facts.stopped&&!f.unsafe&&!f.transitioning&&!f.driving;
+    // E1 can only materialise on the original click. The radio never
+    // waits on a late network request or rewinds as the car pulls out.
+    if(t>=3118&&t<3130&&safe&&!warming){
+      warming=true;void stage.preload(rigs.Elias);
+    }
+    if(t>=3118&&t<3130)return;
+    if(t>=3130&&t<3218){
+      if(s.effects.family==null)
+        s.effects.family=s.elapsed<3130&&safe&&stage.preparedId===rigs.Elias?'seat':'radio';
+      if(!safe&&s.effects.family==='seat'&&!s.effects.off)s.effects.off=t;
+      const off=s.effects.off??3215;
+      const fade=MathUtils.smoothstep(t,3130,3132)*(1-MathUtils.smoothstep(t,off,off+1.86));
+      if(s.effects.family==='seat'&&t<off+1.86){
+        const offer={id:rigs.Elias,site:places.site('narrows'),resume:true};
+        const label=s.line||'';
+        stage.update({...f,offer,seconds,presence:fade,speaking:/^E1-/.test(label)&&f.actor==='Elias',
+          look:t<3138||t>3198?'driver':'window',smile:t>3208?.23:0});
+      }else if(warming||stage.status.phase!=='idle')reset();
+      return;
+    }
     const live=activeLift(s);
     if(live){
       const age=t-live.at;

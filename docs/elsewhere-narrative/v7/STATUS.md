@@ -3,7 +3,7 @@
 Integration lead · Codex · 27 December 2026 · [feat/elsewhere-v7](https://github.com/raagulmanoharan/everlane-/tree/feat/elsewhere-v7).
 Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29e80f6273a6c54e8c90bce2c72a1a52. New workspace, no local edits. Only this directory imported. No deployed revision. See [baseline](BASELINE.md). All gates remain open unless evidenced below. The checkpoint for each row is the commit with that task number (git log --oneline --grep='V7 [0-9]').
 
-**Next task** · 06
+**Next task** · 07
 
 | Task | Deliverable | Dependency | State | Owner, evidence and blocker |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29
 | 03 | Familiarity, 12–25 | 02 | Provisional | [Evidence](#task-03) |
 | 04 | Reconstruction, 25–38 | 03 | Provisional | [Evidence](#task-04) |
 | 05 | The extra minute, 38–52 | 04 | Provisional | [Evidence](#task-05) |
-| 06 | Recognition, 52–60 and return | 05 | Planned | |
+| 06 | Recognition, 52–60 and return | 05 | Provisional | [Evidence](#task-06) |
 | 07 | Full run, route matrix, performance and blind review | 06 | Planned | |
 
 
@@ -61,3 +61,13 @@ Seven [paired transcripts](evidence/seven-pairs.md) came from synthetic travel t
 ### Recovered audio · supersedes the 04 and 05 outage caveats
 
 The development volume reconnected. Reconciled remote changes by fast-forward from 8318492 to edb444b. The complete offline bank survived. 200 files, 7,556,800 bytes, across all branches. 172 exact normalised transcription matches, 28 discrepancies heard individually by the sound agent. No clear missing word reported. The performances are synthetic. The second release of two B4 questions adds about 140 ms each. Rebuilt the timing table, ran the verifier, 336 full schedules with 13 restores apiece, the cinema test and all seven paired traces in Node. Speaker ages, accents and the missing laugh remain open. See [recording notes](../../../tools/narrative/voice/V7.md).
+
+### Recovered field tests and blind reviews for 03–05
+
+These results replace the missing browser and voice entries during the outage. After the second boarding pass R03b saw Arthur lower himself to meet the driver’s eye and followed the parcel. The hands can still look posed. The nine Chapter III driving frames and 14 Chapter IV frames in evidence/four-*.jpg use a development clock and seeded views. R04 inferred a reconstruction and looked for the missing journeys but could not see a failed lamp at 31:30. R04b picked out the enlarged white car in [the retake](evidence/six-cinema.jpg), read the unfulfilled Monday plan and still missed the failed lamp. Increased the contrast and wet reflection again. C3 deliberately goes blank before the spoken line, R2 now cuts on departure. R05 understood Daniel’s death at 28 and the request concerning the reel ends, remembered the smoking exchange and a single raindrop. The stills omitted the question between the two ages. They cannot establish dialogue timing or a continuous experience. All reviewers to date are independent agents. Human tests still due.
+
+### Task 06
+
+**Recognition · the last mile** · Integration, parent `6c17bef`
+
+Integration and lighting. E1 materialises only after a safe live stop and a ready rig. Scheduled mono takes also drive Elias’s jaw. E2 fades the local quay, street and beacon pools at six-second intervals and preserves headlamps. Unverified across every emissive façade. The final 150 seconds use a separate, metre-scale 3D coastal set around the same car. The two surveyed sites cannot supply the prescribed unbroken sightline. The set changes no physical pose or discovery and is removed in a finally block. Compare evidence/six-3561.jpg, lamp-first.jpg and six-back.jpg. A 216-frame, real-clock capture from 57:28 through title and early credits reached all six starts. Measured one wipe and six simulated reload cases. 32/32 narrative and portable build passed, then rechecked circuits and film matrices after art work. R06 read the tunnel pair and office signal, wondered about identity and the return, and flagged a bright mirror stripe and detached hands. Darkened tunnel striping and haze, layered the range and bank, added a weather mast and office light variation, and removed an exposed shore seam seen on replay. Still a stylised set. Captures have long gaps on this CPU. No two full uncut 51:00 routes yet. The broad legacy run hit a road-support issue at Keeper Pier, under repair separately for 07.

@@ -13,7 +13,12 @@ for(const screen of [true,false]){
   d.advance(910,{screen:true,field:true});
   assert.equal(!!s.effects.second,!screen);
   d.advance(3,{screen:true,field:true});
-  if(!screen)assert.equal(s.effects.second,2850);
+  if(!screen){
+    assert.equal(s.effects.second,2850);
+    d.advance(.5,{screen:false});
+    d.advance(1,{screen:true,field:true});
+    assert.equal(s.effects.secondLeft,true,'stop on leaving and never restart');
+  }
 }
 const s=fresh(),d=timeline(s);
 d.advance(1925,{field:true});d.advance(930,{field:true,screen:true});

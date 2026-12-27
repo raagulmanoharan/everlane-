@@ -1,3 +1,5 @@
+import {createShore} from './shore.js';
+import {minute} from './minute.js';
 import {createPicture} from './picture.js';
 import {createDish} from './dish.js';
 import {createLifts} from './riders.js';
@@ -13,6 +15,8 @@ export function createHour(options){
   const key='elsewhere.main-session.v1'+(qa?'.qa':'');
   let stored;
   try{stored=read(storage?.getItem(key));}catch{}
+  const shore=createShore(options);
+  let sample=null,entered=false;
   const picture=createPicture(options),dish=createDish(options);
   const crossing=createCrossing(options),lifts=createLifts(options);
   const s=stored||fresh(),road=createRoadSampler(options),events=[];
@@ -27,6 +31,11 @@ export function createHour(options){
   overlay.className='hour';
   overlay.innerHTML='<div class="recollection-title">Elsewhere</div><button type="button" class="recollection-skip">Skip</button>';
   const title=overlay.firstChild,skipButton=overlay.lastChild;
+  const veil=document.createElement('div'),credits=document.createElement('div');
+  veil.className='hour-night';credits.className='hour-end';
+  credits.innerHTML='<span>The Minute You Keep</span><span>Character models · Microsoft Rocketbox</span><span>Voices · Qwen3 VoiceDesign and Kyutai Pocket TTS</span><span>Elsewhere</span>';
+  credits.hidden=true;
+  overlay.prepend(veil);overlay.append(credits);
   title.hidden=skipButton.hidden=true;
   app.append(overlay);
   skipButton.onclick=skip;
@@ -61,7 +70,7 @@ export function createHour(options){
     window.removeEventListener('blur',blur);
     window.removeEventListener('focus',focus);
     window.removeEventListener('pagehide',leave);
-    picture.dispose();dish.dispose();crossing.dispose();lifts.dispose();overlay.remove();places.dispose();sound.dispose();
+    shore.dispose();picture.dispose();dish.dispose();crossing.dispose();lifts.dispose();overlay.remove();places.dispose();sound.dispose();
   }
   window.addEventListener('blur',blur);
   window.addEventListener('focus',focus);
@@ -93,6 +102,26 @@ export function createHour(options){
       sound.fade(duck?.62:1,duck?.54:1,1);
     }
     sound.mix({speed:Math.abs(frame.speed)*3.6,rain:frame.rain});
+    const ended=t===3600;
+    const night=saved.phase==='film'?minute(t-3450):null;
+    veil.toggleAttribute('data-film',!!night||ended&&creditTime<5);
+    veil.style.opacity=night?String(night.black):ended?String(Math.max(0,Math.min(1,(5-creditTime)*.6))):'0';
+    credits.hidden=!ended||creditTime<5||creditTime>=25;
+    if(!credits.hidden){
+      const at=(creditTime-5)%5;
+      for(const [i,item] of Array.from(credits.children).entries())item.hidden=i!==Math.floor((creditTime-5)/5);
+      credits.style.opacity=String(Math.min(1,at,5-at));
+    }
+    if(night){
+      if(!entered&&t>=3451.3){
+        entered=true;options.parkHere(false);options.setView('cockpit');
+      }
+      sample=entered?night:null;
+      shore.update(night,t-3450);
+    }else if(entered||sample){
+      sample=null;entered=false;shore.dispose();
+      if(ended)options.parkHere(true);
+    }
     title.hidden=!(t>=33&&t<37||t===3600&&creditTime<5);
     skipButton.hidden=t>=40;
     app.classList.toggle('quiet-view',!!line||t<40||t>=3450&&t<3600);
@@ -139,15 +168,18 @@ export function createHour(options){
         collect(s,facts,frame,Math.min(dt,2280-s.elapsed));
       }else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
     }
-    facts.accept=lifts.update(s,frame,s.elapsed+seconds,seconds);
+    frame.actor=playing?.actor;
+    facts.accept=lifts.update(s,frame,s.elapsed+seconds,seconds,facts);
     const previous=s.phase;
+    if(s.elapsed<3130&&s.elapsed+seconds>=3130)saveIn=0;
     if(s.elapsed<3450&&s.elapsed+seconds>=3450)options.bookmark();
     const current=clock.advance(seconds,facts);
     crossing.update(s,frame);picture.update(s);dish.update(s,frame,facts);
     present(current,seconds);
     if((saveIn-=seconds)<=0||current.changed||previous!==s.phase)save();
   }
-  return {update,save,interrupt,skip,replay:startReplay,
+  return {update,save,interrupt,skip,replay:startReplay,renderShore:shore.render,
+    get coastal(){return sample;},
     get canReplay(){return !replay&&s.phase==='drive'&&!playing&&!activeLift(s)&&!s.offer;},
     get ducking(){return ducking;},
     get elapsed(){return s.elapsed;},get phase(){return s.phase;},
@@ -158,7 +190,7 @@ export function createHour(options){
       inspect:()=>structuredClone(s),events:()=>events.slice(),sites:()=>[...places.sites.values()],
       context:()=>({sound:sound.state,where:frame.places,rider:lifts.status}),
       seek(t,choices={}){
-        interrupt();lifts.reset();Object.assign(s,fresh(),choices);clock=timeline(s,trace);lastView=null;
+        interrupt();shore.dispose();entered=false;sample=null;creditTime=0;lifts.reset();Object.assign(s,fresh(),choices);clock=timeline(s,trace);lastView=null;
         clock.advance(t);
       }
     }:undefined

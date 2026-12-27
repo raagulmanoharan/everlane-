@@ -82,6 +82,7 @@ export function timeline(state,emit=()=>{}){
     if(signals.screen&&s.effects.away)s.effects.back=true;
     if(signals.field)s.effects.visited=true;
     if(s.effects.visited&&signals.road&&!signals.field&&!signals.cinemaDistrict)s.effects.away=true;
+    if(s.effects.second&&!signals.screen&&t>s.effects.second)s.effects.secondLeft=true;
     if(t>=2850&&t<=2900&&s.cinema?.take==='radio'&&s.effects.back&&signals.screen&&
         !s.effects.second&&Object.values(s.lifts).some(r=>r.who==='Clara')){
       s.effects.second=t;choose('R2','screen',t,'second visit');

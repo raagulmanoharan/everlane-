@@ -3,7 +3,7 @@ import {townAddresses,FIELD} from '../v6-route.js';
 
 const S=MathUtils.smoothstep;
 const cars=[
-  [75,59,.64,3],[175,63,.67,4],[299,62,.82,9],[425,58,.65,5],
+  [55,61,.55,3],[133,67,.59,4],[278,75,1.58,9],[453,59,.61,5],
   [5,130,.95,2],[142,139,.99,1],[320,145,1.1,6],[488,127,1,7],
   [79,239,1.38,0],[252,262,1.32,8],[428,247,1.36,2]
 ];
@@ -35,10 +35,17 @@ function expose(c,t,returning){
       fill(-47,-18,94,2,'#aaa89a');fill(-24,-12,48,13,'#232426');
       fill(-57,4,114,3,'#b1ae9f');fill(-13,3,26,8,'#595954');
       for(const side of [-1,1]){
-        const xx=side*39,light=t>=6+n*.85&&!(n===9&&side>0);
-        fill(xx-9,-14,18,13,light?'#fffedf':'#262a2c');
+        const xx=side*39,light=t>=6+n*.49&&!(n===9&&side>0);
+        // Keep the dead light visibly dark against the off-white body.
+        if(n===9)fill(xx-14,-17,27,21,'#151819');
+        fill(xx-9,-14,20,16,light?n===9?'#fffedf':'#d3cbb4':'#1a1c1e');
         if(light){
-          glow(xx,-7,43,.95);
+          glow(xx,-7,n===9?43:21,n===9?1:.78);
+          if(n===9){
+            c.beginPath();c.moveTo(xx-7,1);c.lineTo(xx+7,1);
+            c.lineTo(xx+21,47);c.lineTo(xx-24,47);
+            c.fillStyle='rgba(255,240,187,.64)';c.fill();
+          }
           for(let j=0;j<15;j++)fill(xx-7+Math.sin(j*5)*3,21+j*1.8,15,1,'rgba(240,217,171,.35)');
         }
       }
@@ -60,7 +67,7 @@ export function createPicture({world,scene}){
     const first=state.cinema?.take==='field';
     const time=state.elapsed-(first?state.cinema.at:state.effects.second);
     const end=first?16:20;
-    if(!(time>=0&&time<end))return dispose();
+    if((!first&&state.effects.secondLeft)||!(time>=0&&time<end))return dispose();
     if(!screen){
       const canvas=document.createElement('canvas');
       canvas.width=512;canvas.height=256;ctx=canvas.getContext('2d');

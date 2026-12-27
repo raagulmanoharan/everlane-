@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 06 · Recognition · the last mile](../v7/STATUS.md#task-06) · provisional, historical results retained.
+
 - [V7 05 · Seven witnesses and audio recovery](../v7/STATUS.md#task-05) · provisional, historical results retained.
 
 - [V7 04 · Picture Field and the reel](../v7/STATUS.md#task-04) · provisional, historical results retained.
