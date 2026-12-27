@@ -36,6 +36,16 @@ export function bindStoryWeather(environment,state){
     const weight=u*u*(3-2*u);
     const value=k=>a[k]+(b[k]-a[k])*weight;
     target.weatherAmount=value(2);
+    if(state.version===7){
+      // D3. Let rain drain naturally from the glass before the private
+      // recollection. Keep the engine, tyre, road and tunnel beds intact.
+      const ramp=(a,b)=>{
+        const x=Math.max(0,Math.min(1,(t-a)/(b-a)));
+        return x*x*(3-2*x);
+      };
+      const clear=ramp(2550,2580)*(1-ramp(2700,2750));
+      target.weatherAmount+=(.025-target.weatherAmount)*clear;
+    }
     target.cloudCover=value(3);
     target.mist=value(4);
     target.wind=value(5);

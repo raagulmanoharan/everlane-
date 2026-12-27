@@ -178,7 +178,7 @@ export function collect(state,r,f,seconds){
     if(r.gate&&p.travel>=100)mark('gate',{distance:p.travel});
   }else if(Math.abs(speed)<.15)p.drive=0;
   if(!seen.stop){
-    if(p.travel>=150&&r.quiet&&Math.abs(speed)<.15&&!f.driving){
+    if(p.travel>=150&&r.quiet&&Math.abs(speed)<.15&&!f.driving&&!f.hazard){
       if(!p.rest||Math.hypot(p.rest.x-x,p.rest.z-z)>.4)p.rest={x,z,seconds:0};
       p.rest.seconds+=seconds;
     }else if(p.rest){
@@ -187,7 +187,7 @@ export function collect(state,r,f,seconds){
         mark('stop',{seconds:p.rest.seconds,distance:p.travel});
     }
   }
-  if(!r.west||!(f.daylight>.2))p.west=0;
+  if(!r.west||!(f.daylight>.2)||speed<=.15)p.west=0;
   else if(rolling){
     p.west=(p.west||0)+distance;
     if(p.west>=200)mark('west',{distance:p.west});

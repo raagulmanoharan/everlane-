@@ -133,8 +133,11 @@ export function createHour(options){
     if(!s.departed&&Math.abs(speed)>.5)s.departed=true;
     if(!s.departed){facts.district=null;facts.affinity=null;facts.sea=null;}
     if(s.elapsed>=40&&s.elapsed<2280){
-      if(activeLift(s)||s.offer||s.cinema?.take==='field'&&s.elapsed<s.cinema.at+24)cut(s);
-      else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
+      if(activeLift(s)||s.offer&&!s.offer.missed||s.cinema?.take==='field'&&s.elapsed<s.cinema.at+24)cut(s);
+      else if(seconds>.25&&Math.abs(speed)<.15){
+        // A long frame does not witness a full interval of quiet parking.
+        collect(s,facts,frame,Math.min(dt,2280-s.elapsed));
+      }else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
     }
     facts.accept=lifts.update(s,frame,s.elapsed+seconds,seconds);
     const previous=s.phase;

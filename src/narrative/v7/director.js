@@ -24,6 +24,9 @@ export function read(raw){
       if(slot.who!==actor(s,cue)||!['full','radio'].includes(slot.take)||!time(slot.at)||
           slot.at<at||slot.at>Math.min(s.elapsed,at+90)||slot.take==='radio'&&slot.at!==at+90)return;
     }
+    const phase=s.elapsed<40?'opening':s.elapsed<3450?'drive':s.elapsed<3600?'film':'continued';
+    if(s.phase!==phase||s.offer&&(!record(s.offer)||typeof s.offer.site!=='string'||
+       !slots.some(([cue,at])=>s.offer.cue===cue&&s.elapsed>=at&&s.elapsed<at+90&&!s.lifts[cue])))return;
     const film=s.cinema;
     if(film?(!time(film.at)||film.at<1875||film.at>Math.min(s.elapsed,1925)||
        !['radio','field'].includes(film.take)||film.take==='radio'&&film.at!==1925):s.elapsed>=1925)return;
