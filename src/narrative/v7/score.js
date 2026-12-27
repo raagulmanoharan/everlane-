@@ -47,6 +47,12 @@ function layout(cue,key,at){
     return line;
   });
 }
+// A full interview contains three voices. Only the owner of the
+// visible seat should receive jaw motion, even between prepared takes.
+export function speakingRider(line){
+  if(line?.seated||line?.cue==='E1'&&line.actor==='Elias')return line.actor;
+  return null;
+}
 export const slots=[['B1',720],['B3',1110]];
 export const priority=['stop','return','west','tunnel','gate','drive','rain'];
 const ordinary=[

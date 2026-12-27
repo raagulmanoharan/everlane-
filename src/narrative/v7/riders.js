@@ -40,7 +40,7 @@ export function createLifts(options){
       if(age>=115){reset();return;}
       const id=rigs[live.who];
       const label=s.line||'';
-      const talk=label.startsWith(live.who+'-');
+      const talk=f.actor===live.who;
       const n=Number(label.slice(-2));
       const aside=live.who==='Arthur'?n===3||n===11:n===4||n===13;
       const fond=live.who==='Arthur'?n===11||n===17:n===16||n===18;

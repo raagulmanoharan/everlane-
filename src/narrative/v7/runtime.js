@@ -7,7 +7,7 @@ import {fresh,read,timeline,activeLift} from './director.js';
 import {createRoadSampler,collect,cut} from '../v7-road.js';
 import {bindStoryWeather} from '../v6-weather.js';
 import {createCrossing} from './ferry.js';
-import {anticipate} from './score.js';
+import {anticipate,speakingRider} from './score.js';
 import './hour.css';
 
 export function createHour(options){
@@ -170,7 +170,7 @@ export function createHour(options){
         collect(s,facts,frame,Math.min(dt,2280-s.elapsed));
       }else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
     }
-    frame.actor=playing?.actor;
+    frame.actor=speakingRider(playing);
     facts.accept=lifts.update(s,frame,s.elapsed+seconds,seconds,facts);
     const previous=s.phase;
     if(s.elapsed<3130&&s.elapsed+seconds>=3130)saveIn=0;

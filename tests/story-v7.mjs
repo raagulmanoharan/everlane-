@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fresh,read,timeline,validStoryRecord} from '../src/narrative/v7/director.js';
-import {priority,score} from '../src/narrative/v7/score.js';
+import {priority,score,speakingRider} from '../src/narrative/v7/score.js';
 import table from '../src/narrative/v7/dialogue.js';
 import {createJourneySession} from '../src/narrative/modes.js';
 
@@ -66,3 +66,16 @@ assert.equal(store.get('elsewhere.free.position.v1'),'road');
 assert.equal(session().hasJourney,false);
 for(const bad of [null,'{}','bad','{"version":6}',JSON.stringify({...fresh(),elapsed:3200})])assert(!validStoryRecord(bad));
 console.log(count,'complete alternate hours,',all.size,'performances, 13 resumes per hour, generation isolation passed');
+
+// The tape contains off-screen questions and a third voice. Do not lip-sync
+// either of them onto the seated passenger's face, even when no audio loads.
+const parts=score({...fresh(),lifts:{
+  B1:{at:721,who:'Arthur',take:'full'},B3:{at:1112,who:'Clara',take:'full'}
+}});
+assert.equal(speakingRider(),null);
+for(const line of parts){
+  const who=({B1:'Arthur',B3:'Clara',E1:'Elias'})[line.cue];
+  assert.equal(speakingRider(line),who&&line.actor===who?who:null,line.id);
+}
+assert.deepEqual(['Arthur','Clara','Elias'].map(name=>parts.filter(l=>speakingRider(l)===name).length),
+  ['Arthur','Clara','Elias'].map((name,i)=>table.filter(([id,,actor])=>id.startsWith(['Arthur-full-','Clara-full-','E1-'][i])&&actor===name).length));
