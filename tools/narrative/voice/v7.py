@@ -69,9 +69,15 @@ DIRECTION = {
     'C1-08': 'Oh dear... was it long?',
     'C2-09': 'No... I wish I had.',
     'C4-06': 'Mara... there’s a car in one of the gaps.',
+    'D4-return-01': 'I thought I’d know the way back... It’s odd, how much of a place you only see in one direction.',
+    'D4-west-01': 'There was a minute out west, when I could see the water... and nothing on it. I kept expecting the boat to come back into sight.',
+    'D4-tunnel-01': 'Inside the tunnel, I could hear the engine coming back off the walls... For a second, I thought I had company.',
+    'D4-drive-01': 'I’d forgotten what it was like, to go for a drive... without having to get there before somebody shut up shop.',
+    'D2-return-01': 'He came back over the same piece of road... the other way, this time.',
+    'E3-07': 'We haven’t got it on the tape...',
     'D6-05': 'Fifty-nine... He died at twenty-eight, a few weeks after the last scheduled ferry. There’s a letter in here from Elias.',
-    'D7-02': 'I’d be warmer if you’d stop opening the window!',
-    'D7-04': 'Fair point!',
+    'D6-07': 'I’ve enclosed the reels, as promised. If you use them, please leave the ends on. There’s a good deal of nothing on them... Every so often, you can hear my son asking me if I’m warm enough.',
+    'D7-02': 'I’d be warmer, if you’d stop opening the window.',
     'E1-04': 'You’ll laugh...',
     'E1-08': 'Getting up there, yes. Coming down’s lovely... I get the whole bay to myself.',
     'E1-12': 'Because I get through the second one, and on comes that little lamp in your window... Every single time.',
@@ -81,6 +87,7 @@ DIRECTION = {
     'E5-03': 'I want him to know I can see him.',
 }
 SEEDS = {
+    "D2-return-01": 151932461,
     "Arthur-full-17": 50573784,
     "A2-west-02": 60251504,
     "A0-01": 83694511,
@@ -90,7 +97,18 @@ SEEDS = {
     "A0-02": 248079291,
     "A0-04": 77257317,
     "A0-06": 146864878,
-    "A0-08": 130061102
+    "A0-08": 130061102,
+    "Clara-full-06": 46709116,
+    "D6-07": 234372972,
+    "D4-return-01": 100009931,
+    "D4-west-01": 213077619,
+    "D4-tunnel-01": 61056033,
+    "D4-drive-01": 73036175,
+    "D4-rain-01": 6283431,
+    "E5-03": 141431837,
+    "D7-02": 1990340,
+    "D7-04": 256505394,
+    "E3-07": 169050908
 }
 
 
@@ -129,7 +147,7 @@ def read(voice, ref, line, cache, folder, output, variant):
         assert tokens(words) == tokens(DIRECTION[keycue])[:len(tokens(words))]
         words = DIRECTION[keycue]
     seed = SEEDS.get(keycue, int(sha(keycue.encode())[:7],16)) + variant*131
-    direct = CAST[actor][-1]
+    direct = .928 if cue == 'D6-07' else CAST[actor][-1]
     available = line['seconds']
     for attempt in range(4):
         take = seed + 173*attempt
@@ -148,6 +166,11 @@ def read(voice, ref, line, cache, folder, output, variant):
             if rate != RATE or samples.ndim != 1 or not np.isfinite(samples).all():
                 raise ValueError(f'Invalid extended audio for {cue}')
         audio = v6.cut(samples)
+        # Low decoder tick in the silence before “Every so often” on the
+        # selected letter. Apply only to that source and leave the breath.
+        if key == '760ffdd738acc00ac381ad76e8a8243291ebeb7fc3865641b42fb4fd7dd9dd82':
+            a, b = round(7.49*RATE), round(7.56*RATE)
+            audio[a:b] *= np.interp(np.arange(b-a), [0, .02*RATE, .05*RATE, b-a-1], [1, 0, 0, 1])
         if cue == 'D5-04':
             # Lift just the first phrase from the opening, ending in its pause.
             audio = audio[:round(2.42*RATE)]

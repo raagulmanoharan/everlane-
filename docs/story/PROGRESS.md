@@ -2,6 +2,10 @@
 
 ## V7 production
 
+- [V7 05 · Seven witnesses and audio recovery](../elsewhere-narrative/v7/STATUS.md#task-05) · provisional, historical results retained.
+
+- [V7 04 · Picture Field and the reel](../elsewhere-narrative/v7/STATUS.md#task-04) · provisional, historical results retained.
+
 - [V7 03 · Familiarity · seat both passengers at a safe stop](../elsewhere-narrative/v7/STATUS.md#task-03) · provisional, historical results retained.
 
 - [V7 02 · Absence · leave the question open](../elsewhere-narrative/v7/STATUS.md#task-02) · provisional, historical results retained.
