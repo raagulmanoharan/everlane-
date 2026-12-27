@@ -2,7 +2,9 @@
 
 [Open work by chapter](progress/OPEN.md) · [Chapter register](progress/remaining.md) · [V3 exploration brief](Elsewhere-Implementation-Plan-V3.md) · [Map comparisons](progress/map-studies/README.md) · [Implementation and evidence](progress/v3.md)
 
-**Current direction** · [Story Mode V6](STORY_MODE_V6.md) supersedes the earlier plans. Start with the [V6 scene register](../story/PROGRESS.md) and [QA evidence](../story/QA_REPORT.md). The five boards and timing studies below are visual references only. The earlier registers preserve the history of compatible systems.
+**Implementation target** · [The Minute You Keep](v7/README.md) · [Production](v7/STATUS.md)
+
+**Playable baseline** · [Story Mode V6](STORY_MODE_V6.md) supersedes the earlier plans. Start with the [V6 scene register](../story/PROGRESS.md) and [QA evidence](../story/QA_REPORT.md). The five boards and timing studies below are visual references only. The earlier registers preserve the history of compatible systems.
 
 ## The opening and the photographer
 

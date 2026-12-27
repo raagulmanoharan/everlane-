@@ -1,5 +1,11 @@
 # West Reach · Story Mode V6
 
+## V7 production
+
+- [V7 00 · Pin the screenplay and survey the live county](../elsewhere-narrative/v7/STATUS.md#task-00) · provisional, historical results retained.
+
+## Historical record
+
 [Sole narrative brief](../elsewhere-narrative/STORY_MODE_V6.md) · [Owners and phases](IMPLEMENTATION_PLAN.md) · [Script](SCRIPT.md) · [Assets](ASSET_REGISTER.md) · [QA and limitations](QA_REPORT.md)
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
