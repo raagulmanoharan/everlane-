@@ -290,7 +290,7 @@ export function seatbelt(cabin,wrapChest=false){
     position.needsUpdate=true;geometry.computeVertexNormals();
   }
   update(0);
-  return {update,dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();}};
+  return {update,fade(alpha){if(!material.alphaHash){material.alphaHash=true;material.needsUpdate=true;}material.opacity=alpha;},dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();}};
 }
 
 function softMap(breath){

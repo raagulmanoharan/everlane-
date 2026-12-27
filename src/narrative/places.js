@@ -147,7 +147,7 @@ function obstructions(world,x,z){
 // Passenger-side path in metres. Use the same receiving panels, including
 // closed beams and stone walls, as the collision builder. Fail closed on
 // bridges, crossroads and through-lane exits. Do not move the vehicle.
-export function safeDoorPath(world,pose,target){
+export function safeDoorPath(world,pose,target,reach=8.4){
   const {x,y,z,heading}=pose;
   if(![x,z,heading].every(Number.isFinite))return false;
   const c=Math.cos(heading),s=Math.sin(heading),county=world.county;
@@ -158,7 +158,7 @@ export function safeDoorPath(world,pose,target){
   if(Math.abs(alignment)<.94||dir*q.lateral<.97)return false;
   const end=target??{x:x-3*c,z:z+3*s};
   const dx=end.x-x,dz=end.z-z,side=-c*dx+s*dz;
-  if(!Number.isFinite(side)||side<2.08||Math.hypot(dx,dz)>8.4)return false;
+  if(!Number.isFinite(side)||side<2.08||Math.hypot(dx,dz)>reach)return false;
   const foot=county.nearest(end.x,end.z,{radius:15});
   if(foot?.edge!==q.edge||foot.structure!=='ground'||foot.lateral*dir<q.width*.5+.28||
     foot.distance>foot.width*.5+5.5||

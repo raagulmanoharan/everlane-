@@ -69,10 +69,10 @@ function leather(strap,slr){
   };
 }
 
-function expression(man,id){
+function expression(man,id,studio){
   // Speech refreshes the mouth corners on every pose. The cheek bones
   // have no other driver and therefore use the original bind every frame.
-  const photograph=id==='photographer',trackEyes=photograph||id==='stranger';
+  const photograph=id==='photographer',trackEyes=studio||photograph||id==='stranger';
   const points=[],eyes=[],turn=new Quaternion(),aim=V(),centre=V();
   for(const s of ['L','R']){
     const sign=s==='L'?-1:1;
@@ -169,14 +169,15 @@ function shutterFinger(part){
   };
 }
 
-export function bindCharacter(id,{scene:man,animations}){
+export function bindCharacter(id,{scene:man,animations},studio=false){
   man.name='Passenger · '+id;
   man.updateMatrixWorld(true);
   const part=name=>man.getObjectByName(name);
   const near=part('Passenger'),far=part('Far'),detail=part('Details');
-  const slr=part('Reflex'),strap=part('Strap'),bag=part('Case');
+  const slr=part('Reflex'),strap=part('Strap'),bag=studio?null:part('Case');
+  if(studio)for(const name of ['Case','CaseMedium']){const m=part(name);if(m)m.visible=false;}
   const camera=propClip(animations,slr),stow=propClip(animations,bag);
-  const distantCamera=part('ReflexMedium'),distantBag=part('CaseMedium');
+  const distantCamera=part('ReflexMedium'),distantBag=studio?null:part('CaseMedium');
   function proxy(mesh,full,visible){
     if(!mesh)return;
     mesh.visible=visible;
@@ -184,7 +185,7 @@ export function bindCharacter(id,{scene:man,animations}){
     mesh.position.copy(full.position);
     mesh.quaternion.copy(full.quaternion);
   }
-  const expressionPose=expression(man,id);
+  const expressionPose=expression(man,id,studio);
   const fingers=id==='stranger'&&restingFingers(part);
   const shutter=slr&&id==='photographer'&&shutterFinger(part);
   const spine=anchor(man,part('Bip01_Spine2'));
@@ -422,7 +423,7 @@ export function bindCharacter(id,{scene:man,animations}){
   return {man,pose,update,dispose};
 }
 
-export async function loadCharacter(id='photographer',signal,mobile=false){
+export async function loadCharacter(id='photographer',signal,mobile=false,studio=false){
   // The younger green-jacketed Rocketbox cast member already fits this
   // seat. Keep V6's identity separate from the original asset filename.
   const model=id==='stranger'?'hitchhiker':id;
@@ -446,5 +447,5 @@ export async function loadCharacter(id='photographer',signal,mobile=false){
     data=await response.arrayBuffer();
   }
   signal?.throwIfAborted();
-  return bindCharacter(id,await new GLTFLoader().parseAsync(data,base));
+  return bindCharacter(id,await new GLTFLoader().parseAsync(data,base),studio);
 }

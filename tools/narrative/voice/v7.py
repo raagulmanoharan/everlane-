@@ -81,6 +81,7 @@ DIRECTION = {
     'E5-03': 'I want him to know I can see him.',
 }
 SEEDS = {
+    "Arthur-full-17": 50573784,
     "A2-west-02": 60251504,
     "A0-01": 83694511,
     "A0-03": 198638802,
@@ -125,7 +126,7 @@ def read(voice, ref, line, cache, folder, output, variant):
     # Rewind the same performance, keeping the original grain and breathing.
     keycue = 'A0-03' if cue in ('D5-04','E4-01') else cue
     if cue in ('D5-04','E4-01'):
-        assert words.rstrip('.?') in DIRECTION[keycue]
+        assert tokens(words) == tokens(DIRECTION[keycue])[:len(tokens(words))]
         words = DIRECTION[keycue]
     seed = SEEDS.get(keycue, int(sha(keycue.encode())[:7],16)) + variant*131
     direct = CAST[actor][-1]
@@ -133,6 +134,19 @@ def read(voice, ref, line, cache, folder, output, variant):
     for attempt in range(4):
         take = seed + 173*attempt
         samples, key = v6.raw(voice,ref,words,take,cache)
+        # A short question can fire end-of-speech during its vowel. When
+        # the decoder tail is still voiced, keep the same seed and roll
+        # through release. Never cross-fade a missing syllable to silence.
+        if np.max(abs(samples[-round(.02*RATE):])) > .035:
+            key = sha((key+'+14-frame-release').encode())
+            path = cache/(key+'.wav')
+            if not path.exists():
+                np.random.seed(take)
+                extended = voice.generate(words,str(ref),frames_after_eos=14)
+                g.sf.write(path,extended,RATE,subtype='FLOAT')
+            samples, rate = g.sf.read(path)
+            if rate != RATE or samples.ndim != 1 or not np.isfinite(samples).all():
+                raise ValueError(f'Invalid extended audio for {cue}')
         audio = v6.cut(samples)
         if cue == 'D5-04':
             # Lift just the first phrase from the opening, ending in its pause.
@@ -160,6 +174,10 @@ def read(voice, ref, line, cache, folder, output, variant):
         chain += ['highpass=f=225','lowpass=f=3560','equalizer=f=1800:t=q:w=1:g=1.8']
     chain += ['loudnorm=I=-19:TP=-2.4:LRA=9','aresample=24000',
               'afade=t=in:d=0.008','areverse','afade=t=in:d=0.025','areverse']
+    # A few onsets are voiced within the first 20 ms of the take. Leave
+    # one render frame of air even before the caption-safe fade.
+    if cue in ('Arthur-full-06','Arthur-full-11','Arthur-full-13'):
+        chain += ['adelay=66:all=1']
     source, dest = folder/(cue+'.wav'), output/(cue+'.mp3')
     g.sf.write(source,audio,RATE,subtype='FLOAT')
     ffmpeg('-i',source,'-af',','.join(chain),'-ac','1','-ar',str(RATE),'-b:a','80k',dest)

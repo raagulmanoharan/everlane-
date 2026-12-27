@@ -13,6 +13,7 @@ export function boardingControls(status,input){
 // The approach has live steering and brakes. The door and seat cuts wait
 // for the encounter to confirm a secure stop and a clear swept path.
 export function boardingShot(status){
+  if(status?.hour&&status.phase==='entry')return status.age<riderCut.dash?'glass':status.age<riderCut.settle?'dashboard':'buckle';
   if(status?.id!=='photographer'&&!(status?.v6&&status.id==='stranger'))return null;
   if(status.v6){
     // Cut away for his last steps to the door while both brakes hold.
@@ -54,6 +55,7 @@ export function createBoardingCamera({camera,cut,begin,restore}){
     }
     if(!shot)return;
     const {phase,age,entry}=status;
+    lean=0;
     const stranger=status.id==='stranger';
     tripod=stranger&&shot==='pull-in';
     if(tripod){
@@ -90,6 +92,7 @@ export function createBoardingCamera({camera,cut,begin,restore}){
       // Look out through the actual nearside pane. Leave the shoulder
       // strap and the camera in frame as he bends under the roof rail.
       const settle=ease(age,0,2.32);
+      if(status.hour){lean=.114;fov=53;gaze.yaw=1.735;gaze.pitch=.036;return gaze;}
       fov=stranger?40:54-3*settle;
       gaze.yaw=stranger?1.782:1.788+.038*settle;
       gaze.pitch=stranger?-.065:-.126-.024*settle;
@@ -170,6 +173,7 @@ export function createBoardingCamera({camera,cut,begin,restore}){
   }
   function frame(car){
     if(!shot)return;
+    if(shot==='glass'&&lean)camera.position.y-=lean;
     if(shot==='buckle')camera.position.add(eye.set(0,.022,-lean).applyQuaternion(car.quaternion));
     if(tripod){
       camera.position.copy(eye);

@@ -1,3 +1,4 @@
+import {createLifts} from './riders.js';
 import {fresh,read,timeline,activeLift} from './director.js';
 import {createRoadSampler,collect,cut} from '../v7-road.js';
 import {bindStoryWeather} from '../v6-weather.js';
@@ -10,7 +11,7 @@ export function createHour(options){
   const key='elsewhere.main-session.v1'+(qa?'.qa':'');
   let stored;
   try{stored=read(storage?.getItem(key));}catch{}
-  const crossing=createCrossing(options);
+  const crossing=createCrossing(options),lifts=createLifts(options);
   const s=stored||fresh(),road=createRoadSampler(options),events=[];
   cut(s);
   const trace=event=>{if(qa&&events.length<1024)events.push(event);};
@@ -47,7 +48,7 @@ export function createHour(options){
   }
   function interrupt(){
     if(suspended)return;
-    suspended=true;playing=null;sound.stop();places.interrupt();road.interrupt();cut(s);
+    suspended=true;playing=null;sound.stop();lifts.interrupt();places.interrupt();road.interrupt();cut(s);
   }
   function blur(){blurred=true;interrupt();save();}
   function focus(){blurred=false;}
@@ -57,7 +58,7 @@ export function createHour(options){
     window.removeEventListener('blur',blur);
     window.removeEventListener('focus',focus);
     window.removeEventListener('pagehide',leave);
-    crossing.dispose();overlay.remove();places.dispose();sound.dispose();
+    crossing.dispose();lifts.dispose();overlay.remove();places.dispose();sound.dispose();
   }
   window.addEventListener('blur',blur);
   window.addEventListener('focus',focus);
@@ -131,6 +132,7 @@ export function createHour(options){
       if(activeLift(s)||s.offer||s.cinema?.take==='field'&&s.elapsed<s.cinema.at+24)cut(s);
       else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
     }
+    facts.accept=lifts.update(s,frame,s.elapsed+seconds,seconds);
     const previous=s.phase;
     if(s.elapsed<3450&&s.elapsed+seconds>=3450)options.bookmark();
     const current=clock.advance(seconds,facts);
@@ -144,12 +146,12 @@ export function createHour(options){
     get elapsed(){return s.elapsed;},get phase(){return s.phase;},
     get camera(){return stored?s.camera:null;},
     get locked(){return !!replay||s.phase==='opening'||s.phase==='film';},
-    get riderPhase(){return 'idle';},
+    get pickup(){return lifts.shot;},get riderPhase(){return lifts.status.phase;},
     qa:__STORY_QA__&&qa?{
       inspect:()=>structuredClone(s),events:()=>events.slice(),sites:()=>[...places.sites.values()],
-      context:()=>({sound:sound.state,where:frame.places}),
+      context:()=>({sound:sound.state,where:frame.places,rider:lifts.status}),
       seek(t,choices={}){
-        interrupt();Object.assign(s,fresh(),choices);clock=timeline(s,trace);lastView=null;
+        interrupt();lifts.reset();Object.assign(s,fresh(),choices);clock=timeline(s,trace);lastView=null;
         clock.advance(t);
       }
     }:undefined

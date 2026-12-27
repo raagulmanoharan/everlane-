@@ -1,3 +1,4 @@
+import {dress} from './v7/wardrobe.js';
 import {Group,MathUtils,Vector3} from 'three';
 import {brakingDistance} from './turnouts.js';
 import {pullInControls} from './pull-in.js';
@@ -117,9 +118,11 @@ export function createEncounter({
   world,scene,cockpit,camera,mirrors=cockpit.mirrors,physics,sound,character,offer,status,safeDoorPath,flags
 }){
   const {id,site}=offer,{man}=character,{cabin}=cockpit;
+  const hour=!!flags?.v7;
+  if(hour)status.hour=true;
   const photograph=id==='photographer';
   const v6=!!flags?.v6&&(photograph||id==='stranger');
-  const ask=photograph||v6?4.3:1.76;
+  const ask=hour||photograph||v6?4.3:1.76;
   // The first 3.6-second gesture used to end with the car still 30 m
   // away. Hold the palm across the braking interval before lowering it.
   const hailDuration=v6?(photograph?8.15:7.25):3.64;
@@ -160,7 +163,7 @@ export function createEncounter({
       }
       windowLean=bend;
       applyWindowPose(p,bend);
-      if(v6&&bend&&motion==='approach'){
+      if((v6||hour)&&bend&&motion==='approach'){
         // A glance into the empty seat, then back to the driver. The
         // Stranger studies the cabin longer. Feet and grips remain planted.
         const glance=pulse(.04,.46,photograph?.63:.98,1.47,age)*bend;
@@ -190,7 +193,22 @@ export function createEncounter({
         feelingCold(p,motion,t,clock,hail,signalTime,walking);
       }
       if(motion!=='riding')return;
-      bucklePose(p,t,internal,v6);
+      bucklePose(p,t,internal,v6||hour);
+      if(hour){
+        p.voice=Math.max(0,p.voice-.075)*(id==='teacher'?.76:.64);
+        const rest=ease(2.06,3.27,t);
+        p.lean+=.062*rest;
+        p.pitch-=.031*rest;
+        if(id!=='reluctant'){
+          // Rest opposite palms on the two edges after releasing the tongue.
+          const h=id==='teacher'?.765:.784;
+          p.left.wrist.lerp(internal(point.set(-.493,h,-.144)),rest);
+          p.right.wrist.lerp(internal(point.set(-.297,h,-.153)),rest);
+          p.left.reach.lerp(point.set(.08,-.036,-1),rest);
+          p.right.reach.lerp(point.set(-.08,-.042,-1),rest);
+          p.left.drape*=1-.47*rest;p.right.drape*=1-.47*rest;
+        }
+      }
       if(v6){
         // Take the belt's weight through the shoulder and look down at
         // the latch. The planted hand on the camera stays in its IK fit.
@@ -283,6 +301,10 @@ export function createEncounter({
       }
       p.pitch-=lowerEyes*.305;
       faceDriver(p,eyeContact);
+      if(hour&&phase==='riding'){
+        p.blink=seatedBlink(id==='teacher',age+(id==='reluctant'?1.6:0));
+        eyeYaw=-.067*eyeContact+.015*Math.sin(clock*.92);eyePitch=-.116*lowerEyes;
+      }
       if(v6&&phase==='riding'){
         // Transfer part of the head turn into the shoulders while
         // preserving the sightline, pelvis, and arm contact targets.
@@ -311,7 +333,7 @@ export function createEncounter({
       if(photograph)p.right.drape+=.12*lowerEyes+.19*pulse(.34,.57,.62,.94,shutter);
       // One quiet palm toward the verge. During normal conversation only
       // a small turn of the wrist, never a lifted camera.
-      const lift=gesture||(!photograph&&!v6?talk*.29:0);
+      const lift=gesture||(!photograph&&!v6&&!hour?talk*.29:0);
       if(!lift)return;
       const hand=p.left;
       hand.wrist.lerp(internal(point.set(-.596,.948,-.228)),lift);
@@ -323,6 +345,7 @@ export function createEncounter({
     }
   });
   const feet=footContacts(scene,world,performance.rig);
+  const costume=hour?dress(platform,man,id):null;
   platform.add(man);scene.add(platform);
 
   function change(next){
@@ -344,7 +367,7 @@ export function createEncounter({
   function removeActor(){
     if(released)return;
     released=true;status.visible=false;latch();unclip();
-    platform.removeFromParent();feet.dispose();character.dispose();
+    platform.removeFromParent();feet.dispose();costume?.dispose();character.dispose();
   }
   function interrupt(){
     sight.interrupt();still=0;
@@ -369,7 +392,7 @@ export function createEncounter({
     return (world.groundHeightAt(point.x,point.z)+.021-point.y)/m.elements[5];
   }
   function safe(frame,target){
-    return safeDoorPath(world,{x:frame.position.x,y:frame.position.y,z:frame.position.z,heading:frame.heading},target);
+    return safeDoorPath(world,{x:frame.position.x,y:frame.position.y,z:frame.position.z,heading:frame.heading},target,hour?12:8.4);
   }
   function stopped(frame,dt,eligible){
     // Don't turn two seconds of creeping, a collision or a camera switch
@@ -411,7 +434,8 @@ export function createEncounter({
     if(fixation)cabin.localToWorld(targetEye.copy(driverEye));
     character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',
       eyeYaw,eyePitch,release,pressure,intent,fixation,targetEye});
-    if(v6&&ride&&!shaded){
+    costume?.show(ride,frame.presence??1,motion,t,distance);
+    if((v6||hour)&&ride&&!shaded){
       shadeSeatContact(man,cabin,!photograph);
       shaded=true;
     }
@@ -477,7 +501,7 @@ export function createEncounter({
     if(gesture)return -.62*gesture;
     if(frame.exit)return .06;
     if(turn)return driverLook;
-    if(v6&&frame.look==='across')return -.61;
+    if((v6||hour)&&frame.look==='across')return -.61;
     if(v6&&frame.look==='light')return .96;
     if(down)return lookHold>0?-.23:-.031;
     if(stranger){
@@ -504,7 +528,7 @@ export function createEncounter({
     weight(kg*ease(3.39,3.82,entry));
     const strapping=entry>=ENTRY_SECONDS;
     const angle=act(dt,strapping?'riding':'entry',strapping?entry-ENTRY_SECONDS:entry,frame);
-    if(strapping)belt??=seatbelt(cabin,v6);
+    if(strapping)belt??=seatbelt(cabin,v6||hour);
     belt?.update(entry-ENTRY_SECONDS);
     door?.set(angle);status.angle=angle;status.entry=entry;
     if(v6)sound?.passengerDoor?.(angle);
@@ -517,7 +541,7 @@ export function createEncounter({
     attach();change('riding');entry=seatedAt;
     status.visible=true;status.entry=entry;
     act(0,'riding',BUCKLE_TIME,{});weight(kg);
-    belt=seatbelt(cabin,v6);belt.update(BUCKLE_TIME);
+    belt=seatbelt(cabin,v6||hour);belt.update(BUCKLE_TIME);
   }
   function walkAway(target){
     capture();
@@ -561,10 +585,10 @@ export function createEncounter({
     from.copy(origin.point);platform.worldToLocal(from);
     routeTime=performance.plan(from,wrap(origin.heading-heading),surface);
     status.startX=from.x;status.startZ=from.z;status.walkTime=routeTime;status.entry=0;
-    change(v6?'entry':'approach');
+    change(v6||hour?'entry':'approach');
     // Rebase before this same render. Carrying the old world translation
     // into a frame below the car would move the person by an entire county.
-    act(0,'approach',v6?routeTime+.66:0,frame);
+    act(0,'approach',v6||hour?routeTime+.66:0,frame);
   }
   function boardCut(frame,dt,moved){
     if(moved){
@@ -684,16 +708,16 @@ export function createEncounter({
       const look=clamp(wrap(Math.atan2(dx,dz)-origin.heading),-.73,.73);
       act(hold,'waiting',age,frame,distance,look);hold=0;
     }
-    const beside=distance<=7.7&&local.x< -1.34&&Math.abs(local.y)<1.18&&
+    const beside=distance<=(hour?12:7.7)&&local.x< -1.34&&Math.abs(local.y)<1.18&&
       Math.cos(frame.heading-site.heading)>.83;
     const candidate=beside&&!frame.hazard&&!frame.unsafe&&frame.grounded!==false&&speed<3/3.6;
-    if(v6)stopped(frame,dt,candidate&&stationary&&!origin.retreat);
+    if(v6||hour)stopped(frame,dt,candidate&&stationary&&!origin.retreat);
     else still=candidate?still+dt:0;
     status.stopped=still;
-    if(still>=2&&stationary&&!origin.retreat){
+    if(still>=2-1e-7&&stationary&&!origin.retreat){
       status.pullIn=null;
       if(safe(frame,site))board(frame);
-      else still=v6?0:1.42;
+      else still=v6||hour?0:1.42;
     }
   }
   function leaveAt(frame,step){
@@ -738,6 +762,10 @@ export function createEncounter({
       traceAmount=ease(4,21,age);
       trace?.update(traceAmount);
     }
+    if(hour){
+      const alpha=frame.presence??1;
+      weight(kg*alpha);belt?.fade(alpha);return;
+    }
     const moving=Math.abs(frame.speed)>.55;
     if(v6&&!moving)sight.interrupt();
     if(quiet&&!askingForStop&&(!v6||moving)&&sight.seated(frame,dt)){
@@ -763,14 +791,15 @@ export function createEncounter({
     // simulation. A missed frame can't count towards either secure stop
     // or a period out of sight. Discard hidden-tab and long-stall time.
     const cut=v6&&stationary&&(phase==='entry'||phase==='exiting');
-    const advance=cut&&dt>0&&frame.elapsed>0&&frame.elapsed<=1?Math.min(frame.elapsed,.5):dt;
+    const advance=hour&&phase==='entry'?frame.seconds:cut&&dt>0&&frame.elapsed>0&&frame.elapsed<=1?Math.min(frame.elapsed,.5):dt;
     clock+=advance;age+=advance;status.age=age;
     if(phase==='loading'||phase==='waiting')return waiting(frame,dt,speed,stationary);
     if(phase==='riding')return riding(frame,dt,stationary);
     const displaced=Math.hypot(parked.x-frame.position.x,parked.z-frame.position.z)>.12||
       Math.abs(wrap(frame.heading-heading))>.06;
     const moved=displaced||!stationary;
-    if(v6&&phase==='entry')return boardCut(frame,dt,moved);
+    if(hour&&phase==='entry'&&moved){latch();unclip();resume();return;}
+    if((v6||hour)&&phase==='entry')return boardCut(frame,dt,moved);
     if(v6&&phase==='exiting')return leaveCut(frame,dt,moved);
     if(phase==='exiting'){
       if(returning){returnStep(frame,dt);return;}

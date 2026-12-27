@@ -121,8 +121,8 @@ function assertEnvelope({man,frame}){
     });
   }
 }
-async function rehearsal({id='photographer',resume=false,force=true}={}){
-  const character=bindCharacter(id,await asset('narrative/people/'+id));
+async function rehearsal({id='photographer',resume=false,force=true,hour=false}={}){
+  const character=bindCharacter(id,await asset('narrative/people/'+id),hour);
   const head=character.man.getObjectByName('Bip01_Head');
   const inverseBind=head.getWorldQuaternion(new T.Quaternion()).invert();
   const status={id,phase:'loading'},offer={id,site,force,resume};
@@ -132,7 +132,7 @@ async function rehearsal({id='photographer',resume=false,force=true}={}){
   const mirrors={left:realMirrors.left,seesVolume(shape){
     return state.reflection&&shape.isSphere||realMirrors.seesVolume(shape);
   }};
-  const actor=createEncounter({world,scene,cockpit:{cabin,mirrors},camera,
+  const actor=createEncounter({flags:{v7:hour},world,scene,cockpit:{cabin,mirrors},camera,
     physics:{vehicle:{setPassengerLoad(kg){state.load=kg;}}},
     sound:{fx(name){foley.push(name);}},character,offer,status,
     safeDoorPath:(...args)=>state.clear&&safeDoorPath(...args)
@@ -156,6 +156,7 @@ async function rehearsal({id='photographer',resume=false,force=true}={}){
     view();
   }
   function tick(){
+    if(hour)frame.seconds=frame.dt;
     const eye=camera.position.clone(),car=cabin.position.clone();
     const start=performance.now();
     if(actor.retired)return actor.retire(frame);
@@ -190,6 +191,33 @@ async function rehearsal({id='photographer',resume=false,force=true}={}){
   return {status,frame,state,actor,foley,samples,man:character.man,bone,gazeAngle,view,side,park,tick,run,until,close};
 }
 
+// V7 has no automated approach. Only two continuous seconds in a
+// clear parked pose may hold the brake. A spoken memory has no drop-off.
+for(const [id,kg] of [['fisherman',79],['teacher',64]]){
+  const r=await rehearsal({hour:true,id});
+  r.run(2.2,{dt:.01,speed:2});
+  assert.equal(r.status.phase,'waiting');
+  assert.equal(r.status.pullIn,undefined);
+  r.state.clear=false;
+  r.run(2.1,{speed:0});
+  assert.equal(r.status.phase,'waiting');
+  r.run(.01,{collision:true});
+  r.state.clear=true;
+  r.run(1.99,{collision:false});
+  assert.equal(r.status.phase,'waiting');
+  r.tick();
+  assert.equal(r.status.phase,'entry');
+  r.run(7.9,{dt:.05});
+  assert.equal(r.status.phase,'riding');
+  assert.equal(r.state.load,kg);
+  assert.ok(!r.man.getObjectByName('Case').visible);
+  r.run(.25,{speed:8,mode:'third-person',presence:.5});
+  assert.equal(r.state.load,kg/2);
+  r.close();
+  const resume=await rehearsal({hour:true,id,resume:true});
+  assert.equal(resume.state.load,kg);
+  resume.close();
+}
 {
   const rider=createPassenger({});
   const pending=rider.ready({id:'photographer',site});
