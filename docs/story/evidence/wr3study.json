@@ -1,0 +1,1352 @@
+{
+  "game": "8dc4ff8737005c30bd27c25f250f305600fb8609",
+  "source": "wr3story",
+  "passed": false,
+  "method": "Desktop WebGPU picture survey. Opening sampled on film clock. Real E / W. Accelerated Jolt between selected frames. Does not measure real-time performance or device audio.",
+  "failedChecks": [
+    "incomplete set of requested clips in stepped picture pass"
+  ],
+  "renderer": {
+    "device": "desktop",
+    "touch": 0,
+    "renderProfile": "desktop",
+    "safeGraphics": false,
+    "recoveryGraphics": false,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "canvas": [
+      1280,
+      720
+    ],
+    "renderer": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 0,
+        "completed": 0,
+        "skipped": 0,
+        "peak": 0,
+        "failed": null
+      }
+    },
+    "tier": "balanced",
+    "post": true,
+    "presentation": {
+      "method": "native",
+      "scenePixels": [
+        1280,
+        720
+      ],
+      "storagePixels": [
+        1280,
+        720
+      ],
+      "outputPixels": [
+        1280,
+        720
+      ],
+      "extraTargetBytes": 0
+    },
+    "draws": 475
+  },
+  "clock": "stepped",
+  "captures": [
+    {
+      "id": "interview",
+      "at": 2,
+      "active": false,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 473,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 10065
+    },
+    {
+      "id": "car",
+      "at": 16,
+      "active": false,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 378,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 248435
+    },
+    {
+      "id": "title",
+      "at": 42,
+      "active": false,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 473,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 258833
+    },
+    {
+      "id": "window",
+      "at": 299.16,
+      "active": true,
+      "speed": 46.61,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 327,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 255994
+    },
+    {
+      "id": "bend",
+      "at": 449.76,
+      "active": true,
+      "speed": 46.97,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 269,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 249203
+    },
+    {
+      "id": "photographer-middle",
+      "at": 765.76,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 475,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 201909
+    },
+    {
+      "id": "photographer-cabin",
+      "at": 791.26,
+      "active": true,
+      "speed": 53.06,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 590,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 198139
+    },
+    {
+      "id": "photographer-last",
+      "at": 933.96,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 500,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 252195
+    },
+    {
+      "id": "house01",
+      "at": 1363.66,
+      "active": true,
+      "speed": 52.97,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 524,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 259772
+    },
+    {
+      "id": "cinema01",
+      "at": 1468.56,
+      "active": true,
+      "speed": 51.88,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 296,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 254769
+    },
+    {
+      "id": "driver01",
+      "at": 1620.06,
+      "active": true,
+      "speed": 51.48,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 278,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 241854
+    },
+    {
+      "id": "stranger-hail",
+      "at": 1962.66,
+      "active": true,
+      "speed": 26.87,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 265,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 300772
+    },
+    {
+      "id": "stranger-cabin",
+      "at": 2011.96,
+      "active": true,
+      "speed": 53.12,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 374,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 235918
+    },
+    {
+      "id": "paper-cabin",
+      "at": 2152.56,
+      "active": true,
+      "speed": 49.98,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 390,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 215336
+    },
+    {
+      "id": "stranger-vacant",
+      "at": 2192.66,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 328,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 185421
+    },
+    {
+      "id": "road01",
+      "at": 2431.76,
+      "active": true,
+      "speed": 51.1,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 279,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 234354
+    },
+    {
+      "id": "stop01",
+      "at": 2526.66,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 259,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 252014
+    },
+    {
+      "id": "meridian02",
+      "at": 2746.56,
+      "active": true,
+      "speed": 54.48,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 257,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 221201
+    },
+    {
+      "id": "destination06",
+      "at": 2849.06,
+      "active": true,
+      "speed": 50.09,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 251,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 193794
+    },
+    {
+      "id": "reveal14",
+      "at": 3079.36,
+      "active": true,
+      "speed": 50.5,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 259,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 168815
+    },
+    {
+      "id": "reveal23",
+      "at": 3125.86,
+      "active": true,
+      "speed": 50.07,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 252,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 162160
+    },
+    {
+      "id": "loss05",
+      "at": 3376.46,
+      "active": true,
+      "speed": 50.6,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 268,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 149902
+    },
+    {
+      "id": "black",
+      "at": 3409.16,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 198,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 6158
+    },
+    {
+      "id": "second-key",
+      "at": 3417.06,
+      "active": true,
+      "speed": 0,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 201,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 147707
+    },
+    {
+      "id": "wake-2",
+      "at": 3419.06,
+      "active": true,
+      "speed": 22.96,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 422,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 161910
+    },
+    {
+      "id": "return",
+      "at": 3434.26,
+      "active": true,
+      "speed": 53.72,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 335,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 162465
+    },
+    {
+      "id": "credits",
+      "at": 3463.36,
+      "active": true,
+      "speed": 52.75,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 277,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 228835
+    },
+    {
+      "id": "continued",
+      "at": 3485.56,
+      "active": true,
+      "speed": 52.23,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "draws": 283,
+      "presentation": "native",
+      "tier": "balanced",
+      "bytes": 236382
+    }
+  ],
+  "unverifiedCaptures": {
+    "window": "Appears to show the departure chase view. Excluded from the review."
+  },
+  "errors": [],
+  "requests200": 115,
+  "missingRequests": [
+    "opening03",
+    "opening04",
+    "opening08",
+    "opening09",
+    "opening12",
+    "opening13",
+    "opening15"
+  ],
+  "orderedScript": true,
+  "captionWrites": 122,
+  "captionOrder": true,
+  "schedule": {
+    "opening": "done",
+    "window": "done",
+    "familiarity": "done",
+    "photographer": "done",
+    "echo": "done",
+    "house": "done",
+    "cinema": "done",
+    "driver": "done",
+    "stranger": "done",
+    "road": "done",
+    "stop": "done",
+    "meridian": "done",
+    "destination": "done",
+    "reveal": "done",
+    "loss": "done",
+    "disconnection": "done",
+    "final": "done",
+    "credits": "done"
+  },
+  "eventsExpected": 18,
+  "lastPhase": "continued",
+  "at": 3502.56,
+  "km": 50.456,
+  "restart": "keyboard",
+  "handback": {
+    "before": {
+      "ui": {
+        "screen": "playing",
+        "panel": "overview",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.384389366483255,
+      "position": [
+        -30833.696720524356,
+        39.07376288321685,
+        -42424.27566838308
+      ],
+      "off": false
+    },
+    "open": {
+      "ui": {
+        "screen": "paused",
+        "panel": "map",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.384389366483255,
+      "position": [
+        -30833.696720524356,
+        39.07376288321685,
+        -42424.27566838308
+      ],
+      "off": false
+    },
+    "back": {
+      "ui": {
+        "screen": "playing",
+        "panel": "map",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.384389366483255,
+      "position": [
+        -30833.696720524356,
+        39.07376288321685,
+        -42424.27566838308
+      ],
+      "off": false
+    }
+  },
+  "gaps": {
+    "units": "Active seconds between end of one utterance and start of next. Pauses are not audio dropouts.",
+    "thisPass": [
+      {
+        "from": "photographer14",
+        "to": "house01",
+        "seconds": 439.9
+      },
+      {
+        "from": "driver04",
+        "to": "stranger01",
+        "seconds": 368.5
+      },
+      {
+        "from": "familiarity04",
+        "to": "photographer01",
+        "seconds": 306.7
+      },
+      {
+        "from": "stranger19",
+        "to": "road01",
+        "seconds": 261.8
+      }
+    ],
+    "previousOptionalPass": [
+      {
+        "from": "window04",
+        "to": "house01",
+        "seconds": 1051.2
+      },
+      {
+        "from": "driver04",
+        "to": "road01",
+        "seconds": 771.3
+      },
+      {
+        "from": "house04",
+        "to": "driver01",
+        "seconds": 321.1
+      },
+      {
+        "from": "road05",
+        "to": "meridian01",
+        "seconds": 242.5
+      }
+    ]
+  },
+  "log": [
+    {
+      "at": 281.96,
+      "km": 3.008,
+      "road": "coast-feeder-88",
+      "station": 63,
+      "line": "window01"
+    },
+    {
+      "at": 285.06,
+      "km": 3.048,
+      "road": "coast-feeder-88",
+      "station": 58,
+      "line": "window02"
+    },
+    {
+      "at": 287.76,
+      "km": 3.088,
+      "road": "coast-feeder-88",
+      "station": 53,
+      "line": "window03"
+    },
+    {
+      "at": 292.36,
+      "km": 3.145,
+      "road": "coast-feeder-88",
+      "station": 46,
+      "line": "window04"
+    },
+    {
+      "at": 438.46,
+      "km": 5.015,
+      "road": "greywater-coast/part-85-1",
+      "station": 46,
+      "line": "familiarity01"
+    },
+    {
+      "at": 449.76,
+      "km": 5.159,
+      "road": "greywater-coast/part-85-1",
+      "station": 28,
+      "line": "familiarity02"
+    },
+    {
+      "at": 451.86,
+      "km": 5.183,
+      "road": "greywater-coast/part-85-1",
+      "station": 25,
+      "line": "familiarity03"
+    },
+    {
+      "at": 454.26,
+      "km": 5.215,
+      "road": "greywater-coast/part-85-1",
+      "station": 21,
+      "line": "familiarity04"
+    },
+    {
+      "at": 762.76,
+      "km": 9.545,
+      "road": "greywater-coast/part-77-1",
+      "station": 38,
+      "line": "photographer01"
+    },
+    {
+      "at": 770.06,
+      "km": 9.545,
+      "road": "greywater-coast/part-77-1",
+      "station": 38,
+      "line": "photographer02"
+    },
+    {
+      "at": 791.26,
+      "km": 9.818,
+      "road": "greywater-coast/part-77-1",
+      "station": 4,
+      "line": "photographer03"
+    },
+    {
+      "at": 795.76,
+      "km": 9.889,
+      "road": "greywater-coast/part-76-1",
+      "station": 70,
+      "line": "photographer04"
+    },
+    {
+      "at": 800.26,
+      "km": 9.953,
+      "road": "greywater-coast/part-76-1",
+      "station": 62,
+      "line": "photographer05"
+    },
+    {
+      "at": 804.26,
+      "km": 10.01,
+      "road": "greywater-coast/part-76-1",
+      "station": 55,
+      "line": "photographer06"
+    },
+    {
+      "at": 838.56,
+      "km": 10.524,
+      "road": "greywater-coast/part-75-1",
+      "station": 56,
+      "line": "photographer07"
+    },
+    {
+      "at": 843.26,
+      "km": 10.595,
+      "road": "greywater-coast/part-75-1",
+      "station": 47,
+      "line": "photographer08"
+    },
+    {
+      "at": 849.36,
+      "km": 10.682,
+      "road": "greywater-coast/part-75-1",
+      "station": 36,
+      "line": "photographer09"
+    },
+    {
+      "at": 855.36,
+      "km": 10.777,
+      "road": "greywater-coast/part-75-1",
+      "station": 24,
+      "line": "photographer10"
+    },
+    {
+      "at": 858.76,
+      "km": 10.825,
+      "road": "greywater-coast/part-75-1",
+      "station": 18,
+      "line": "photographer11"
+    },
+    {
+      "at": 873.56,
+      "km": 11.046,
+      "road": "greywater-coast/part-74-1",
+      "station": 56,
+      "line": "photographer12"
+    },
+    {
+      "at": 874.66,
+      "km": 11.062,
+      "road": "greywater-coast/part-74-1",
+      "station": 54,
+      "line": "photographer13"
+    },
+    {
+      "at": 921.36,
+      "km": 11.75,
+      "road": "greywater-coast/part-73-1",
+      "station": 30,
+      "line": "photographer14"
+    },
+    {
+      "at": 1363.66,
+      "km": 18.121,
+      "road": "coast-feeder-68",
+      "station": 436,
+      "line": "house01"
+    },
+    {
+      "at": 1368.16,
+      "km": 18.185,
+      "road": "coast-feeder-68",
+      "station": 444,
+      "line": "house02"
+    },
+    {
+      "at": 1370.06,
+      "km": 18.209,
+      "road": "coast-feeder-68",
+      "station": 447,
+      "line": "house03"
+    },
+    {
+      "at": 1375.36,
+      "km": 18.289,
+      "road": "coast-feeder-68",
+      "station": 457,
+      "line": "house04"
+    },
+    {
+      "at": 1468.56,
+      "km": 19.645,
+      "road": "coast-feeder-68",
+      "station": 628,
+      "line": "cinema01"
+    },
+    {
+      "at": 1475.16,
+      "km": 19.74,
+      "road": "coast-feeder-68",
+      "station": 640,
+      "line": "cinema02"
+    },
+    {
+      "at": 1478.96,
+      "km": 19.795,
+      "road": "coast-feeder-68",
+      "station": 647,
+      "line": "cinema03"
+    },
+    {
+      "at": 1620.06,
+      "km": 21.887,
+      "road": "coast-feeder-68",
+      "station": 912,
+      "line": "driver01"
+    },
+    {
+      "at": 1624.26,
+      "km": 21.951,
+      "road": "network-junction-420/turn-0-2",
+      "station": 7,
+      "line": "driver02"
+    },
+    {
+      "at": 1626.26,
+      "km": 21.98,
+      "road": "network-junction-420/turn-0-2",
+      "station": 11,
+      "line": "driver03"
+    },
+    {
+      "at": 1633.06,
+      "km": 22.081,
+      "road": "regional-145/part-3-2",
+      "station": 2,
+      "line": "driver04"
+    },
+    {
+      "at": 2004.66,
+      "km": 27.291,
+      "road": "belt--24-3/part-9-2",
+      "station": 256,
+      "line": "stranger01"
+    },
+    {
+      "at": 2008.56,
+      "km": 27.355,
+      "road": "belt--24-3/part-9-2",
+      "station": 264,
+      "line": "stranger02"
+    },
+    {
+      "at": 2011.96,
+      "km": 27.404,
+      "road": "belt--24-3/part-9-2",
+      "station": 270,
+      "line": "stranger03"
+    },
+    {
+      "at": 2014.46,
+      "km": 27.436,
+      "road": "belt--24-3/part-9-2",
+      "station": 274,
+      "line": "stranger04"
+    },
+    {
+      "at": 2017.56,
+      "km": 27.485,
+      "road": "belt--24-3/part-9-2",
+      "station": 280,
+      "line": "stranger05"
+    },
+    {
+      "at": 2024.76,
+      "km": 27.591,
+      "road": "belt--24-3/part-9-2",
+      "station": 293,
+      "line": "stranger06"
+    },
+    {
+      "at": 2068.06,
+      "km": 28.227,
+      "road": "belt--24-3/part-10-2",
+      "station": 45,
+      "line": "stranger07"
+    },
+    {
+      "at": 2075.56,
+      "km": 28.33,
+      "road": "belt--24-3/part-10-2",
+      "station": 58,
+      "line": "stranger08"
+    },
+    {
+      "at": 2078.76,
+      "km": 28.382,
+      "road": "belt--24-3/part-10-3",
+      "station": 6,
+      "line": "stranger09"
+    },
+    {
+      "at": 2084.16,
+      "km": 28.461,
+      "road": "belt--24-3/part-11-1",
+      "station": 8,
+      "line": "stranger10"
+    },
+    {
+      "at": 2092.26,
+      "km": 28.579,
+      "road": "belt--24-3/part-11-2",
+      "station": 14,
+      "line": "stranger11"
+    },
+    {
+      "at": 2100.76,
+      "km": 28.706,
+      "road": "belt--24-3/part-11-2",
+      "station": 30,
+      "line": "stranger12"
+    },
+    {
+      "at": 2103.96,
+      "km": 28.753,
+      "road": "belt--24-3/part-11-2",
+      "station": 36,
+      "line": "stranger13"
+    },
+    {
+      "at": 2141.06,
+      "km": 29.313,
+      "road": "belt--24-3/part-12-2",
+      "station": 28,
+      "line": "stranger14"
+    },
+    {
+      "at": 2143.76,
+      "km": 29.353,
+      "road": "belt--24-3/part-12-2",
+      "station": 33,
+      "line": "stranger15"
+    },
+    {
+      "at": 2146.06,
+      "km": 29.385,
+      "road": "belt--24-3/part-12-2",
+      "station": 37,
+      "line": "stranger16"
+    },
+    {
+      "at": 2152.86,
+      "km": 29.474,
+      "road": "belt--24-3/part-12-2",
+      "station": 48,
+      "line": "stranger17"
+    },
+    {
+      "at": 2155.86,
+      "km": 29.513,
+      "road": "belt--24-3/part-12-2",
+      "station": 53,
+      "line": "stranger18"
+    },
+    {
+      "at": 2166.36,
+      "km": 29.669,
+      "road": "belt--24-3/part-13-1",
+      "station": 3,
+      "line": "stranger19"
+    },
+    {
+      "at": 2431.76,
+      "km": 33.358,
+      "road": "belt--24-4/part-1-2",
+      "station": 57,
+      "line": "road01"
+    },
+    {
+      "at": 2435.76,
+      "km": 33.42,
+      "road": "belt--24-4/part-1-3",
+      "station": 8,
+      "line": "road02"
+    },
+    {
+      "at": 2438.46,
+      "km": 33.459,
+      "road": "belt--24-4/part-2-1",
+      "station": 2,
+      "line": "road03"
+    },
+    {
+      "at": 2441.06,
+      "km": 33.497,
+      "road": "belt--24-4/part-2-1",
+      "station": 7,
+      "line": "road04"
+    },
+    {
+      "at": 2446.86,
+      "km": 33.575,
+      "road": "belt--24-4/part-2-2",
+      "station": 6,
+      "line": "road05"
+    },
+    {
+      "at": 2526.66,
+      "km": 34.681,
+      "road": "belt--24-4/part-3-3",
+      "station": 10,
+      "line": "stop01"
+    },
+    {
+      "at": 2529.66,
+      "km": 34.681,
+      "road": "belt--24-4/part-3-3",
+      "station": 10,
+      "line": "stop02"
+    },
+    {
+      "at": 2532.76,
+      "km": 34.681,
+      "road": "belt--24-4/part-3-3",
+      "station": 10,
+      "line": "stop03"
+    },
+    {
+      "at": 2537.46,
+      "km": 34.681,
+      "road": "belt--24-4/part-3-3",
+      "station": 10,
+      "line": "stop04"
+    },
+    {
+      "at": 2744.36,
+      "km": 37.657,
+      "road": "belt--24-4/part-7-2",
+      "station": 126,
+      "line": "meridian01"
+    },
+    {
+      "at": 2746.26,
+      "km": 37.689,
+      "road": "belt--24-4/part-7-2",
+      "station": 130,
+      "line": "meridian02"
+    },
+    {
+      "at": 2749.46,
+      "km": 37.738,
+      "road": "belt--24-4/part-7-2",
+      "station": 136,
+      "line": "meridian03"
+    },
+    {
+      "at": 2753.56,
+      "km": 37.802,
+      "road": "belt--24-4/part-7-2",
+      "station": 144,
+      "line": "meridian04"
+    },
+    {
+      "at": 2757.36,
+      "km": 37.859,
+      "road": "belt--24-4/part-7-2",
+      "station": 151,
+      "line": "meridian05"
+    },
+    {
+      "at": 2759.86,
+      "km": 37.899,
+      "road": "belt--24-4/part-7-2",
+      "station": 156,
+      "line": "meridian06"
+    },
+    {
+      "at": 2822.96,
+      "km": 38.815,
+      "road": "belt--24-4/part-7-2",
+      "station": 270,
+      "line": "destination01"
+    },
+    {
+      "at": 2833.86,
+      "km": 38.975,
+      "road": "belt--24-4/part-7-2",
+      "station": 290,
+      "line": "destination02"
+    },
+    {
+      "at": 2836.96,
+      "km": 39.014,
+      "road": "belt--24-4/part-7-2",
+      "station": 295,
+      "line": "destination03"
+    },
+    {
+      "at": 2839.76,
+      "km": 39.054,
+      "road": "belt--24-4/part-7-2",
+      "station": 300,
+      "line": "destination04"
+    },
+    {
+      "at": 2843.86,
+      "km": 39.11,
+      "road": "belt--24-4/part-7-2",
+      "station": 307,
+      "line": "destination05"
+    },
+    {
+      "at": 2849.06,
+      "km": 39.182,
+      "road": "belt--24-4/part-7-2",
+      "station": 316,
+      "line": "destination06"
+    },
+    {
+      "at": 2852.66,
+      "km": 39.238,
+      "road": "belt--24-4/part-7-2",
+      "station": 323,
+      "line": "destination07"
+    },
+    {
+      "at": 2860.26,
+      "km": 39.341,
+      "road": "belt--24-4/part-7-2",
+      "station": 336,
+      "line": "destination08"
+    },
+    {
+      "at": 2871.96,
+      "km": 39.508,
+      "road": "belt--24-4/part-7-2",
+      "station": 357,
+      "line": "destination09"
+    },
+    {
+      "at": 3001.36,
+      "km": 41.407,
+      "road": "regional-106/part-1-2",
+      "station": 82,
+      "line": "reveal01"
+    },
+    {
+      "at": 3004.66,
+      "km": 41.463,
+      "road": "regional-106/part-1-2",
+      "station": 89,
+      "line": "reveal02"
+    },
+    {
+      "at": 3010.16,
+      "km": 41.543,
+      "road": "regional-106/part-1-2",
+      "station": 99,
+      "line": "reveal03"
+    },
+    {
+      "at": 3019.26,
+      "km": 41.68,
+      "road": "regional-106/part-1-2",
+      "station": 116,
+      "line": "reveal04"
+    },
+    {
+      "at": 3022.96,
+      "km": 41.736,
+      "road": "regional-106/part-1-2",
+      "station": 123,
+      "line": "reveal05"
+    },
+    {
+      "at": 3025.56,
+      "km": 41.776,
+      "road": "regional-106/part-1-2",
+      "station": 128,
+      "line": "reveal06"
+    },
+    {
+      "at": 3029.16,
+      "km": 41.832,
+      "road": "regional-106/part-1-2",
+      "station": 135,
+      "line": "reveal07"
+    },
+    {
+      "at": 3033.06,
+      "km": 41.887,
+      "road": "regional-106/part-1-2",
+      "station": 142,
+      "line": "reveal08"
+    },
+    {
+      "at": 3042.06,
+      "km": 42.022,
+      "road": "regional-106/part-1-2",
+      "station": 159,
+      "line": "reveal09"
+    },
+    {
+      "at": 3045.46,
+      "km": 42.07,
+      "road": "regional-106/part-1-2",
+      "station": 165,
+      "line": "reveal10"
+    },
+    {
+      "at": 3050.56,
+      "km": 42.149,
+      "road": "regional-106/part-0-2",
+      "station": 2,
+      "line": "reveal11"
+    },
+    {
+      "at": 3053.16,
+      "km": 42.188,
+      "road": "regional-106/part-0-2",
+      "station": 7,
+      "line": "reveal12"
+    },
+    {
+      "at": 3076.36,
+      "km": 42.528,
+      "road": "coast-feeder-88",
+      "station": 888,
+      "line": "reveal13"
+    },
+    {
+      "at": 3079.36,
+      "km": 42.568,
+      "road": "coast-feeder-88",
+      "station": 883,
+      "line": "reveal14"
+    },
+    {
+      "at": 3085.56,
+      "km": 42.656,
+      "road": "coast-feeder-88",
+      "station": 872,
+      "line": "reveal15"
+    },
+    {
+      "at": 3089.16,
+      "km": 42.704,
+      "road": "coast-feeder-88",
+      "station": 866,
+      "line": "reveal16"
+    },
+    {
+      "at": 3098.46,
+      "km": 42.833,
+      "road": "coast-feeder-88",
+      "station": 850,
+      "line": "reveal17"
+    },
+    {
+      "at": 3103.76,
+      "km": 42.914,
+      "road": "coast-feeder-88",
+      "station": 840,
+      "line": "reveal18"
+    },
+    {
+      "at": 3107.86,
+      "km": 42.97,
+      "road": "coast-feeder-88",
+      "station": 833,
+      "line": "reveal19"
+    },
+    {
+      "at": 3109.76,
+      "km": 43.002,
+      "road": "coast-feeder-88",
+      "station": 829,
+      "line": "reveal20"
+    },
+    {
+      "at": 3114.96,
+      "km": 43.074,
+      "road": "coast-feeder-88",
+      "station": 820,
+      "line": "reveal21"
+    },
+    {
+      "at": 3120.66,
+      "km": 43.146,
+      "road": "coast-feeder-88",
+      "station": 811,
+      "line": "reveal22"
+    },
+    {
+      "at": 3125.86,
+      "km": 43.218,
+      "road": "coast-feeder-88",
+      "station": 802,
+      "line": "reveal23"
+    },
+    {
+      "at": 3316.06,
+      "km": 46.016,
+      "road": "coast-feeder-88",
+      "station": 455,
+      "line": "loss01"
+    },
+    {
+      "at": 3324.16,
+      "km": 46.136,
+      "road": "coast-feeder-88",
+      "station": 440,
+      "line": "loss02"
+    },
+    {
+      "at": 3328.26,
+      "km": 46.201,
+      "road": "coast-feeder-88",
+      "station": 432,
+      "line": "loss03"
+    },
+    {
+      "at": 3334.06,
+      "km": 46.29,
+      "road": "coast-feeder-88",
+      "station": 421,
+      "line": "loss04"
+    },
+    {
+      "at": 3376.46,
+      "km": 46.898,
+      "road": "coast-feeder-88",
+      "station": 347,
+      "line": "loss05"
+    },
+    {
+      "at": 3380.96,
+      "km": 46.96,
+      "road": "coast-feeder-88",
+      "station": 340,
+      "line": "loss06"
+    },
+    {
+      "at": 3389.16,
+      "km": 47.078,
+      "road": "coast-feeder-88",
+      "station": 327,
+      "line": "loss07"
+    },
+    {
+      "at": 3396.26,
+      "km": 47.185,
+      "road": "coast-feeder-88",
+      "station": 315,
+      "line": "loss08"
+    }
+  ]
+}

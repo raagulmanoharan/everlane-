@@ -14,6 +14,43 @@ The previous phone report concerned the iPhone failures and controls. Use the de
 
 The foundation, rider, pull-in, sequence with 140 coastal speed combinations, streamed turnout clearance with 513 door paths and desktop chart tests passed. The UI test covers a read-only story map, visit and preview loss, plus unrestricted Free Roam controls. This does not establish sustained frame rate, hardware audio behaviour or first-time story comprehension.
 
+### What the desktop run verified
+
+[Desktop route log](evidence/wr3native.json) · 3,502.533 seconds of active story time. The opening used its native clock. All 18 event results were **done**. All 122 displayed caption writes matched the script in order. The 122 distinct voice recordings returned HTTP 200. The page reported zero errors. This checks availability and order. It cannot prove acoustic clarity or that the player heard an entire line while driving.
+
+- The photographer and Stranger approached automatically at 9.505 km and 26.836 km. The test driver was applying no brake at either trigger. Touring Jolt brought the car to rest for the cutscenes.
+- The field conversation began at 24:28 on the native opening pass and 24:29 on the stepped opening pass. Stations 628, 640 and 647 correspond to the three lines on the picture pass. The first line begins with the screen in view. The driver is past the theatre for the last one.
+- During disconnection, map access and early restart were rejected. The keyboard E press restarted the car after the silence. The return held the window open, credits ended and driving continued. Opening and closing the map preserved the car’s position and speed of 52.38 km/h.
+- The [first study](OPEN_AIR.md#the-open-air-theatre) prompted an unbriefed identification of an outdoor cinema. Reviewers in the story context placed it independently. Two readers made predictions before seeing the reveal. Their varied results and the limitations of the audio-only and missed-lift paths are in the [review](OPEN_AIR.md). No test establishes human approval.
+
+### Picture pass and failed checks
+
+The [stepped picture run](evidence/wr3study.json) used the same desktop game and 28 capture points. Its 18 events, 122 ordered caption writes, restart and map handoff completed. **It failed the full audio assertion.** Advancing multiple lines in a single JavaScript call cancelled seven opening requests before the browser could fetch them. All 107 later cues were fetched. The independent native-clock test above is the source for the complete set of recordings. Neither the stepped picture run nor the presence of a subtitle establishes audible delivery.
+
+The harness now yields between film samples, waits for presentation and captures a direct WebGPU image for the first window. The [focused retest](evidence/wr3opening.json) passed all 15 ordered caption writes and all 15 voice requests returned HTTP 200 on the stepped opening. We did not repeat the entire picture pass. The normal opening in the full route passed independently.
+
+The two staged readers received the 27 usable chronological stills plus the replacement first window, timed words with no speaker labels and sparse input notes. One also heard all 36 numbered parts of the separate offline mix, with driving gaps shortened. They had no backstory. The delayed first window reached them after the second rider and before the reveal. The listener heard a few lines past two intermediate cutoffs. The extra reviewer who read the older missed-lifts transcript had a partial preview beyond the first intended cutoff. These limitations matter for assessing when they formed their theories.
+
+### What was actually rendered
+
+West Reach [d86b367](https://github.com/raagulmanoharan/everlane-/commit/d86b3671b4c0866d7e1a8c32a55e188563f0b876) contains [8dc4ff8](https://github.com/raagulmanoharan/everlane-/commit/8dc4ff8737005c30bd27c25f250f305600fb8609) with the new field. The preview returned the game, main module and places module with the new field and gate code. Production stayed at f9e1944. The playable route tests used the matching local QA build. Only the preview deployment and assets were checked remotely.
+
+- The [old road camera](evidence/wr3-before.jpg) and [new road camera](evidence/wr3-field.jpg) ran at 1600 × 900. These use QA relocation on different parts of the same road, looking at the respective theatre. The previous frame reported 589 draws and 1,301,482 triangles. The new one reported 540 and 1,621,430. Both had 81 resident chunks. Different views have different terrain and cover. Do not infer an improvement in frame time. The extra 1,254 triangles in the local mesh are the comparable cost.
+- Both journey runs used Chromium, Three WebGPU on SwiftShader, a desktop keyboard, 1280 × 720, native scene and output resolution, balanced desktop settings and post-processing. No touch, safe graphics or phone renderer. Rendering is CPU-bound here. These runs cannot measure hardware GPU performance, real-time stutter or the experience of steering for an hour.
+- After the key and initial W input, the test driver steers, accelerates and brakes via Touring Jolt at 60 Hz. It follows the existing lane, waits for safe boarding and brakes again for the voluntary stop. The renderer draws selected moments. Interior glances are directed for inspection. The continuous route uses no relocations or scene jumps. This measures active story time, cue eligibility and handoffs. It cannot determine whether a new player will choose these turns.
+- Early graphics probes produced black or stale captures and one native opening screenshot timed out. Rejected frames are excluded. The replacement window was checked against the game surface after draining the GPU queue and waiting for presentation. The reverse inspection angle put the parked car in front of the field. The QA parking point has since been moved farther along the lane. The reverse image remains unverified. Reverse trigger tests passed.
+
+Reproduce with a game build using `VITE_STORY_QA=1` and Chromium with WebGPU. Provide `GAME_DIST` if the build is outside `dist-game`.
+
+```sh
+node tests/story-v6-geography.mjs --bench
+node tests/story-v6-sequence.mjs --coasts
+node tests/story-v6-map.mjs --desktop
+node tests/story-v6-props.cjs --desktop cinema-lane cinema
+DESKTOP_SIZE=1280x720 MARKS='^(window|cinema01|return|continued)$' EXPECT_BEND=done OUT=artifacts/v6/wr3native node tests/story-v6-browser.cjs --desktop --road
+DESKTOP_SIZE=1280x720 MARKS='^car$' OUT=artifacts/v6/wr3opening node tests/story-v6-browser.cjs --desktop --road --study-opening --opening-only
+```
+
 ## West Reach second review
 
 [Phone edition](WEST_REACH_REVIEW.md) · [Annotated PDF](West-Reach-Field-Report.pdf) · [Open work by ID](PROGRESS.md#second-field-review) · [Changes since the first cast](https://github.com/raagulmanoharan/everlane-/compare/e0a3300741e6ec3637468a35ed339a5bb3ab689a...12a80aa1a53acf4392f5294d0626673100a84225)

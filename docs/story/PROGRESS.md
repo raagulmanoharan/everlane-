@@ -6,13 +6,17 @@
 
 ## Desktop story review
 
-**Current pass** · [Open-air theatre and blind readings](OPEN_AIR.md) · [Test record](QA_REPORT.md#desktop-approach) · [First drive protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol)
+**Current pass** · [Open-air theatre and blind readings](OPEN_AIR.md) · [Desktop review PDF](West-Reach-Desktop.pdf?raw=1) · [Test record](QA_REPORT.md#desktop-approach) · [First drive protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol)
 
 | ID | State | What changed | What would close it |
 | --- | --- | --- | --- |
-| WR05 · B | Verify | At 19.716 km a freestanding outdoor screen and open benches replace the Greyhaven court. Tested both directions, both cameras, sightlines, trees, supports and cue gating. | An unfamiliar driver sees a film field from the road at normal speed and understands the line without a prompt. |
-| WR12 · Lead | Verify | Review desktop rendering and keyboard control independently of the earlier phone work. | Benchmark an uninterrupted drive on a physical desktop GPU. Keep iPhone reliability as its own test. |
-| WR13 · A and D | Verify | Review the whole story in order and compare a path that misses two rides. Early voice distinction, long stretches without dialogue and the last recognition need attention. | Three first drives and unprompted accounts. Verify who speaks at the end and what the last window means. |
+| WR01 · C | Fix | One reader found the Stranger’s hands stiff. | Check the hands and page turn at real speed from the seat and in the mirror. |
+| WR02 · C | Verify | The photographer’s face leaves the boarding frame. Both readers thought the rear seats looked empty on departure. | Check entry and departure at normal speed. Preserve the hand insert if the surrounding shots establish his face. |
+| WR03 and WR04 · D | Verify | Both readers confused “I think so” early. The listener separated the men by the page sound. The text reader still had trouble attributing the final replies. | Distinguish the two acoustic spaces. Test a restrained caption treatment without exposing names. Check the live cabin separately from the offline mix. |
+| WR05 · B | Verify | [Twice seen in the desktop game](OPEN_AIR.md). At 19.716 km a freestanding outdoor screen and open benches replace the Greyhaven court. Tested both directions, both cameras, sightlines, trees, supports and cue gating. | An unfamiliar driver sees a film field from the road at normal speed and understands the line without a prompt. |
+| WR06 and WR07 · B | Verify | Both readers questioned the trees at the red-house line and missed the facility name. | Check the moving view at house03 and measure the readable interval for the research sign from a real driving seat. |
+| WR12 · Lead | Verify | [Full desktop route](evidence/wr3native.json) and keyboard restart checked independently of the earlier phone work. | Benchmark an uninterrupted drive on a physical desktop GPU. Keep iPhone reliability as its own test. |
+| WR13 · A and D | Verify | The native opening run passed all 18 events and 122 captions. Two blind reviewers correctly predicted independent action before the reveal. Both understood the second ignition and the reversal. The earlier missed-ride path left 17:31 between early voice cues. Early voice distinction, long stretches without dialogue and the last recognition need attention. | Three first drives and unprompted accounts. Verify who speaks at the end and what the last window means. |
 
 The two previous field reports retain the findings at those revisions. Their court shots have been superseded.
 

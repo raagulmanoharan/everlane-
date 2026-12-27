@@ -1,0 +1,149 @@
+{
+  "errors": [],
+  "audio": [
+    [
+      "opening01.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening02.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening03.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening04.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening05.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening06.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening07.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening08.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening09.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening10.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening11.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening12.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening13.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening14.mp3?cast=7b0e2bb1004e",
+      200
+    ],
+    [
+      "opening15.mp3?cast=7b0e2bb1004e",
+      200
+    ]
+  ],
+  "cast": "7b0e2bb1004e",
+  "shots": [
+    "car.jpg"
+  ],
+  "openingClock": "stepped",
+  "desktop": {
+    "device": "desktop",
+    "touch": 0,
+    "renderProfile": "desktop",
+    "safeGraphics": false,
+    "recoveryGraphics": false,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "canvas": [
+      1280,
+      720
+    ],
+    "renderer": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 0,
+        "completed": 0,
+        "skipped": 0,
+        "peak": 0,
+        "failed": null
+      }
+    },
+    "tier": "balanced",
+    "post": true,
+    "presentation": {
+      "method": "native",
+      "scenePixels": [
+        1280,
+        720
+      ],
+      "storagePixels": [
+        1280,
+        720
+      ],
+      "outputPixels": [
+        1280,
+        720
+      ],
+      "extraTargetBytes": 0
+    },
+    "draws": 475
+  },
+  "captions": [
+    "Take your time.",
+    "I don't know where to start.",
+    "What's the first thing you remember?",
+    "The rain.",
+    "What else?",
+    "There was a car.",
+    "What colour?",
+    "White.",
+    "Well, almost white.",
+    "Were you driving?",
+    "No.",
+    "He was.",
+    "Where were you going?",
+    "I can't remember.",
+    "I think I'd recognise it if I saw it."
+  ],
+  "passed": true
+}

@@ -105,7 +105,8 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
       {...town.cinema,x:town.cinema.x+Math.sin(town.cinema.yaw)*FIELD.z,
         z:town.cinema.z+Math.cos(town.cinema.yaw)*FIELD.z},FIELD.y);
     await frame('cinema',TOWN_ROAD,FIELD.index-4,town.cinema,9.6,32,1.57,3.7,{x:8,z:FIELD.z});
-    await frame('cinema-back',TOWN_ROAD,FIELD.index+4,town.cinema,9.6,-32,1.85,4.2,FIELD);
+    // Park beyond the reverse camera. At +4 the car itself filled the frame.
+    await frame('cinema-back',TOWN_ROAD,FIELD.index+10,town.cinema,9.6,-32,1.85,4.2,FIELD);
     await frame('recruitment',SHELTER.road,SHELTER.index,town.recruitment,3.2,.24,1.69,1.42);
     await frame('meridian',MERIDIAN.road,MERIDIAN.index,town.meridian,12,3,2.39,2.52);
     await lane('meridian-lane',MERIDIAN.road,135,1,town.meridian,2.52);

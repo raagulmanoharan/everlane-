@@ -49,7 +49,12 @@ const report={errors:[],audio:[],frames:[]};
         const canvas=document.querySelector('#game > canvas');
         // Wait only at a paused capture boundary. The opening and throttle
         // run on the native clock and must keep their normal frame queue.
-        if(wait)await canvas.getContext('webgpu').getConfiguration?.()?.device.queue.onSubmittedWorkDone();
+        if(wait){
+          await canvas.getContext('webgpu').getConfiguration?.()?.device.queue.onSubmittedWorkDone();
+          // A finished queue can still leave the previous swapchain image
+          // on the page. Wait through the compositor's next presentation.
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        }
         const s=__everwild.snapshot();
         return {device:document.documentElement.dataset.device,touch:navigator.maxTouchPoints,
           renderProfile:s.renderProfile,safeGraphics:s.safeGraphics,recoveryGraphics:s.recoveryGraphics,
@@ -152,7 +157,11 @@ const report={errors:[],audio:[],frames:[]};
     // late. Sample its real camera, using the QA-only forward film clock.
     if(studies)await page.evaluate(()=>__everwild.stopNativeLoop());
     await activate('.menu-navigation [data-menu-action=drive]');
-    await page.waitForSelector('.recollection-skip');
+    if(desktop&&!probe)await page.waitForFunction(()=>{
+      const f=__everwild.patrol().film;
+      return f.active&&!f.held||f.time===45;
+    },null,{polling:40});
+    else await page.waitForSelector('.recollection-skip');
     if(probe)await activate('.recollection-skip');
     else if(reel){
       let last=-1;
@@ -166,7 +175,16 @@ const report={errors:[],audio:[],frames:[]};
       }
     }
     else for(const [id,time] of Object.entries({interview:2,drops:11,car:16,pane:25,road:33,title:desktop?42:41})){
-      if(studies)await page.evaluate(([t,draw])=>__everwild.roadTest.studyOpening(t,draw),[time,selected(id)]);
+      if(studies)await page.evaluate(async([t,draw])=>{
+        // Allow prefetch and decoding to run between phrases. Advancing
+        // several in one JS task cancels takes before the browser fetches them.
+        const e=__everwild;
+        for(let a=e.patrol().film.time+.15;a<t;a+=.15){
+          e.roadTest.studyOpening(a,false);
+          await new Promise(resolve=>setTimeout(resolve,20));
+        }
+        e.roadTest.studyOpening(t,draw);
+      },[time,selected(id)]);
       else await page.waitForFunction(t=>__everwild.patrol().film.time>=t,time,{polling:40});
       await capture(id);
     }
@@ -174,6 +192,17 @@ const report={errors:[],audio:[],frames:[]};
     await page.waitForSelector('.story-ignition');
     await capture('key');
     assert.equal(report.frames.at(-1).off,true);
+    if(studies&&process.argv.includes('--opening-only')){
+      const lines=Object.values(LINES).filter(l=>l.id.startsWith('opening'));
+      report.captions=await page.evaluate(()=>window.surveyLines);
+      assert.deepEqual(report.captions,lines.map(line=>line.text));
+      assert(report.shots.length>0);
+      assert.deepEqual(new Set(report.audio.filter(([,status])=>status===200).map(([file])=>file)),
+        new Set(lines.map(l=>l.file.split('/').pop())));
+      assert.deepEqual(report.errors,[]);
+      report.passed=true;
+      return;
+    }
     await ignite('.story-ignition');
     if(studies){
       await page.waitForFunction(()=>__everwild.roadTest.engine()&&__everwild.patrol().engineTime>2,null,{polling:50});
@@ -186,6 +215,7 @@ const report={errors:[],audio:[],frames:[]};
       return true;
     },desktop&&course,{polling:desktop?24:'raf'});
     await page.keyboard.up('w');
+    if(desktop&&course)await checkDesktop(true);
     await capture('drive');
     const last=report.frames.at(-1);
     assert.equal(last.off,false);
@@ -212,7 +242,13 @@ const report={errors:[],audio:[],frames:[]};
           limit=step.at+45;
         }
         if(step.mark&&selected(step.mark)){
-          await page.evaluate(id=>__everwild.roadTest.draw(id),step.mark);
+          // For the first view after native throttle, keep a same-tick copy
+          // of the game surface as a cross-check against stale compositor frames.
+          const raw=await page.evaluate(([id,readback])=>{
+            __everwild.roadTest.draw(id);
+            if(readback)return document.querySelector('#game > canvas').toDataURL('image/jpeg',.95).split(',')[1];
+          },[step.mark,desktop&&step.mark==='window']);
+          if(raw)fs.writeFileSync(out+'/window-surface.jpg',Buffer.from(raw,'base64'));
           await capture(step.mark);
         }
         if(step.rider==='loading')await page.waitForTimeout(70);
