@@ -3,7 +3,7 @@
 Integration lead · Codex · 27 December 2026 · [feat/elsewhere-v7](https://github.com/raagulmanoharan/everlane-/tree/feat/elsewhere-v7).
 Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29e80f6273a6c54e8c90bce2c72a1a52. New workspace, no local edits. Only this directory imported. No deployed revision. See [baseline](BASELINE.md). All gates remain open unless evidenced below. The checkpoint for each row is the commit with that task number (git log --oneline --grep='V7 [0-9]').
 
-**Next task** · 07
+**Next** · Follow the open acceptance list below.
 
 | Task | Deliverable | Dependency | State | Owner, evidence and blocker |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29
 | 04 | Reconstruction, 25–38 | 03 | Provisional | [Evidence](#task-04) |
 | 05 | The extra minute, 38–52 | 04 | Provisional | [Evidence](#task-05) |
 | 06 | Recognition, 52–60 and return | 05 | Provisional | [Evidence](#task-06) |
-| 07 | Full run, route matrix, performance and blind review | 06 | Planned | |
+| 07 | Full run, route matrix, performance and blind review | 06 | Provisional | [Evidence](#task-07) |
 
 
 ## Evidence and decisions
@@ -79,3 +79,13 @@ The first private candidate was built from d624455 with the two terrain repairs.
 [Opening before](evidence/clips/opening.mp4) · [Opening after](evidence/clips/take2.mp4) · [Earlier boarding](evidence/clips/boarding.mp4) · [Uncut first ending](evidence/clips/ending.mp4) · [Edited montage](evidence/clips/reel.mp4) · [Performance](evidence/performance.md) · [Sound](evidence/listening.md) · [Cast](evidence/cast-inspection.md).
 
 R07 received the first-drive sheet, native clips and captioned stills with the missing age question reinstated. The listener inferred the reconstruction, Daniel Ward as interviewer, death at 28 and the reason Elias kept the reel ends. They recalled the smoking exchange, the window and the silence afterwards. Still uncertain what the DRIVER voice means. A separate audio-only listener followed the joke and the two tunnels by sound and found the last line intimate and clear. Could not reliably hear “No.” at 01:52 in the first ending. A recording issue remains possible. Decoded AAC sample counts differ from container times, with gaps especially in boarding. No one was briefed on the story. Both reviews used agent observation and cannot attest to player agency. Production work continues.
+
+### Task 07
+
+**Whole-game integration and acceptance pass** · Integration, parent `8dff7aa`
+
+Integration, environment and sound. The 32 narrative, 32 phone and 12 exploration checks passed before the final adjustments. The V7 layout test places 200 caption boxes at seven sizes after moving Skip clear of the lowest line. The 336 simulated hours include 4,368 reload comparisons. Two real-time browser runs are recording. Production game build passed. Neither release acceptance nor MacBook performance is established.
+
+A third-person film restore now keeps the saved view. Compare evidence/finalshot-cold.json through finalshot-drive.json. The live car moved about 5 m after the title. The earlier sky hid the observatory from the first exit. Moved it behind the hill, added a pool of headlight, lowered the sightline obstruction and differentiated the second tunnel. The finalshot captures precede the last ridge, lamp fixture and wiper adjustment. After blind listening, chose a clearer short reply from four new performances. The last line is unchanged. See [audition](evidence/reply-audition.md). All 200 masters match the manifest at 7,560,640 bytes, 738.362 s across branches.
+
+World regression work includes separate uphill beds for the pier and overlook, local tree support and a blend at The Narrows. A new atlas run and legacy regression review are in progress. The report and review ledger follow separately. Remaining priority is to verify the two unaccelerated sessions and device-dependent checks.

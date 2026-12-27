@@ -14,9 +14,9 @@ function facets(){
   function vertex(point,c){
     p.push(...point);const v=paint(c);rgb.push(v.r,v.g,v.b);
   }
-  function quad(a,b,c,d,lo,hi=lo){
-    vertex(a,lo);vertex(b,lo);vertex(c,hi);
-    vertex(c,hi);vertex(d,hi);vertex(a,lo);
+  function quad(a,b,c,d,lo,hi=lo,nearRight=lo,farRight=hi){
+    vertex(a,lo);vertex(b,nearRight);vertex(c,farRight);
+    vertex(c,farRight);vertex(d,hi);vertex(a,lo);
   }
   function block(x,y,z,w,h,d,c){
     const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,k=y+h;
@@ -69,11 +69,21 @@ function coast(){
       for(let i=0;i<16;i++){
         const arch=(k,u,v)=>[u+1.69+5.2*Math.cos(k*Math.PI/16),.03+6.95*Math.sin(k*Math.PI/16),v];
         const rim=i===0||i===15;
-        const tone=rim?0x343739:m%16?0x16191c:0x202326;
+        const warm=bore===tunnels[1];
+        const tone=rim?(warm?0x504b40:0x343739):m%16?(warm?0x26221e:0x16191c):0x202326;
         quad(arch(i,x,z),arch(i,y,z-4),arch(i+1,y,z-4),arch(i+1,x,z),tone);
       }
       if(!(m%20)){
-        block(x,6.28,z,.26,.064,2,0xbcb5a5);
+        if(bore===tunnels[1]){
+          // The newer culvert has paired side fittings instead of a single
+          // strip on the crown. Reflected amber falls away on the lining.
+          for(const side of [-1,1]){
+            block(x+1.69+side*4.15,3.76,z,.14,.12,1.38,0xe9bf83);
+            const wall=x+1.69+side*4.91;
+            quad([wall,.28,z+1],[wall,.28,z-1],[wall-side*.84,3.7,z-.72],
+              [wall-side*.84,3.7,z+.72],0x363432,0x534835);
+          }
+        }else block(x,6.28,z,.26,.064,2,0xbcb5a5);
         block(x-3.31,1.35,z,.07,.20,.52,0xb18350);
         block(x+6.67,1.35,z,.07,.20,.52,0xb18350);
         strip(-1.94,1.66,.012,0x373632,road);
@@ -85,7 +95,7 @@ function coast(){
     const bank=k=>[lane(k)+8,-.02,-k];
     const crest=k=>[lane(k)+28,(10+Math.sin(k/39)*7+jitter(k)*2)*
       (1-ease(mouth+8,mouth+62,k)),-k];
-    if(m<mouth+60){
+    if(m<mouth+60&&(m<648||m>=888)){
       quad(bank(m),bank(m+4),crest(m+4),crest(m),0x212b29,0x242f2d);
       if(m%16){
         const [a,b,c]=crest(m);
@@ -178,15 +188,35 @@ function horizon(){
   }
   const sky=facets();
   for(let i=0;i<100;i++){
-    const arc=(j,r,h)=>[r*Math.cos(j*Math.PI/50),h,r*Math.sin(j*Math.PI/50)];
-    const ridge=j=>arc(j,428,20+16*Math.sin(j*.36)+9*jitter(j));
-    const range=j=>arc(j,458,31+22*Math.cos(j*.41)+9*jitter(j+1));
+    // The far shore must sit behind the dome on the first, 610 m view.
+    const arc=(j,r,h)=>[1.66*r*Math.cos(j*Math.PI/50),h*1.66,1.66*r*Math.sin(j*Math.PI/50)];
+    // The pass behind the instrument is low enough to cut its silhouette
+    // against pale sky even from the far side of the first headland.
+    const pass=j=>.18+.82*ease(1,7,Math.abs(j-76));
+    const ridge=j=>arc(j,428,(20+16*Math.sin(j*.36)+9*jitter(j))*pass(j));
+    const range=j=>arc(j,458,(31+22*Math.cos(j*.41)+9*jitter(j+1))*pass(j));
     sky.quad(arc(i,458,-8),arc(i+1,458,-8),range(i+1),range(i),0x8a9497,0x777f85);
     sky.quad(arc(i,500,-70),arc(i+1,500,-70),arc(i+1,500,52),arc(i,500,52),0x83969e,0xa1a9aa);
     sky.quad(arc(i,500,52),arc(i+1,500,52),arc(i+1,500,240),arc(i,500,240),0xa1a9aa,0x3a464e);
     sky.quad(arc(i,428,-25),arc(i+1,428,-25),ridge(i+1),ridge(i),0x637078,0x52606a);
   }
   return {water:sea.mesh(),sky:sky.mesh({fog:false})};
+}
+// Low beams on wet tarmac. A feathered additive pool, fixed to the
+// windscreen heading, fades out before the road turns. No light slots.
+function dipped(){
+  const {quad,mesh}=facets();
+  const xz=(j,d)=>[j*(.48+.025*d),.004,-d];
+  for(let i=0;i<18;i++){
+    const d=2+i*1.6;
+    for(let j=-6;j<6;j++){
+      const colour=(along,side)=>new Color(0xe1c895).multiplyScalar(.158*
+        (1-ease(7,30,along))*ease(2,7,along)*(1-ease(1,6,Math.abs(side))));
+      quad(xz(j,d),xz(j+1,d),xz(j+1,d+1.6),xz(j,d+1.6),
+        colour(d,j),colour(d+1.6,j),colour(d,j+1),colour(d+1.6,j+1));
+    }
+  }
+  return mesh({blending:AdditiveBlending,transparent:true,depthWrite:false,fog:false});
 }
 export function createShore({scene,car,cockpit,camera}){
   let root,set,lamp,road,oldWipers,wiped=false;
@@ -198,7 +228,7 @@ export function createShore({scene,car,cockpit,camera}){
     lamp=tower.lamp;
     road=coast();
     set.add(tower.hill,lamp,road,water);
-    root.add(set,sky);
+    root.add(set,sky,dipped());
     root.name='Across the bay';
     oldWipers=cockpit.glazing.wiperMode;
     cockpit.glazing.setWiperMode('Auto');
@@ -221,9 +251,11 @@ export function createShore({scene,car,cockpit,camera}){
     lamp.material.color.setScalar(3.2);
     lamp.visible=sample.lamp>0;
     fog.color.setHex(0x829097).multiplyScalar(1-.91*sample.shelter);
-    fog.density=.0023-.0012*ease(90,117,t);
+    const gap=ease(50,54,t)*(1-ease(69,75,t));
+    fog.density=.0023-.0012*ease(90,117,t)-.00128*gap;
     cockpit.glazing.recollect(.44*sample.rain);
-    if(t>=90&&cockpit.glazing.wiperMode!=='Off')cockpit.glazing.setWiperMode('Off');
+    const mode=sample.shelter>.35||t>=74?'Off':'Auto';
+    if(cockpit.glazing.wiperMode!==mode)cockpit.glazing.setWiperMode(mode);
     if(!wiped&&t>=129&&t<131){wiped=true;cockpit.glazing.control(true);}
   }
   // The same cabin, glass, hands, camera, renderer and post stack. Isolate

@@ -223,6 +223,7 @@ export function arrivalGap(list,x,z,bed){
     if(bed){
       bed.bench=p.bench;
       bed.cut=p.id==='greyhaven_field'&&u*nx+v*nz>0;
+      bed.sound=p.id==='sound';
       // Continue the pavement plane to the lattice just beyond each edge.
       const along=((x-a.x)*nz-(z-a.z)*nx)/(p.dx*nz-p.dz*nx);
       bed.y=mix(a.y,b.y,Math.min(1.7,Math.max(-.7,along)))+.01*(u*nx+v*nz);
@@ -249,6 +250,17 @@ export function arrivalGrade(atlas,x,z,base){
   const keep=q&&q.distance<=q.width/2+reserve;
   const graded=keep?base:Math.min(target,Math.max(target-.23,base));
   const roadbed=mix(graded,base,t*t*(3-2*t));
+  // The Narrows spur rejoins from below. Its cut extends across the
+  // island and would otherwise excavate the through lane by almost 1 m.
+  // Blend the two beds over one terrain cell, preserving the ground
+  // under the asphalt and the full cut at the gravel edge.
+  if(bed.sound&&target<base&&gap>0){
+    const main=atlas.nearest(x,z,{radius:9});
+    if(main?.edge==='peninsula-sound'){
+      const across=clamp((main.width/2+4-main.distance)/4),clearance=clamp(gap/4);
+      return mix(roadbed,base,across*across*(3-2*across)*clearance*clearance*(3-2*clearance));
+    }
+  }
   if(!bed.bench)return roadbed;
   const b=bed.bench,dx=x-b.x,dz=z-b.z;
   const across=b.nx*dx+b.nz*dz,along=b.nx*dz-b.nz*dx;

@@ -4,7 +4,7 @@
 .story-voice.hour-line{z-index:80;max-width:min(59ch,78%);color:#fff0cc;line-height:1.42;font-size:clamp(15px,1.2vw,22px);text-shadow:0 1px 3px black,0 0 10px #000,0 0 24px #000}
 .story-voice.hour-line small{display:block;letter-spacing:.16em;font-size:.69em;font-weight:650;margin-bottom:.38em;color:#ead2a3}
 #app:has(.hour .recollection-skip:not([hidden])) :is(.touch-trip,.touch-actions,.touch-drive,#game-hud){visibility:hidden}
-.hour .recollection-skip{right:4%;bottom:5%}
+.hour .recollection-skip{right:max(4%,env(safe-area-inset-right));top:max(4%,env(safe-area-inset-top));bottom:auto}
 .hour .recollection-title{text-shadow:0 1px 5px #000,0 3px 24px #171714}
 .hour-night{position:absolute;inset:0;background:#05080b;opacity:0}
 .hour-end{position:absolute;bottom:12%;text-align:center;left:0;right:0;font-size:clamp(13px,1.2vw,21px);letter-spacing:.09em;text-shadow:0 2px 8px #000,0 0 16px #000}

@@ -1,5 +1,6 @@
 import {approachStand} from './approach-woods.js';
 import {greywaterBed} from './greywater.js';
+import {rootedOnPass} from './mountain-ecology.js';
 import Alea from 'alea';
 
 // Store centreline samples only. The near renderer and EZ Tree reserve both
@@ -89,6 +90,9 @@ export function* roadWoods(world,cx,cz,trees){
       world.waterAt(x,z)||world.buildingInfluence(x,z)||world.authored().treeExcludes(x,z,5))continue;
     const y=world.groundHeightAt(x,z);
     if(y<1||y>1250||Math.max(...[[-3,0],[3,0],[0,-3],[0,3]].map(([u,v])=>Math.abs(world.heightAt(x+u,z+v)-y)))>2.3)continue;
+    // The broad probes can straddle a narrow ledge on an upland approach.
+    // Apply the same local support check as the neighbouring natural grove.
+    if(!rootedOnPass(world,x,z))continue;
     if(yield* world.buildSignTreeExcludes(x,z,height))continue;
     const tall=height>17;
     trees.push({...t,x:x-ox,z:z-oz,y:y-.18,scale:height/11,passTree:true,forest:.94,

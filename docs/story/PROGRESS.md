@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Whole-game integration and acceptance pass](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 06 · Recognition · the last mile](../elsewhere-narrative/v7/STATUS.md#task-06) · provisional, historical results retained.
 
 - [V7 05 · Seven witnesses and audio recovery](../elsewhere-narrative/v7/STATUS.md#task-05) · provisional, historical results retained.

@@ -2680,13 +2680,13 @@
       "role": "ELIAS",
       "text": "No.",
       "prompt": "No.",
-      "seed": 81234429,
-      "raw": "157b5b02438071294037f973dbe18b857c03e3f54ab3042b2165c837f458ebf8",
+      "seed": 81234560,
+      "raw": "ce16b695d086afc858f108a4d6973f7a479bd45fea631cc7d81176ca4735d911",
       "slot": 1.35,
       "delivery": 0.932,
       "acoustic": "room",
-      "seconds": 0.62687,
-      "sha256": "dcf15c4765254d376746887ea3ed0adbc99450b5a247f636daab05209e20b529"
+      "seconds": 1.01021,
+      "sha256": "221a22de807405fccdae011a83c87bc155cf015ee4035777e36e46140c4b69b5"
     },
     "E5-03": {
       "actor": "Visitor",

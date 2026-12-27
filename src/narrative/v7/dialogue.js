@@ -198,6 +198,6 @@ export default [
   ["E4-02", "ELIAS", "Visitor", "There’s a road by the water.", 2.07337, true],
   ["E4-03", "ELIAS", "Visitor", "I lose him just here. Twice.", 3.11217, true],
   ["E5-01", "MARA", "Mara", "Do you know who’s driving?", 1.39408, true],
-  ["E5-02", "ELIAS", "Visitor", "No.", 0.62687, true],
+  ["E5-02", "ELIAS", "Visitor", "No.", 1.01021, true],
   ["E5-03", "ELIAS", "Visitor", "I want him to know I can see him.", 2.31417, true],
 ];

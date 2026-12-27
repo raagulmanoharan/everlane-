@@ -53,11 +53,12 @@ export function createAuthoredSites(world){
    connectRoadNetwork(p,p.journey);
   }
   // On these crossfalls the 4 m terrain triangles bridge the lip of the
-  // new taper by up to 48 mm. Recess only the shallow bed under the join.
+  // taper by up to 48 mm. The high edge is on +Z at the pier and +X at
+  // the overlook. At the lido a shallow uniform cut already suffices.
   const cut={keeper_pier:.081,last_mile_overlook:.085,blue_hour_lido:.047}[p.id];
   if(cut){
    const {x,z}=p.journey.junctions.find(q=>q.edge==='main');
-   const bed={x,z,cut};
+   const bed={x,z,cut,alongZ:p.id==='keeper_pier',flat:p.id==='blue_hour_lido'};
    for(let row=Math.floor((z-24)/32);row<=Math.floor((z+24)/32);row++)entranceCuts.set(row,bed);
   }
   p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
@@ -198,7 +199,11 @@ export function createAuthoredSites(world){
  function entranceGrade(x,z,base){
   const bed=entranceCuts.get(Math.floor(z/32));
   if(!bed||Math.abs(x-bed.x)>24)return base;
-  return base-bed.cut*(1-smooth(12,24,Math.hypot(x-bed.x,z-bed.z)));
+  // Maintain support under the lane. A full-depth flat recess leaves
+  // the centreline suspended up to 85 mm above the terrain.
+  const rise=bed.alongZ?z-bed.z:x-bed.x;
+  const depth=bed.flat?bed.cut:Math.min(bed.cut,.028+.021*Math.max(0,rise));
+  return base-depth*(1-smooth(12,24,Math.hypot(x-bed.x,z-bed.z)));
  }
  function groundRoadWeight(x,z){
   let weight=0;

@@ -145,7 +145,9 @@ export function createHour(options){
     if(s.phase==='continued'){
       creditTime+=seconds;present({},seconds);return;
     }
-    if(s.phase==='drive'||lastView===null&&!stored)s.camera=mode;
+    // A seek into the film, like a reload, already carries a camera.
+    // A previous QA shot may still have the glass camera mounted.
+    if(s.phase==='drive'||lastView===null&&!stored&&s.elapsed===0)s.camera=mode;
     const {x,y,z,w}=car.quaternion;
     const heading=Math.atan2(2*(x*z+w*y),1-2*(x*x+y*y));
     const grounded=physics.vehicle.hasGroundContact();

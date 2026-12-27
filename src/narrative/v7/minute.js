@@ -16,7 +16,10 @@ export function lane(m){
   const early=10*Math.sin(m/68)+14*Math.cos(m/153);
   const bend=.135*d-.00032*d*d;
   const tail=Math.max(0,d-173),beyond=Math.max(0,tail-26);
-  return early*(1-ease(-170,0,d))+bend*ease(-170,0,d)-.016*(tail*tail-beyond*beyond);
+  // Give the driver a clear look across the bay on emerging from the
+  // first tunnel. The second headland passes to the left of that sightline.
+  const cove=29*ease(702,876,m)*(1-ease(876,mouth,m));
+  return early*(1-ease(-170,0,d))+bend*ease(-170,0,d)-.016*(tail*tail-beyond*beyond)-cove;
 }
 export const tunnels=[[35,54],[74,90]].map(a=>a.map(distance));
 export function minute(t){
