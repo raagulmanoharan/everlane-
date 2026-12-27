@@ -795,3 +795,24 @@ test('all original mono effects have finite, unclipped samples and a bounded cac
     console.log({effects: Object.keys(FOLEY).length, bytes, peak});
   } finally { f.close(); }
 });
+
+test('V7 starts a prepared take on the audio clock and claims it once on a late frame',async()=>{
+  const f=fixture();
+  try{
+    const line={...V6.opening01,medium:'tape'};
+    await f.sound.prepare(line);
+    f.sound.schedule(line,1.25);
+    f.sound.schedule(line,.5);
+    await Promise.resolve();
+    assert.equal(f.starts.length,1);
+    assert.equal(f.starts[0].offset,0);
+    assert.ok(f.starts[0].at>=1.25);
+    f.sound.say(line,'dialogue',.24);
+    assert.equal(f.starts.length,1);
+    await f.sound.prepare(V6.opening02);
+    f.sound.schedule(V6.opening02,1);
+    f.sound.stop();
+    await Promise.resolve();
+    assert.equal(f.starts.length,1);
+  }finally{f.close();}
+});

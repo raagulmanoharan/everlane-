@@ -95,7 +95,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function visibility() {
     caption.hidden = !captions || hidden || !current;
   }
-  function player(buffer, channel, level, pan, {offset = 0, duration, rate = 1, loop = false, hz, cutoff} = {}) {
+  function player(buffer, channel, level, pan, {offset = 0, when = 0, duration, rate = 1, loop = false, hz, cutoff} = {}) {
     const context = bus.context, nodes = [];
     const source = context.createBufferSource(), gain = context.createGain();
     nodes.push(source, gain);
@@ -106,7 +106,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     // Taper the decoded edit, including mid-word resume and cue trims.
     // Foley transients (in particular the shutter) must stay intact.
     if(channel==='dialogue'&&duration>.052&&gain.gain.linearRampToValueAtTime){
-      const start=context.currentTime;
+      const start=Math.max(when,context.currentTime);
       gain.gain.setValueAtTime(0,start);
       gain.gain.linearRampToValueAtTime(level,start+.009);
       gain.gain.setValueAtTime(level,start+duration-.026);
@@ -146,8 +146,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       }
     };
     source.onended = release;
-    if (duration === undefined) source.start(0, offset);
-    else source.start(0, offset, duration);
+    if (duration === undefined) source.start(when, offset);
+    else source.start(when, offset, duration);
     return voice;
   }
 
@@ -155,6 +155,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   // Drop our references immediately even if the browser settles it later.
   function releaseTake(take) {
     if (!take) return;
+    take.scheduled?.stop();
     take.request.abort();
     take.clip = take.envelope = null;
   }
@@ -265,13 +266,33 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       failures++;
     }
   }
+  // Pin the next committed phrase to the audio clock. A slow draw on
+  // the main thread should never remove the first word of a sentence.
+  function schedule(line,delay){
+    if(!matches(prepared,line,'dialogue')||prepared.armed||delay<=0)return;
+    const take=prepared,when=bus.context.currentTime+delay;
+    take.armed=true;
+    void take.ready.then(()=>{
+      if(prepared!==take||!take.clip||!audible(line,'dialogue'))return;
+      const pan=line.seated?-.39:line.medium==='inside'?0:line.medium==='tape'?-.12:.14;
+      try{
+        take.scheduled=player(take.clip,'dialogue',1,pan,{
+          when,duration:Math.min(line.seconds,take.clip.duration)
+        });
+        starts++;
+      }catch{failures++;}
+    });
+  }
   function speak(cue) {
     cue.at = bus.context.currentTime;
     if (matches(prepared, cue.line, cue.channel)) {
       cue.take = prepared;
       prepared = null;
     } else cue.take = requestTake(cue.line, cue.channel);
-    if (cue.take.clip) playTake(cue);
+    if(cue.take.scheduled){
+      cue.voice=cue.take.scheduled;
+      cue.take.scheduled=null;
+    }else if (cue.take.clip) playTake(cue);
     else void cue.take.ready.then(() => playTake(cue));
   }
   // Safari can return the audio device in the middle of a caption. Only
@@ -453,7 +474,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     disposed = true;
   }
   return {
-    say, prepare, preparing, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
+    say, prepare, schedule, preparing, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
     prepareBoarding, passengerDoor, releaseBoarding, prepareKey:prepareBoarding,
     get speechLevel() {
       if (!current?.voice || !current.take.envelope) return undefined;

@@ -413,9 +413,15 @@ function wake(){
   return new THREE.Mesh(g,m);
 }
 
-export function makeFerry(){
+export function makeFerry({crossing=false}={}){
   const root=new THREE.Group(),vessel=new THREE.Group(),foam=wake();
-  root.name='Lantern launch';root.add(vessel,foam);
+  root.name=crossing?'Greywater car ferry':'Lantern launch';root.add(vessel,foam);
+  if(crossing){
+    // The county service has a long vehicle deck and a shallower silhouette
+    // than the short mail launch. Keep the wake inside the surveyed channel.
+    vessel.scale.set(1.95,1.45,2.3);
+    foam.scale.set(1.65,1,1.38);
+  }
   const paint=new MeshStandardNodeMaterial({roughness:.54,metalness:.14,alphaHash:true});
   const hullPaint=new MeshStandardNodeMaterial({roughness:.51,metalness:.14,vertexColors:true,alphaHash:true});
   const lamps=new MeshBasicNodeMaterial({alphaHash:true});lamps.color.setScalar(3);
@@ -428,8 +434,22 @@ export function makeFerry(){
   b(cream,0,6.82,3.04,5.83,.23,5.43);
   b(iron,0,6.69,3.04,5.75,.09,5.34);
   for(const s of [-1,1]){
-    for(let i=0;i<8;i++)b(glass,s*2.72,3.49,i*1.54-5.88,.08,1.01,1.22);
-    for(let i=0;i<3;i++)b(glass,s*2.68,5.99,i*1.56+1.47,.08,1.02,1.42);
+    if(crossing){
+      // Warm wheelhouse and saloon panes belong to the navigation-light
+      // batch. Leave slim mullions and two dark vents below the promenade.
+      b(iron,s*2.71,3.43,-.25,.07,1.17,13.32);
+      for(let i=0;i<13;i++)
+        box(lamps,i%3?0xffcb87:0xffe3ac,s*2.77,3.45,i-6.25,.1,.84,.65);
+      for(let i=0;i<5;i++)
+        box(lamps,0xffe5b6,s*2.69,5.91,i*.92+1.23,.12,.8,.68);
+      b(iron,s*2.68,2.62,-4,.14,.34,1.2);
+      b(iron,s*2.68,2.62,4,.14,.34,1.2);
+      b(cream,s*2.05,2.86,-9.1,.18,1.65,3.52);
+      line(paint,iron,[s*2,3.64,-10.6],[s*1.8,5.7,-6.5],.055);
+    }else{
+      for(let i=0;i<8;i++)b(glass,s*2.72,3.49,i*1.54-5.88,.08,1.01,1.22);
+      for(let i=0;i<3;i++)b(glass,s*2.68,5.99,i*1.56+1.47,.08,1.02,1.42);
+    }
     for(const x of [-1.8,-.6,.6,1.8]){
       b(glass,x,6,3.04+s*2.49,1.07,.97,.08);
       b(glass,x,3.53,-.25+s*6.84,.96,.90,.09);
@@ -443,6 +463,13 @@ export function makeFerry(){
     }
     line(paint,slate,[s*2.32,3.38,-7],[0,8.52,1.81],.036);
     box(lamps,s<0?0x81e3b8:0xee4f30,s*2.78,6.98,5.37,.28,.21,.21);
+  }
+  if(crossing){
+    b(slate,0,2.95,-10.76,4.2,1.88,.15);
+    b(cream,0,3.95,-10.76,4.3,.14,.18);
+    line(paint,iron,[0,4.53,-6.5],[0,9.55,-6.5],.074);
+    b(cream,0,7.95,-6.5,3.36,.12,.13);
+    box(lamps,0xffdfa4,0,9.59,-6.5,.22,.21,.20);
   }
   b(oxide,0,5.66,-2.48,1.67,2.65,2.04);
   b(iron,0,7.04,-2.48,1.73,.54,2.08);

@@ -1,6 +1,8 @@
 import {fresh,read,timeline,activeLift} from './director.js';
 import {createRoadSampler,collect,cut} from '../v7-road.js';
 import {bindStoryWeather} from '../v6-weather.js';
+import {createCrossing} from './ferry.js';
+import {anticipate} from './score.js';
 import './hour.css';
 
 export function createHour(options){
@@ -8,6 +10,7 @@ export function createHour(options){
   const key='elsewhere.main-session.v1'+(qa?'.qa':'');
   let stored;
   try{stored=read(storage?.getItem(key));}catch{}
+  const crossing=createCrossing(options);
   const s=stored||fresh(),road=createRoadSampler(options),events=[];
   cut(s);
   const trace=event=>{if(qa&&events.length<1024)events.push(event);};
@@ -23,12 +26,21 @@ export function createHour(options){
   title.hidden=skipButton.hidden=true;
   app.append(overlay);
   skipButton.onclick=skip;
+  // A replay borrows the same voice channel while the saved hour is frozen.
+  let replay=null,transport=false,ducking=false;
+  function startReplay(){
+    interrupt();
+    const copy=fresh();
+    replay={state:copy,clock:timeline(copy)};
+    lastView=null;
+  }
   function save(){
     if(!s.elapsed)return;
     try{storage?.setItem(key,JSON.stringify(s));}catch{}
     saveIn=4;
   }
   function skip(){
+    if(replay){replay.state.elapsed=40;return;}
     if(s.elapsed>=40)return;
     clock.advance(40-s.elapsed);
     sound.stop();playing=null;save();
@@ -45,37 +57,58 @@ export function createHour(options){
     window.removeEventListener('blur',blur);
     window.removeEventListener('focus',focus);
     window.removeEventListener('pagehide',leave);
-    overlay.remove();places.dispose();sound.dispose();
+    crossing.dispose();overlay.remove();places.dispose();sound.dispose();
   }
   window.addEventListener('blur',blur);
   window.addEventListener('focus',focus);
   window.addEventListener('pagehide',leave);
-  function present(current,seconds){
+  function present(current,seconds,saved=s){
     const {line,next}=current;
     sound.update(seconds);
-    if(playing!==line){
-      if(line)sound.say(line,'dialogue',s.offset);
+    if(playing?.id!==line?.id){
+      if(line)sound.say(line,'dialogue',saved.offset);
       else sound.cancel();
       playing=line;
     }
-    if(next&&next.at-s.elapsed<=6)sound.prepare(next,'dialogue');
+    const t=saved.elapsed;
+    const predicted=anticipate(saved);
+    if(predicted||next&&next.at-t<=6)sound.prepare(predicted||next,'dialogue');
+    if(!predicted&&next&&next.at-t<=3)sound.schedule(next,next.at-t);
+    // Leave air between voices. Only tape has a mechanical in and out.
+    const tape=line?.medium==='tape'||line?.medium==='seat';
+    const held=transport&&next?.key===transport&&next.at-t<9;
+    const roll=tape?line.key:held?transport:false;
+    if(roll!==transport){
+      if(!suspended)sound.fx('record',roll?.60:.42);
+      transport=roll;
+    }
+    sound.room(roll?.76:line?.medium==='room'?.49:0,!!roll);
+    const duck=!!line||!!roll||!!next&&next.at-t<2;
+    if(duck!==ducking){
+      ducking=duck;options.duck(duck);
+      sound.fade(duck?.62:1,duck?.54:1,1);
+    }
     sound.mix({speed:Math.abs(frame.speed)*3.6,rain:frame.rain});
-    const t=s.elapsed;
     title.hidden=!(t>=33&&t<37||t===3600&&creditTime<5);
     skipButton.hidden=t>=40;
     app.classList.toggle('quiet-view',!!line||t<40||t>=3450&&t<3600);
-    if(s.phase!==lastView){
-      if(s.phase==='opening')options.setView('cockpit');
+    if(saved.phase!==lastView){
+      if(saved.phase==='opening')options.setView('cockpit');
       if(lastView==='opening'||lastView==='film'){
         options.setView(s.camera);options.releaseShot();
       }
-      lastView=s.phase;
+      lastView=saved.phase;
     }
   }
   function update(dt,position,speed,climate,mode,controls,active,transitioning,engineOn,hit,input,elapsed=dt){
     if(!active||document.hidden||blurred){interrupt();return;}
     const seconds=suspended?0:Math.max(0,Math.min(elapsed,2));
     suspended=false;
+    if(replay){
+      const cue=replay.clock.advance(seconds);
+      if(replay.state.elapsed<40){present(cue,seconds,replay.state);return;}
+      replay=null;sound.stop();playing=null;lastView='opening';
+    }
     if(s.phase==='continued'){
       creditTime+=seconds;present({},seconds);return;
     }
@@ -101,13 +134,16 @@ export function createHour(options){
     const previous=s.phase;
     if(s.elapsed<3450&&s.elapsed+seconds>=3450)options.bookmark();
     const current=clock.advance(seconds,facts);
+    crossing.update(s,frame);
     present(current,seconds);
     if((saveIn-=seconds)<=0||current.changed||previous!==s.phase)save();
   }
-  return {update,save,interrupt,skip,
+  return {update,save,interrupt,skip,replay:startReplay,
+    get canReplay(){return !replay&&s.phase==='drive'&&!playing&&!activeLift(s)&&!s.offer;},
+    get ducking(){return ducking;},
     get elapsed(){return s.elapsed;},get phase(){return s.phase;},
     get camera(){return stored?s.camera:null;},
-    get locked(){return s.phase==='opening'||s.phase==='film';},
+    get locked(){return !!replay||s.phase==='opening'||s.phase==='film';},
     get riderPhase(){return 'idle';},
     qa:__STORY_QA__&&qa?{
       inspect:()=>structuredClone(s),events:()=>events.slice(),sites:()=>[...places.sites.values()],

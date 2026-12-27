@@ -66,3 +66,16 @@ export function score(s){
   if(s.memory)for(const [cue,t] of [['D2',2430],['D4',2640]])script.push(...layout(cue,cue+'-'+s.memory,t));
   return script.sort((a,b)=>a.at-b.at);
 }
+
+// Unknown branches can still prepare one likely file. A late qualifying
+// stop abandons the radio decode, leaving the seat shot to cover loading.
+export function anticipate(s){
+  const t=s.elapsed;
+  if(t>=294&&t<300)return takes.get('A2-'+(s.district||'garden'))[0];
+  if(t>=1919&&t<1925&&!s.cinema)return takes.get('C3-radio')[0];
+  for(const [cue,at] of slots){
+    if(t<at+84||t>=at+90||s.lifts[cue])continue;
+    const who=cue==='B1'?s.first:s.first==='Clara'?'Arthur':'Clara';
+    return takes.get(who+'-radio')[0];
+  }
+}

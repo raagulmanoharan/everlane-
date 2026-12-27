@@ -5,3 +5,4 @@
 .story-voice.hour-line small{display:block;letter-spacing:.16em;font-size:.69em;font-weight:650;margin-bottom:.38em;color:#ead2a3}
 #app:has(.hour .recollection-skip:not([hidden])) :is(.touch-trip,.touch-actions,.touch-drive,#game-hud){visibility:hidden}
 .hour .recollection-skip{right:4%;bottom:5%}
+.hour .recollection-title{text-shadow:0 1px 5px #000,0 3px 24px #171714}

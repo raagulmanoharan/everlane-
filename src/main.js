@@ -339,6 +339,7 @@ try {
     audio:drivingAudio,storage:journey.storage,qa,lab,knowledge,previewSite:pickup?.site,
     referenceStart:__STORY_QA__&&qa&&params.has('referenceStart'),
     turnKey:ignitionKey,
+    duck:active=>cockpit.radio.setVolume(muted?0:ui.settings.radio/100*(active?.15:1)),
     setView:mode=>toggleCamera(mode),
     releaseShot(){
       keys.clear();drag=null;accumulator=0;initialBrake=true;post.resetMotion();
@@ -600,7 +601,7 @@ try {
     const cabin=muted?0:ui.settings.sound/100;
     const radio=muted?0:ui.settings.radio/100;
     drivingAudio.setVolume(cabin);secondBell?.setVolume(cabin);
-    cockpit.radio.setVolume(radio);sound?.setVolume('radio',radio);
+    cockpit.radio.setVolume(story?.ducking?radio*.15:radio);sound?.setVolume('radio',radio);
   }
   ui.connect({
     journey,
@@ -612,8 +613,8 @@ try {
     },
     onPause(){story?.interrupt();saveJourney();cockpit.caretaker.stowLog();paused=true;secondBell?.suspend();reach.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
     replayBlocked:()=>story&&!story.canReplay?'Replay between encounters':'Park to replay opening',
-    canReplay:film?()=>story.canReplay&&!openingPending&&!recoveryTransition.active&&!physics.recovery.pending&&Math.abs(lastVelocity)<.25:undefined,
-    onReplay(){pendingReplay=started||!launch.play;ui.resume();},
+    canReplay:film||flags.v7?()=>story.canReplay&&!openingPending&&!recoveryTransition.active&&!physics.recovery.pending&&Math.abs(lastVelocity)<.25:undefined,
+    onReplay(){if(flags.v7){story.replay();ui.resume();return;}pendingReplay=started||!launch.play;ui.resume();},
     onResume(){
       if(!started){journey.begin();driveGuard.start();}
       intro?.play();intro=null;secondBell?.resume();reach.resume();usageEvent('game_started');
@@ -645,7 +646,8 @@ try {
       paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();
       if(!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
       if(first&&!automaticEntry){
-        if(story?.phase==='disconnection')engineOff=true;
+        if(flags.v7&&story?.elapsed>=40)drivingAudio.finishIgnition();
+        else if(story?.phase==='disconnection')engineOff=true;
         else drivingAudio.startEngine();
       }
       if(resumeRadio){resumeRadio=false;cockpit.radio.power();}

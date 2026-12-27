@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 02 · Absence · leave the question open](../elsewhere-narrative/v7/STATUS.md#task-02) · provisional, historical results retained.
+
 - [V7 01 · Run a separate hour with exact takes and seven road memories](../elsewhere-narrative/v7/STATUS.md#task-01) · provisional, historical results retained.
 
 - [V7 00 · Pin the screenplay and survey the live county](../elsewhere-narrative/v7/STATUS.md#task-00) · provisional, historical results retained.
