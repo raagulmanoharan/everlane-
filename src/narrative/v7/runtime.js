@@ -1,0 +1,121 @@
+import {fresh,read,timeline,activeLift} from './director.js';
+import {createRoadSampler,collect,cut} from '../v7-road.js';
+import {bindStoryWeather} from '../v6-weather.js';
+import './hour.css';
+
+export function createHour(options){
+  const {app,car,physics,knowledge,places,environment,storage,sound,qa}=options;
+  const key='elsewhere.main-session.v1'+(qa?'.qa':'');
+  let stored;
+  try{stored=read(storage?.getItem(key));}catch{}
+  const s=stored||fresh(),road=createRoadSampler(options),events=[];
+  cut(s);
+  const trace=event=>{if(qa&&events.length<1024)events.push(event);};
+  let clock=timeline(s,trace),playing=null,blurred=false,suspended=false,saveIn=0,impact=0;
+  let recoveries=physics.recovery.count,lastView=null,creditTime=stored?.phase==='continued'?30:0;
+  const frame={};
+  knowledge.setStory(s);
+  bindStoryWeather(environment,s);
+  const overlay=document.createElement('div');
+  overlay.className='hour';
+  overlay.innerHTML='<div class="recollection-title">Elsewhere</div><button type="button" class="recollection-skip">Skip</button>';
+  const title=overlay.firstChild,skipButton=overlay.lastChild;
+  title.hidden=skipButton.hidden=true;
+  app.append(overlay);
+  skipButton.onclick=skip;
+  function save(){
+    if(!s.elapsed)return;
+    try{storage?.setItem(key,JSON.stringify(s));}catch{}
+    saveIn=4;
+  }
+  function skip(){
+    if(s.elapsed>=40)return;
+    clock.advance(40-s.elapsed);
+    sound.stop();playing=null;save();
+  }
+  function interrupt(){
+    if(suspended)return;
+    suspended=true;playing=null;sound.stop();places.interrupt();road.interrupt();cut(s);
+  }
+  function blur(){blurred=true;interrupt();save();}
+  function focus(){blurred=false;}
+  function leave(e){
+    save();interrupt();
+    if(e.persisted)return;
+    window.removeEventListener('blur',blur);
+    window.removeEventListener('focus',focus);
+    window.removeEventListener('pagehide',leave);
+    overlay.remove();places.dispose();sound.dispose();
+  }
+  window.addEventListener('blur',blur);
+  window.addEventListener('focus',focus);
+  window.addEventListener('pagehide',leave);
+  function present(current,seconds){
+    const {line,next}=current;
+    sound.update(seconds);
+    if(playing!==line){
+      if(line)sound.say(line,'dialogue',s.offset);
+      else sound.cancel();
+      playing=line;
+    }
+    if(next&&next.at-s.elapsed<=6)sound.prepare(next,'dialogue');
+    sound.mix({speed:Math.abs(frame.speed)*3.6,rain:frame.rain});
+    const t=s.elapsed;
+    title.hidden=!(t>=33&&t<37||t===3600&&creditTime<5);
+    skipButton.hidden=t>=40;
+    app.classList.toggle('quiet-view',!!line||t<40||t>=3450&&t<3600);
+    if(s.phase!==lastView){
+      if(s.phase==='opening')options.setView('cockpit');
+      if(lastView==='opening'||lastView==='film'){
+        options.setView(s.camera);options.releaseShot();
+      }
+      lastView=s.phase;
+    }
+  }
+  function update(dt,position,speed,climate,mode,controls,active,transitioning,engineOn,hit,input,elapsed=dt){
+    if(!active||document.hidden||blurred){interrupt();return;}
+    const seconds=suspended?0:Math.max(0,Math.min(elapsed,2));
+    suspended=false;
+    if(s.phase==='continued'){
+      creditTime+=seconds;present({},seconds);return;
+    }
+    if(s.phase==='drive'||lastView===null&&!stored)s.camera=mode;
+    const {x,y,z,w}=car.quaternion;
+    const heading=Math.atan2(2*(x*z+w*y),1-2*(x*x+y*y));
+    const grounded=physics.vehicle.hasGroundContact();
+    impact=hit||physics.recovery.count!==recoveries?3:Math.max(0,impact-dt);
+    recoveries=physics.recovery.count;
+    const collision=impact>0;
+    Object.assign(frame,{dt,elapsed,position,speed,heading,mode,controls,active,transitioning,engineOn,
+      grounded,collision,reversing:controls.has('reverse'),driving:controls.has('gas')||controls.has('reverse'),
+      hazard:collision||!grounded||Math.abs(speed)>4&&Math.abs(physics.drivetrain.handling?.steer||0)>.15,unsafe:collision||!grounded,input,climate,weather:climate.weather,
+      daylight:climate.daylight,rain:climate.rainIntensity,wetness:climate.wetness,storyTime:s.elapsed});
+    frame.places=places.update(frame);
+    const facts={...road.sample(frame)};
+    if(!s.departed&&Math.abs(speed)>.5)s.departed=true;
+    if(!s.departed){facts.district=null;facts.affinity=null;facts.sea=null;}
+    if(s.elapsed>=40&&s.elapsed<2280){
+      if(activeLift(s)||s.offer||s.cinema?.take==='field'&&s.elapsed<s.cinema.at+24)cut(s);
+      else collect(s,facts,frame,Math.min(seconds,2280-s.elapsed));
+    }
+    const previous=s.phase;
+    if(s.elapsed<3450&&s.elapsed+seconds>=3450)options.bookmark();
+    const current=clock.advance(seconds,facts);
+    present(current,seconds);
+    if((saveIn-=seconds)<=0||current.changed||previous!==s.phase)save();
+  }
+  return {update,save,interrupt,skip,
+    get elapsed(){return s.elapsed;},get phase(){return s.phase;},
+    get camera(){return stored?s.camera:null;},
+    get locked(){return s.phase==='opening'||s.phase==='film';},
+    get riderPhase(){return 'idle';},
+    qa:__STORY_QA__&&qa?{
+      inspect:()=>structuredClone(s),events:()=>events.slice(),sites:()=>[...places.sites.values()],
+      context:()=>({sound:sound.state,where:frame.places}),
+      seek(t,choices={}){
+        interrupt();Object.assign(s,fresh(),choices);clock=timeline(s,trace);lastView=null;
+        clock.advance(t);
+      }
+    }:undefined
+  };
+}

@@ -9,6 +9,10 @@ import {createEnding} from './ending.js';
 // The host samples the car once. No second update loop and no new renderer.
 export async function createNarrative(options,system={createDirector}){
   const {flags,app,places,physics,cockpit,car,sound,environment,storage,qa,knowledge}=options;
+  if(flags.v7){
+    const {createHour}=await import('./v7/runtime.js');
+    return createHour(options);
+  }
   const passenger=flags.passenger?createPassenger({...options,mirrors:cockpit.mirrors}):null;
   const memory=flags.memory?createWindowMemory(options):null;
   const ending=flags.ending?createEnding({...options,blackout:()=>director.blackout()}):null;

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fresh,read,timeline,validStoryRecord} from '../src/narrative/v7/director.js';
+import {priority,score} from '../src/narrative/v7/score.js';
+import table from '../src/narrative/v7/dialogue.js';
+import {createJourneySession} from '../src/narrative/modes.js';
+
+const script=readFileSync('docs/elsewhere-narrative/v7/SCRIPT.md','utf8');
+assert.deepEqual(table.slice(0,-1).map(([,role,,text])=>[role,text]),[...script.matchAll(/^\*\*([A-Z]+)\*\*  (.+)$/gm)].map(m=>m.slice(1)));
+assert.equal(table.at(-1)[3],'I want him to know I can see him.');
+assert.equal(new Set(table.map(l=>l[0])).size,200);
+const all=new Set();
+let count=0;
+for(const district of ['station','west','port','town','hill',null]){
+  for(const [i,memory] of priority.entries()){
+    for(const first of ['Arthur','Clara'])for(let pair=0;pair<4;pair++){
+      let s=fresh();
+      for(const key of priority.slice(i,-1))s.facts[key]={at:80};
+      const events=[],trace=e=>events.push(e);
+      let clock=timeline(s,trace);
+      const screens=i%2===1;
+      const boundary=[40,810,1200,1925,2280,2434,2644,2943,3060,3449,3524,3560,3572];
+      for(let t=0;t<3600;t+=.5){
+        const id=t===809.5&&pair&1?'B1':t===1199.5&&pair&2?'B3':null;
+        clock.advance(.5,{district,affinity:first,accept:id,screen:screens&&t===1924.5});
+        if(boundary.includes(s.elapsed)){
+          s=read(JSON.stringify(s));assert(s,`save at ${t+.5}`);
+          clock=timeline(s,trace);
+        }
+      }
+      const lines=score(s),seen=events.filter(x=>x.type==='line');
+      assert.equal(s.phase,'continued');
+      assert.equal(s.memory,memory);
+      assert.equal(s.local,district||'garden');
+      assert.equal(s.first,first);
+      assert.equal(s.lifts.B1.take,pair&1?'full':'radio');
+      assert.equal(s.lifts.B3.take,pair&2?'full':'radio');
+      assert.notEqual(s.lifts.B1.who,s.lifts.B3.who);
+      assert.equal(s.cinema.take,screens?'field':'radio');
+      assert.equal(lines.length,seen.length);
+      for(const [j,l] of lines.entries()){
+        all.add(l.id);
+        assert.equal(seen[j].id,l.id);
+        assert(l.seconds>=l.duration);
+        assert(l.end<=(lines[j+1]?.at??3600),l.id+' overlaps');
+        if(l.at<2940)assert(!/Daniel|Elias/i.test(l.text+' '+l.role));
+        if(l.cue==='D4')assert(l.end<=2660);
+        if(l.cue==='A0')assert(l.end<=33);
+        if(l.cue==='B1'||l.cue==='B3')assert(l.end<=s.lifts[l.cue].at+(l.key.endsWith('full')?109:40),l.id+' late');
+      }
+      assert.deepEqual(lines.slice(-6).map(l=>l.at),[3456,3470,3504,3548,3555,3569]);
+      count++;
+    }
+  }
+}
+assert.equal(all.size,200);
+const store=new Map([['v6.elsewhere.main-session.v1','prior'],['elsewhere.free.position.v1','road']]);
+const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const session=()=>createJourneySession(new URLSearchParams('story=v7'),storage,validStoryRecord,true);
+const tab=session(),duplicate=session();
+assert(tab.begin());assert(duplicate.begin());
+tab.storage.setItem('elsewhere.main-session.v1',JSON.stringify(fresh()));
+assert(!duplicate.current());assert(tab.startOver());
+assert.equal(store.get('v6.elsewhere.main-session.v1'),'prior');
+assert.equal(store.get('elsewhere.free.position.v1'),'road');
+assert.equal(session().hasJourney,false);
+for(const bad of [null,'{}','bad','{"version":6}',JSON.stringify({...fresh(),elapsed:3200})])assert(!validStoryRecord(bad));
+console.log(count,'complete alternate hours,',all.size,'performances, 13 resumes per hour, generation isolation passed');

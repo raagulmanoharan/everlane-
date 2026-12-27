@@ -66,11 +66,11 @@ function laneAddress(county,world,{x,y,z},heading){
 
 // The unprefixed slot is the original game. Keep reading it in place so an
 // upgrade doesn't require copying any saves or guessing which survey was June's.
-export function createJourneySession(params,store,storyV6){
+export function createJourneySession(params,store,storyV6,v7=false){
   // The journey and map are incompatible with the legacy five-rider clock.
   // Leave those slots intact. Mode settings and Free Roam use their old keys.
   const qa=params.has('qa'), suffix=qa?'.qa':'';
-  const slotKey='elsewhere.journey.slot.'+(storyV6?'v6':'v1')+suffix,modeKey='elsewhere.mode.v1'+suffix;
+  const slotKey='elsewhere.journey.slot.'+ (v7?'v7':storyV6?'v6':'v1')+suffix,modeKey='elsewhere.mode.'+(v7?'v7':'v1')+suffix;
   const addressed=ADDRESS.some(k=>params.has(k));
   // Shared rehearsals never read or write a previous journey, Free Drive
   // preference or last parked position. A normal first launch still saves.
@@ -96,7 +96,7 @@ export function createJourneySession(params,store,storyV6){
   const free=lab||params.get('narrative')==='0'||(!qa&&addressed)||
     (params.get('mode')??(qa?'elsewhere':preferred))==='free';
   const mode=free?'free':'elsewhere';
-  const prefix=n=>(storyV6?'v6.':'')+(n?'journey.'+(1+n%2)+'.':'');
+  const prefix=n=>(v7?'v7.':storyV6?'v6.':'')+(n?'journey.'+(1+n%2)+'.':'');
   const key=id=>prefix(generation)+id+(qa&&!id.endsWith('.qa')?'.qa':'');
   // A different tab can advance the same journey without rotating slots.
   // Compare its last published story only on entry, reset or a batched save.
@@ -211,11 +211,12 @@ export function photographerPreview(county,places){
   return {site,pose:driveStartPose(county,start,site.direction)};
 }
 
-export function journeyLink(href,mode){
+export function journeyLink(href,mode,v7=false){
   const url=new URL(href);
   for(const k of [...ADDRESS,'preview','menu','direction','stop','opening','narrative','lab','legacy',
       'passenger','intro','radio','memory','ending','variants','tune','start','story','site',
       'time','weather','view'])url.searchParams.delete(k);
+  if(v7)url.searchParams.set('story','v7');
   url.searchParams.set('mode',mode);
   url.searchParams.set('entry','drive');
   return url.href;

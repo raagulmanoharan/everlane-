@@ -195,7 +195,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
         const samples = clip.getChannelData(0);
         trimSlate(samples,clip.sampleRate);
         if(isPassengerLine(line)) take.envelope = speechEnvelope(samples,clip.sampleRate);
-      } else if (take.channel === 'dialogue' && isPassengerLine(line)) {
+      } else if (take.channel === 'dialogue' && (line.seated || isPassengerLine(line))) {
         take.envelope = speechEnvelope(clip.getChannelData(0), clip.sampleRate);
       }
       take.clip = clip;
@@ -246,7 +246,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       // and rely on the performances for separation on a mono speaker.
       const away = line.id==='reveal23' || line.id==='loss08';
       const atDoor=line.id==='photographer01', aside=line.id==='stranger19';
-      const pan = radio ? -.2 : atDoor ? -.54 : aside ? -.32 : isPassengerLine(line) ? -.42 :
+      const pan = line.seated ? -.39 : line.medium==='inside' ? 0 : line.medium==='tape' ? -.12 : radio ? -.2 : atDoor ? -.54 : aside ? -.32 : isPassengerLine(line) ? -.42 :
         away ? -.19 : line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
       // First hail is through the side window. Inside the sedan the voice
       // moves to the seat, then leans closer for the final warning.
@@ -296,7 +296,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     current = {line, channel, offset, remaining: line.seconds - offset,
       interview: line.start == null ? unit(interview) : 0};
     caption.className = line.file?.startsWith('/audio/story-v6/') ? 'story-voice memory-line' : 'story-voice';
-    caption.firstChild.textContent = '';
+    if(line.role)caption.className+=' hour-line';
+    caption.firstChild.textContent = line.role||'';
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();

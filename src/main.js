@@ -124,7 +124,9 @@ try {
     params.get('entry')==='drive'&&params.get('mode')==='free'&&params.get('view')==='chase'&&parent!==window
     ?(await import('../tools/site_design/field-playback.js')).connectGallery():null;
   if(__FIELD_REVIEW__&&fieldReview)browserStorage=undefined;
-  const journey=createJourneySession(params,browserStorage,validStoryRecord);
+  const hour=params.get('story')==='v7'&&!params.has('preview');
+  const validator=hour?(await import('./narrative/v7/director.js')).validStoryRecord:validStoryRecord;
+  const journey=createJourneySession(params,browserStorage,validator,hour);
   const flags=narrativeFlags(params,journey.mode),qa=params.has('qa');
   const driveStartStorage=journey.free?browserStorage:journey.storage;
   const modeEntry=params.get('entry')==='drive';
@@ -137,7 +139,7 @@ try {
   const plain=flags.narrative||(!params.has('encounter')&&params.get('narrative')!=='0');
   if(plain)document.querySelectorAll('[data-patrol]').forEach(node=>node.remove());
   const greywater=params.get('route')==='greywater'&&journey.free;
-  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,storyLens:flags.v6,passenger:params.get('encounter')==='second-bell'});
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,storyLens:flags.v6||flags.v7,passenger:params.get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
@@ -241,26 +243,26 @@ try {
   const westStart=westPreview?reachRoute.start(params.get('stop')==='1'):null;
   const launch=firstLaunch(journey.preview==='photographer'?{...flags,intro:false}:flags,params,driveStartStorage);
   const knowledge=flags.narrative?createKnowledge({world,storage:journey.storage,qa,camera,
-    story:readNarrativeState(journey.storage,qa)}):null;
+    story:flags.v7?{version:7}:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
   const freeField=journey.mode==='free'?createFreeField(world,scene):null;
   if(freeField)window.addEventListener('pagehide',e=>{if(!e.persisted)freeField.dispose();});
   const places=flags.narrative?createPlaces({world,county,scene,camera,cockpit,flags}):null;
-  const lab=__STORY_QA__&&flags.narrative&&params.has('qa')&&!launch.play
+  const lab=__STORY_QA__&&flags.v6&&params.has('qa')&&!launch.play
     ?(await import('./narrative/lab.js')).rehearsal(params,places,county):null;
   const sound=flags.narrative?createNarrativeSound({app:$('app'),audio:drivingAudio}):null;
   let intro=westStart||flags.narrative?null:crosstownIntro(county,params,driveStartStorage);
-  const arrival=launch.play||flags.v6?null:personalArrival(county,flags,params,driveStartStorage);
+  const arrival=launch.play||flags.v6||flags.v7?null:personalArrival(county,flags,params,driveStartStorage);
   const savedPose=launch.play?null:journey.resume(county,world);
   const pickup=journey.preview==='photographer'?photographerPreview(county,places):null;
   // Optical A/B on an identical lane in instrumented builds only.
   const startStation=__STORY_QA__&&qa&&params.has('referenceStart')
     ?{...V6_START,index:776}:V6_START;
-  const firstBend=launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,startStation,startStation.direction):null;
+  const firstBend=flags.v7&&!savedPose?{...places.site('narrows').stop,id:'narrows'}:launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,startStation,startStation.direction):null;
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
-  if(launch.play||westStart||lab||(!qa&&flags.v6)){
+  if(flags.v7||launch.play||westStart||lab||(!qa&&flags.v6)){
     environment.setState({elapsed:1800*7.35,weatherAmount:.73,cloudCover:.97,wetness:.96,mist:.59,mood:.8,wind:.25});
     forceCloudUpdate=true;
   }
@@ -337,6 +339,12 @@ try {
     audio:drivingAudio,storage:journey.storage,qa,lab,knowledge,previewSite:pickup?.site,
     referenceStart:__STORY_QA__&&qa&&params.has('referenceStart'),
     turnKey:ignitionKey,
+    setView:mode=>toggleCamera(mode),
+    releaseShot(){
+      keys.clear();drag=null;accumulator=0;initialBrake=true;post.resetMotion();
+      remoteInput.setBlocked(remoteBlocked());
+    },
+    bookmark(){journey.checkpoint(county,position,carYaw(),0,true,world);knowledge?.save();},
     rest(approach){
       engineOff=true;engineTime=-1;rollingStart=false;
       drivingAudio.rearmIgnition();drivingAudio.setHorn(false);cockpit.radio.off();
@@ -456,7 +464,8 @@ try {
       if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))film.stop();
       return;
     }
-    if(!paused&&story?.locked){
+    if(!paused&&story?.locked&&!(flags.v7&&e.code==='Escape')){
+      if(flags.v7&&e.code==='Space'&&!e.repeat)story.skip();
       if(!e.repeat&&e.code==='KeyE')ignitionKey();
       return;
     }
@@ -568,7 +577,7 @@ try {
   let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
-  function setPaused(value){if(story?.locked)return;if(value)ui.open('pause');else ui.resume();}
+  function setPaused(value){if(story?.locked&&!flags.v7)return;if(value)ui.open('pause');else ui.resume();}
   // Travel on the chart uses +Z. The car and the narrative face local -Z.
   function carYaw(){
     const {x,y,z,w}=car.quaternion;
@@ -598,7 +607,7 @@ try {
     onJourney(mode,restart){
       saveJourney();
       if(restart&&!journey.startOver())return false;
-      location.replace(journeyLink(location.href,mode));
+      location.replace(journeyLink(location.href,mode,hour));
       return true;
     },
     onPause(){story?.interrupt();saveJourney();cockpit.caretaker.stowLog();paused=true;secondBell?.suspend();reach.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
@@ -758,7 +767,7 @@ try {
       const t=arrival.age,turn=THREE.MathUtils.smoothstep;
       renderWheels.glance=turn(t,2.17,3.23)*(1-.22*turn(t,3.56,4.37))*(1-turn(t,5.07,6.26));
     }
-    renderWheels.storyDusk=flags.v6&&!film?.active&&startKey.hidden;
+    renderWheels.storyDusk=(flags.v6||flags.v7)&&!film?.active&&startKey.hidden;
     cameras.update(dt,car,position,gaze?.yaw??lookYaw+.162*key,gaze?.pitch??lookPitch-.372*key,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel(),physics.drivetrain.handling);
     if(key){
       camera.fov-=key*29;
@@ -857,7 +866,8 @@ try {
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   // Prewarm the actual handoff rig. An explicit seated link retains its eye.
-  if(params.get('view')==='chase'||(touchDevice||launch.play||westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
+  if(flags.v7&&story.camera&&!params.has('view'))toggleCamera(story.camera);
+  else if(params.get('view')==='chase'||(touchDevice||launch.play||westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
   // A parked review link starts with the passenger side in view. Real drives
   // never move the camera for an encounter. Manual look always takes over.
   if(westStart&&params.get('stop')==='1'){
@@ -895,7 +905,8 @@ try {
     if(film?.active||story?.locked||!startKey.hidden){
       const down=pressed();
       if(down&&!padHeld){
-        if(film?.active)film.skip();
+        if(flags.v7)story.skip();
+        else if(film?.active)film.skip();
         else ignitionKey();
       }
       padHeld=down;

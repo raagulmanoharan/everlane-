@@ -626,7 +626,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     },
     chartPlaces(catalogue){return reach?.chart(story,catalogue,level,opacity()) ??
       catalogue.filter(p=>level(p.id)>=2);},
-    get storyMap(){ return story?.version === 6; },
+    get storyMap(){ return story?.version === 6 || story?.version === 7; },
     get previewWeight(){ return PREVIEW; },
     get sourceOpacity(){ return opacity(); },
     get persistenceError(){ return store.error; },

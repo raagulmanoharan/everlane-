@@ -4,10 +4,12 @@ export const INTRO_KEY='elsewhere.recollection.v1';
 export function narrativeFlags(params,mode='elsewhere') {
   const inLab=['homecoming','second-bell'].includes(params.get('encounter'));
   const flags={narrative:mode!=='free'&&params.get('narrative')!=='0'&&!inLab};
-  flags.v6=flags.narrative;
+  if(flags.narrative&&params.get('story')==='v7'&&!params.has('preview'))flags.v7=true;
+  flags.v6=flags.narrative&&!flags.v7;
   for(const key of ['intro','passenger','radio','variants','memory','ending']){
     flags[key]=flags.narrative&&params.get(key)!=='0';
   }
+  if(flags.v7)flags.intro=false; // A0 uses the same hour and car as A1.
   return Object.freeze(flags);
 }
 

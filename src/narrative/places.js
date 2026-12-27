@@ -264,14 +264,15 @@ export function createFreeField(world,scene){
 
 export function createPlaces({world,camera,scene,cockpit,flags={}}){
   const enabled=flags.narrative!==false,county=world.county;
-  const v6=enabled&&flags.v6===true;
+  const v6=enabled&&(flags.v6===true||flags.v7===true);
   const town=v6?townAddresses(county):null;
   let signs;
   const signPlan=()=>signs??=storySigns(county);
-  if(v6)world.storySigns=signPlan;
-  const release=v6&&installGates(world,town,true);
-  const clues=v6&&scene?createClues(world,scene,town,camera,cockpit):null;
-  const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment,
+  if(flags.v6&&v6)world.storySigns=signPlan;
+  const release=v6&&installGates(world,town,!flags.v7);
+  const field=flags.v7&&scene?streamField(world,scene,town.cinema):null;
+  const clues=v6&&!flags.v7&&scene?createClues(world,scene,town,camera,cockpit):null;
+  const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,flags.v7?null:town?.recruitment,
     v6?cinemaParking(county):null);
   const house=town?.house??cottageAddress(county);
   const plan=id=>world.authored().plan(id);
@@ -316,6 +317,7 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
       (!previous.seaApproach||Math.abs(speed-lastSpeed)<Math.min(.4,.03*speed)||speed===lastSpeed))return previous;
     const elapsed=.2-until;
     until=.2;x=position.x;z=position.z;
+    field?.update(position);
     clues?.update(position,mode,transitioning);
     lastHeading=heading;lastSpeed=speed;lastValid=valid;
     const q=county.nearest(x,z,{radius:13});
@@ -401,7 +403,7 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     validWindow:(approach,coast)=>v6&&validWindow(county,approach,coast),
     setStory(state){clues?.setStory(state);},
     dispose(){
-      interrupt();turnouts.dispose();clues?.dispose();nearby.delete(world);
+      interrupt();turnouts.dispose();clues?.dispose();field?.dispose();nearby.delete(world);
       if(world.storySigns===signPlan)delete world.storySigns;
       if(release)release();
     }};
