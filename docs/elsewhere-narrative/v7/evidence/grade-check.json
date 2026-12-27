@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fisherman",
+    "tier": "narrative",
+    "meshes": 5,
+    "total": 3993,
+    "alpha": 0,
+    "unchangedHands": 1337,
+    "generated": 64704,
+    "ms": 13.28
+  },
+  {
+    "id": "fisherman",
+    "tier": "phone",
+    "meshes": 5,
+    "total": 3993,
+    "alpha": 0,
+    "unchangedHands": 1337,
+    "generated": 64704,
+    "ms": 10.22
+  },
+  {
+    "id": "teacher",
+    "tier": "narrative",
+    "meshes": 5,
+    "total": 8566,
+    "alpha": 5547,
+    "unchangedHands": 1335,
+    "generated": 0,
+    "ms": 27.03
+  },
+  {
+    "id": "teacher",
+    "tier": "phone",
+    "meshes": 5,
+    "total": 8566,
+    "alpha": 5547,
+    "unchangedHands": 1335,
+    "generated": 0,
+    "ms": 4.86
+  },
+  {
+    "id": "reluctant",
+    "tier": "narrative",
+    "meshes": 5,
+    "total": 7920,
+    "alpha": 0,
+    "unchangedHands": 1337,
+    "generated": 64704,
+    "ms": 10.89
+  },
+  {
+    "id": "reluctant",
+    "tier": "phone",
+    "meshes": 5,
+    "total": 7920,
+    "alpha": 0,
+    "unchangedHands": 1337,
+    "generated": 64704,
+    "ms": 1.36
+  }
+]

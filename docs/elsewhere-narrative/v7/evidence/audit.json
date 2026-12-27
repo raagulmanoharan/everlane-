@@ -1,0 +1,61 @@
+{
+  "source": "microsoft/Microsoft-Rocketbox",
+  "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "notice": "public/assets/narrative/people/LICENSE.txt",
+  "riders": {
+    "fisherman": {
+      "desktop": {
+        "bytes": 1515380,
+        "sha256": "9a03e035e30c5b7ba7bd33567d1d11ec8aada7f76734821ebb46545cefe5da5a",
+        "nonImageBuffersSha256": "a3312fbe82216b1cd6c5ef761e9a9db51574b66285a44e01872f5ef04664d1c8",
+        "joints": 80,
+        "images": 4
+      },
+      "phone": {
+        "bytes": 983108,
+        "sha256": "bff41910b55ff2871616714fae6108b648857cb6c3d943d7b5e3d708fd2e60fd",
+        "nonImageBuffersSha256": "a3312fbe82216b1cd6c5ef761e9a9db51574b66285a44e01872f5ef04664d1c8",
+        "joints": 80,
+        "images": 4
+      },
+      "castManifestHashVerified": true,
+      "identicalRigGeometryAndTrackData": true
+    },
+    "teacher": {
+      "desktop": {
+        "bytes": 2547200,
+        "sha256": "245610628817b05710b4d1871d735ae788a1bfe8f9adf6e10ae07220026335ab",
+        "nonImageBuffersSha256": "c7f4bd7a9f16e221a549f27487d0dd1dd358bad4849f55b02bc3812deba5a883",
+        "joints": 80,
+        "images": 4
+      },
+      "phone": {
+        "bytes": 1515720,
+        "sha256": "c7c4572c3265d85034c937c04b968963e47029f9d06810d56a5822da63e213a0",
+        "nonImageBuffersSha256": "c7f4bd7a9f16e221a549f27487d0dd1dd358bad4849f55b02bc3812deba5a883",
+        "joints": 80,
+        "images": 4
+      },
+      "castManifestHashVerified": true,
+      "identicalRigGeometryAndTrackData": true
+    },
+    "reluctant": {
+      "desktop": {
+        "bytes": 1278952,
+        "sha256": "fec5bff365d6e9cf4b2905ff528cd4ca01bd5eeae0d585455434bdfbd5a51539",
+        "nonImageBuffersSha256": "eb371c321ad0541a06cd5519f71bd3d9fc2376183a5ccee3dcd7b9fc2a92ab1e",
+        "joints": 80,
+        "images": 4
+      },
+      "phone": {
+        "bytes": 905280,
+        "sha256": "43be1de3baa5c366535cf45882dbe2fc0f32c8c775b0430861abfaaa41c29e95",
+        "nonImageBuffersSha256": "eb371c321ad0541a06cd5519f71bd3d9fc2376183a5ccee3dcd7b9fc2a92ab1e",
+        "joints": 80,
+        "images": 4
+      },
+      "castManifestHashVerified": true,
+      "identicalRigGeometryAndTrackData": true
+    }
+  }
+}

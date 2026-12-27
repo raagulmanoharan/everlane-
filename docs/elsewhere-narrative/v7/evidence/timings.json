@@ -1,0 +1,390 @@
+{
+  "source": "Measured on four shared vCPUs, Linux Chromium in WebGL2 safe tier. Ten native frames per camera. Baseline and candidate V7 overlapped other work. V7 starts with its saved 40s drive state, baseline V6 starts with QA direct entry. Weather differs by version. Network counts include headers by first readiness poll, served by development Vite. Renderer only reports counters, not hardware memory. The 94–99% segment includes shader work. Control plausibility and assets are more comparable than timings.",
+  "columns": [
+    "Frame time p50 (ms)",
+    "p95",
+    "p99",
+    "over100",
+    "physicsSteps",
+    "draw calls p50",
+    "triangles p50"
+  ],
+  "runs": [
+    {
+      "id": "safe/elsewhere-1",
+      "seed": {
+        "road": "coast-feeder-88",
+        "index": 430,
+        "direction": -1
+      },
+      "complete": true,
+      "errors": [],
+      "weather": {
+        "rain": 0,
+        "wetness": 0.860011553271199,
+        "weather": 0.3000385101532407,
+        "daylight": 1
+      },
+      "startMs": 132389.6,
+      "reloadMs": 76825.5,
+      "stage94to99ms": 13877.1,
+      "encodedBytes": 93218123,
+      "bodyBytes": 97435745,
+      "initialGLB": [
+        "driver.glb",
+        "sedan.glb",
+        "grass.glb",
+        "mall.glb",
+        "mall-far.glb",
+        "polyhaven-painted-bench.glb",
+        "church-far.glb",
+        "church.glb",
+        "apartments.glb",
+        "apartments-far.glb",
+        "records.glb",
+        "records-far.glb"
+      ],
+      "initialSpeech": [],
+      "views": {
+        "cockpit": [
+          1166.7,
+          4601.4,
+          4601.4,
+          10,
+          60,
+          249,
+          622780
+        ],
+        "chase": [
+          583.4,
+          3666.5,
+          3666.5,
+          9,
+          54,
+          186,
+          404064
+        ]
+      },
+      "start": {
+        "jsHeap": 394295908,
+        "texture": 69298246,
+        "total": 115324128,
+        "position": [
+          -27104.664,
+          105.488,
+          -43771.997
+        ],
+        "mode": "cockpit",
+        "speed": 0
+      },
+      "cockpit": {
+        "jsHeap": 407821274,
+        "texture": 69298246,
+        "total": 115324128,
+        "position": [
+          -27106.359,
+          105.385,
+          -43771.358
+        ],
+        "mode": "cockpit",
+        "speed": 13.8
+      },
+      "chase": {
+        "jsHeap": 397860408,
+        "texture": 69335110,
+        "total": 115481207,
+        "position": [
+          -27111.097,
+          105.095,
+          -43769.579
+        ],
+        "mode": "third-person",
+        "speed": 27.4
+      },
+      "recovery": {
+        "jsHeap": 424062714,
+        "texture": 71829822,
+        "total": 120730718,
+        "position": [
+          -27116.67,
+          105.044,
+          -43767.441
+        ],
+        "mode": "third-person",
+        "speed": 0
+      },
+      "restored": {
+        "jsHeap": 430069480,
+        "texture": 69346630,
+        "total": 117238860,
+        "position": [
+          -27119.928,
+          104.554,
+          -43766.492
+        ],
+        "mode": "cockpit",
+        "speed": 0
+      },
+      "resumeDistanceM": 3.429
+    },
+    {
+      "id": "safe/free-1",
+      "seed": {
+        "road": "coast-feeder-88",
+        "index": 430,
+        "direction": -1
+      },
+      "complete": true,
+      "errors": [],
+      "weather": {
+        "rain": 0,
+        "wetness": 0.86,
+        "weather": 0.3,
+        "daylight": 1
+      },
+      "startMs": 228142.4,
+      "reloadMs": 61151.2,
+      "stage94to99ms": 29152.4,
+      "encodedBytes": 93211870,
+      "bodyBytes": 97429782,
+      "initialGLB": [
+        "driver.glb",
+        "sedan.glb",
+        "grass.glb",
+        "mall-far.glb",
+        "polyhaven-painted-bench.glb",
+        "mall.glb",
+        "church.glb",
+        "church-far.glb",
+        "apartments.glb",
+        "apartments-far.glb",
+        "records-far.glb",
+        "records.glb"
+      ],
+      "initialSpeech": [],
+      "views": {
+        "cockpit": [
+          1233.2,
+          9411.2,
+          9411.2,
+          10,
+          60,
+          245,
+          622648
+        ],
+        "chase": [
+          1099.9,
+          5383.1,
+          5383.1,
+          9,
+          54,
+          184,
+          405832
+        ]
+      },
+      "start": {
+        "jsHeap": 381697202,
+        "texture": 68249670,
+        "total": 114051184,
+        "position": [
+          -27104.664,
+          105.488,
+          -43771.997
+        ],
+        "mode": "cockpit",
+        "speed": 0
+      },
+      "cockpit": {
+        "jsHeap": 381553488,
+        "texture": 69298246,
+        "total": 115099760,
+        "position": [
+          -27106.325,
+          105.387,
+          -43771.38
+        ],
+        "mode": "cockpit",
+        "speed": 13.3
+      },
+      "chase": {
+        "jsHeap": 421587591,
+        "texture": 69335110,
+        "total": 115256839,
+        "position": [
+          -27110.985,
+          105.102,
+          -43769.632
+        ],
+        "mode": "third-person",
+        "speed": 26.8
+      },
+      "recovery": {
+        "jsHeap": 425131405,
+        "texture": 71841918,
+        "total": 121137437,
+        "position": [
+          -27116.172,
+          105.076,
+          -43767.645
+        ],
+        "mode": "third-person",
+        "speed": 0
+      },
+      "restored": {
+        "jsHeap": 455353325,
+        "texture": 68310150,
+        "total": 117079884,
+        "position": [
+          -27119.928,
+          104.554,
+          -43766.492
+        ],
+        "mode": "cockpit",
+        "speed": 0
+      },
+      "resumeDistanceM": 3.964
+    },
+    {
+      "id": "candidate/elsewhere-1",
+      "seed": {
+        "road": "coast-feeder-88",
+        "index": 430,
+        "direction": -1
+      },
+      "complete": true,
+      "errors": [],
+      "weather": {
+        "rain": 0.62,
+        "wetness": 0.96,
+        "weather": 0.73,
+        "daylight": 1
+      },
+      "startMs": 77628,
+      "reloadMs": 68102,
+      "stage94to99ms": 8654.2,
+      "encodedBytes": 93795644,
+      "bodyBytes": 98010594,
+      "initialGLB": [
+        "sedan.glb",
+        "driver.glb",
+        "grass.glb",
+        "mall-far.glb",
+        "mall.glb",
+        "polyhaven-painted-bench.glb",
+        "church-far.glb",
+        "church.glb",
+        "apartments.glb",
+        "apartments-far.glb",
+        "records-far.glb",
+        "records.glb"
+      ],
+      "initialSpeech": [],
+      "views": {
+        "cockpit": [
+          1216.6,
+          5536.9,
+          5536.9,
+          10,
+          60,
+          253,
+          642024
+        ],
+        "chase": [
+          1050,
+          2899.8,
+          2899.8,
+          9,
+          54,
+          189,
+          414861
+        ]
+      },
+      "start": {
+        "jsHeap": 393947186,
+        "texture": 70324694,
+        "total": 116534911,
+        "position": [
+          -27104.664,
+          105.488,
+          -43771.997
+        ],
+        "mode": "cockpit",
+        "speed": 0,
+        "story": {
+          "version": 7,
+          "elapsed": 40,
+          "phase": "drive"
+        }
+      },
+      "cockpit": {
+        "jsHeap": 400104543,
+        "texture": 71373270,
+        "total": 117583487,
+        "position": [
+          -27106.331,
+          105.387,
+          -43771.368
+        ],
+        "mode": "cockpit",
+        "speed": 13.3,
+        "story": {
+          "version": 7,
+          "elapsed": 54.3163,
+          "phase": "drive"
+        }
+      },
+      "chase": {
+        "jsHeap": 434339050,
+        "texture": 71410134,
+        "total": 117740566,
+        "position": [
+          -27111.177,
+          105.09,
+          -43769.538
+        ],
+        "mode": "third-person",
+        "speed": 27.5,
+        "story": {
+          "version": 7,
+          "elapsed": 64.8287,
+          "phase": "drive"
+        }
+      },
+      "recovery": {
+        "jsHeap": 416494737,
+        "texture": 73916942,
+        "total": 123656348,
+        "position": [
+          -27116.779,
+          105.037,
+          -43767.391
+        ],
+        "mode": "third-person",
+        "speed": 0,
+        "story": {
+          "version": 7,
+          "elapsed": 81.8448,
+          "phase": "drive"
+        }
+      },
+      "restored": {
+        "jsHeap": 607564892,
+        "texture": 71409558,
+        "total": 119078651,
+        "position": [
+          -27119.928,
+          104.554,
+          -43766.492
+        ],
+        "mode": "cockpit",
+        "speed": 0,
+        "story": {
+          "version": 7,
+          "elapsed": 83.9349,
+          "phase": "drive"
+        }
+      },
+      "resumeDistanceM": 3.31
+    }
+  ]
+}

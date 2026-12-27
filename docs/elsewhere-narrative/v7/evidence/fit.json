@@ -1,0 +1,332 @@
+[
+  {
+    "id": "fisherman",
+    "tier": "narrative",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1593,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 6994,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 4
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 4
+      }
+    ],
+    "open": 0
+  },
+  {
+    "id": "fisherman",
+    "tier": "phone",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1593,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 6994,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 4
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 9298,
+        "draws": 3,
+        "props": 4
+      }
+    ],
+    "open": 0
+  },
+  {
+    "id": "teacher",
+    "tier": "narrative",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1628,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 7144,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 4
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 4
+      }
+    ],
+    "open": 0
+  },
+  {
+    "id": "teacher",
+    "tier": "phone",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1628,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 7144,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 4
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 14824,
+        "draws": 3,
+        "props": 4
+      }
+    ],
+    "open": 0
+  },
+  {
+    "id": "reluctant",
+    "tier": "narrative",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1584,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 6954,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      }
+    ],
+    "open": 0
+  },
+  {
+    "id": "reluctant",
+    "tier": "phone",
+    "details": [
+      {
+        "phase": "waiting",
+        "distance": 80,
+        "alpha": 1,
+        "triangles": 1584,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 40,
+        "alpha": 1,
+        "triangles": 6954,
+        "draws": 2,
+        "props": 0
+      },
+      {
+        "phase": "waiting",
+        "distance": 17,
+        "alpha": 1,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "entry",
+        "distance": 1,
+        "alpha": 1,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0.63,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      },
+      {
+        "phase": "riding",
+        "distance": 1,
+        "alpha": 0,
+        "triangles": 13950,
+        "draws": 3,
+        "props": 0
+      }
+    ],
+    "open": 0
+  }
+]
