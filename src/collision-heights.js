@@ -28,6 +28,9 @@ export function collisionFootprint(world,x,z){
     add(cell){
       let l=Infinity,r=-Infinity,n=Infinity,s=-Infinity;
       for(const [u,,v] of cell.points){l=Math.min(l,u);r=Math.max(r,u);n=Math.min(n,v);s=Math.max(s,v);}
+      if(cell.arrival)for(const [u,,v] of cell.arrival.points){
+        l=Math.min(l,u);r=Math.max(r,u);n=Math.min(n,v);s=Math.max(s,v);
+      }
       mark(l,n,r,s);
     },
     get active(){return used;},

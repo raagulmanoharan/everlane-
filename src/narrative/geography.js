@@ -4,6 +4,7 @@ import {destinations} from '../map-destinations.js';
 import {atSurveyArrival, surveyEntrance} from '../survey-wayfinding.js';
 import {journeyWayfinding} from '../journey-wayfinding.js';
 import {siteReceivingRoad} from '../site-receiving-road.js';
+import {arrivalSurface,hasArrival} from '../site-arrivals.js';
 
 export {independentRoad, recallSite} from './geography-associations.js';
 
@@ -82,9 +83,29 @@ export function createGeography({world,camera}) {
     }
     return sight.clear = true;
   }
-  function observe({position,heading,road,speed,visibility=1},mark,level) {
+  // The tunnel is itself the destination. Its fan house is a second
+  // way to visit. Keep roadside visits on surveys without a visitor drive.
+  const needsCourt = id => id !== 'west-reach' && hasArrival(world,id);
+  function accessAt({x,y,z}) {
+    const surface = arrivalSurface(world,x,z);
+    // Match the vertical support limits used to locate the car on a road.
+    if (surface && y >= surface.surfaceY-.65 && y <= surface.surfaceY+2.2) return surface;
+  }
+  function atDetour(position,visited) {
+    const access = accessAt(position);
+    if (access) return access.stop && visited(access.arrivalId) ? access.arrivalId : undefined;
+    // An existing visit survives a change to the turnout. It can't turn a
+    // pause on the through road into a new stop inside the visitor court.
+    return catalogue.find(p => visited(p.id) && Math.abs(p.y-position.y)<3 &&
+      Math.hypot(p.x-position.x,p.z-position.z)<65 && !needsCourt(p.id))?.id;
+  }
+  function observe({position,heading,road,speed,visibility=1,arrivals=false},mark,level) {
     const {x,y,z} = position;
     if (!Number.isFinite(y)) return;
+    if (arrivals) {
+      const access = accessAt(position);
+      if (access) mark(access.arrivalId,access.stop ? 3 : 2);
+    }
     const entry = local.get(road), gate = gates.get(road);
     const plan = entry?.plan ?? (!road && precincts.get(cell(x,z)));
     if (plan && level?.(plan.id) !== 3) {
@@ -100,7 +121,7 @@ export function createGeography({world,camera}) {
     const area = scenic.get(road);
     if (area && level?.(area.id) !== 3 && Math.abs(area.y-y)<4) {
       const d = Math.hypot(area.x-x,area.z-z);
-      if (d<33) return mark(area.id,3);
+      if (d<33) return mark(area.id,arrivals && needsCourt(area.id) ? 2 : 3);
       if (d<70+range*105 && visible(position,area,heading,d)) return mark(area.id,d<68?2:1);
     }
     const view = entry ?? gate;
@@ -127,5 +148,5 @@ export function createGeography({world,camera}) {
     const recognised = entry && Math.abs(y-p.y)<10 && d < 90+90*range;
     if ((recognised || known === 0) && clear(position,target)) mark(p.id,recognised?2:1);
   }
-  return {observe,hint,catalogue,interrupt(){sight=null;}};
+  return {observe,hint,catalogue,atDetour,interrupt(){sight=null;}};
 }

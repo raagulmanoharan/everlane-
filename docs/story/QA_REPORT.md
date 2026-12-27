@@ -4,6 +4,38 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## Visitor drives
+
+[Image study, actual captures and lane plans](../art-direction/site-design/arrivals.md) · [Navigation at the wharf](../art-direction/site-design/arrival-signs.md) · [Survey data](../art-direction/site-design/drives/checks.json) · [Campus tests and unresolved risks](../art-direction/site-design/arrival-campus.md)
+
+### What changed after checking the sites
+
+- At High Pass the soil beneath the bothy fell 936 mm. Lowering the entire building buried the first tread. Keeping the model at its surveyed height leaves about 15 cm from ground to tread. The shelter datum came down 65 mm. A guardrail blocked the way from the lay-by to the steps in the first Crescent Water view. Both stops now have a narrow pedestrian opening and landing. The six exterior surveys in `road-site-anchors.mjs` passed.
+- At Greyhaven, a timber barrier extended across the old parking taper. The first Touring test hit it 18.83 m before the bay. The barrier now stops where the **remaining island** narrows. `story-v6-cinema.mjs` passed all four original drives in both modes and checked 6,803 surface samples per mode.
+- The first terrain survey put the bank up to 42 cm above the centre sightline from the new court. The revised seated-eye test clears terrain by at least 1.49 m at the four stopping stations. The test checks facing and looking away. The terrain results alone missed the projection booth.
+- An unbriefed reader of the two early Greyhaven frames would have missed the turn and kept driving through the stop. The upper terrace gained a pair of advance signs, three sets of worn bay marks, reflector discs and coping joints. A wider cut softens the repeated triangular hillside. The reader reviewed only those early stills.
+- A second unbriefed reader recognised the split in the wider shot but would still have missed the cinema. They took the centrally placed projection room for a garage. We moved the cabin to the side in Blender and pointed the ports at the screen. The stair initially sank 207 mm into the rendered slope. Raising it 350 mm left a measured 146 mm step to the ground at the tread centre. The exported mesh check now rejects a cabin protruding into the viewing cone. Two light-coloured advance boards, a sign at the fork and a parking board use existing county materials. The two local sign faces add two short-range 512 × 224 textures. The cabin still has 6,748 triangles and uses 8,460 additional compressed bytes. Total for 25 updated assets is 1,328,117 bytes.
+- A third unbriefed reader, seeing the final approach, terrace and overhead stills in that order, chose a bay on the right. They could not read the fork sign from the first frame and were unsure whether the blank screen was a billboard. The first frame is about 64 m before the island board and after the advance board. Confirm the full approach with a new driver in motion. Recognition from a single distant frame remains open. The lower bay was checked separately.
+- Return Crossing’s outlying decorative lot was 38.74 m from the nearest exit centreline. There are now three actual spaces on the apron. At Hollow Relay the bench leg crossed the approach. Moving the bench clear resolved the intrusion. The viewpoint at Last Mile remains a roadside stop.
+
+### Checks on the active county
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Geometry | Five drives, 61,250 paired samples of through and visitor pavement. No sampled root, wet cell or terrain overlap. Minimum clearance to the terrain mesh exceeded 49 mm on the through lanes and 100 mm on the new lanes. | `tests/arrival-geometry.mjs` |
+| Handling | Ten directional passes over 2.381 km. Touring, wetness 0.8, 7 m/s target. A three-second stop on each pass, no impacts, scrapes, recoveries, dropped wheel contacts or emergency collider builds. | `tests/arrival-driving.mjs` |
+| Navigation | Both ends of every lane route in and out. No through trip cut across a parking area. Undiscovered pins stay hidden. Existing map, navigation and save checks passed. | `tests/arrival-navigation.mjs`, `map-navigation.mjs`, `v3-navigation.mjs`, `v3-map.mjs`, `v3-knowledge.mjs`, `v3-save-history.mjs` |
+| Desktop maps | Chromium restored seven recorded WR4 checkpoints and rendered the unrestricted Free Roam chart. The separate desktop UI check passed read-only controls, preview loss and physical visits. This is restored history, separate from new driving tests. | `tests/story-v6-chart.mjs`, `tests/story-v6-map.mjs --desktop` |
+| Story | Prior visits survive. A drive-by alone cannot visit the new courts. The tunnel and old viewing bay are valid alternatives. The approach, both story clocks and 38 alternate stops are covered. | `tests/story-v6-reach.mjs`, `story-v6-geography.mjs`, `story-v6-sequence.mjs` |
+| Twelve campuses | 66.21 km of progress across the 24 route tests after rechecking short merges. Both Return Crossing parking manoeuvres passed. The other 11 branches have surface, static clearance and wet settling checks. | `tests/arrival-campus.mjs`, `--stops`, `tests/arrival-campus-return.mjs` |
+| Buildings and signs | 26 approaches to the 13 signed stopping points. Gates placed clear of bend rails on the released county. Campus template, road-only and clearance checks passed. | `tests/arrival-signs.mjs`, `destination-scene-roads.mjs --atlas`, `authored-discovery-renderer.mjs`, `community-site-clearance.mjs`, `county-surface-context.mjs`, `road-only.mjs` |
+
+### Cost and scope
+
+The five lanes use 98 local panels and 186 pavement triangles before skirts and railings. A 32 m spatial index avoids testing every drive during road queries. The two maps share 6,592 bytes of extra point buffers. A warm Node 24 diagnostic measured median times of 0.65 µs for a terrain lookup off the drives, 1.77 µs per local pavement probe and 42.93 µs per local grade sample on the shared CPU. Reproduce with `node tools/site_design/access-survey.mjs --timings`. The grade is sampled while preparing terrain. These costs exclude rendering, physics, startup and other game systems.
+
+Driving tests use automated steering and pedals in the physics engine. The desktop stills use the actual WebGPU build under software rendering and independent camera positions. They do not establish native GPU frame rates, uninterrupted streaming or human recognition in motion. Some wide inspection views show abrupt distant terrain transitions. Review the remaining individual approaches in changing weather. The earlier turn-in on four campus tests is a change to the test driver. A driver holding the shoulder too long can still strike the resumed guardrail.
+
 ## Sites of Mere County
 
 [Phone guide](../art-direction/site-design/Elsewhere-Site-Guide.pdf) · [Design and reproduction](../art-direction/site-design/README.md) · [Mesh counts](../art-direction/site-design/measurements.json) · [Drive records](../art-direction/site-design/checks.json)
@@ -22,7 +54,7 @@ Based on West Reach `65a048c`. All 18 map destinations receive a distinct Blende
 
 | Check | Result and boundary |
 | --- | --- |
-| `tests/site-details.mjs` | 25/25 actual exported files. Compressed and already expanded HTTP responses, normals, colour, physical channels, one mesh, prefetch, eviction, stale house response and disposal. The final 25 files total 1,319,657 bytes and 127,304 triangles. Largest individual geometry attribute and index buffers total 679,248 bytes. One shared material, two sampled county scans, no new image maps or light pools. |
+| `tests/site-details.mjs` | 25/25 actual exported files. Compressed and already expanded HTTP responses, normals, colour, physical channels, one mesh, prefetch, eviction, stale house response and disposal. The initial 25 files totalled 1,319,657 bytes and 127,304 triangles. Largest individual geometry attribute and index buffers total 679,248 bytes. One shared material, two sampled county scans, no new image maps or light pools. |
 | `tests/road-site-anchors.mjs` | 12 automated Jolt passages, 1,451.66 m combined. Both directions at all six roadside sites. No impacts, scrapes, flights or recoveries. Largest centreline tracking error 0.181 m. Includes footings and tree samples. |
 | `tests/story-v6-cinema.mjs`, `story-v6-geography.mjs` | Each mode and direction entered, held and left the cinema bay. 6,803 pavement points per surface check. Seat and cross-aisle clearance, both marquee lines, title and camera rays tested. Six positive sight stations in each forward view and none on return. These sight tests use the game template. The added screen hardware is checked separately in the mesh test. |
 | `tests/authored-discovery-renderer.mjs`, `authored-site-streaming.mjs`, `community-site-clearance.mjs` | Passed private staging, cancellation, shared ownership, colliders and geometry tests. The lowest point of the suspended clock clears the lane by 6.45 m. Fixture budgets exclude the optional existing headland models and surrounding world. |

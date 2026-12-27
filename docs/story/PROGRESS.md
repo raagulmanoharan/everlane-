@@ -4,6 +4,16 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## Visitor drives
+
+[Field guide](../art-direction/site-design/Visitor-Drives.pdf) · [Site plans and views](../art-direction/site-design/arrivals.md) · [Test scope](QA_REPORT.md#visitor-drives)
+
+| Scope | Owner and status | Change and evidence | Remaining checks |
+| --- | --- | --- | --- |
+| WR05 · Greyhaven | World and story · Tested | Two advance signs, a marked fork, upper bays, original strip and the relocated projection room. Camera, terrain, both directions and stop memory checked in the [approach study](../art-direction/site-design/arrivals.md). | The final reader found a bay but missed the turn from the distant still. Check recognition at driving speed and watch the memory from both parking areas in native play. |
+| WR12 · Driving | World and integration · Tested | 98 pavement panels follow the tyre mesh. [Ten wet entry and exit tests](../art-direction/site-design/drives/checks.json) and all 24 [campus routes](../art-direction/site-design/arrival-campus.md) passed with Jolt under automation. | Late merges remain tight. Measure native GPU frame times, mirror and streamed chunk transitions in motion. |
+| WR13 · Optional sites | Map and narrative · Tested | Five visitor lanes, the Return Crossing apron, [revised physical signs](../art-direction/site-design/arrival-signs.md), real visit regions and known lane ranges survive save and reversal. The six scenic places and twelve primary destinations retain their IDs. | Drive the eleven other parking manoeuvres, check both signs from the car under low visibility and observe a new player finding the lanes. |
+
 ## Sites of Mere County
 
 [Design register and desktop views](../art-direction/site-design/README.md) · [Site checks](QA_REPORT.md#sites-of-mere-county) · [Measurements](../art-direction/site-design/checks.json)

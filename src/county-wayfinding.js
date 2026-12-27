@@ -1,3 +1,4 @@
+import {arrivalPlans} from './site-arrivals.js';
 import {peninsulaSigns} from './peninsula-signs.js';
 import {interchangeSigns} from './county-interchanges.js';
 // Reuse the weathered county sign model; the fixed graph supplies its content.
@@ -220,6 +221,32 @@ export function countySigns(atlas) {
         arrow: "↑",
         road: r.id,
       });
+    }
+  }
+  // Both ends of the cinema lane were public. The letter board over
+  // the footgate is too far beyond the uphill decision to serve as a turn sign.
+  const field=arrivalPlans({county:atlas}).find(plan=>plan.id==='greyhaven_field');
+  if(field){
+    const r=atlas.roads.get(field.road),p=atlas.points;
+    for(const [dir,index] of [[1,field.start-6],[-1,field.stations.at(-1).index+10]]){
+      if(index<0||index>=r.count)continue;
+      const i=(r.start+index)*8,tx=dir*p[i+4],tz=dir*p[i+5],offset=r.width*.5+3.5;
+      result.push({id:'picture-field:'+dir,road:r.id,routeZ:p[i+2],oneSided:true,
+        x:p[i]+tz*offset,z:p[i+2]-tx*offset,heading:Math.atan2(-tx,-tz),
+        title:'Cinema',subtitle:dir===1?'UPPER TERRACE':'VIEWING BAYS',cinema:true,
+        footer:'GREYHAVEN',width:3.06,height:1.34,center:2.06,arrow:dir===1?'↗':'↖'});
+    }
+    // The through driver has already passed the advance sign when
+    // the roads separate. Confirm the choice on the grass island, and
+    // mark the stop beyond the last bay, clear of the screen sightline.
+    for(const [index,stop] of [[616,false],[625,true]]){
+      const q=field.stations[index-field.start], [x,,z]=stop?q.right:q.edge;
+      const offset=stop?1.48:q.inner*.48;
+      result.push({id:'greyhaven:'+(stop?'parking':'fork'),road:r.id,routeZ:z,oneSided:true,
+        x:x+q.nx*offset,z:z+q.nz*offset,heading:Math.atan2(-q.nz,q.nx)+(stop?.17:0),
+        title:stop?'P':'Cinema',subtitle:stop?'VIEWING BAYS':'PICTURE FIELD',cinema:true,
+        footer:'GREYHAVEN',width:stop?1.44:3.35,height:stop?1.21:1.54,
+        center:stop?1.92:2.35,arrow:stop?'':'↗'});
     }
   }
   cache.set(atlas, result);

@@ -1,0 +1,168 @@
+{
+  "tests": [
+    "tests/arrival-driving.mjs",
+    "tests/arrival-geometry.mjs"
+  ],
+  "weather": {
+    "surfaceWetness": 0.8
+  },
+  "drives": [
+    {
+      "name": "greyhaven_field 1",
+      "metres": 264,
+      "maxError": 0.48,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "greyhaven_field -1",
+      "metres": 264.2,
+      "maxError": 0.543,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "sound 1",
+      "metres": 295.6,
+      "maxError": 0.609,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "sound -1",
+      "metres": 296.6,
+      "maxError": 0.41,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "high-pass 1",
+      "metres": 289,
+      "maxError": 0.594,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "high-pass -1",
+      "metres": 286.4,
+      "maxError": 0.42,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "crescent 1",
+      "metres": 189.1,
+      "maxError": 0.42,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "crescent -1",
+      "metres": 188.6,
+      "maxError": 0.385,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "west-reach 1",
+      "metres": 153.9,
+      "maxError": 0.424,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "west-reach -1",
+      "metres": 153.3,
+      "maxError": 0.603,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    }
+  ],
+  "geometry": [
+    {
+      "id": "greyhaven_field",
+      "samples": 11875,
+      "minMain": 0.054619,
+      "minGap": 0.130742,
+      "trees": 0,
+      "low": 0,
+      "escapes": 0,
+      "overlap": 0
+    },
+    {
+      "id": "sound",
+      "samples": 22500,
+      "minMain": 0.052876,
+      "minGap": 0.100845,
+      "trees": 0,
+      "low": 0,
+      "escapes": 0,
+      "overlap": 0
+    },
+    {
+      "id": "high-pass",
+      "samples": 13125,
+      "minMain": 0.049622,
+      "minGap": 0.137385,
+      "trees": 0,
+      "low": 0,
+      "escapes": 0,
+      "overlap": 0
+    },
+    {
+      "id": "crescent",
+      "samples": 10000,
+      "minMain": 0.095156,
+      "minGap": 0.145092,
+      "trees": 0,
+      "low": 0,
+      "escapes": 0,
+      "overlap": 0
+    },
+    {
+      "id": "west-reach",
+      "samples": 3750,
+      "minMain": 0.073306,
+      "minGap": 0.158412,
+      "trees": 0,
+      "low": 0,
+      "escapes": 0,
+      "overlap": 0
+    }
+  ],
+  "terrainSightlineMetres": [
+    1.491,
+    1.512,
+    1.535,
+    1.552
+  ],
+  "profile": {
+    "node": "v24.22.3",
+    "panels": 98,
+    "triangles": 186,
+    "chartPointBytes": 6592,
+    "medianMicroseconds": {
+      "outside": 0.652,
+      "localSurface": 1.768,
+      "localGrade": 42.93
+    }
+  },
+  "cinema": {
+    "stairRiseMetres": 0.1456,
+    "projectionRoomCentre": [
+      24,
+      -28.4
+    ],
+    "compressedMeshBytes": 74485
+  }
+}

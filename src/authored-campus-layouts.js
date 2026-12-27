@@ -1,3 +1,4 @@
+import {RETURN_BAY} from './return-crossing-access.js';
 // Vehicle routes through the authored campuses, in site-local X/Z metres.
 // The same fixed layout is used by road planning, architecture and drive tests.
 // Personnel stairs, the telescope, narrow piers and basins stay outside these
@@ -61,7 +62,9 @@ const layouts={
  },
  // Return Crossing already has a complete through-route and highway underpass.
  // Its main route passes through the canopy, so no duplicate campus loop is added.
- echo_underpass:{width:200,depth:220,through:[[0,90]],photo:{x:78,z:64,name:'Return archive yard'},outbound:[0,90],foundations:[{x:0,z:7,width:172,depth:168},{x:-60,z:68,width:30,depth:28}],arrivalVolumes:[{x:0,z:12,width:140,depth:64}]},
+ echo_underpass:{width:200,depth:220,through:[[0,90]],photo:RETURN_BAY,outbound:[0,90],
+  foundations:[{x:0,z:7,width:172,depth:168},{x:-60,z:68,width:30,depth:28}],
+  arrivalVolumes:[{x:0,z:12,width:140,depth:64},{x:RETURN_BAY.x,z:RETURN_BAY.z,width:5.1,depth:8.4}]},
  winter_conservatory:{
   width:280,depth:280,through:[[0,-72],[-102,-72],[-102,70],[-82,110],[82,110],[106,80],[106,-72]],
   photo:{x:120,z:76,name:'Winter specimen court'},outbound:[106,-72],

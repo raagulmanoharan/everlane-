@@ -1,3 +1,4 @@
+import {withArrival} from './site-arrivals.js';
 import {creekDeck} from './saw-creek.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
 import {roadCells,roadSurfaceCandidates,nearestRoadSurface} from './destination-road-network.js';
@@ -81,7 +82,7 @@ export function receivingCell(world,cell){
   });
  }
  const connected=rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails};
- const result=world.narrativeBays?.adapt(connected)??connected;
+ const result=withArrival(world,world.narrativeBays?.adapt(connected)??connected);
  cache.set(cell,result);return result;
 }
 const tile=v=>Math.floor((v+32)/64),key=(x,z)=>`${x},${z}`;

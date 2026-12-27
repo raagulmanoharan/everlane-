@@ -2,7 +2,11 @@
 
 [Phone field guide, 24 pages](Elsewhere-Site-Guide.pdf) · [Editable Blender project](Mere-County.blend) · [Photo sources](photos.md) · [Test record](../../story/QA_REPORT.md#sites-of-mere-county)
 
+**[Getting off the main road](arrivals.md)** · [Phone guide](Visitor-Drives.pdf) · [Twelve campus drives](arrival-campus.md) · [The sign changes from the cockpit](arrival-signs.md)
+
 ## Through the windscreen
+
+The original 24-page guide and the photographs below document the first site build. See [the current approaches and booth position](arrivals.md#the-revised-cinema) for the latest plan. The new visitor terrace changed where a projectionist could work without obstructing the screen.
 
 Greyhaven has two landmarks that belong together. The bright rectangle is the empty screen. The dark timber box on the slope is where the projectionist worked. The hillside explains why the little building needs concrete piers of different lengths.
 

@@ -1,3 +1,4 @@
+import {visitorStops} from './site-arrivals.js';
 import {COUNTY} from './county-config.js';
 import {mapRoads} from './map-roads.js';
 import {createMapChart,createDrivingMap,destinations} from './map-chart.js';
@@ -76,7 +77,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   function prepareRoads(){
     if(paths)return;
     const sites=world.authored().all();
-    catalogue=destinations(atlas,sites);
+    catalogue=visitorStops(world,destinations(atlas,sites));
     if(!knowledge&&world.pictureField)catalogue.push({...world.pictureField,site:true});
     // Narrative views read just their known station ranges from the atlas.
     // Only the locally engineered approaches need a second set of points.

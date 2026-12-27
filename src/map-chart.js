@@ -1,3 +1,4 @@
+import {arrivalPaths} from './site-arrivals.js';
 import {COUNTY} from './county-config.js';
 import {project,northing} from './map-projection.js';
 import {traceRoute} from './county-route-planner.js';
@@ -67,6 +68,7 @@ function clouds(c,mist,width,height){
 }
 
 export function createMapChart(world,paths,redraw,knowledge,touch=false){
+  paths=paths.concat(arrivalPaths(world));
   const b=COUNTY.bounds;
   const memory=knowledge&&createMemoryChart(world,paths,knowledge);
   let strokes,trunk,routePath,routeSource,revision,previewX,previewZ;
@@ -235,6 +237,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
 // actual car pose, including its offset within a lane. A brighter stroke
 // follows the selected route, or the road beneath the car when exploring.
 export function createDrivingMap(canvas,world,paths,knowledge){
+  paths=paths.concat(arrivalPaths(world));
   const c=canvas.getContext('2d');
   const size=180,scale=.74,reach=340,ax=size/2,ay=size*.69;
   const memory=knowledge&&createLocalMemory(world,paths,knowledge,reach);

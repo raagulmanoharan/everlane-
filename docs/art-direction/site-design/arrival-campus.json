@@ -1,0 +1,578 @@
+{
+  "atlas": "/world/releases/ce803dcbd44a9d757043f4217e30551102ee00362cc6b7102e99669c6a3109e3",
+  "seed": -379914100,
+  "tune": "touring",
+  "wetness": 0.8,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "receiving": "belt--24-5",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 1809.273,
+          "passed": true,
+          "progress": 1806.293,
+          "maxError": 0.561,
+          "seconds": 325.75,
+          "maxSpeed": 5.969,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 1809.273,
+          "passed": true,
+          "progress": 1806.346,
+          "maxError": 0.578,
+          "seconds": 323.55,
+          "maxSpeed": 6.057,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "north_observatory",
+      "receiving": "regional-148",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 6617.622,
+          "passed": true,
+          "progress": 6614.667,
+          "maxError": 1.7,
+          "seconds": 1166.217,
+          "maxSpeed": 6.045,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        },
+        {
+          "direction": -1,
+          "length": 6617.622,
+          "passed": true,
+          "progress": 6614.634,
+          "maxError": 1.679,
+          "seconds": 1166.383,
+          "maxSpeed": 6.002,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        }
+      ]
+    },
+    {
+      "id": "last_mile_overlook",
+      "receiving": "regional-161/part-1-1",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 1372.196,
+          "passed": true,
+          "progress": 1369.204,
+          "maxError": 1.711,
+          "seconds": 248.133,
+          "maxSpeed": 6.038,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 1372.196,
+          "passed": true,
+          "progress": 1369.232,
+          "maxError": 1.682,
+          "seconds": 248.5,
+          "maxSpeed": 5.961,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "reservoir_steps",
+      "receiving": "detour-4-1/part-4-1",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 1995.072,
+          "passed": true,
+          "progress": 1992.11,
+          "maxError": 1.416,
+          "seconds": 362.483,
+          "maxSpeed": 5.946,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        },
+        {
+          "direction": -1,
+          "length": 1995.072,
+          "passed": true,
+          "progress": 1992.098,
+          "maxError": 1.225,
+          "seconds": 361.367,
+          "maxSpeed": 5.952,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        }
+      ]
+    },
+    {
+      "id": "orchard_screen",
+      "receiving": "belt--8-2",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 3257.606,
+          "passed": true,
+          "progress": 3254.681,
+          "maxError": 0.444,
+          "seconds": 583.6,
+          "maxSpeed": 6,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 3257.606,
+          "passed": true,
+          "progress": 3254.672,
+          "maxError": 0.449,
+          "seconds": 582.633,
+          "maxSpeed": 5.951,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "departure_court",
+      "receiving": "belt-8-5/part-2-2",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 1447.113,
+          "passed": true,
+          "progress": 1444.149,
+          "maxError": 0.416,
+          "seconds": 255.183,
+          "maxSpeed": 5.956,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 1447.113,
+          "passed": true,
+          "progress": 1444.204,
+          "maxError": 0.402,
+          "seconds": 256.467,
+          "maxSpeed": 5.956,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "relay_garden",
+      "receiving": "regional-168/part-2-1",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 2811.73,
+          "passed": true,
+          "progress": 2808.781,
+          "maxError": 1.865,
+          "seconds": 508.783,
+          "maxSpeed": 5.972,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        },
+        {
+          "direction": -1,
+          "length": 2811.73,
+          "passed": true,
+          "progress": 2808.75,
+          "maxError": 1.82,
+          "seconds": 505.783,
+          "maxSpeed": 5.943,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1,
+          "insideHall": true
+        }
+      ]
+    },
+    {
+      "id": "blue_hour_lido",
+      "receiving": "belt--24-2",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 2451.042,
+          "passed": true,
+          "progress": 2448.098,
+          "maxError": 0.448,
+          "seconds": 448.883,
+          "maxSpeed": 6.044,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 2451.042,
+          "passed": true,
+          "progress": 2448.13,
+          "maxError": 0.45,
+          "seconds": 450.683,
+          "maxSpeed": 5.947,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "echo_underpass",
+      "receiving": "trunk",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 2480.053,
+          "passed": true,
+          "parked": {
+            "localX": 39.234,
+            "localZ": -50.085,
+            "speed": 0,
+            "grounded": 4
+          },
+          "progress": 2477.722,
+          "maxError": 0.762,
+          "seconds": 471.75,
+          "maxSpeed": 5.926,
+          "edges": [
+            "highway",
+            "main",
+            "photo-manoeuvre",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 2481.266,
+          "passed": true,
+          "parked": {
+            "localX": 39.24,
+            "localZ": -49.894,
+            "speed": 0,
+            "grounded": 4
+          },
+          "progress": 2478.945,
+          "maxError": 0.725,
+          "seconds": 472.333,
+          "maxSpeed": 5.936,
+          "edges": [
+            "highway",
+            "exit",
+            "main",
+            "photo-manoeuvre"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "winter_conservatory",
+      "receiving": "regional-149",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 3097.924,
+          "passed": true,
+          "progress": 3094.932,
+          "maxError": 1.678,
+          "seconds": 559.95,
+          "maxSpeed": 5.982,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 3097.924,
+          "passed": true,
+          "progress": 3095.011,
+          "maxError": 1.698,
+          "seconds": 560.133,
+          "maxSpeed": 5.999,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "hollow_grove",
+      "receiving": "regional-92",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 1875.517,
+          "passed": true,
+          "progress": 1872.529,
+          "maxError": 0.546,
+          "seconds": 346.617,
+          "maxSpeed": 6.538,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 1875.517,
+          "passed": true,
+          "progress": 1872.544,
+          "maxError": 0.537,
+          "seconds": 345.033,
+          "maxSpeed": 6.57,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    },
+    {
+      "id": "sad_hill",
+      "receiving": "regional-162",
+      "routes": [
+        {
+          "direction": 1,
+          "length": 3924.156,
+          "passed": true,
+          "progress": 3921.202,
+          "maxError": 1.661,
+          "seconds": 713.167,
+          "maxSpeed": 5.884,
+          "edges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        },
+        {
+          "direction": -1,
+          "length": 3924.156,
+          "passed": true,
+          "progress": 3921.247,
+          "maxError": 1.692,
+          "seconds": 711.817,
+          "maxSpeed": 5.908,
+          "edges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "impacts": 0,
+          "scrapes": 0,
+          "airborne": 0,
+          "recoveries": 0,
+          "emergencyBuilds": 1
+        }
+      ]
+    }
+  ]
+}

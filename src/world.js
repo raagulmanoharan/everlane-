@@ -1,3 +1,4 @@
+import {arrivalSurface,arrivalGrade} from './site-arrivals.js';
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
 import {reachSolids} from './west-reach.js';
 import {roadWoods} from './road-woods.js';
@@ -391,6 +392,8 @@ export class World {
     const candidates=authoredSurfaceCandidates(this,x,z),civic=worksSurface(this.county,x,z)||civicSurface(this.county,x,z);
     const parking=this.narrativeBays?.parkingSurface?.(x,z);
     if(parking)candidates.push(parking);
+    const arrival=arrivalSurface(this,x,z);
+    if(arrival)candidates.push(arrival);
     if(civic){const {p}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
     if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
@@ -445,9 +448,9 @@ export class World {
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
     const base=THREE.MathUtils.lerp(this.county.grade(x,z,h,distant),h,this.authored().groundRoadWeight(x,z));
-    const grade=worksGrade(this.county,x,z,civicGrade(this.county,x,z,base));
+    const grade=arrivalGrade(this.county,x,z,worksGrade(this.county,x,z,civicGrade(this.county,x,z,base)));
     const field=this.storyField;
-    return field&&Math.abs(field.x-x)<38&&Math.abs(field.z-z)<38?field.grade(x,z,grade):grade;
+    return field&&Math.abs(field.x-x)<96&&Math.abs(field.z-z)<96?field.grade(x,z,grade):grade;
   }
   legacyHeightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);

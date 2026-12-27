@@ -261,11 +261,11 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
   }
   // The low letterboard sits beside the screen. Its text alone
   // never starts the memory. Require a front view and a useful image size.
-  function fieldVisible(position,heading){
+  function fieldVisible(position,heading,range=77){
     const eye=camera?.position??position;
     const dx=eye.x-screenCentre.x,dz=eye.z-screenCentre.z;
     const approach=dx*site.c-dz*site.s,cross=dx*site.s+dz*site.c;
-    if(approach<1.15*Math.abs(cross)||approach>77||approach<=0)return false;
+    if(approach<1.15*Math.abs(cross)||approach>range||approach<=0)return false;
     if(camera?.isPerspectiveCamera){
       camera.updateWorldMatrix(true,false);
       look.set(screenCentre.x,site.y+FIELD.y,screenCentre.z).project(camera);
@@ -318,8 +318,10 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     const frontage=v6&&valid&&onRoad&&q.edge===TOWN_ROAD&&q.structure==='ground'&&
       Math.abs(town.cinema.s-q.s)<92;
     const marquee=frontage&&forward&&faces(position,heading,town.cinema);
-    const viewingBay=frontage&&Math.abs(speed)<.35&&!!world.narrativeBays?.parkingSurface?.(x,z);
-    const inField=frontage&&(forward&&direction===1||viewingBay)&&fieldVisible(position,heading);
+    const upper=v6&&valid&&surface?.arrivalId==='greyhaven_field'&&surface.stop;
+    const viewingBay=Math.abs(speed)<.35&&(upper||frontage&&!!world.narrativeBays?.parkingSurface?.(x,z));
+    const inField=(frontage&&forward&&direction===1||viewingBay||upper&&direction===1)&&
+      fieldVisible(position,heading,upper?136:77);
     // This survey is for the roadside facility, not the distant dome.
     // The last few metres count as passing even with a sideways glance.
     const approaching=v6&&forward&&q.edge===MERIDIAN.road&&q.structure==='ground'?

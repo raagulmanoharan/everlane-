@@ -8,7 +8,8 @@ import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './aut
 import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
-import {nearestRoadSurface,indexRoadNetwork,vergeClearance} from './destination-road-network.js';
+import {nearestRoadSurface,indexRoadNetwork,connectRoadNetwork,vergeClearance} from './destination-road-network.js';
+import {addReturnAccess} from './return-crossing-access.js';
 import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
 import {returnCrossingPreview} from './return-crossing-clue.js';
 import {COUNTY} from './county-config.js';
@@ -21,7 +22,17 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 export function createAuthoredSites(world){
  const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  if(world.county)for(const stored of world.county.sites){
-  const p=structuredClone(stored);engineerHeadland(p);p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
+  const p=structuredClone(stored);engineerHeadland(p);
+  if(p.id==='echo_underpass'){
+   // Retire the old outlying photo pad in the saved plan. The access and
+   // markings now share the level, already supported booth apron.
+   p.campus=AUTHORED_DISCOVERY_BY_ID[p.id].campus;
+   p.foundations=p.gradedFoundations=p.campus.foundations;
+   p.arrivalVolumes=p.campus.arrivalVolumes;
+   addReturnAccess(p.journey,p.y);
+   connectRoadNetwork(p,p.journey);
+  }
+  p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
  function plan(id){
   if(cache.has(id))return cache.get(id);

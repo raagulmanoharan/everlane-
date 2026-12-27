@@ -8,30 +8,53 @@ import {headingToward,roadApproachHeading} from './sign-orientation.js';
 const cache=new WeakMap();
 const face=(title,subtitle,footer,arrow='↑')=>({title,subtitle,footer,arrow});
 
+// The survey's stop names also describe photographs and the state of the
+// abandoned grounds. These are the shorter names used when the roads were open.
+const parkingNames={
+ keeper_pier:'LANTERN QUAY',north_observatory:'INSTRUMENT COURT',
+ last_mile_overlook:'VALLEY TERRACE',reservoir_steps:'GAUGE TERRACE',
+ orchard_screen:'AUDIENCE ROWS',departure_court:'DROP-OFF BAY',
+ relay_garden:'RELAY YARD',blue_hour_lido:'UPPER BATHS',echo_underpass:'BOOTH PARKING',
+ winter_conservatory:'SPECIMEN COURT',hollow_grove:'CANOPY CLEARING',
+};
+
+// In the driver's frame, looking along -Z, +X is to the right.
+const rightOf=(q,dx,dz)=>q.tx*dz-q.tz*dx;
+
 // One bounded sign plan for the actual road graph. Highway return mouths must
 // never advertise themselves as the primary entrance to the same destination.
 export function journeyWayfinding(world,p){
  world=siteReceivingRoad(world,p);
  if(cache.has(p.journey))return cache.get(p.journey);
  const signs=[],entry=surveyEntrance(p),edges=p.journey.edges;
- const local=(edge,s,role,front,back,targetS=s)=>{
+ const local=(edge,s,role,front,back,targetS=s,targetEdge=edge)=>{
   let chosen;
-  for(const advance of role==='optional'?[0,8]:[0])for(const ds of [0,-8,8])for(const side of [1,-1])for(const gap of [2,3.5,5]){
-   if(chosen)continue;
-   const station=Math.max(1,Math.min(edge.length-1,s+ds)),q=sampleJourney(p,edge.id,station/edge.length),x=q.x+q.tx*advance+side*q.tz*(edge.width/2+gap),z=q.z+q.tz*advance-side*q.tx*(edge.width/2+gap),v=sitePoint(p,x,z);
-   if(roadSurfaceCandidates(p,x,z).some(r=>r.distance<r.width/2+1&&Math.abs(r.y-q.y)<1))continue;
-   if(Math.abs(v.x-world.roadCenter(v.z))<world.roadHalfWidth(v.z)+1&&Math.abs(q.y-world.roadHeight(v.z))<1)continue;
-   chosen={q,v,station};
+  const eyeAt=t=>{
+   const q=sampleJourney(p,edge.id,t/edge.length),extra=t-q.s;
+   return sitePoint(p,q.x+q.tx*extra,q.z+q.tz*extra);
+  };
+  for(const ds of [0,-8,8]){
+   const station=Math.max(1,Math.min(edge.length-1,s+ds)),q=sampleJourney(p,edge.id,station/edge.length);
+   const prior=eyeAt(station-24),next=eyeAt(station+24);
+   for(const side of [1,-1])for(const gap of [2,3.5,5]){
+    const x=q.x+side*q.tz*(edge.width/2+gap),z=q.z-side*q.tx*(edge.width/2+gap),v=sitePoint(p,x,z);
+    if(roadSurfaceCandidates(p,x,z).some(r=>r.distance<r.width/2+1&&Math.abs(r.y-q.y)<1))continue;
+    if(Math.abs(v.x-world.roadCenter(v.z))<world.roadHalfWidth(v.z)+1&&Math.abs(q.y-world.roadHeight(v.z))<1)continue;
+    // On a tight bend the back of a board on the outer verge can be
+    // edge-on. Try the other shoulder while keeping the same advance.
+    const heading=headingToward(v,prior),alignment=-Math.cos(headingToward(v,next)-heading);
+    if(!chosen||alignment>chosen.alignment+.01)chosen={q,v,station,heading,alignment};
+    if(alignment>.75)break;
+   }
+   if(chosen)break;
   }
   if(!chosen)throw Error(`No clear wayfinding shoulder: ${p.id}/${edge.id}/${s}`);
-  const {q,v,station}=chosen;
+  const {q,v,station,heading}=chosen;
   if(role==='junction-guide'){
-   const aim=sampleJourney(p,edge.id,targetS/edge.length),dx=aim.x-q.x,dz=aim.z-q.z,turn=Math.atan2(dx*q.tz-dz*q.tx,dx*q.tx+dz*q.tz);
+   const aim=sampleJourney(p,edge.id,targetS/edge.length),dx=aim.x-q.x,dz=aim.z-q.z,turn=Math.atan2(rightOf(q,dx,dz),dx*q.tx+dz*q.tz);
    front={...front,arrow:turn>.38?'→':turn<-.38?'←':'↑'};
   }
-  const prior=sampleJourney(p,edge.id,Math.max(0,station-24)/edge.length),extend=Math.max(0,24-station);
-  const eye=sitePoint(p,prior.x-prior.tx*extend,prior.z-prior.tz*extend);
-  signs.push({id:`${p.id}:${role}:${edge.id}:${Math.round(s)}`,siteId:p.id,role,edge:edge.id,s:station,x:v.x,z:v.z,heading:headingToward(v,eye),faces:[front,back],target:{edge:edge.id,s:targetS}});
+  signs.push({id:`${p.id}:${role}:${edge.id}:${Math.round(s)}`,siteId:p.id,role,edge:edge.id,s:station,x:v.x,z:v.z,heading,faces:[front,back],target:{edge:targetEdge.id,s:targetS}});
  };
  for(const j of p.journey.junctions){
   const incoming=j.edge==='main',offsets=incoming?[8,120,-120]:[8];
@@ -64,29 +87,48 @@ export function journeyWayfinding(world,p){
   for(let s=24;s<main.length*.4;s+=4){
    const q=sampleJourney(p,'main',s/main.length),v=sitePoint(p,q.x,q.z);
    if(Math.abs(v.x-world.roadCenter(v.z))<world.roadHalfWidth(v.z)+5)continue;
-   const aim=sampleJourney(p,'main',(s+28)/main.length),turn=q.tx*(aim.z-q.z)-q.tz*(aim.x-q.x);
+   const aim=sampleJourney(p,'main',(s+28)/main.length),turn=rightOf(q,aim.x-q.x,aim.z-q.z);
    local(main,s,'peel-off',face('SAD HILL','GRAVEL ENTRANCE',p.mapCode,turn>=0?'↗':'↖'),face('COUNTY ROAD','FOLLOW GRAVEL TRACK',p.mapCode),s+28);break;
   }
  }
- if(exit)for(const s of [Math.min(18,exit.length*.15),Math.max(20,exit.length-38)])local(exit,s,'way-out',face('COUNTY ROAD','WAY OUT',p.mapCode+' · RETURN ROAD'),face(p.name.toUpperCase(),'SITE ACCESS',p.mapCode+' · TWO-WAY ROAD'),exit.length);
+ const out=face('COUNTY ROAD','WAY OUT',p.receivingRoad?.name?.toUpperCase()||p.mapCode);
+ const back=face('COUNTY ROAD','VIA MAIN ENTRANCE',p.mapCode);
+ if(exit)for(const s of [Math.min(18,exit.length*.15),Math.max(20,exit.length-38)])local(exit,s,'way-out',out,face(p.name.toUpperCase(),'SITE ACCESS',p.mapCode+' · TWO-WAY ROAD'),exit.length);
+ const turnouts=new Map(edges.filter(e=>e.role==='view'||e.role==='return-apron').map(e=>[e.from,e]));
  for(const e of edges){
-  if(e.role==='view'){
-   // The cemetery photo spur is an open stone circle, not a signed dead end.
-   // Keep navigation on the valley approach, outside the historic composition.
-   if(p.id==='sad_hill'&&e.id==='photo'){
-    const approach=edges.find(edge=>edge.id==='main');
-    local(approach,approach.length-24,'view-guide',face('THE STONE CIRCLE','CONTINUE INTO GRAVE FIELD',p.mapCode),face('COUNTY ROAD','RETURN VIA VALLEY TRACK',p.mapCode),approach.length);
-    continue;
-   }
-   const end=e.points.at(-1),stop=p.journey.stops.find(s=>Math.hypot(s.x-end.x,s.z-end.z)<1),title=stop?.name||'VIEWPOINT';
-   local(e,Math.min(14,e.length*.8),'optional',face(title.toUpperCase(),p.pilotRevision&&e.id==='photo'?'VISITOR PARKING · PHOTO STOP':'OPTIONAL · DEAD END',p.mapCode),face('ACCESS ROAD','RETURN TO THROUGH ROAD',p.mapCode),e.length);
+  if(p.id==='sad_hill'&&e.id==='main'){
+   // Keep the last plate on the approach, outside the open grave field.
+   local(e,e.length-24,'view-guide',face('THE STONE CIRCLE','VALLEY TRACK',p.mapCode),face('COUNTY ROAD','VIA VALLEY TRACK',p.mapCode),e.length);
   }
   if(!['main','campus','exit'].includes(e.role))continue;
   const junctions=e.connections.filter(c=>{
    if(p.id==='sad_hill'){const q=sampleJourney(p,e.id,c.s/e.length);if(Math.hypot(q.x,q.z)<30)return false;}
+   if(turnouts.has(c.node))return true;
    return c.s>25&&c.s<e.length-20&&p.journey.graph.edges.filter(a=>a.from===c.node||a.to===c.node).length>=3;
   });
-  for(const c of junctions.slice(0,6))local(e,c.s-12,'junction-guide',e.role==='main'?face(p.name.toUpperCase(),'CONTINUE ON APPROACH',p.mapCode):face('COUNTY ROAD','FOLLOW THROUGH ROAD',p.mapCode),face('RETURN VIA APPROACH','TWO-WAY ROAD',p.mapCode),Math.min(e.length,c.s+25));
+  for(const c of junctions.slice(0,6)){
+   const branch=turnouts.get(c.node);
+   const onward=e.role==='main'?face(p.name.toUpperCase(),p.journey.label.toUpperCase(),p.mapCode):out;
+   if(!branch){
+    local(e,c.s-12,'junction-guide',onward,back,Math.min(e.length,c.s+25));
+    continue;
+   }
+   // Straddle the actual junction with two boards. A board
+   // halfway down a parking spur is edge-on until the driver has turned.
+   // Each approach sees the bay first, then confirmation of the through road.
+   const road=sampleJourney(p,e.id,c.s/e.length),spur=sampleJourney(p,branch.id,0);
+   const right=rightOf(road,spur.tx,spur.tz)>0;
+   const title=branch.id==='photo'?(p.pilotRevision?'RECEPTION':parkingNames[p.id]):
+    p.id==='keeper_pier'?'HARBOUR LOOKOUT':'PUMP APRON';
+   // A 5.1 m parking space must fit past the road edge. At Valley Terrace
+   // the stop is on the verge and a parked sedan would occupy the lane.
+   const subtitle=branch.length-e.width/2<5.1?'ROADSIDE STOP · DEAD END':
+    branch.role==='return-apron'?'DEAD END':'PARKING · DEAD END';
+   const bay=arrow=>face(title,subtitle,p.mapCode,arrow);
+   const advance=Math.max(12,branch.width/2+5),beyond=Math.max(14,advance);
+   local(e,c.s-advance,'optional',bay(right?'→':'←'),back,branch.length,branch);
+   local(e,c.s+beyond,'junction-guide',onward,bay(right?'←':'→'),Math.min(e.length,c.s+beyond+25));
+  }
  }
  cache.set(p.journey,signs);return signs;
 }

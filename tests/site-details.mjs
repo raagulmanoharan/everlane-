@@ -62,6 +62,9 @@ try{
       assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<.001,id+' normal');
       assert.ok(uv.getX(i)>=0&&uv.getX(i)<=1&&uv.getY(i)>=.2&&uv.getY(i)<=1,id+' alloy/wear');
       assert.ok(color.getX(i)+color.getY(i)+color.getZ(i)>0,id+' vertex colour');
+      // The projectionist's room and stair must be outside the sight
+      // fan from the upper bays. Test the actual shipped Blender mesh.
+      if(id==='cinema'&&x>17)assert(z < FIELD.z-FIELD.width/2-.062*x,'booth intersects viewing cone');
       // Reject the first review's catwalk crossing the projected image.
       if(id==='cinema'&&Math.abs(z-FIELD.z)<FIELD.width/2&&Math.abs(y-FIELD.y+FIELD.signY)<FIELD.height/2){
         assert(x<0||x>17,'structure across screen');

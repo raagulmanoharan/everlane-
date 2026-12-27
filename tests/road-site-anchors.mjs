@@ -17,7 +17,7 @@ const world=Object.assign(Object.create(World.prototype),{
 });
 const surface=world.surfaceContext();
 assert.equal(new Set(ROAD_SITE_ANCHORS.map(a=>a.id)).size,6);
-for(const {id,x,y,z,yaw} of ROAD_SITE_ANCHORS){
+for(const {id,x,y,z,yaw,foundation=0} of ROAD_SITE_ANCHORS){
   const c=Math.cos(yaw),s=Math.sin(yaw);
   const file=gunzipSync(readFileSync(new URL('../public/assets/site-design/'+id+'.glb.gz',import.meta.url)));
   const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'');
@@ -44,7 +44,11 @@ for(const {id,x,y,z,yaw} of ROAD_SITE_ANCHORS){
     assert(clearance>1.5 && min.y+y-road.surfaceY>4.1,'clock must clear the footway');
   }else{
     assert(clearance>ROAD_SHOULDER+3,id+' approaches the shoulder');
-    assert(Math.abs(y-world.groundHeightAt(x,z))<.01,id+' foundation survey changed');
+    assert(Math.abs(y-foundation-world.groundHeightAt(x,z))<.01,id+' foundation survey changed');
+    if(id==='high-pass'){
+      const doorstep=y-.876-world.groundHeightAt(x-3.16*c,z+3.16*s);
+      assert(doorstep>.08&&doorstep<.24,'snow bank buries the door or leaves the tread suspended');
+    }
     if(id!=='crosstown'){
       const cell=county.roadCell(road.edge,road.index-road.road.start);
       const side=id==='west-reach'?1:0;

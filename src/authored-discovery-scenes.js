@@ -5,6 +5,7 @@ import {buildKeeperPierDetails,keeperLanternGeometry,KEEPER_LANTERN} from './kee
 import catalog from './landmark-catalog.js';
 import {buildCampusDetailsSteps} from './authored-campus-details.js';
 import {drainedBaths,pictureField,disconnectedSupply} from './patrol-landmarks.js';
+import {markReturnBays} from './return-crossing-access.js';
 
 // Original monumental compositions, authored after viewing the 2026-10-31
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
@@ -20,8 +21,14 @@ export function* buildAuthoredSceneSteps(spec,t){
  // Arrival belongs to the road network. Keep the photographic stopping bay off
  // the through-lane instead of repeating a large rectangular parking carpet.
  const photo=spec.campus?.photo||{x:court.x+court.width*.25,z:court.z};
- footprint(22,13,photo.x,photo.z,pavement);lamp(photo.x+9,photo.z+5,4.7);bench(photo.x+6,photo.z+4.8);
- parkLines(photo.x-5,photo.z+1,3);
+ if(spec.id==='echo_underpass')markReturnBays(t);
+ else{
+  footprint(22,13,photo.x,photo.z,pavement);lamp(photo.x+9,photo.z+5,4.7);
+  // At Hollow Relay the spur crosses the yard diagonally. Set the bench
+  // against the opposite edge of the existing pad to leave the turn clear.
+  bench(photo.x+6,photo.z+(spec.id==='relay_garden'?-4.8:4.8));
+  parkLines(photo.x-5,photo.z+1,3);
+ }
  function ring(x,y,z,r,m=metal,tube=.09,segments=40){deferGeometry(()=>{const g=new THREE.TorusGeometry(r,tube,5,segments);g.rotateX(Math.PI/2);g.translate(x,y,z);return g;},m);}
  function gridRoof(x,y,z,w,d,m=metal){box(x,y,z,w,.35,d,m);for(let u=-w/2+3;u<w/2;u+=5)box(x+u,y-.40,z,.16,.55,d-.6,metal);for(let v=-d/2+2;v<d/2;v+=4)box(x,y+.21,z+v,w-.4,.08,.10,silver);}
  function gable(x,y,z,w,d,h){const v=[[-w/2,0,-d/2],[0,h,-d/2],[w/2,0,-d/2],[-w/2,0,d/2],[0,h,d/2],[w/2,0,d/2]],faces=[[0,3,1],[1,3,4],[1,4,2],[2,4,5],[0,1,2],[3,5,4]];for(const [j,face]of faces.entries()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(face.flatMap(i=>[v[i][0]+x,v[i][1]+y,v[i][2]+z]),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1],2));g.computeVertexNormals();add(g,j<4?metal:pale);}}

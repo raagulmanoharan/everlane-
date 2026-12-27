@@ -1,3 +1,4 @@
+import {arrivalPlans,arrivalSurface} from '../site-arrivals.js';
 import {createReachMemory} from './reach-memory.js';
 import {createGeography, independentRoad} from './geography.js';
 import {authoredSurfaceCandidates} from '../authored-road-surfaces.js';
@@ -76,12 +77,23 @@ function localNetwork(world) {
       portals.get(owner).push({road, s, direction:j.edge === 'main' ? 1 : -1});
     }
   }
+  // Survey a turn, never an entire car park behind the hill. Store
+  // independent distance along each drive under its own stable key.
+  for (const {road,stations,path} of arrivalPlans(world)) {
+    extra.set(path.id,path);
+    if (!portals.has(road)) portals.set(road,[]);
+    portals.get(road).push({road:path,s:stations[0].s,direction:1,span:18},
+      {road:path,s:stations.at(-1).s,direction:-1,span:18});
+  }
   const canonical = id => aliases.get(id) || id;
   const lookup = id => extra.get(id) || atlas.roads.get(id);
 
   function locate(position, heading, previous) {
     const {x,y,z} = position;
     const candidates = authoredSurfaceCandidates(world,x,z);
+    const entry = arrivalSurface(world,x,z);
+    if (entry) candidates.push({id:'arrival:'+entry.arrivalId,s:entry.arc,
+      width:entry.width,distance:entry.distance,surfaceY:entry.surfaceY,tx:entry.tx,tz:entry.tz});
     if (atlas.trunkActive(z)) {
       const highway = atlas.trunkAt(z), distance = Math.abs(x-highway.x);
       if (distance <= highway.halfWidth+.43) {
@@ -160,7 +172,7 @@ function localNetwork(world) {
       for (const port of portals.get(road.id) || EMPTY) {
         if (!ahead(port.s)) continue;
         const start = port.direction > 0 ? 0 : port.road.length;
-        record(port.road,start,start + port.direction * reach(port.s),PREVIEW);
+        record(port.road,start,start + port.direction * Math.min(port.span ?? 56,reach(port.s)),PREVIEW);
       }
       let next, best = .45;
       for (const {node,s:at} of road.connections) {
@@ -479,7 +491,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     preview = hit;
     reach?.approach(hit,recall);
     const metres = 250 + Math.min(250,80+speed*6)*Math.min(1,Math.max(0,visibility));
-    network.preview(hit,metres,record);
+    network.preview(hit,road.id.startsWith('arrival:') ? 64 : metres,record);
   }
   function drive(hit,distance) {
     const {road,s} = hit;
@@ -586,7 +598,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
       lastHit = hit;
       reach?.observe(hit,p,mark,level);
       geography.observe({position:p,heading,speed,weather,dt:elapsed/count,visibility,
-        road:hit?.road.id,station:hit?.s},mark,level);
+        road:hit?.road.id,station:hit?.s,arrivals:!!reach},mark,level);
     }
     if (moving) {
       sample.x = x;
@@ -607,8 +619,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     // Only queried at a voluntary standstill. The person has to get to
     // the real visitor entrance or turnout, not merely see a road sign.
     atDetour(pos){
-      return reach && pos && geography.catalogue.find(p=>visited(p.id)&&
-        Math.abs(p.y-pos.y)<3&&Math.hypot(p.x-pos.x,p.z-pos.z)<65)?.id;
+      if (reach && pos) return geography.atDetour(pos,visited);
     },
     witness(key,frame){
       if(reach?.witness(story,key,frame,recall))revision++;

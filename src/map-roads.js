@@ -60,7 +60,7 @@ function slice(section,a,b){
     offset:a.s,length:b.s-a.s,from:a.node,to:b.node};
 }
 
-export function attachApproaches(sections,paths){
+export function attachApproaches(sections,paths,arrivals=[]){
   const added=[],cuts=new Map();
   for(const {r,points,bounds} of paths){
     if(!r.site)continue;
@@ -103,6 +103,17 @@ export function attachApproaches(sections,paths){
       added.push({id:node,name:r.name,parent:r.parent,turn:true,approach:true,
         from:cut.node,to:start?edge.from:edge.to,points:link,start:0,end:8,length});
     }
+  }
+  // Two surveyed station cuts per access lane. Both must be present.
+  // Nothing is inferred from overlapping X/Z footprints.
+  for(const {r,points,bounds} of arrivals){
+    const owner=sections.find(s=>s.id===r.receiving);
+    if(!owner||r.entrance<=0||r.exit>=owner.length)continue;
+    const from=r.id+'/in',to=r.id+'/out';
+    if(!cuts.has(owner))cuts.set(owner,[]);
+    cuts.get(owner).push({s:r.entrance,node:from},{s:r.exit,node:to});
+    added.push({id:r.id,parent:r.id,approach:true,visitor:true,name:'Access road',
+      bounds,points,start:0,end:points.length-8,length:r.length,from,to});
   }
   if(!added.length)return sections;
   const joined=[];

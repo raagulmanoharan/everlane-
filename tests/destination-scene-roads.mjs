@@ -7,17 +7,23 @@ import {roadCells,roadSurfaceCandidates,localRoadPoint} from '../src/destination
 import {roadIntersection,roadPolygon,polygonArea} from '../src/road-paving.js';
 import {journeyFixtures} from '../src/journey-fixtures.js';
 import {journeyWayfinding} from '../src/journey-wayfinding.js';
+import {readAtlas} from '../tools/world/read-atlas.mjs';
+import {createCountyRoute} from '../src/county-route.js';
 
 const context=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>context})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1),results=[];
-for(const seed of [42,1,-379914100]){
- const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}}),renderer=createAuthoredDiscoveryRenderer(world);
+const county=process.argv.includes('--atlas')?readAtlas():null;
+for(const seed of county?[county.manifest.seedNumber]:[42,1,-379914100]){
+ const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
+ if(county)Object.assign(world,{county,route:createCountyRoute(county)});
+ const renderer=createAuthoredDiscoveryRenderer(world);
  try{for(const plan of world.authored().all()){
   const scene=renderer.build(plan),cells=roadCells(plan),pads=scene.userData.pavedAreas||[],signs=journeyWayfinding(world,plan),label=`${seed}/${plan.id}`;
   const gate=scene.userData.campusAccess?.entry;
-  assert(gate,`${label}: the real approach needs its covered entrance`);
-  for(const cell of cells){
+  const open=['old_growth','cemetery'].includes(plan.placement.context);
+  assert.equal(!!gate,!open,`${label}: only built precincts have inspection canopies`);
+  if(gate)for(const cell of cells){
    const q=localRoadPoint(plan,cell.center.x,cell.center.z),dx=q.x-gate.x,dz=q.z-gate.z;
    if(Math.abs(dx*gate.tx+dz*gate.tz)<gate.length/2&&Math.abs(dx*gate.tz-dz*gate.tx)<1)
     assert(!cell.rails.some(Boolean),`${label}: gate rails duplicate the roadside barrier`);
@@ -54,5 +60,5 @@ for(const seed of [42,1,-379914100]){
   results.push({seed,id:plan.id,pavedAreas:pads.length,signs:signs.length,passed:true});
  }}finally{renderer.dispose();}
 }
-texture.dispose();mkdirSync('artifacts',{recursive:true});writeFileSync('artifacts/destination-scene-roads.json',JSON.stringify({passed:true,results},null,2));
+texture.dispose();mkdirSync('artifacts',{recursive:true});writeFileSync(`artifacts/destination-scene-roads${county?'-atlas':''}.json`,JSON.stringify({passed:true,results},null,2));
 console.log(JSON.stringify({passed:true,sites:results.length,apronAndRoadOverlaps:0,duplicateLegacyRails:0,entranceAndExitSigns:true}));

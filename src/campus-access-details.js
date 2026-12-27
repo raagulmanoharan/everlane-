@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import {nearestJourney,sampleJourney} from './authored-journeys.js';
+import {journeyRoadCells,nearestJourney,sampleJourney} from './authored-journeys.js';
 
 // Reuses the open-main-gate / closed-side-boundary language of the inspected
 // campus-reference.jpg and the 2026-11-01 restricted-lighting concept
 // exec-967e0dcd-5d93-407b-85fc-21bb8c7409f2.png. Geometry is real, batched into
 // the existing weathered materials; no fence texture or light is allocated.
 const FRONTS={keeper_pier:-100,north_observatory:-100,last_mile_overlook:-82,reservoir_steps:-112,orchard_screen:-92,departure_court:-82,relay_garden:-100,blue_hour_lido:-72,echo_underpass:-88,winter_conservatory:-92};
-const LIMIT=11,HEIGHT=2.7;
+const LIMIT=11,HEIGHT=2.7,ENTRY_LENGTH=19.2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function* buildCampusAccessSteps(spec,t){
@@ -63,10 +63,14 @@ export function* buildCampusAccessSteps(spec,t){
   // The inspection canopy spans the straight east service lane at the
   // instrument hall. Leave the western summit road open to the rotunda.
   if(plan.headland==='meridian')return{...road(98,-117),x:98,z:-117,tx:0,tz:1,halfSpan:6.5};
-  if(spec.id==='north_observatory')return{...road(0,-112),x:0,z:-112,tx:0,tz:1,halfSpan:6.5};
   const edge=plan.journey.edges.find(e=>e.id==='main'),target=FRONTS[spec.id]-12,candidates=[];
-  for(let s=Math.max(15,edge.length-240);s<edge.length-15;s+=3){
+  // A straight can still carry the end of a bend rail. Place the whole
+  // checkpoint, including its own side barriers, clear of those runs.
+  const first=Math.max(15,edge.length-240),half=ENTRY_LENGTH/2;
+  const rails=journeyRoadCells(plan).filter(c=>c.edge==='main'&&c.toS>first-half&&c.rails.some(Boolean));
+  for(let s=first;s<edge.length-15;s+=3){
    yield;
+   if(rails.some(c=>c.toS>s-half&&c.fromS<s+half))continue;
    const q=sampleJourney(plan,'main',s/edge.length),a=sampleJourney(plan,'main',(s-10)/edge.length),b=sampleJourney(plan,'main',(s+10)/edge.length);
    // The harbour approaches the quay from its side. Its straight entry lies
    // just outside the old front-only gate search; keep all clearance checks.
@@ -116,14 +120,14 @@ export function* buildCampusAccessSteps(spec,t){
    const lamp=rotate(q,side*halfSpan,-7.65);box(lamp.x,roofBottom-.7,lamp.z,.28,.54,.30,red,angle);
   }
   // Genuine open-sided covered lane, with a separate overhead collision slab.
-  box(q.x,roofBottom+.18,q.z,roofWidth,.36,19.2,metal,angle,true);
+  box(q.x,roofBottom+.18,q.z,roofWidth,.36,ENTRY_LENGTH,metal,angle,true);
   box(q.x,roofBottom-.04,q.z,roofWidth-.8,.08,18.5,dark,angle);
   for(let v=-8;v<=8;v+=4){const p=rotate(q,0,v);box(p.x,roofBottom-beamDrop,p.z,roofWidth-1.1,beamDepth,.18,metal,angle);}
   for(const v of [-8,8]){const p=rotate(q,0,v);box(p.x,roofBottom+.45,p.z,roofWidth+.3,.34,.25,metal,angle);}
   const header=rotate(q,0,-9.64);box(header.x,roofBottom+.18,header.z,roofWidth-.4,.30,.08,dark,angle);
   // Small weathered inspection stripes on the trim, well above vehicle space.
   for(let u=-(halfSpan-1);u<=halfSpan-1;u+=1){const p=rotate(q,u,-9.70);box(p.x,roofBottom+.18,p.z,.48,.18,.04,ink,angle);}
-  access.entry={x:q.x,z:q.z,tx:q.tx,tz:q.tz,roadY,roofBottom,halfSpan,beamDepth,clearWidth:halfSpan*2-1.65,headroom:roofBottom-underBeam-Math.max(...levels),length:19.2};
+  access.entry={x:q.x,z:q.z,tx:q.tx,tz:q.tz,roadY,roofBottom,halfSpan,beamDepth,clearWidth:halfSpan*2-1.65,headroom:roofBottom-underBeam-Math.max(...levels),length:ENTRY_LENGTH};
  }
 
  // Front security wings and their returns make a controlled precinct rather

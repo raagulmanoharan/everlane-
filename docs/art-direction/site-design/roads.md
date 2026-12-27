@@ -33,10 +33,12 @@ The transforms below are world X, Y, Z and yaw in radians. Local Y is up, local 
 | west-reach | cross-4-5/part-1-2 #148 → #150, 1221.35 m | −17.00 | 16531.617 | 155.459 | −53038.277 | −1.717928 |
 | dunwich | dunwich:east:8/part-8-2 #13 → lot 25638, 72.65 m | +7.16 | 7947.724 | 57.267 | −54782.198 | 1.370044 |
 | sound | peninsula-sound #20 → #33, 164.97 m | +17.00 | −31548.745 | 20.313 | −8161.076 | 2.972200 |
-| crescent | peninsula-crescent #20 → #29, 144.97 m | +15.00 | 5785.116 | 117.828 | −41128.455 | −2.002588 |
+| crescent | peninsula-crescent #20 → #29, 144.97 m | +15.00 | 5785.116 | 117.763 | −41128.455 | −2.002588 |
 | crosstown | avenue 505 → 530 m, mere-city:east:8/part-11-2 | +20.00 | −7758.219 | 43.809 | −21424.459 | 1.605465 |
 
 The ground ranges below come from [World.groundHeightAt](../../../src/world.js) across the indicated rectangular envelopes, sampled every 0.5 m along and 0.25 m across. The gaps to pavement use the nearest centreline less half its actual width. All five freestanding envelopes sampled dry. See the checks below for dimensions and clearances after export.
+
+The bothy origin sits 936 mm above the regraded ground. Its lower doorstep is 876 mm below that origin. The Crescent shelter uses the new bank surface datum.
 
 ## Site plans
 

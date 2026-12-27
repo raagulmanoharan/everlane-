@@ -98,7 +98,8 @@ export function createReachMemory(world){
     }
   }
   function observe(hit,p,mark,level){
-    if(Math.abs(p.x-field.x)<18&&Math.abs(p.z-field.z)<18&&Math.abs(p.y-field.y)<2.4){
+    // The old viewing strip remains a full visit alongside the new court.
+    if(level(FIELD_ID)!==3&&Math.abs(p.x-field.x)<18&&Math.abs(p.z-field.z)<18&&Math.abs(p.y-field.y)<2.4){
       const bay=world.narrativeBays?.parkingSurface?.(p.x,p.z);
       if(bay&&Math.abs(bay.s-field.s)<10&&bay.lateral<-bay.road.width*.5-1){
         mark(FIELD_ID,3);
@@ -109,10 +110,7 @@ export function createReachMemory(world){
     if(!local)return;
     for(const place of local){
       if(Math.abs(place.s-hit.s)>26||Math.abs(p.y-place.y)>4)continue;
-      if(place.id===FIELD_ID){
-        // Driving past identifies the place. The parking strip owns arrival.
-        mark(place.id,2);
-      }else if(level(place.id)!==3)mark(place.id,3);
+      if(level(place.id)!==3)mark(place.id,place.id===FIELD_ID?2:3);
     }
   }
 

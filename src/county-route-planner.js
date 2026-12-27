@@ -1,3 +1,4 @@
+import {arrivalPaths} from './site-arrivals.js';
 import {STREETS,AVENUE} from './crosstown.js';
 import TinyQueue from 'tinyqueue';
 import {attachApproaches} from './map-roads.js';
@@ -112,6 +113,8 @@ export function createRoutePlanner(atlas, paths, knowledge) {
   const bounds = new Map(paths.map(({r, bounds}) => [r.id, bounds]));
   const adjacency = new Map(), county = [];
   const receiving=new Map();
+  const arrivals=arrivalPaths({county:atlas});
+  if(indexed)for(const {r} of arrivals)receiving.set(r.receiving,[]);
   if(indexed)for(const {r} of paths){
     const id=r.site?.receivingRoad?.id;
     if(id)receiving.set(id,[]);
@@ -145,7 +148,7 @@ export function createRoutePlanner(atlas, paths, knowledge) {
       if(section)county.push(section);
     }
   }
-  const sections=attachApproaches(county,paths);
+  const sections=attachApproaches(county,paths,arrivals);
   const extra=[];
   for(const section of sections){
     if(knowledge&&section.approach)section.name='';
@@ -288,6 +291,9 @@ export function createRoutePlanner(atlas, paths, knowledge) {
     }
     for (const arc of start.section.directions) enqueue(arc);
     function permitted(arc,next){
+      // A visit can start or finish inside a turnout. Never turn
+      // somebody through a parking area as a shortcut on a longer drive.
+      if(next.section.visitor&&next.section!==goal.section)return false;
       return arc.section!==next.section&&(arc.section.approach||next.section.approach||
         arc.exit.x*next.enter.x+arc.exit.z*next.enter.z>=turnLimit);
     }

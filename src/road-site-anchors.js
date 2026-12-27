@@ -1,11 +1,11 @@
 // Surveyed in local metres. Negative X faces the road. See roads.md for
 // the footprints, the westbound reversal and the Dunwich podium datum.
 export const ROAD_SITE_ANCHORS = [
-  {id:'high-pass', x:11533.562, y:133.062, z:-6156.460, yaw:2.675357},
+  {id:'high-pass', x:11533.562, y:133.062, foundation:.936, z:-6156.460, yaw:2.675357},
   {id:'west-reach', x:16531.617, y:155.459, z:-53038.277, yaw:-1.717928},
   {id:'dunwich', x:7947.724, y:57.267, z:-54782.198, yaw:1.370044},
   {id:'sound', x:-31548.745, y:20.313, z:-8161.076, yaw:2.972200},
-  {id:'crescent', x:5785.116, y:117.828, z:-41128.455, yaw:-2.002588},
+  {id:'crescent', x:5785.116, y:117.763, z:-41128.455, yaw:-2.002588},
   {id:'crosstown', x:-7758.219, y:43.809, z:-21424.459, yaw:1.605465}
 ];
 

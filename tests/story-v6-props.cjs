@@ -73,12 +73,14 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
       const result=await page.evaluate(({name,road,station})=>{
         const e=__everwild;
         if(name==='empty')e.narrative.reset();
-        const state=e.relocateCounty(road,station);
+        const key=road+'/'+station;
+        const state=name.startsWith('cinema-')&&window.lastSurvey===key?e.snapshot():e.relocateCounty(road,station);
+        window.lastSurvey=key;
         return {position:state.position,road:e.narrative.context().where?.road,house:e.narrative.inspect().variants.house};
       },{name,road,station});
       const models=await page.evaluate(()=>__everwild.siteDetailsReady());
       const detailId=name.startsWith('cinema')||name==='booth'?'cinema':
-        name.startsWith('cottage')?'house':name.startsWith('meridian')?'meridian':name;
+        name.startsWith('cottage')?'house':name.startsWith('meridian')?'meridian':name.replace(/-drive$/,'');
       if(name==='empty')assert.ok(!models.includes('house'));
       else assert.ok(models.includes(detailId),'Missing streamed mesh at '+name);
       console.log('Resident details',models);
@@ -121,7 +123,7 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
     await frame('cinema',TOWN_ROAD,FIELD.index-4,town.cinema,9.6,32,1.57,3.7,{x:8,z:FIELD.z});
     await frame('cinema-sign',TOWN_ROAD,FIELD.index-4,town.cinema,7.7,20,2.92,3.6,{x:5,z:-6.45});
     await frame('cinema-gate',TOWN_ROAD,FIELD.index-6,town.cinema,9.9,25,2.68,2.14,{x:FIELD.gateOffset,z:-2.9});
-    await frame('booth',TOWN_ROAD,FIELD.index-5,town.cinema,-4,11,3.98,5.15,{x:23,z:FIELD.z});
+    await frame('booth',TOWN_ROAD,FIELD.index-5,town.cinema,-11,11,3.98,5.15,{x:24,z:-28.4});
     // Park beyond the reverse camera. At +4 the car itself filled the frame.
     await frame('cinema-back',TOWN_ROAD,FIELD.index+10,town.cinema,9.6,-32,1.85,4.2,FIELD);
     await frame('recruitment',SHELTER.road,SHELTER.index,town.recruitment,3.2,.24,1.69,1.42);
@@ -132,6 +134,32 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
     await lane('cottage-return',TOWN_ROAD,465,-1,town.house,3.2);
     await frame('empty',TOWN_ROAD,459,town.house,16,-4,2.35,3.2);
     const {ROAD_SITE_ANCHORS}=await import('../src/road-site-anchors.js');
+    // Leave the parked car on the parent road. A high survey shows the
+    // fork and its island, a low one shows the turn from the driver's eye.
+    const {arrivalPlans}=await import('../src/site-arrivals.js');
+    for(const plan of arrivalPlans({county})){
+      const cinema=plan.id==='greyhaven_field',key=cinema?'cinema':plan.id;
+      const [from,to,offset,height]={
+        cinema:[606,618,-19,27], sound:[18,31,-24,41],
+        'high-pass':[116,119,7.5,2.3],crescent:[25,29,6.8,2.4],'west-reach':[155,151,1.8,2.2]
+      }[key];
+      const station=plan.stations[Math.max(0,from-plan.start)],target=plan.stations[to-plan.start];
+      const i=(county.roads.get(plan.road).start+from)*8;
+      const eye={x:a[i]+station.nx*offset,y:a[i+1]+height,z:a[i+2]+station.nz*offset,yaw:0};
+      const aim=ROAD_SITE_ANCHORS.find(q=>q.id===key);
+      const focus=height>10?target:aim;
+      await frame(key+'-drive',plan.road,cinema?622:to,eye,0,0,0,focus.y-eye.y+2,{x:focus.x-eye.x,z:focus.z-eye.z});
+      if(cinema){
+        const junction=roadStation(county,plan.road,608,1,1.8);
+        const lead=plan.stations[4];
+        await frame('cinema-fork',plan.road,622,{...junction,yaw:0},0,0,1.55,
+          lead.y-junction.y+1.8,{x:lead.x-junction.x,z:lead.z-junction.z});
+        const court=plan.stations[623-plan.start],yaw=town.cinema.yaw;
+        await frame('cinema-court',plan.road,622,{...court,yaw:0},0,0,1.6,FIELD.y+town.cinema.y-court.y,{
+          x:town.cinema.x+Math.sin(yaw)*FIELD.z-court.x,z:town.cinema.z+Math.cos(yaw)*FIELD.z-court.z
+        });
+      }
+    }
     const roads={'west-reach':['cross-4-5/part-1-2',150,-18,-14,3.4,4.1],
       'high-pass':['regional-148/part-1-1',119,-15,9.1,3,2.8],
       dunwich:['dunwich:east:8/part-8-2',13,-7.4,-9,3.1,5.8],
@@ -155,6 +183,10 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
           const at=(x,y,z)=>[p.x+x*p.c+z*p.s-offset[0],p.y+y-offset[1],p.z-x*p.s+z*p.c-offset[2]];
           const [x,y,z]=at(6,4,-80),[targetX,targetY,targetZ]=at(-22,14,-12);
           game.countyFrame(road,0,{x,y,z,targetX,targetY,targetZ});
+        }
+        if(id==='echo_underpass'){
+          const [dx,dy,dz]=offset;
+          game.countyFrame(road,0,{x:-3528-dx,y:61-dy,z:-21373-dz,targetX:-3505-dx,targetY:59-dy,targetZ:-21382-dz});
         }
         return {models,picture:document.querySelector('#game > canvas').toDataURL('image/jpeg',.94).split(',')[1]};
       },{id:site.id,road:TOWN_ROAD,offset:Array.from(a.slice(origin,origin+3))});

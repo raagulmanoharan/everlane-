@@ -3,6 +3,7 @@ import {JOURNEY_LAYOUTS} from './authored-journey-layouts.js';
 import {CAMPUS_LAYOUTS} from './authored-campus-layouts.js';
 import {connectRoadNetwork,indexRoadNetwork,ROAD_DECK_THICKNESS} from './destination-road-network.js';
 import {markRoadEndings} from './road-endings.js';
+import {addReturnAccess} from './return-crossing-access.js';
 export {roadSurfaceCandidates as journeySurfaceCandidates,roadCells as journeyRoadCells} from './destination-road-network.js';
 
 // Ten bounded authored road networks. Coordinates are local X/Z; Y is world height.
@@ -250,6 +251,7 @@ export function createJourney(p,world,{coarse=false}={}){
   stops.push({...campus.photo,y:p.y});
  }
  stops.push({name:p.id==='echo_underpass'?'Booth photograph turnout':'Arrival viewpoint',x:C.x,z:C.z,y:p.y});
+ if(p.id==='echo_underpass')addReturnAccess(network,p.y);
  const pts=edges.flatMap(e=>e.points),worldPoints=[...pts.map(q=>point(p,q.x,q.z)),...[-1,1].flatMap(x=>[-1,1].map(z=>point(p,x*p.width/2,z*p.depth/2)))];
  network.length=Math.round(edges.find(e=>e.id==='main').length);network.bounds={minX:Math.min(-p.width/2,...pts.map(q=>q.x))-24,maxX:Math.max(p.width/2,...pts.map(q=>q.x))+24,minZ:Math.min(-p.depth/2,...pts.map(q=>q.z))-24,maxZ:Math.max(p.depth/2,...pts.map(q=>q.z))+24};
  network.worldBounds={minX:Math.min(...worldPoints.map(q=>q.x))-40,maxX:Math.max(...worldPoints.map(q=>q.x))+40,minZ:Math.min(...worldPoints.map(q=>q.z))-40,maxZ:Math.max(...worldPoints.map(q=>q.z))+40};

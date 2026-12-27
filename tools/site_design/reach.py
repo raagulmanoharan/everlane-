@@ -1,5 +1,5 @@
 """The seven sets that share transforms and life cycles with story scenes."""
-from math import pi
+from math import pi, atan2
 from random import Random
 
 from kit import box, beam, cyl, group, rod, path, panel, ring
@@ -33,8 +33,9 @@ def _booth():
     # sits under the entrance, level with the top of the concrete footings.
     for x in [-2.58,0,2.58]:
         for z in [-1.31,1.32,2.26]:
-            foot={-2.58:(.14,-.66,-1.07),0:(-.78,-1.12,-1.4),2.58:(-1.75,-1.47,-1.46)}[x]
-            base=foot[0 if z<0 else 1 if z<2 else 2]
+            # A longer toe reaches through the new slope off the
+            # projection axis, including the exposed stair corner.
+            base=-2.06+.04*z
             box(x,(base+1)/2,z,.375,1-base,.38,0x79766a,bevel=.034)
             box(x,base-.1,z,.55,.48,.58,0x514f44)
             box(x,.91,z,.47,.13,.47,0x64635e)
@@ -135,7 +136,9 @@ def cinema():
         for y in [-1.462,-.687,.043,1.471]:
             box(0,y,.072,5.473,.045,.149,0x756d5e,bevel=.009,**tin)
         box(0,1.571,.045,5.626,.054,.347,0x62564a,bevel=.019,**tin)
-    with group(23,0,-12.4,-pi/2):
+    # East end of the cross-aisle. The two ports still point at the
+    # middle of the screen, leaving an unobstructed view from the cars.
+    with group(24,1.43,-28.4,-atan2(24,16)):
         _booth()
     # The outer screen frame is exposed on the reverse approach. A light
     # steel gallery runs along its back, just under the top chord.

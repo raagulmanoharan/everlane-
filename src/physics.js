@@ -1,3 +1,4 @@
+import {islandEdges,timberFace} from './site-arrivals.js';
 import {retention} from './street-drainage.js';
 import {FIRE_HALL_SOLIDS} from './road-site-anchors.js';
 import {roadOnly,withinShoulder,vergeWalls} from './road-corridor.js';
@@ -66,6 +67,10 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       // All road tops use the render stations, including ground roads whose
       // designed grade is finer than the surrounding 4 m terrain heightfield.
       const quads=[...(cell.pavement||[cell.points]).map(points=>({points,material:cell.surface||'asphalt'})),...deckRailQuads(cell).map(points=>({points,material:'metal'}))];
+      if(cell.arrival){
+        quads.push({points:cell.arrival.face,material:cell.arrival.gravel?'gravel':'asphalt'});
+        for(const pair of islandEdges(cell.arrival))quads.push({points:timberFace(pair),material:'wood'});
+      }
       for(const wall of vergeWalls(terrain,cell)){
         quads.push({points:wall.face,material:'rock'},{points:wall.top,material:'rock'});
       }

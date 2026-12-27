@@ -1,3 +1,4 @@
+import {arrivalGap,arrivalPanels} from './site-arrivals.js';
 import {REACH,STOP} from './west-reach.js';
 import {civicAt,civicSurface} from './civic-spaces.js';
 import {worksSurface} from './crosstown-street.js';
@@ -15,6 +16,11 @@ export function withinShoulder(world,pos){
       &&y>world.roadHeight(z)-.65)return true;
   const close=q=>q.distance<=q.width*.5+ROAD_SHOULDER&&y>q.surfaceY-.65;
   if(county.candidates(x,z,ROAD_SHOULDER).some(close))return true;
+  const local=arrivalPanels(county,x,z);
+  if(local){
+    const bed={};
+    if(arrivalGap(local,x,z,bed)<=ROAD_SHOULDER&&y>bed.y-.65)return true;
+  }
   if(worksSurface(county,x,z,ROAD_SHOULDER)||civicSurface(county,x,z,ROAD_SHOULDER))return true;
   for(const plan of world.authored().near(z,36)){
     if(roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(close))return true;
@@ -81,7 +87,10 @@ export function vergeWalls(world,cell){
       // nearside lay-by. Shared station endpoints keep each return closed.
       const setback=cell.turnout?.side===side?3.95*cell.turnout.weights[index-cell.index]:
         cell.edge===REACH&&side===1?4.02*Math.max(0,Math.min(1,3-Math.abs(index-STOP))):0;
-      const point=(d,dy)=>[p[0]+dx*(d+setback),p[1]+dy,p[2]+dz*(d+setback)];
+      const stop=cell.arrival?.side===side?(index===cell.index?cell.arrival.a:cell.arrival.b):null;
+      const widened=stop&&stop.outer>stop.apron;
+      const reach=widened?Math.max(0,stop.outer-1.24):setback;
+      const point=(d,dy)=>[p[0]+dx*(d+reach),(widened?stop.right[1]:p[1])+dy,p[2]+dz*(d+reach)];
       return [point(1.30,-.51),point(1.335,h),point(1.775,h),point(1.81,-.51)];
     };
     const p=section(a,cell.centers[0],cell.index),q=section(b,cell.centers[1],cell.index+1);

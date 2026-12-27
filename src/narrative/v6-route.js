@@ -33,10 +33,25 @@ export function summerField(p){
       const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
       const seats=Math.max(7.35-u,u-16,Math.abs(v-FIELD.z)-5.78);
       const aisle=Math.max(15.4-u,u-20.9,FIELD.z-1-v,v+.35);
-      return Math.min(seats,aisle);
+      const cabin=Math.max(Math.abs(u-24)-5,Math.abs(v+28.4)-5);
+      const walk=Math.max(Math.abs(u-21)-2,Math.abs(v+18.7)-5.9);
+      return Math.min(seats,aisle,cabin,walk);
     },
     grade(x,z,base){
       const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
+      // The projectionist's stair meets the far end of the bench
+      // aisle. A shallow grass swale leaves the image clear from the
+      // upper parking lane. Avoid cutting through the road above it.
+      if(u>16&&u<92){
+        const across=Math.abs(v-FIELD.z+.056*u);
+        const edge=Math.max((across-7.35)/5.8,(23-u)/7,(u-73)/19,0);
+        if(edge<1){
+          const floor=p.y+2.34-u*.026+.001*across*across;
+          base-=Math.max(0,base-floor)*(1-edge*edge*(3-2*edge));
+        }
+        const apron=Math.max((Math.abs(u-21.85)-1)/2.15,(Math.abs(v+23.1)-1.15)/2.6,0);
+        if(apron<1)base+=(p.y+2.18-base)*(1-apron*apron*(3-2*apron));
+      }
       const distance=Math.max(Math.abs(u-10)-10,Math.abs(v-FIELD.z)-6.8);
       if(distance>=5.4)return base;
       const k=Math.max(0,distance/5.4),target=p.y+.54+u*.069-(v-FIELD.z)*.026;

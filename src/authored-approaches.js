@@ -1,3 +1,4 @@
+import {islandEdges,timberFace,viewingLines} from './site-arrivals.js';
 import {creekDeck,creekApproach} from './saw-creek.js';
 import {retainingFace} from './meridian-cuttings.js';
 import {vergeWalls} from './road-corridor.js';
@@ -234,6 +235,41 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(cell.markingPoints&&!cell.crosstown)yield* prepareJunctionMaterialChart(world.county,cell);
   if(++work%16===0||cell.markingPoints)yield;
   const {points}=cell;
+  if(cell.arrival){
+   const p=cell.arrival;
+   if(p.gravel)quad(p.face,materials.gravel,false,null,p,p);
+   else quad(p.face,world.terminalRoadMaterial,false,p,null,p);
+   // Reuse the ground finish on a narrow battered edge down to the
+   // terrain. At a shared mouth there is no vertical seam or kerb.
+   for(const outer of [false,true]){
+    if(!outer&&p.mouth)continue;
+    const edge=(q)=>{
+     const a=outer?q.right:q.left,d=outer?.4:q.inner>q.apron?-.38:0;
+     return [a,[a[0]+q.nx*d,a[1]-.52,a[2]+q.nz*d]];
+    };
+    quad([...edge(p.a),...edge(p.b)],world.vergeMaterial||materials.concrete);
+   }
+   for(const paint of viewingLines(p))quad(paint,world.paintMaterial,false,null,null,p,paint);
+   for(const pair of islandEdges(p)){
+    const [a,b]=pair,dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
+    const face=timberFace(pair);
+    // Both faces and the cap follow the actual traffic barrier grade.
+    const reverse=face.map(([x,y,z])=>[x+.115*dz/len,y,z-.115*dx/len]);
+    quad(face,materials.wood);
+    quad(reverse,materials.wood,true);
+    quad([face[1],reverse[1],face[3],reverse[3]],materials.wood);
+    // Dull metal end discs pick up the headlamps where the roads split.
+    // The existing reflector material has no additional light or texture.
+    const spans=Math.ceil(len/3.45);
+    for(let j=0;j<spans;j++){
+     const t=j/spans;
+     const x=a[0]+dx*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+dz*t;
+     box(x,y+.11,z,.16,1.55,.17,materials.wood,yaw);
+     if(!j&&world.roadsideReflector&&p.a.index%2===0)
+      box(x,y+.827,z,.10,.076,.195,world.roadsideReflector,yaw);
+    }
+   }
+  }
   const bay=cell.turnout?.mud;
   if(bay){
    const wear=createMuddyPullOff(world,bay.x,bay.z,1.82,22,ox,oz,bay.yaw);
@@ -307,7 +343,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    quad(wall.top,stone);
    quad(wall.start,stone);
    quad(wall.end,stone);
-   if(landing){
+   if(landing||cell.arrival?.side===wall.side&&!cell.arrival.gravel){
     // Short precast coping stones follow the existing retaining wall.
     // Leave the joints open so the old masonry reads between the slabs.
     const [a,b,c,d]=wall.top;
@@ -348,10 +384,28 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     const p=beam[side],q=beam[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1;
     const nx=dz/run*sign,nz=-dx/run*sign,yaw=Math.atan2(dx,dz);
     const at=(p,[w,h])=>[p[0]+nx*w,p[1]+h,p[2]+nz*w];
-    for(let i=1;i<profile.length;i++)quad([at(p,profile[i-1]),at(p,profile[i]),at(q,profile[i-1]),at(q,profile[i])],steel);
+    // Close a person-sized gap with a real gate, retaining the same
+    // continuous collision plane for cars. The landing ends at the
+    // surveyed bothy doorstep or below the shelter's first tread.
+    const outer=cell.arrival?.side===side?cell.arrival:null;
+    const cutA=outer?.a.walk ? .82 : 0,cutB=outer?.b.walk ? .82 : 0;
+    const end=(a,b,cut)=>cut?a.map((v,i)=>v+(b[i]-v)*cut/run):a;
+    const start=end(p,q,cutA),finish=end(q,p,cutB);
+    for(let i=1;i<profile.length;i++)quad([at(start,profile[i-1]),at(start,profile[i]),at(finish,profile[i-1]),at(finish,profile[i])],steel);
+    if(cutA){
+     const {nx,nz,right:[x,y,z]}=outer.a,angle=Math.atan2(-nz,nx);
+     const part=(out,h,t,w,height,length,mat)=>box(x+nx*out-nz*t,y+h,z+nz*out+nx*t,w,height,length,mat,angle);
+     const path=outer.id==='crescent'?4.58:1.02;
+     part(path*.5,-.21,0,path,.44,1.53,materials.concrete);
+     for(const t of [-.79,.79])part(.025,.44,t,.20,1.42,.20,materials.wood);
+     for(const h of [.24,.83])part(.035,h,0,.092,.096,1.4,materials.wood);
+     for(let k=-4;k<=4;k++)part(-.025,.54,k*.151,.052,.84,.097,materials.wood);
+     part(-.069,.79,.603,.041,.049,.38,materials.metal);
+    }
     // Station-based spacing avoids double posts where two chunks meet.
     for(let s=Math.ceil(cell.fromS/4)*4;s<cell.toS;s+=4){
      const t=(s-cell.fromS)/(cell.toS-cell.fromS);
+     if(t*run<cutA||(1-t)*run<cutB)continue;
      const x=p[0]+dx*t,y=p[1]+(q[1]-p[1])*t,z=p[2]+dz*t;
      const post=(w,h,l)=>[x+nx*w+dx/run*l,y+h,z+nz*w+dz/run*l];
      if(landing){
@@ -398,14 +452,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }
-  if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved&&!cell.crossing){
+  if(cell.role!=='return-apron'&&!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved&&!cell.crossing){
    const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
    for(const side of [-1,1]){
     const index=side===1?0:1;
     if(urbanLocal||cell.edgePaint?.[index]===false&&cell.splitInside===undefined&&!cell.junctionArm)continue;
     const offset=side*(cell.width/2-(cell.structure==='deck'?.7:.22));
     const paint=world.paintMaterial||materials.concrete;
-    if(cell.turnout?.parking&&cell.turnout.side===index){
+    if(cell.turnout?.parking&&cell.turnout.side===index||cell.arrival?.side===index&&cell.arrival.mouth){
      // One metre of worn edge paint every three metres across the opening.
      for(const [start,end] of laneDashes(cell.fromS*4,cell.toS*4))
       strip(cell,offset,.13,paint,.025,true,start,end);
@@ -498,13 +552,27 @@ export function createAuthoredWayfinding(world){
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.
-  const key=content?(plan.id.startsWith('county:')?'county:'+!!plan.signSpec?.highway:plan.id)+':face:'+JSON.stringify(content):plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
+  const key=content?(plan.id.startsWith('county:')?'county:'+!!plan.signSpec?.highway+':'+!!plan.signSpec?.cinema:plan.id)+':face:'+JSON.stringify(content):plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
   const canvas=document.createElement('canvas'),scale=plan.signSpec?.highway?2:1;canvas.width=map?1024:512*scale;canvas.height=map?768:224*scale;const c=canvas.getContext('2d'),w=canvas.width/scale,h=canvas.height/scale;c.scale(scale,scale);
   if(map)drawSurveyMap(c,world,plan,origin);
   else if(content?.restricted){
    c.fillStyle='#c5c7bd';c.fillRect(0,0,w,h);c.strokeStyle='#3d4645';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12);
    c.fillStyle='#8b302b';c.beginPath();c.ellipse(w*.5,h*.35,w*.15,h*.28,0,0,Math.PI*2);c.fill();c.fillStyle='#e8e5d7';c.fillRect(w*.39,h*.30,w*.22,h*.10);
    c.fillStyle='#202a2b';c.textAlign='center';c.font='bold 34px Arial';c.fillText('NO ENTRY',w*.5,h*.78,w*.88);c.font='20px Arial';c.fillText('ONCOMING TRAFFIC',w*.5,h*.93,w*.88);c.textAlign='left';weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else if(content&&plan.signSpec?.cinema){
+   // The old field signs are porcelain enamel. Two lines of dark type on
+   // bone white read in the rain without an emissive face or extra lamp.
+   c.fillStyle='#ddd6bd';c.fillRect(0,0,w,h);c.fillStyle=c.strokeStyle='#1c302d';
+   c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);
+   if(content.arrow){
+    c.font='bold 94px Arial';c.fillText(content.title.toUpperCase(),26,113,336);
+    drawWayfindingArrow(c,content.arrow,432,97,114);
+    c.font='bold 46px Arial';c.fillText(content.subtitle,28,187,456);
+   }else{
+    c.textAlign='center';c.font='bold 148px Arial';c.fillText('P',256,135);
+    c.font='bold 47px Arial';c.fillText(content.subtitle,256,195,460);
+   }
+   c.textAlign='left';weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }else if(content&&plan.signSpec?.highway){
    const print=COUNTY_GUIDE_PRINT;
    c.fillStyle='#183332';c.fillRect(0,0,w,h);c.strokeStyle='#d1d9cc';c.lineWidth=3.5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#f6f4de';

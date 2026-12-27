@@ -1,3 +1,4 @@
+import {arrivalPanels,arrivalGap,arrivalSurface} from './site-arrivals.js';
 import {reachClearance} from './west-reach.js';
 import {roadSiteInBucket} from './road-site-anchors.js';
 import { districtRegion } from './county-districts.js';
@@ -80,8 +81,9 @@ export function createCountySurfaceContext(county, {
     }
     metrics.bucketBuilds++; metrics.maxSegments = Math.max(metrics.maxSegments, records.length);
     const index=records.length>16&&records.length*44<=COUNTY_SURFACE_BUDGET.indexBytes?createOrderedBoundsIndex(records,r=>[r.minX-r.width/2,r.maxX+r.width/2,r.minZ-r.width/2,r.maxZ+r.width/2]):null;
+    const arrivals=arrivalPanels(county,cx,cz)||arrivalPanels(county,cx-32,cz)||arrivalPanels(county,cx,cz-32)||arrivalPanels(county,cx-32,cz-32);
     const site=county.manifest?.peninsula && roadSiteInBucket(cx,cz,cellSize/2);
-    return remember(buckets, key, { records, index, site, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
+    return remember(buckets, key, { records, index, site, arrivals, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
   }
   function supportList(x, z) {
     if (!county.supportsNear) return [];
@@ -105,7 +107,7 @@ export function createCountySurfaceContext(county, {
   }
   function decorate(q, x, z) {
     const lateral = q.lateral ?? q.cross ?? ((x - q.worldX) * q.tz - (z - q.worldZ) * q.tx);
-    const surface = surfaceOf(q.road || q), halfWidth = q.width / 2;
+    const surface = q.surface??surfaceOf(q.road || q), halfWidth = q.width / 2;
     return { ...q, lateral, cross: lateral, along: q.s,
       tangent: [q.tx, q.tz], halfWidth, edgeDistance: q.distance - halfWidth,
       surface, surfaceCode: codeOf(surface), reflective: surface === 'asphalt' || surface === 'concrete' };
@@ -129,6 +131,8 @@ export function createCountySurfaceContext(county, {
     // ribbon. A shader must not paint that tolerance onto adjacent wet soil.
     // Exact apron hits are projected onto the apron with distance zero.
     for (const q of inside) candidates.set(q.index ?? q.id, { q, inside: q.distance <= q.width / 2 + .01 });
+    const access=arrivalSurface({county},x,z);
+    if(access)candidates.set('arrival',{q:access,inside:true});
     const highway = trunk(x,z);
     if (highway && highway.distance < search) candidates.set('trunk', {q:highway,inside:highway.distance<=highway.width/2});
     let best = null, score = Infinity;
@@ -185,6 +189,10 @@ export function createCountySurfaceContext(county, {
         if(q.structure==='deck')base??=groundAt(x,z);
         if (roadIntersectsVegetation(q,base??0,height)) result = Math.min(result,-.1);
       }
+    if(b.arrivals){
+      const list=arrivalPanels(county,x,z);
+      if(list)result=Math.min(result,arrivalGap(list,x,z)-.6);
+    }
     if (includeSupports && b.deck)
       for (const p of supportList(x,z)) result = Math.min(result,boxDistance(x,z,p));
     if (includeSupports && b.site && height>b.site.minHeight)
