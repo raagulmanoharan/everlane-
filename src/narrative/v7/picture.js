@@ -24,6 +24,13 @@ function expose(c,t,returning){
   if(returning){
     for(let i=0;i<7;i++)glow(72*i+35,180,168,S(t,8+i*.82,8.3+i*.82));
   }else{
+    // A slow optical push on the old reel isolates the back row as the
+    // lamps answer. The screen, player camera and car stay where they are.
+    const zoom=1+.67*S(t,5.8,12.4);
+    c.save();
+    c.translate(256+22/zoom,123-48/zoom);
+    c.scale(zoom,zoom);
+    c.translate(-278,-75);
     for(const [x,y,size,n] of cars){
       c.save();c.translate(x,y);c.scale(size,size);
       const paint=n===9?'#ebe6cf':n%2?'#757571':'#323635';
@@ -40,17 +47,21 @@ function expose(c,t,returning){
         if(n===9)fill(xx-14,-17,27,21,'#151819');
         fill(xx-9,-14,20,16,light?n===9?'#fffedf':'#d3cbb4':'#1a1c1e');
         if(light){
-          glow(xx,-7,n===9?43:21,n===9?1:.78);
+          glow(xx,-7,n===9?29:21,n===9?1:.78);
           if(n===9){
             c.beginPath();c.moveTo(xx-7,1);c.lineTo(xx+7,1);
-            c.lineTo(xx+21,47);c.lineTo(xx-24,47);
-            c.fillStyle='rgba(255,240,187,.64)';c.fill();
+            c.lineTo(xx+21,43);c.lineTo(xx-24,43);
+            const spill=c.createLinearGradient(0,0,0,43);
+            spill.addColorStop(0,'rgba(255,240,187,.8)');
+            spill.addColorStop(1,'rgba(255,236,200,0)');
+            c.fillStyle=spill;c.fill();
           }
           for(let j=0;j<15;j++)fill(xx-7+Math.sin(j*5)*3,21+j*1.8,15,1,'rgba(240,217,171,.35)');
         }
       }
       c.restore();
     }
+    c.restore();
   }
   for(let i=0;i<38;i++)fill((i*71+5*t)%512,(i*i*47+t*11)%256,1,1.6,'#fcf3d280');
   fill(0,0,512,256,'rgba(18,15,13,'+(.035+.025*Math.sin(8*t))+')');

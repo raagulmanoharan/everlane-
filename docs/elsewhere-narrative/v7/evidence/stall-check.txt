@@ -1,0 +1,2 @@
+336 complete alternate hours, 200 performances, 13 resumes per hour, generation isolation passed
+Eight stalled hours retained all cues with no repeats.

@@ -17,6 +17,13 @@ export function frontDoor(cabin,leftMirror){
     const panel=g.clone();panel.setIndex(new BufferAttribute(index.array.slice(first*3,end*3),1));
     const mesh=new Mesh(panel,owner.material);mesh.position.copy(hinge.position).negate();mesh.name=name+' · nearside';
     mesh.castShadow=owner.castShadow;mesh.receiveShadow=owner.receiveShadow;
+    if(name==='Weather_Glass'){
+      // The loose pane can be first in the transparent pass. Share the
+      // weather glass binding as well as the material so both draw orders
+      // get the current scene with a single pre-glass copy.
+      mesh.renderOrder=owner.renderOrder;
+      mesh.onBeforeRender=owner.onBeforeRender;
+    }
     hinge.add(mesh);moving.push({g,index,fixed:new BufferAttribute(rest,1),mesh});
   }
   hinge.visible=false;

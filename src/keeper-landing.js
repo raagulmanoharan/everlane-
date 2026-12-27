@@ -419,12 +419,16 @@ export function makeFerry({crossing=false}={}){
   if(crossing){
     // The county service has a long vehicle deck and a shallower silhouette
     // than the short mail launch. Keep the wake inside the surveyed channel.
-    vessel.scale.set(1.95,1.45,2.3);
-    foam.scale.set(1.65,1,1.38);
+    vessel.scale.set(2.26,2.03,2.85);
+    foam.scale.set(1.92,1,1.71);
   }
   const paint=new MeshStandardNodeMaterial({roughness:.54,metalness:.14,alphaHash:true});
   const hullPaint=new MeshStandardNodeMaterial({roughness:.51,metalness:.14,vertexColors:true,alphaHash:true});
-  const lamps=new MeshBasicNodeMaterial({alphaHash:true});lamps.color.setScalar(3);
+  const lamps=new MeshBasicNodeMaterial({alphaHash:true});
+  // Keep the running lights readable after the unlit hull recedes into
+  // the shower. Distance falloff for the crossing is applied below.
+  lamps.color.setScalar(3);
+  if(crossing)lamps.fog=false;
   const {box,line,finish}=kit(vessel);
   vessel.add(hull(hullPaint));
   const b=(...args)=>box(paint,...args);
@@ -488,6 +492,7 @@ export function makeFerry({crossing=false}={}){
     vessel.position.y=(.059+.037*gust)*Math.sin(t*1.9);
     vessel.rotation.x=.01*Math.sin(t*1.7);
     vessel.rotation.z=(.013+.018*gust)*Math.sin(t*1.32);
+    if(crossing)lamps.color.setScalar(4.6*Math.exp(-.0044*(course.range??180)));
     paint.opacity=hullPaint.opacity=lamps.opacity=visibility;
     foam.material.opacity=visibility*speed*(.83+.13*Math.sin(t*3.9));
   }};

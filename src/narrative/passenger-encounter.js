@@ -192,6 +192,10 @@ export function createEncounter({
         // The IK goals for the bag, camera and buckle stay where fitted.
         feelingCold(p,motion,t,clock,hail,signalTime,walking);
       }
+      // Start the belt draw from the actual grip. The far hand stays
+      // planted from the moment it lets go of the door.
+      if(hour&&id!=='reluctant'&&(motion==='entry'||motion==='riding'))
+        costume.grip(p,internal,motion==='riding',t);
       if(motion!=='riding')return;
       bucklePose(p,t,internal,v6||hour);
       if(hour){
@@ -199,14 +203,17 @@ export function createEncounter({
         const rest=ease(2.06,3.27,t);
         p.lean+=.062*rest;
         p.pitch-=.031*rest;
-        if(id!=='reluctant'){
-          // Rest opposite palms on the two edges after releasing the tongue.
-          const h=id==='teacher'?.765:.784;
-          p.left.wrist.lerp(internal(point.set(-.493,h,-.144)),rest);
-          p.right.wrist.lerp(internal(point.set(-.297,h,-.153)),rest);
-          p.left.reach.lerp(point.set(.08,-.036,-1),rest);
-          p.right.reach.lerp(point.set(-.08,-.042,-1),rest);
-          p.left.drape*=1-.47*rest;p.right.drape*=1-.47*rest;
+        if(id!=='reluctant'&&t<BUCKLE_TIME){
+          // Lift clear of the rim before reaching across. After the click,
+          // lead with the elbow and uncurl above the parcel on the way back.
+          const tin=id==='teacher',lift=tin?pulse(0,.092,.092,.36,t):0;
+          const letGo=ease(1.78,BUCKLE_TIME,t),arc=4*letGo*(1-letGo);
+          const hand=p.right;
+          hand.wrist.x+=.022*(lift+arc);
+          hand.wrist.y+=.038*lift+(tin?.065:.086)*arc;
+          hand.elbow.x+=.5*arc;hand.elbow.y+=.5*arc;
+          hand.reach.z-=.21*arc;hand.reach.y+=(tin?.055:.23)*arc;
+          hand.curl-=(tin?.035:.09)*arc;
         }
       }
       if(v6){

@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Protect short captions and refresh the hinged pane](../v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Keep the listener still when another voice speaks](../v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Whole-game integration and acceptance pass](../v7/STATUS.md#task-07) · provisional, historical results retained.

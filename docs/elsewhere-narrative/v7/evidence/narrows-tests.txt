@@ -1,0 +1,3 @@
+county-atlas rc=0 time=856.53s peakKiB=1770376
+arrival-geometry rc=0 time=8.47s peakKiB=1770376
+arrival-driving rc=0 time=32.35s peakKiB=639600

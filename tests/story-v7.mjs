@@ -79,3 +79,23 @@ for(const line of parts){
 }
 assert.deepEqual(['Arthur','Clara','Elias'].map(name=>parts.filter(l=>speakingRider(l)===name).length),
   ['Arthur','Clara','Elias'].map((name,i)=>table.filter(([id,,actor])=>id.startsWith(['Arthur-full-','Clara-full-','E1-'][i])&&actor===name).length));
+
+// A 0.54-second question played on the audio clock, but a 2-second
+// draw erased the caption. Exercise the actual runtime step filter with
+// every lift combination, including deadlines that insert new lines.
+for(const first of ['Arthur','Clara'])for(let mask=0;mask<4;mask++){
+  const s=fresh(),seen=[],clock=timeline(s,e=>{if(e.type==='line')seen.push(e.id);});
+  let i=0;
+  while(s.elapsed<3600){
+    assert.equal(clock.frameStep(.016),.016);
+    const dt=clock.frameStep([2,1.94,.07,1.6,.55][i++%5]);
+    assert.ok(dt>0&&dt<=2);
+    const t=s.elapsed+dt;
+    clock.advance(dt,{affinity:first,district:'west',screen:mask===3,
+      accept:mask&1&&t>=721&&t<810?'B1':mask&2&&t>=1111&&t<1200?'B3':null});
+    if(s.line)assert.ok(s.offset<=.250001||s.heard[s.line]<s.elapsed-dt+.000001,s.line);
+  }
+  assert.deepEqual(seen,clock.lines.map(l=>l.id));
+  assert.ok(seen.includes('A4-06'));
+}
+console.log('Eight stalled hours retained all cues with no repeats.');

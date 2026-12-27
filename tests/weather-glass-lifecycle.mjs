@@ -124,3 +124,30 @@ test('dry glazing skips the HDR copy and late velocity changes cannot jump runof
     assert(Math.abs(f.glass.state.runoff-start-.39/60)<1e-8);
   }finally{f.close();}
 });
+
+test('the moving passenger pane can draw first without showing last frame’s guest',async()=>{
+  const {frontDoor}=await import('../src/homecoming-door.js');
+  const f=fixture();
+  const [pane,body]=f.panes;
+  pane.name='Weather_Glass';body.name='Vehicle_Body';
+  pane.geometry.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(78*3),1));
+  body.geometry.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(13392*3),1));
+  f.glass.bindMesh(pane,f.root);
+  f.glass.update(0,1,{rainIntensity:1});
+  const draw=mesh=>mesh.onBeforeRender(f.renderer,null,f.camera);
+  draw(pane);
+  const door=frontDoor(f.root);
+  try{
+    door.set(.61);
+    const moving=f.root.getObjectByName('Weather_Glass · nearside');
+    f.renderer.info.render.calls++;
+    draw(moving);
+    assert.equal(f.copies.length,2,'the detached pane must acquire the new frame');
+    assert.equal(moving.renderOrder,pane.renderOrder);
+    draw(pane);
+    assert.equal(f.copies.length,2,'the stationary panes reuse that one copy');
+    f.renderer.info.render.calls++;
+    draw(pane);draw(moving);
+    assert.equal(f.copies.length,3,'the other order must also need just one copy');
+  }finally{door.dispose();f.close();}
+});

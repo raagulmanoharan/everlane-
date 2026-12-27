@@ -1,0 +1,23 @@
+{
+  id: 'north_observatory',
+  drift: 0.01664385307950056,
+  holes: 0,
+  grade: 0.07893976466824157,
+  rise: 163.14958819822363,
+  draws: 3,
+  tris: 36210,
+  bytes: 937194,
+  deckCells: 116
+}
+{
+  id: 'keeper_pier',
+  drift: 0.003007586535915152,
+  holes: 0,
+  grade: 0.0490877053351102,
+  rise: 17.185395422869846,
+  draws: 4,
+  tris: 19050,
+  bytes: 571430,
+  deckCells: 0
+}
+{ cardCount: 1892, liveCount: 331 }

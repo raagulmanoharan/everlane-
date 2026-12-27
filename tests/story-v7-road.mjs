@@ -31,6 +31,12 @@ assert.equal(bay.quiet,true);
 assert.equal(bay.district,'west');
 assert.equal(bay.affinity,'Arthur');
 assert.ok(bay.sea&&Number.isFinite(bay.sea.yaw));
+assert.equal(input(start,0,{canCross:false})[0].sea,null,'do not resurvey after the crossing');
+const [towardWater]=input(start,0,{look:start.yaw+.4});
+assert.ok(towardWater.sea);
+assert.ok(Math.hypot(towardWater.sea.x-start.x,towardWater.sea.z-start.z)<=246,
+  'a clear nearer channel is available from the Narrows');
+assert.ok(Math.sin(towardWater.sea.yaw-Math.PI/2-start.yaw)<=.57,'outside the mirror mask');
 assert.equal(input(start,0,{look:start.yaw+Math.PI})[0].sea,null);
 assert.equal(input(start,0,{storyTime:440})[0].sea,null);
 const bluff=roadStation(county,'peninsula-sound',215,1,1.8);

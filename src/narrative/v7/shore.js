@@ -70,18 +70,26 @@ function coast(){
         const arch=(k,u,v)=>[u+1.69+5.2*Math.cos(k*Math.PI/16),.03+6.95*Math.sin(k*Math.PI/16),v];
         const rim=i===0||i===15;
         const warm=bore===tunnels[1];
-        const tone=rim?(warm?0x504b40:0x343739):m%16?(warm?0x26221e:0x16191c):0x202326;
-        quad(arch(i,x,z),arch(i,y,z-4),arch(i+1,y,z-4),arch(i+1,x,z),tone);
+        const tone=rim?0x343739:m%16?0x16191c:0x202326;
+        if(warm){
+          // Light belongs to the curved lining itself. Match both the
+          // next ring and the adjoining stave to avoid a hard-edged patch.
+          const lit=(k,t)=>{
+            const u=Math.min(k,16-k),d=Math.min(t%20,20-t);
+            const glow=(1-ease(0,7,d))*(1-ease(0,3,Math.abs(u-3)));
+            return new Color(rim?0x343331:0x201e1c).lerp(new Color(0x76654b),glow*.86);
+          };
+          quad(arch(i,x,z),arch(i,y,z-4),arch(i+1,y,z-4),arch(i+1,x,z),
+            lit(i,m),lit(i+1,m),lit(i,m+4),lit(i+1,m+4));
+        }else quad(arch(i,x,z),arch(i,y,z-4),arch(i+1,y,z-4),arch(i+1,x,z),tone);
       }
       if(!(m%20)){
         if(bore===tunnels[1]){
           // The newer culvert has paired side fittings instead of a single
           // strip on the crown. Reflected amber falls away on the lining.
           for(const side of [-1,1]){
-            block(x+1.69+side*4.15,3.76,z,.14,.12,1.38,0xe9bf83);
-            const wall=x+1.69+side*4.91;
-            quad([wall,.28,z+1],[wall,.28,z-1],[wall-side*.84,3.7,z-.72],
-              [wall-side*.84,3.7,z+.72],0x363432,0x534835);
+            block(x+1.69+side*4.32,3.75,z,.32,.19,1.46,0x343739);
+            block(x+1.69+side*4.15,3.76,z,.07,.12,1.38,0xe9bf83);
           }
         }else block(x,6.28,z,.26,.064,2,0xbcb5a5);
         block(x-3.31,1.35,z,.07,.20,.52,0xb18350);

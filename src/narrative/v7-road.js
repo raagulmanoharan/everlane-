@@ -53,17 +53,26 @@ export function createRoadSampler({world,camera,places}){
     }
     return false;
   }
-  function crossing(heading){
+  function crossing(heading,bearing,mode){
     // A3 is stricter than a glimpse. The entire course including bow and
     // stern must be on clear sea in the *current* camera. Save its midpoint
     // in world space. Once chosen, the ship is independent of the camera.
     const eye=camera.position;
-    for(const delta of [0,.5,-.5]){
-      const a=heading+delta,c=Math.cos(a),s=Math.sin(a);
-      const x=eye.x-280*s,z=eye.z-280*c;
-      if(!visible(x,5,z)||!seaRay(eye,x,z))continue;
-      if([-56,56].every(u=>visible(x+c*u,5,z-s*u)&&seaRay(eye,x+c*u,z-s*u)))
-        return {x,z,yaw:Math.atan2(c,-s)};
+    // A fixed 280 m crossing was almost lost in the rain at the Narrows.
+    // Search near to far on the visible side of the road. Reject an
+    // occluded waterline or course that clips the edge of the windscreen.
+    for(const distance of [135,165,202,245,280]){
+      for(const delta of [0,.19,-.19,.39,-.39,.56,-.56]){
+        const a=bearing+delta,c=Math.cos(a),s=Math.sin(a);
+        if(Math.cos(a-heading)<.57)continue;
+        // The interior mirror covers the left quarter of the horizon.
+        // In the outside view the same sector remains usable.
+        if(mode!=='third-person'&&Math.sin(a-heading)>.57)continue;
+        const x=eye.x-distance*s,z=eye.z-distance*c;
+        if(!visible(x,5,z)||!seaRay(eye,x,z))continue;
+        if([-56,56].every(u=>visible(x+c*u,5,z-s*u)&&seaRay(eye,x+c*u,z-s*u)))
+          return {x,z,yaw:Math.atan2(c,-s)};
+      }
     }
     return null;
   }
@@ -74,7 +83,7 @@ export function createRoadSampler({world,camera,places}){
     const {x,y,z}=position;
     if(!valid(f)){interrupt();return {};}
     const stopped=Math.abs(f.speed)<.15;
-    const ferry=storyTime==null||storyTime>=465&&storyTime<=510;
+    const ferry=f.canCross!==false&&(storyTime==null||storyTime>=465&&storyTime<=510);
     camera?.getWorldDirection?.(gaze);
     const bearing=camera?Math.atan2(-gaze.x,-gaze.z):heading;
     ttl-=f.dt||0;
@@ -108,7 +117,7 @@ export function createRoadSampler({world,camera,places}){
       clear(camera.position,gate.x,station.y+1.5,gate.z);
     const west=coastal&&westRoad&&!!q&&daylight>.2&&seaView({x,y:q.surfaceY+1.32,z},heading);
     const sea=coastal&&ferry&&camera?.isPerspectiveCamera&&Math.abs(gaze.y)<.55&&
-      Math.cos(bearing-heading)>.72?crossing(heading):null;
+      Math.cos(bearing-heading)>.72?crossing(heading,bearing,f.mode):null;
 
     // The main lane beside a widening is not a legal stop. Check its
     // actual 2.68 m apron, or the designated flat part of an arrival bay.

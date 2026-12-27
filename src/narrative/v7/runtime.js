@@ -135,7 +135,7 @@ export function createHour(options){
   }
   function update(dt,position,speed,climate,mode,controls,active,transitioning,engineOn,hit,input,elapsed=dt){
     if(!active||document.hidden||blurred){interrupt();return;}
-    const seconds=suspended?0:Math.max(0,Math.min(elapsed,2));
+    const seconds=suspended?0:(replay?.clock||clock).frameStep(Math.max(0,Math.min(elapsed,2)));
     suspended=false;
     if(replay){
       const cue=replay.clock.advance(seconds);
@@ -159,6 +159,9 @@ export function createHour(options){
       hazard:collision||!grounded||Math.abs(speed)>4&&Math.abs(physics.drivetrain.handling?.steer||0)>.15,unsafe:collision||!grounded,input,climate,weather:climate.weather,
       daylight:climate.daylight,rain:climate.rainIntensity,wetness:climate.wetness,storyTime:s.elapsed});
     frame.places=places.update(frame);
+    // Do not repeat the sightline sweep after the one route has been
+    // committed. A stationary start never receives this crossing.
+    frame.canCross=!s.effects.ferry&&(s.departed||Math.abs(speed)>.5);
     const facts={...road.sample(frame),cinemaDistrict:frame.places.cinema};
     if(frame.hazard||transitioning||!grounded||controls.has('gas'))facts.screen=false;
     if(!s.departed&&Math.abs(speed)>.5)s.departed=true;

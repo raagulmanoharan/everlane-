@@ -1,0 +1,10 @@
+{"name":"greyhaven_field 1","metres":264.1,"maxError":0.487,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"greyhaven_field -1","metres":264.2,"maxError":0.543,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"sound 1","metres":295.6,"maxError":0.597,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"sound -1","metres":296.5,"maxError":0.408,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"high-pass 1","metres":468.7,"maxError":0.481,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"high-pass -1","metres":469.2,"maxError":0.398,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"crescent 1","metres":357.1,"maxError":0.53,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"crescent -1","metres":357,"maxError":0.345,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"west-reach 1","metres":153.9,"maxError":0.424,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}
+{"name":"west-reach -1","metres":153.3,"maxError":0.603,"heldSeconds":3,"recoveries":0,"emergencyBuilds":0}

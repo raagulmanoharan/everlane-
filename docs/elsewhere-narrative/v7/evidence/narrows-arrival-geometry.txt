@@ -1,0 +1,12 @@
+greyhaven:fork road and sign head 102.45890588378907 103.80959175024492
+greyhaven:parking road and sign head 107.32399151611328 109.09217835427341
+Stair landing rise 0.14560018389524032
+Greyhaven centre ray, terrain clearance in m 622 1.4911394867202432
+Greyhaven centre ray, terrain clearance in m 623 1.5122391518870444
+Greyhaven centre ray, terrain clearance in m 624 1.5349531417743378
+Greyhaven centre ray, terrain clearance in m 625 1.5521862587686854
+{"id":"greyhaven_field","samples":11875,"minMain":0.0546191277165633,"mainBad":[613,24,19],"minGap":0.13074238514681724,"bad":[628,24,0],"trees":0,"low":0,"escapes":0,"overlap":0}
+{"id":"sound","samples":22500,"minMain":0.043774551480247226,"mainBad":[15,24,19],"minGap":0.030991931858228128,"bad":[45,9,0],"trees":0,"low":0,"escapes":0,"overlap":0}
+{"id":"high-pass","samples":25625,"minMain":0.0454737764848403,"mainBad":[123,24,0],"minGap":0.10718372148511435,"bad":[116,19,24],"trees":0,"low":0,"escapes":0,"overlap":0}
+{"id":"crescent","samples":26875,"minMain":0.05365174044528942,"mainBad":[35,23,24],"minGap":0.12361394897824596,"bad":[22,24,1],"trees":0,"low":0,"escapes":0,"overlap":0}
+{"id":"west-reach","samples":3750,"minMain":0.07330572852629302,"mainBad":[155,16,0],"minGap":0.15841162766281514,"bad":[153,24,0],"trees":0,"low":0,"escapes":0,"overlap":0}

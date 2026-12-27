@@ -2,8 +2,29 @@ import {grade} from './grade.js';
 import {Vector3,MathUtils,Group,Mesh,MeshStandardMaterial,BoxGeometry,CylinderGeometry} from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+const v=(...a)=>new Vector3(...a),up=v(0,1,0);
+const {smoothstep:ease,lerp}=MathUtils;
+// Wrist marks are in sedan metres. Aim through the middle knuckle, with
+// the little finger down the side of the tin or flat on the paper.
+const paper={
+  lap:v(-.405,.794,-.355),
+  left:{wrist:v(-.548,.868,-.268),reach:v(.29,.18,-1),edge:v(-1,.025,-.29),
+    elbow:v(-.36,-1,.42),curl:.09,drape:.89},
+  right:{wrist:v(-.282,.861,-.255),reach:v(-.61,.187,-1),edge:v(1,.039,-.61),
+    elbow:v(.86,-1,.3),curl:.057,drape:.99},
+  handle:{wrist:v(-.324,.933,-.283),reach:v(-.63,-.05,-1),edge:v(1,-.57,-.63),
+    curl:.94,drape:-.4}
+};
+const tin={
+  lap:v(-.405,.766,-.35),
+  left:{wrist:v(-.541,.813,-.268),reach:v(.7,.329,-1),edge:v(-1,.228,-.7),
+    elbow:v(-.47,-1,.29),curl:.073,drape:.94},
+  right:{wrist:v(-.233,.786,-.278),reach:v(-.13,.17,-1),edge:v(1,-3.15,-.13),
+    elbow:v(.21,-1,.16),curl:.117,drape:-.9}
+};
+
 // Dimensions in cabin metres, following the sprung passenger platform.
-// The props rest below the belt, never in a hand following an old clip.
+// Let the knees support the load forward of the moving lap belt.
 export function dress(platform,man,id){
   const stuff=new Group(),materials=new Set();
   const metal=id==='teacher';
@@ -43,30 +64,65 @@ export function dress(platform,man,id){
     }
   }
   platform.add(stuff);stuff.visible=false;
-  const lap=new Vector3(-.399,.727,-.213);
+  const marks=metal?tin:paper,carry=marks.handle||marks.right;
+  const offset=marks.lap.clone().sub(carry.wrist);
   const left=man.getObjectByName('Bip01_L_Finger2');
   const right=man.getObjectByName('Bip01_R_Finger2');
-  const point=new Vector3();
-  stuff.rotation.set(-.11,metal?-.21:.04,0);
+  const wrist=man.getObjectByName('Bip01_R_Hand');
+  const point=v(),shift=v(),lap=v();
+  // Clear the rising knee, then follow the dip in the cushion.
+  // Use the same translation for both wrists.
+  function travel(ride,t){
+    if(ride)return shift.set(0,-.006*(1-ease(t,0,.5)),0);
+    const lift=.031*(1-ease(t,4.15,4.6))-.009*ease(t,4.32,4.65)+.003*ease(t,5.45,5.95);
+    return shift.set(0,lift,-.079*(1-ease(t,4.16,4.62)));
+  }
+  function fit(hand,internal,start,end,turn,set,release){
+    hand.wrist.lerp(internal(point.lerpVectors(start.wrist,end.wrist,release).add(shift)),set);
+    hand.reach.lerp(point.lerpVectors(start.reach,end.reach,release).applyAxisAngle(up,-man.rotation.y),turn);
+    hand.edge.lerp(point.lerpVectors(start.edge,end.edge,release).applyAxisAngle(up,-man.rotation.y),turn);
+    hand.elbow.lerp(point.copy(end.elbow).applyAxisAngle(up,-man.rotation.y),set);
+    hand.curl=lerp(hand.curl,lerp(start.curl,end.curl,release),turn);
+    hand.drape=lerp(hand.drape,lerp(start.drape,end.drape,release),turn);
+  }
+  function grip(p,internal,ride,t){
+    const turn=ride?1:ease(t,1.32,2.05);
+    if(!turn)return;
+    travel(ride,t);
+    const plant=ride?1:ease(t,3,3.85),release=ride||metal?1:ease(t,4.61,5.62);
+    fit(p.right,internal,carry,marks.right,turn,plant,release);
+    if(!ride){
+      const clear=ease(t,2,2.55)*(1-ease(t,2.65,3.2));
+      p.right.wrist.addScaledVector(point.set(0,-.064,.082).applyAxisAngle(up,-man.rotation.y),clear);
+      p.right.wrist.y+=.1*release*(1-release);
+    }
+    const land=ride?1:ease(t,5.25,5.85);
+    if(land){
+      fit(p.left,internal,marks.left,marks.left,land,land,1);
+      p.left.wrist.y+=(metal?.033:.085)*ease(t,5.25,5.35)*(1-land);
+    }
+  }
   for(const m of materials){m.alphaHash=true;m.needsUpdate=true;}
-  return {show(ride,presence,motion,t,distance){
+  return {grip,show(ride,presence,motion,t,distance){
     const entering=motion==='entry';
     // The far hand carries the parcel to the door. Transfer to the
     // inside grip before that hand has to reach out for the door pull.
     stuff.visible=id!=='reluctant'&&(ride||entering||distance<28);
     if(stuff.visible){
-      const rest=ride?1:entering?MathUtils.smoothstep(t,2.96,4.08):0;
-      if(rest<1){
+      const turn=ride?1:entering?ease(t,1.32,2.05):0;
+      if(ride||entering&&t>=3.85){
+        stuff.position.copy(marks.lap).add(travel(ride,t));
+      }else{
         left.getWorldPosition(stuff.position);
-        if(entering)stuff.position.lerp(right.getWorldPosition(point),MathUtils.smoothstep(t,.12,1.09));
+        if(entering)stuff.position.lerp(right.getWorldPosition(point),ease(t,.12,1.09));
         platform.worldToLocal(stuff.position);
         stuff.position.y-=(metal?.115:.113);
+        if(turn)stuff.position.lerp(platform.worldToLocal(wrist.getWorldPosition(lap)).add(offset),turn);
       }
-      stuff.position.lerp(lap,rest);
-      stuff.rotation.z=metal?1.56*(1-rest):0;
+      stuff.rotation.set(lerp(-.11,metal?.24:.09,turn),metal?-.19:.04,(metal?1.56*(1-turn):0)-.03*turn);
     }
     if(id==='fisherman'){
-      const raised=ride?0:entering?1-MathUtils.smoothstep(t,2.96,4.08):1;
+      const raised=ride?0:entering?1-ease(t,4.61,5.62):1;
       for(const twine of stuff.children.slice(-2)){
         twine.rotation.z=-Math.sign(twine.position.x)*.605*raised;
         twine.position.y=.049+.029*raised;

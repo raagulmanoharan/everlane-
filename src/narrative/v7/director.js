@@ -44,6 +44,23 @@ export function activeLift(s){
 export function timeline(state,emit=()=>{}){
   let lines=score(state),cursor=0;
   while(lines[cursor]?.end<=state.elapsed)cursor++;
+  // Web Audio can speak a prepared reply while the renderer is stalled.
+  // Never advance the visible clock past a whole caption on the next draw.
+  // Ordinary frame times, QA seeks and explicit skips keep their own deltas.
+  function frameStep(dt){
+    if(dt<=.25)return dt;
+    const t=state.elapsed;
+    const upcoming=lines[cursor+(lines[cursor]?.at<=t?1:0)];
+    let at=upcoming?.at??Infinity;
+    // These first lines are resolved only when we cross the deadline.
+    if(!state.local&&t<300)at=Math.min(at,300);
+    if(!state.cinema&&t<1925)at=Math.min(at,1925);
+    for(const [cue,start] of slots)
+      if(!state.lifts[cue]&&t<start+90)at=Math.min(at,start+90);
+    // Round upward to the timeline's microsecond precision so the same
+    // cue is never approached asymptotically on consecutive long frames.
+    return t+dt>at+.25?Math.ceil(at*1e6)/1e6-t:dt;
+  }
   function advance(dt,signals={}){
     const s=state,prev=s.elapsed;
     const t=s.elapsed=Math.min(3600,Math.round((prev+dt)*1e6)/1e6);
@@ -104,5 +121,5 @@ export function timeline(state,emit=()=>{}){
     s.line=line?.id??null;s.offset=line?t-line.at:0;
     return {line,next:line?lines[cursor+1]:next,changed};
   }
-  return {advance,get lines(){return lines;}};
+  return {advance,frameStep,get lines(){return lines;}};
 }
