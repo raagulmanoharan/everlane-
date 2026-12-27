@@ -1,7 +1,1 @@
-ELSEWHERE / MAIN SESSION / V6
-
-Implement Elsewhere Story Mode V6 in raagulmanoharan/everlane-. Read docs/elsewhere-narrative/STORY_MODE_V6.md on the docs/elsewhere-narrative branch. Work on the latest game branch, preserving current edits and Free Roam. Audit existing systems, then build and playtest the first 20 minutes through the second shutter. Continue phase by phase through the ending, recording gameplay evidence, timing and regressions.
-
-https://github.com/raagulmanoharan/everlane-/blob/docs/elsewhere-narrative/docs/elsewhere-narrative/STORY_MODE_V6.md
-
-The original brief is preserved at https://github.com/raagulmanoharan/everlane-/blob/ae79e4545d4b2cb1238bdfe599fff97a1467cf5a/docs/elsewhere-narrative/Elsewhere-Main-Session.txt
+Implement Elsewhere V7, The Minute You Keep, one task at a time. Read docs/elsewhere-narrative/v7/README.md, CHAPTERS.md, SCRIPT.md and ACCEPTANCE.md from the docs/elsewhere-narrative branch of raagulmanoharan/everlane-. Stay on the latest game worktree (last known feat/west-reach-homecoming). Preserve local edits, V6 saves and Free Roam. Coordinate owners with separate files. Do task 00 only, including the baseline and playable feasibility checks. Record evidence, gaps and the next prompt in STATUS.md, then stop. Give blind reviewers only the isolated FIRST_DRIVE.md and a neutral build.
