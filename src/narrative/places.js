@@ -205,7 +205,7 @@ function installGates(world,town,story){
   const field=world.storyField=summerField(origin);
   const landing={...origin,x:origin.x+FIELD.gateOffset*Math.cos(origin.yaw),
     z:origin.z-FIELD.gateOffset*Math.sin(origin.yaw)};
-  const cinema={s:origin.s-FIELD.gateOffset,width:2.76,landing,depth:.2};
+  const cinema={s:origin.s-FIELD.gateOffset,width:2.76,landing,depth:.2,timber:true};
   function gatePlan(cell,side){
     const gate=cell.edge===TOWN_ROAD?(side===0?house:cinema):
       cell.edge===MERIDIAN.road&&side===0?lab:null;

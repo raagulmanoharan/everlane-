@@ -31,7 +31,8 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
         '--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader']:
         ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu-watchdog','--enable-unsafe-swiftshader',
         '--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist']});
-    const page=await browser.newPage(desktop?{viewport:{width:1600,height:900},deviceScaleFactor:1}:{...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:2});
+    const width=Number(process.env.PLATE_WIDTH||1600);
+    const page=await browser.newPage(desktop?{viewport:{width,height:Math.round(width*9/16)},deviceScaleFactor:1}:{...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:2});
     // Shared CPU-only Chromium workers can take minutes to compile the
     // first terrain shaders. The in-game clock starts after this load.
     page.setDefaultTimeout(desktop?900000:420000);
@@ -75,6 +76,12 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
         const state=e.relocateCounty(road,station);
         return {position:state.position,road:e.narrative.context().where?.road,house:e.narrative.inspect().variants.house};
       },{name,road,station});
+      const models=await page.evaluate(()=>__everwild.siteDetailsReady());
+      const detailId=name.startsWith('cinema')||name==='booth'?'cinema':
+        name.startsWith('cottage')?'house':name.startsWith('meridian')?'meridian':name;
+      if(name==='empty')assert.ok(!models.includes('house'));
+      else assert.ok(models.includes(detailId),'Missing streamed mesh at '+name);
+      console.log('Resident details',models);
       // Let the two local image decoders finish before submitting the frame.
       const src=name==='tourism'?'/assets/headlands/light.webp':name==='photograph'?'/assets/story/greywater.webp':null;
       if(src)await page.evaluate(async src=>{const i=new Image();i.src=src;await i.decode();},src);
@@ -112,6 +119,9 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
     });
     await frame('cinema-approach',TOWN_ROAD,bay.index-5,town.cinema,11.8,91,4.5,2.3,{x:18,z:FIELD.z});
     await frame('cinema',TOWN_ROAD,FIELD.index-4,town.cinema,9.6,32,1.57,3.7,{x:8,z:FIELD.z});
+    await frame('cinema-sign',TOWN_ROAD,FIELD.index-4,town.cinema,7.7,20,2.92,3.6,{x:5,z:-6.45});
+    await frame('cinema-gate',TOWN_ROAD,FIELD.index-6,town.cinema,9.9,25,2.68,2.14,{x:FIELD.gateOffset,z:-2.9});
+    await frame('booth',TOWN_ROAD,FIELD.index-5,town.cinema,-4,11,3.98,5.15,{x:23,z:FIELD.z});
     // Park beyond the reverse camera. At +4 the car itself filled the frame.
     await frame('cinema-back',TOWN_ROAD,FIELD.index+10,town.cinema,9.6,-32,1.85,4.2,FIELD);
     await frame('recruitment',SHELTER.road,SHELTER.index,town.recruitment,3.2,.24,1.69,1.42);
@@ -121,6 +131,39 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
     await frame('cottage',TOWN_ROAD,459,town.house,16,-4,2.35,3.2);
     await lane('cottage-return',TOWN_ROAD,465,-1,town.house,3.2);
     await frame('empty',TOWN_ROAD,459,town.house,16,-4,2.35,3.2);
+    const {ROAD_SITE_ANCHORS}=await import('../src/road-site-anchors.js');
+    const roads={'west-reach':['cross-4-5/part-1-2',150,-18,-14,3.4,4.1],
+      'high-pass':['regional-148/part-1-1',119,-15,9.1,3,2.8],
+      dunwich:['dunwich:east:8/part-8-2',13,-7.4,-9,3.1,5.8],
+      sound:['peninsula-sound',33,-17,-10,2.5,4.8],
+      crescent:['peninsula-crescent',29,-14,5,2.8,2.3],
+      crosstown:['mere-city:east:8/part-11-2',0,-19,14,3.6,5.5]};
+    for(const p of ROAD_SITE_ANCHORS){
+      if(!names.includes(p.id))continue;
+      const [road,index,dx,dz,eye,aim]=roads[p.id];
+      await frame(p.id,road,index,p,dz,dx,eye,aim);
+    }
+    // A regular forecourt arrival using the same survey hook as the site tests.
+    for(const site of county.sites.filter(p=>names.includes(p.id))){
+      const origin=county.roads.get(TOWN_ROAD).start*8;
+      const saved=await page.evaluate(async ({id,road,offset})=>{
+        const game=window.__everwild;
+        const {site:p}=await game.surveyAuthored(id,'arrival');
+        const models=await game.siteDetailsReady();
+        // Aim across the quay after the optional models have arrived.
+        if(id==='keeper_pier'){
+          const at=(x,y,z)=>[p.x+x*p.c+z*p.s-offset[0],p.y+y-offset[1],p.z-x*p.s+z*p.c-offset[2]];
+          const [x,y,z]=at(6,4,-80),[targetX,targetY,targetZ]=at(-22,14,-12);
+          game.countyFrame(road,0,{x,y,z,targetX,targetY,targetZ});
+        }
+        return {models,picture:document.querySelector('#game > canvas').toDataURL('image/jpeg',.94).split(',')[1]};
+      },{id:site.id,road:TOWN_ROAD,offset:Array.from(a.slice(origin,origin+3))});
+      assert.ok(saved.models.includes(site.id));
+      assert.deepEqual(errors,[]);
+      fs.writeFileSync(out+'/'+site.id+'.jpg',Buffer.from(saved.picture,'base64'));
+      plates[site.id]={models:saved.models};
+      console.log('Surveyed',site.id);
+    }
     if(process.argv.includes('trees')){
       // Fixed road eye. Compare silhouettes at two sampled view scales,
       // in the same weather pair, without reallocating the scene targets.

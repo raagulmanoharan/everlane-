@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Sites of Mere County
+
+[Site design](site-design/README.md) includes four briefs with measured site plans, five ImageGen studies including the revised sign, [18 photographic sources](site-design/photos.md), an [editable Blender library](site-design/Mere-County.blend), 25 separate geometry views and desktop captures. The four groups are public works, community buildings, roadside structures and the story circuit. The art and sources stay outside the shipping game.
+
 ## Greyhaven open-air theatre
 
 The [ImageGen study](west-reach/open-air-study.webp) preceded the new theatre. The large pale panel stands on steel supports with daylight beneath it. Two banks of empty benches share one grassy slope. A small timber board faces passing drivers. The hillside replaces the close shopfront backdrop. The [game geometry](../../src/narrative/v6-clues.js) uses the existing roadside material batch. The study is a visual target only. It never appears on screen or in a runtime texture.

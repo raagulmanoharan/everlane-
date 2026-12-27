@@ -1,4 +1,5 @@
 import {retention} from './street-drainage.js';
+import {FIRE_HALL_SOLIDS} from './road-site-anchors.js';
 import {roadOnly,withinShoulder,vergeWalls} from './road-corridor.js';
 import {buildCollisionHeights,collisionFootprint} from './collision-heights.js';
 import {createJoltVehicle,ColliderDesc} from './vehicle-jolt.js';
@@ -112,6 +113,12 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       yield;
     }
     for(const p of terrain.county?.districts.barriersNear(centerX,centerZ,96)||[])descriptors.push(ColliderDesc.cuboid(...p.halfExtents).setTranslation(p.x,p.y,p.z).setRotation({x:0,y:Math.sin(p.rotationY/2),z:0,w:Math.cos(p.rotationY/2)}).setMaterial('concrete'));
+    if(terrain.county?.manifest?.crosstown)for(const p of FIRE_HALL_SOLIDS){
+      if(!intersectsPatch(p,centerX,centerZ))continue;
+      descriptors.push(ColliderDesc.cuboid(...p.halfExtents).setTranslation(p.x,p.y,p.z)
+        .setRotation({x:0,y:Math.sin(p.rotationY/2),z:0,w:Math.cos(p.rotationY/2)})
+        .setFriction(.85).setMaterial('concrete'));
+    }
     const rocks=terrain.buildRocksNear?yield* terrain.buildRocksNear(centerZ,80,centerX,footprint):terrain.rocksNear?.(centerZ,80,centerX)||[];
     for(const rock of rocks){if(rock.decorative||Math.abs(rock.x-centerX)>80||footprint&&!footprint.touches(rock.x,rock.z,3+rock.radius))continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
     for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(!intersectsPatch(item,centerX,centerZ))continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85).setMaterial(item.material||'concrete');if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}

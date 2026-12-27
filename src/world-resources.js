@@ -67,6 +67,7 @@ export function disposeWorld(world){
   world.disposed=true;
   world.textureLoader?.dispose?.();
   cancelAuthoredSitePreparation(world);
+  world.siteDetails?.dispose();
   world.headlandModels?.dispose();
   world.scannedProps?.dispose();
   world.countySilhouettes?.dispose();

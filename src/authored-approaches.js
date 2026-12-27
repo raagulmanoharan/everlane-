@@ -73,7 +73,9 @@ export function closedVergeGate(cell,wall,gate,stone,materials,quad,box){
   const yaw=Math.atan2(p[2]-q[2],q[0]-p[0]),width=Math.hypot(q[0]-p[0],q[2]-p[2]);
   const piece=(u,v,w,h,d,m=materials.metal,inset=.27)=>
    box(x+(bx-x)*inset+u*Math.cos(yaw),y+v,z+(bz-z)*inset-u*Math.sin(yaw),w,h,d,m,yaw);
-  const height=top-y;
+  // Give the film field a timber wicket with taller, pale stone ends.
+  // It stays inside the verge line and remains closed to cars.
+  const height=top-y+(gate.timber?.36:0);
   piece(0,-.13,width,.43,.58,materials.concrete,.5);
   // Bridge the last strip of verge behind the sill. The cottage path
   // meets the road at an angle. The outdoor cinema opens onto grass.
@@ -98,7 +100,10 @@ export function closedVergeGate(cell,wall,gate,stone,materials,quad,box){
   const count=Math.round(width/(gate.service?.24:.16));
   for(let i=1;i<count;i++){
    const u=(i/count-.5)*width;
-   if(Math.abs(u)<width/2-.21)piece(u,height/2+.04,gate.service?.075:.043,height-.09,.045);
+   if(Math.abs(u)<width/2-.21){
+    if(gate.timber)piece(u,height/2+.08,.128,height-.024,.06,materials.wood,.41);
+    else piece(u,height/2+.04,gate.service?.075:.043,height-.09,.045);
+   }
   }
   for(const level of [.18,height-.04])piece(0,level,width-.066,.079,.09);
   piece((middle<gate.s?1:-1)*(width/2-.18),height-.155,.18,.048,.123);

@@ -172,7 +172,7 @@ for(const [road,first,last,side,width] of [
     const original=structuredClone(wall);
     function build(){
       const quads=[],boxes=[];
-      closedVergeGate(cell,wall,gate,'stone',{metal:'steel',concrete:'concrete'},
+      closedVergeGate(cell,wall,gate,'stone',{metal:'steel',wood:'timber',concrete:'concrete'},
         (...q)=>quads.push(q),(...b)=>boxes.push(b));
       return {boxes,quads};
     }
@@ -183,9 +183,12 @@ for(const [road,first,last,side,width] of [
     const stone=quads.reduce((total,q)=>q[7]?total+q[7].toS-q[7].fromS:total,0)/2;
     opening+=cell.toS-cell.fromS-stone;
     assert.ok(boxes.length<=32);
+    const timber=boxes.filter(b=>b[6]==='timber');
+    assert.equal(timber.length>0,side===1,'only the cinema has the taller timber gate');
+    if(timber.length)assert.ok(timber.every(b=>b[4]>.85));
     for(const [x,y,z,w,h,d,material,yaw] of boxes){
       assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&w>0&&h>0&&d>0);
-      if(material!=='steel')continue;
+      if(material!=='steel'&&material!=='timber')continue;
       const q=county.nearest(x,z,{radius:14});
       assert.ok(q.distance-q.width/2>1.3,'gate hardware on the shoulder');
       if(w>.9&&y>q.surfaceY+.45)rails+=w+.066;
@@ -217,7 +220,7 @@ assert.equal(world.storyGate(county.roadCell(TOWN_ROAD,598),1),undefined);
     const trees=world.treesAt(Math.round(x/64)+i,Math.round(z/64)+j);
     for(const tree of trees){
       const dx=tree.wx-x,dz=tree.wz-z,u=c*dx-s*dz,v=s*dx+c*dz;
-      assert.ok(u< -5||u>21||Math.abs(v-FIELD.z)>FIELD.width/2+1,
+      assert.ok(u< -5||u>26||Math.abs(v-FIELD.z)>FIELD.width/2+1,
         'tree in the theatre at '+u+', '+v);
     }
   }

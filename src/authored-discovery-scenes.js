@@ -180,6 +180,10 @@ export function* buildAuthoredSceneSteps(spec,t){
   // film. Still trim the entire footprint against both access lanes.
   footprint(204,146,0,17,gravel);footprint(8,158,0,12,dark,true);
   box(0,22,82,82,42,1.2,pale,true);box(0,1.1,82,86,2.2,2,concrete);
+  // The screen's stepped side walls and rear steel stair are part of the
+  // streamed Orchard model. Keep their feet inside the gravel shelf.
+  for(const side of [-1,1])solid(side*45.5,6,82,9,12,1.7);
+  solid(-7,4.7,83.67,14.3,9.4,1.7);
   for(const x of [-38,-19,0,19,38]){box(x,.3,94,3,.6,3,concrete);truss([x,.5,94],[x,42.5,82.7],1.2);beam([x,1,82.7],[x,42.5,82.7],.20,metal,8);}
   for(const y of [5,16,29,42])truss([-40,y,82.7],[40,y,82.7],.65);
   yield* pictureField(t,jitter);

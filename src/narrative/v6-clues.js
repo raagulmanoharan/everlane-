@@ -68,13 +68,20 @@ function fenwick(c){
   c.restore();
 }
 
+const marqueeHeight=420;
 function marquee(c){
-  c.fillStyle='#d4c9aa';c.fillRect(0,0,W,264);
-  c.fillStyle='#796e5c77';
-  for(let y=12;y<264;y+=32)c.fillRect(0,y,W,2);
+  c.fillStyle='#dfd5bb';c.fillRect(0,0,W,marqueeHeight);
+  c.fillStyle='#803b30';c.fillRect(0,0,W,202);
+  c.fillStyle='#51392c';
+  for(const y of [202,306]){
+    c.fillRect(0,y,W,6);
+    c.fillStyle='#9a866d';c.fillRect(0,y+6,W,3);
+    c.fillStyle='#51392c';
+  }
   c.textAlign='center';c.shadowColor='#493b31a1';c.shadowOffsetY=2;c.shadowBlur=2;
-  lettering(c,'THE LONG AFTERNOON','bold 67px Arial,sans-serif',384,102,692,ink);
-  lettering(c,'Last showing 8:30','bold 56px Arial,sans-serif',384,212,594,ink);
+  lettering(c,'CINEMA','900 191px Arial,sans-serif',384,171,683);
+  lettering(c,'THE LONG AFTERNOON','bold 78px Arial,sans-serif',384,284,708,ink);
+  lettering(c,'Last showing 8:30','bold 71px Arial,sans-serif',384,390,617,ink);
 }
 
 // No caption on the little contact print. Only the wet road and the car.
@@ -227,7 +234,7 @@ function openAirScreen(box,metal,p,world){
   // Six rows in two banks. Gaps beneath the boards, missing slats, a
   // central aisle and narrow iron feet keep the grass visible between rows.
   for(let row=0;row<6;row++)for(const side of [-1,1]){
-    const u=8.4+row*1.58,v=z+side*3.28;
+    const u=7.6+row*1.58,v=z+side*3.28;
     const ground=foot(u,v),seat=ground+.48;
     const wood=[0x756453,0x706453,0x675d50,0x837364,0x706557,0x68594a][(row+side+1)%6];
     const slope=-.026;
@@ -335,7 +342,7 @@ function campaign(world,ad,p){
   const root=new Group(),w=ad.width,metal=[];
   const film=ad.id==='cinema',notice=ad.id==='photograph',
     shelter=ad.id==='recruitment',lab=ad.id==='meridian';
-  const h=film?w/2.9:lab?w*.3:notice||shelter?w*280/512:w*H/W;
+  const h=film?w*marqueeHeight/W:lab?w*.3:notice||shelter?w*280/512:w*H/W;
   root.name='Mere County / '+ad.id;
   root.rotation.y=p.yaw;
   const ground=world.groundHeightAt(p.x,p.z);
@@ -431,7 +438,7 @@ function campaign(world,ad,p){
   const frame=mergeGeometries(metal);
   for(const g of metal)g.dispose();
   const support=new Mesh(frame,film||lab?world.utilityMaterial:world.roadsideMetal);
-  const board=film?printMaterial(marquee,W,264):
+  const board=film?printMaterial(marquee,W,marqueeHeight):
     notice?printMaterial(photograph,512,280,'/assets/story/greywater.webp'):
     shelter?printMaterial(recruitment,512,280):
     lab?printMaterial(meridian,640,192):
@@ -448,7 +455,9 @@ function campaign(world,ad,p){
   const print=new Mesh(face,board.material);
   print.receiveShadow=support.receiveShadow=true;
   root.add(support,print);
+  const release=world.siteDetails?.attach(root,ad.id);
   return {root,dispose(){
+    release?.();
     for(const g of owned)g.dispose();
     root.removeFromParent();frame.dispose();print.geometry.dispose();board.dispose();
   }};
@@ -525,7 +534,7 @@ export function createClues(world,scene,town,camera,cockpit){
   ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
     {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
     {ad:{id:'meridian',index:MERIDIAN.index,width:5.36},p:town.meridian});
-  let house,story,emptySeen=false;
+  let house,releaseHouse,story,emptySeen=false;
   const look=new Vector3();
   const plot=new Sphere(new Vector3(),12);
   return {
@@ -541,7 +550,7 @@ export function createClues(world,scene,town,camera,cockpit){
       const d=(x-town.house.x)**2+(z-town.house.z)**2;
       if(!story?.variants.house||d>570**2){
         emptySeen=d<480**2||emptySeen&&d<=570**2;
-        house?.dispose();house=null;
+        releaseHouse?.();releaseHouse=null;house?.dispose();house=null;
       }else if(!house&&d<480**2){
         if(emptySeen&&camera?.getWorldDirection){
           camera.getWorldDirection(look);
@@ -560,6 +569,7 @@ export function createClues(world,scene,town,camera,cockpit){
         emptySeen=false;
         house=restoration(world,town.house);
         cottageFront(house.mesh,kit);
+        releaseHouse=world.siteDetails?.attach(house.mesh,'house');
         scene.add(house.mesh);
       }
     },
@@ -568,7 +578,7 @@ export function createClues(world,scene,town,camera,cockpit){
       if(kit?.storyElevation===millElevation)delete kit.storyElevation;
       field.dispose();
       for(const slot of ads)slot.live?.dispose();
-      house?.dispose();
+      releaseHouse?.();house?.dispose();
     }
   };
 }

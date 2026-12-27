@@ -4,6 +4,36 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## Sites of Mere County
+
+[Phone guide](../art-direction/site-design/Elsewhere-Site-Guide.pdf) · [Design and reproduction](../art-direction/site-design/README.md) · [Mesh counts](../art-direction/site-design/measurements.json) · [Drive records](../art-direction/site-design/checks.json)
+
+Based on West Reach `65a048c`. All 18 map destinations receive a distinct Blender addition. Seven existing story settings receive physical fittings. The county survey, route and story director remain the source of presentation and access. The projection room also appears in Free Roam. The cottage only gains trim when the existing house variant is present.
+
+### Review and correction
+
+- The first in-game approach exposed a catwalk crossing the image. Turning the gallery around its local axis put it behind the sheet. The mesh test now rejects any such intrusion into the projection area.
+- One unbriefed reader recognised the cottage and the projection booth. On the approach they saw a billboard and a continuous wall. At the steps they suspected a blocked path and plants through the seats. They saw no definite floating pieces. The revision adds a weathered red CINEMA heading above the original title, moves the seats forward 0.8 m and clears a cross aisle. The pedestrian gate stays closed. Ambient light still reaches the timber, and both ports stay unlit.
+- A second unbriefed reader identified the cinema and the marked parking bay in the revised stills. The gate was hard to pick out and the stair handrails appeared to stop in midair. We raised the existing gate by 36 cm, gave the leaves timber slats and rebuilt the landing guards and handrail returns. The reader also questioned the short snow fence, the uphill edge of the bothy and the fan house footing. Review those ground transitions from the road in motion.
+- The bothy and fan house initially intersected tree roots. Local ground-cover exclusions reserve their modest footprints. The fire station has two solids. The Grove adds one small solid and Orchard adds three. Orchard's rear stair box includes the space below the flight. Static shapes remain if an optional visual download fails.
+- The first combined budget at Sad Hill was 29 draws against 28 allowed. Sharing an existing batch between the stone chips and the valley limestone restored the limit. The template fixture now checks every campus with its additional mesh.
+
+### Repeatable checks
+
+| Check | Result and boundary |
+| --- | --- |
+| `tests/site-details.mjs` | 25/25 actual exported files. Compressed and already expanded HTTP responses, normals, colour, physical channels, one mesh, prefetch, eviction, stale house response and disposal. The final 25 files total 1,319,657 bytes and 127,304 triangles. Largest individual geometry attribute and index buffers total 679,248 bytes. One shared material, two sampled county scans, no new image maps or light pools. |
+| `tests/road-site-anchors.mjs` | 12 automated Jolt passages, 1,451.66 m combined. Both directions at all six roadside sites. No impacts, scrapes, flights or recoveries. Largest centreline tracking error 0.181 m. Includes footings and tree samples. |
+| `tests/story-v6-cinema.mjs`, `story-v6-geography.mjs` | Each mode and direction entered, held and left the cinema bay. 6,803 pavement points per surface check. Seat and cross-aisle clearance, both marquee lines, title and camera rays tested. Six positive sight stations in each forward view and none on return. These sight tests use the game template. The added screen hardware is checked separately in the mesh test. |
+| `tests/authored-discovery-renderer.mjs`, `authored-site-streaming.mjs`, `community-site-clearance.mjs` | Passed private staging, cancellation, shared ownership, colliders and geometry tests. The lowest point of the suspended clock clears the lane by 6.45 m. Fixture budgets exclude the optional existing headland models and surrounding world. |
+| Road and geography | `crosstown.mjs`, `road-only.mjs`, `county-surface-context.mjs`, `v3-world.mjs`, `sad-hill.mjs`, `sad-hill-arena.mjs` and `sad-hill-woodland.mjs` passed under Node. |
+| Story | `story-v6-reach.mjs` and `story-v6-sequence.mjs --coasts` passed, including both rides, map reconstruction, the windows and 140 sampled coastal speed combinations. |
+| Release | `npm run build:game` passed. All 25 files matched the source bytes. No Blender library, art-direction folder or prompts shipped. The existing large-chunk and Jolt browser externalisation warnings remain. |
+
+### What remains unverified
+
+The desktop image checks used the ordinary WebGPU profile with SwiftShader at 1024 × 576, a disposable save and placed cameras. The test frames are separate from the 25 geometry studies. A frame can reveal a bad contact or blocked sightline but cannot measure motion. No claim of hardware FPS, no mobile benchmark, no uninterrupted drive around every site and no follow-up recognition result at road speed. Check adverse-weather visibility and cold network arrival on a real device. The new meshes are optional. Their arrival may be late on a slow connection.
+
 ## The road he remembers
 
 [Visual walk-through](ROAD_MEMORY.md) · [Scene register](PROGRESS.md) · [Story opportunities and access](ROUTE.md#following-the-places)

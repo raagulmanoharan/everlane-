@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {World} from '../src/world.js';
 import * as THREE from 'three';
 import {AUTHORED_DISCOVERIES} from '../src/authored-discovery-plans.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
+
+const details=JSON.parse(readFileSync(new URL('../docs/art-direction/site-design/measurements.json',import.meta.url)));
 
 // Geometry/ownership audit only. Real browser captures check the printed art,
 // fog, material shaders and grounded composition separately.
@@ -27,8 +30,8 @@ try{
   assert.equal(group.children.find(x=>x.isMesh)?.geometry,revisit.children.find(x=>x.isMesh)?.geometry,'site clones must share geometry');
   assert.deepEqual(before,group.userData.authoredColliders,`${spec.id}: physics and visual plans disagree`);
   assert.equal(group.position.x,100);assert.equal(group.rotation.y,Math.PI/2);
-  assert.ok(stats.triangles<=spec.budget.triangles,`${spec.id}: triangle budget`);
-  assert.ok(stats.drawCalls<=spec.budget.drawCalls,`${spec.id}: draw budget`);
+  assert.ok(stats.triangles+details[spec.id].triangles<=spec.budget.triangles,`${spec.id}: triangle budget`);
+  assert.ok(stats.drawCalls+1<=spec.budget.drawCalls,`${spec.id}: draw budget`);
   assert.ok(before.length<=spec.budget.colliders,`${spec.id}: collision solid budget`);
   if(spec.campus?.hall){
    const h=spec.campus.hall;

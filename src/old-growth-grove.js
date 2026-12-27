@@ -68,6 +68,8 @@ export function buildOldGrowthGrove(t){
  const forest=oldGrowthPlanting(p,world.seed);
  // Small, ordinary fixtures mark a stopping place, without a monumental gate.
  lamp(20,68,3.4);lamp(44,64,3.4);t.bench(41,63);
+ // Cedar shelter back and posts behind the seat, clear of the photo spur.
+ t.solid(41.6,1,63.65,2.9,2,.44);
  box(44,.8,65,.09,1.6,.09,metal);box(44,1.25,64.94,.32,.18,.035,t.blue);
  root.userData.authoredPlants=[];
  const random=Alea('old-growth-understory-v1',String(world.seed));

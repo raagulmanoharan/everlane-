@@ -1,4 +1,5 @@
 import {reachClearance} from './west-reach.js';
+import {roadSiteInBucket} from './road-site-anchors.js';
 import { districtRegion } from './county-districts.js';
 import { countySnowPotential } from './climate.js';
 import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
@@ -79,7 +80,8 @@ export function createCountySurfaceContext(county, {
     }
     metrics.bucketBuilds++; metrics.maxSegments = Math.max(metrics.maxSegments, records.length);
     const index=records.length>16&&records.length*44<=COUNTY_SURFACE_BUDGET.indexBytes?createOrderedBoundsIndex(records,r=>[r.minX-r.width/2,r.maxX+r.width/2,r.minZ-r.width/2,r.maxZ+r.width/2]):null;
-    return remember(buckets, key, { records, index, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
+    const site=county.manifest?.peninsula && roadSiteInBucket(cx,cz,cellSize/2);
+    return remember(buckets, key, { records, index, site, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
   }
   function supportList(x, z) {
     if (!county.supportsNear) return [];
@@ -185,6 +187,8 @@ export function createCountySurfaceContext(county, {
       }
     if (includeSupports && b.deck)
       for (const p of supportList(x,z)) result = Math.min(result,boxDistance(x,z,p));
+    if (includeSupports && b.site && height>b.site.minHeight)
+      result = Math.min(result,boxDistance(x,z,b.site));
     return result-margin;
   }
   return { sample, climateAt, clearance,

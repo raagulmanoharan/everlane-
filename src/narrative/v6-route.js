@@ -26,13 +26,23 @@ export function cinemaParking(county){
 // and the natural crest, preserving both the road and the bank under the feet.
 export function summerField(p){
   const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
-  return {x:p.x,z:p.z,grade(x,z,base){
-    const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
-    const distance=Math.max(Math.abs(u-10)-10,Math.abs(v-FIELD.z)-6.8);
-    if(distance>=5.4)return base;
-    const k=Math.max(0,distance/5.4),target=p.y+.54+u*.069-(v-FIELD.z)*.026;
-    return target+(base-target)*k*k*(3-2*k);
-  }};
+  return {x:p.x,z:p.z,
+    // Preserve the wild banks around the field. Reserve just the timber
+    // seating, central aisle and cross passage from the steps to the gate.
+    clearance(x,z){
+      const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
+      const seats=Math.max(7.35-u,u-16,Math.abs(v-FIELD.z)-5.78);
+      const aisle=Math.max(15.4-u,u-20.9,FIELD.z-1-v,v+.35);
+      return Math.min(seats,aisle);
+    },
+    grade(x,z,base){
+      const dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;
+      const distance=Math.max(Math.abs(u-10)-10,Math.abs(v-FIELD.z)-6.8);
+      if(distance>=5.4)return base;
+      const k=Math.max(0,distance/5.4),target=p.y+.54+u*.069-(v-FIELD.z)*.026;
+      return target+(base-target)*k*k*(3-2*k);
+    }
+  };
 }
 
 // Six decisions where following the straightest lane can miss the next

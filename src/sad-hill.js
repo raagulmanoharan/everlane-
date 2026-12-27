@@ -132,7 +132,8 @@ export function buildSadHill(t){
   if(Math.abs(x)<4.2||sadHillArenaWear(x,z)>.78)continue;
   cobbles.push({x,y:ground(x,z)+.015,z,w:.17+hash(i+681)*.24,h:.025+hash(i+702)*.035,d:.15+hash(i+731)*.22,ry:angle+hash(i)*.4,tone:.88+hash(i+151)*.13});
  }
- batch(fieldstone,rock,cobbles,'Sad Hill arena stonework');
+ // The arena chips and scattered limestone share a mesh and finish.
+ // Keep one draw free for the streamed entrance ironwork.
  // Small limestone shoulders interrupt the open valley margins; low, broken
  // strata keep the grave field the subject rather than inventing a monument.
  const outcrops=[];
@@ -157,7 +158,7 @@ export function buildSadHill(t){
   // Short support bands follow the wall, leaving the whole road mouth open.
   for(const xx of [side*11.5,side*19.5]){const zz=z+(Math.abs(xx)-7.8)/17,yy=ground(xx,zz);colliders.push({center:[xx,yy+.48,zz],halfExtents:[4,.48,.65]});}
  }
- batch(fieldstone,rock,outcrops,'Sad Hill valley limestone and wall fragments');
+ batch(fieldstone,rock,cobbles.concat(outcrops),'Sad Hill arena and valley limestone');
  batch(gateStone,rock,entrance,'Sad Hill open dry-stone entrance');
  root.userData.authoredPlants=[];
  for(let i=0;i<100;i++){

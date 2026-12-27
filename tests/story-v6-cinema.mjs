@@ -14,7 +14,7 @@ import {preloadVehiclePhysics} from '../src/vehicle-jolt.js';
 import {createPhysics} from '../src/physics.js';
 import {roadSedanConfig} from '../src/vehicle-handling.js';
 import {roadStation} from '../src/narrative/turnouts.js';
-import {cinemaParking,TOWN_ROAD} from '../src/narrative/v6-route.js';
+import {cinemaParking,TOWN_ROAD,townAddresses,FIELD} from '../src/narrative/v6-route.js';
 import {createKnowledge} from '../src/narrative/knowledge.js';
 import {createPlaces,createFreeField} from '../src/narrative/places.js';
 
@@ -38,6 +38,13 @@ const spot=(s,left)=>{
 // shared edges, vegetation clearance and actual 4 m terrain triangles.
 function checkSurface(){
   const survey=world.narrativeBays;
+  const p=townAddresses(county).cinema,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+  for(const [u,v] of [[8,FIELD.z-3.28],[15.5,FIELD.z+3.28],[18,FIELD.z],[19,-5]]){
+    const x=p.x+u*c+v*s,z=p.z-u*s+v*c;
+    const clearance=survey.growthClearance(Math.round(x/64)*64,Math.round(z/64)*64);
+    assert(clearance(x,z)<0,'growth through the bench or the cross aisle');
+  }
+  assert(world.storyField.clearance(p.x+28*c-16*s,p.z-28*s-16*c)>3,'preserve wild bank');
   const shape=[];
   let dividers=0;
   for(let i=Math.round(bay.x/64)-1;i<=Math.round(bay.x/64)+1;i++){
@@ -177,6 +184,7 @@ assert.deepEqual(checkSurface(),shape);
 free.update(bay);
 assert.equal(scene.children.length,1);
 assert.ok(prints.includes('THE LONG AFTERNOON'));
+assert.ok(prints.includes('CINEMA')&&prints.includes('Last showing 8:30'));
 for(const dir of [1,-1])await drive(dir);
 free.update({x:bay.x+610,z:bay.z});
 assert.equal(scene.children.length,0);

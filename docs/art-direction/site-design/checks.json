@@ -1,0 +1,243 @@
+{
+  "roadRuns": [
+    {
+      "name": "Crosstown fire hall 1",
+      "length": 120.00455591308825,
+      "completed": true,
+      "maxError": 0.09504202534893239,
+      "recoveries": 0,
+      "maxSpeed": 12.596982631956145,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "Crosstown fire hall -1",
+      "length": 119.99542647698307,
+      "completed": true,
+      "maxError": 0.09588904293082515,
+      "recoveries": 0,
+      "maxSpeed": 12.590377098848771,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "high-pass 1",
+      "length": 125.99128161960057,
+      "completed": true,
+      "maxError": 0.1132868623232299,
+      "recoveries": 0,
+      "maxSpeed": 12.29838302679566,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "high-pass -1",
+      "length": 125.68072486041572,
+      "completed": true,
+      "maxError": 0.12261090368180778,
+      "recoveries": 0,
+      "maxSpeed": 12.701427634345338,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "west-reach 1",
+      "length": 120.36485970794007,
+      "completed": true,
+      "maxError": 0.12909363628044765,
+      "recoveries": 0,
+      "maxSpeed": 12.583977951074926,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "west-reach -1",
+      "length": 119.63458153224626,
+      "completed": true,
+      "maxError": 0.1729275788931687,
+      "recoveries": 0,
+      "maxSpeed": 12.488916190611139,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "dunwich 1",
+      "length": 120.01697774555997,
+      "completed": true,
+      "maxError": 0.17198795124491464,
+      "recoveries": 0,
+      "maxSpeed": 12.4483071215969,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "dunwich -1",
+      "length": 119.98330152028304,
+      "completed": true,
+      "maxError": 0.18049494794786097,
+      "recoveries": 0,
+      "maxSpeed": 12.45169664831484,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "sound 1",
+      "length": 119.80311827428626,
+      "completed": true,
+      "maxError": 0.1082413734010631,
+      "recoveries": 0,
+      "maxSpeed": 12.294849996763237,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "sound -1",
+      "length": 120.19574598574142,
+      "completed": true,
+      "maxError": 0.06711205010689611,
+      "recoveries": 0,
+      "maxSpeed": 12.669966443903327,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "crescent 1",
+      "length": 121.22472677169735,
+      "completed": true,
+      "maxError": 0.06036933134270165,
+      "recoveries": 0,
+      "maxSpeed": 12.469077172072112,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    },
+    {
+      "name": "crescent -1",
+      "length": 118.76329944489554,
+      "completed": true,
+      "maxError": 0.08963751197759862,
+      "recoveries": 0,
+      "maxSpeed": 12.58282599597356,
+      "flights": [],
+      "strikes": {
+        "impacts": 0,
+        "scrapeTicks": 0
+      }
+    }
+  ],
+  "modelChecks": {
+    "models": 25,
+    "requests": 31,
+    "packedBytes": 1319657,
+    "biggestGeometry": 679248,
+    "retired": 25,
+    "finishDisposed": 1
+  },
+  "geometryBudget": {
+    "keeper_pier": {
+      "templateTriangles": 25742,
+      "templateDraws": 16,
+      "meshTriangles": 5540,
+      "meshDraws": 1
+    },
+    "north_observatory": {
+      "templateTriangles": 66128,
+      "templateDraws": 16,
+      "meshTriangles": 7116,
+      "meshDraws": 1
+    },
+    "last_mile_overlook": {
+      "templateTriangles": 18242,
+      "templateDraws": 14,
+      "meshTriangles": 7928,
+      "meshDraws": 1
+    },
+    "reservoir_steps": {
+      "templateTriangles": 34360,
+      "templateDraws": 14,
+      "meshTriangles": 5052,
+      "meshDraws": 1
+    },
+    "orchard_screen": {
+      "templateTriangles": 34951,
+      "templateDraws": 16,
+      "meshTriangles": 7260,
+      "meshDraws": 1
+    },
+    "departure_court": {
+      "templateTriangles": 26876,
+      "templateDraws": 14,
+      "meshTriangles": 7560,
+      "meshDraws": 1
+    },
+    "relay_garden": {
+      "templateTriangles": 56970,
+      "templateDraws": 14,
+      "meshTriangles": 5784,
+      "meshDraws": 1
+    },
+    "blue_hour_lido": {
+      "templateTriangles": 25803,
+      "templateDraws": 16,
+      "meshTriangles": 6272,
+      "meshDraws": 1
+    },
+    "echo_underpass": {
+      "templateTriangles": 21384,
+      "templateDraws": 13,
+      "meshTriangles": 7312,
+      "meshDraws": 1
+    },
+    "winter_conservatory": {
+      "templateTriangles": 41796,
+      "templateDraws": 16,
+      "meshTriangles": 7928,
+      "meshDraws": 1
+    },
+    "hollow_grove": {
+      "templateTriangles": 292,
+      "templateDraws": 5,
+      "meshTriangles": 4932,
+      "meshDraws": 1
+    },
+    "sad_hill": {
+      "templateTriangles": 506483,
+      "templateDraws": 27,
+      "meshTriangles": 5440,
+      "meshDraws": 1
+    }
+  },
+  "scope": "Jolt lane samples on the release atlas and template fixtures with a separate streamed mesh. Excludes other world draws, the two optional headland shells and device frame timing."
+}

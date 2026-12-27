@@ -227,6 +227,7 @@ export function createTurnouts(world,enabled,v6=false,shelter=null,parking=null)
       const list=near.get(key(x,z));
       const pad=stop&&Math.abs(stop.x-x)<42&&Math.abs(stop.z-z)<42?stopGap:null;
       const viewing=field&&Math.abs(x-field.x)<80&&Math.abs(z-field.z)<80;
+      const passage=viewing&&world.storyField;
       if(!list&&!viewing)return pad;
       const segments=[];
       if(viewing)segments.push(...(field.segments??=vergeSegments(world.county,field)));
@@ -235,9 +236,10 @@ export function createTurnouts(world,enabled,v6=false,shelter=null,parking=null)
         entry.segments??=vergeSegments(world.county,entry);
         segments.push(...entry.segments);
       }
-      if(!segments.length)return pad;
+      if(!segments.length&&!passage)return pad;
       return (u,v)=>{
         let gap=pad?pad(u,v):Infinity;
+        if(passage)gap=Math.min(gap,passage.clearance(u,v));
         for(const p of segments){
           const dx=u-p.x,dz=v-p.z,s=dx*p.c+dz*p.s;
           if(s< -4||s>p.len+4)continue;

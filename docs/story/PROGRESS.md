@@ -4,6 +4,16 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## Sites of Mere County
+
+[Design register and desktop views](../art-direction/site-design/README.md) · [Site checks](QA_REPORT.md#sites-of-mere-county) · [Measurements](../art-direction/site-design/checks.json)
+
+| Scope | Owner and status | Evidence | Still open |
+| --- | --- | --- | --- |
+| WR05, WR06, WR07 · Greyhaven and research clues | Story sites · Implemented and tested | Seven Blender additions share the existing prints and story state. Field in both modes, four parking runs and two camera surveys. The inspector caught a walkway crossing the screen. On the revised approach a second reader recognised the cinema and picked out the bay. Revised the gate and handrails after that review. | Repeat the approach with a new driver, including shadow and rain. Observe house and instrument frontage on an unassisted return. |
+| WR13 · Detours | Community and public works · Implemented and tested | Twelve site additions. Geometry plates, preserved template budgets, gate clearances, unchanged destination IDs and memory checks. | Inspect each route at speed and revisit through deterioration. No new discovery or progression requirements. |
+| WR12 · Streaming and driving | Roadside and integration · Tested | Six more locations. Twelve Touring Jolt runs at 45 km/h target. A single shared finish and a single draw per loaded addition. Rain, snow and terrain come from the county. | Time first sight, rapid repeated passes and long-session residency on real graphics hardware. |
+
 ## The road he remembers
 
 [Desktop field notes](ROAD_MEMORY.md) · [Coverage, timing and reproduction](QA_REPORT.md#the-road-he-remembers) · [The survey](ROUTE.md)

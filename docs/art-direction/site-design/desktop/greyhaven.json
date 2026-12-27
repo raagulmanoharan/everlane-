@@ -1,0 +1,59 @@
+{
+  "profile": {
+    "device": "desktop",
+    "safe": false,
+    "backend": "WebGPU",
+    "canvas": [
+      1024,
+      576
+    ]
+  },
+  "cinema-approach": {
+    "position": [
+      -29597.766985682065,
+      104.8343996423185,
+      -29988.38621825502
+    ],
+    "road": "coast-feeder-68",
+    "house": true,
+    "chunks": 81,
+    "draws": 513,
+    "triangles": 1461589
+  },
+  "cinema-sign": {
+    "position": [
+      -29552.10799012737,
+      107.10640698853211,
+      -29957.088793641644
+    ],
+    "road": "coast-feeder-68",
+    "house": true,
+    "chunks": 81,
+    "draws": 513,
+    "triangles": 1444243
+  },
+  "cinema-gate": {
+    "position": [
+      -29565.153843808414,
+      106.48822521973807,
+      -29966.02972484909
+    ],
+    "road": "coast-feeder-68",
+    "house": true,
+    "chunks": 81,
+    "draws": 497,
+    "triangles": 1618110
+  },
+  "booth": {
+    "position": [
+      -29558.630936653142,
+      106.79949901577527,
+      -29961.557383897984
+    ],
+    "road": "coast-feeder-68",
+    "house": true,
+    "chunks": 81,
+    "draws": 573,
+    "triangles": 1642476
+  }
+}

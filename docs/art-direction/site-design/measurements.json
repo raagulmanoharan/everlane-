@@ -1,0 +1,127 @@
+{
+  "keeper_pier": {
+    "triangles": 5540,
+    "vertices": 10788,
+    "bytes": 64633
+  },
+  "north_observatory": {
+    "triangles": 7116,
+    "vertices": 14160,
+    "bytes": 64329
+  },
+  "last_mile_overlook": {
+    "triangles": 7928,
+    "vertices": 15360,
+    "bytes": 89021
+  },
+  "reservoir_steps": {
+    "triangles": 5052,
+    "vertices": 9720,
+    "bytes": 50123
+  },
+  "relay_garden": {
+    "triangles": 5784,
+    "vertices": 11568,
+    "bytes": 60393
+  },
+  "echo_underpass": {
+    "triangles": 7312,
+    "vertices": 14604,
+    "bytes": 69750
+  },
+  "blue_hour_lido": {
+    "triangles": 6272,
+    "vertices": 10848,
+    "bytes": 61146
+  },
+  "departure_court": {
+    "triangles": 7560,
+    "vertices": 14760,
+    "bytes": 71008
+  },
+  "hollow_grove": {
+    "triangles": 4932,
+    "vertices": 9744,
+    "bytes": 55957
+  },
+  "orchard_screen": {
+    "triangles": 7260,
+    "vertices": 14520,
+    "bytes": 62361
+  },
+  "sad_hill": {
+    "triangles": 5440,
+    "vertices": 10540,
+    "bytes": 62895
+  },
+  "winter_conservatory": {
+    "triangles": 7928,
+    "vertices": 15792,
+    "bytes": 72718
+  },
+  "high-pass": {
+    "triangles": 5012,
+    "vertices": 9936,
+    "bytes": 56979
+  },
+  "west-reach": {
+    "triangles": 7012,
+    "vertices": 13352,
+    "bytes": 80276
+  },
+  "dunwich": {
+    "triangles": 6224,
+    "vertices": 11976,
+    "bytes": 68987
+  },
+  "sound": {
+    "triangles": 3176,
+    "vertices": 6126,
+    "bytes": 35514
+  },
+  "crescent": {
+    "triangles": 5084,
+    "vertices": 9680,
+    "bytes": 63529
+  },
+  "crosstown": {
+    "triangles": 5156,
+    "vertices": 10188,
+    "bytes": 50181
+  },
+  "cinema": {
+    "triangles": 6748,
+    "vertices": 12876,
+    "bytes": 66025
+  },
+  "house": {
+    "triangles": 1932,
+    "vertices": 3648,
+    "bytes": 20412
+  },
+  "photograph": {
+    "triangles": 840,
+    "vertices": 1524,
+    "bytes": 9614
+  },
+  "recruitment": {
+    "triangles": 1116,
+    "vertices": 2136,
+    "bytes": 12077
+  },
+  "meridian": {
+    "triangles": 4424,
+    "vertices": 8412,
+    "bytes": 43063
+  },
+  "tourism": {
+    "triangles": 1248,
+    "vertices": 2416,
+    "bytes": 14530
+  },
+  "fenwick": {
+    "triangles": 1208,
+    "vertices": 2344,
+    "bytes": 14136
+  }
+}

@@ -1,6 +1,7 @@
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
 import {reachSolids} from './west-reach.js';
 import {roadWoods} from './road-woods.js';
+import {createSiteDetails} from './site-details.js';
 import {createHeadlandModels} from './headland-models.js';
 import {headlandTrees} from './headland-woods.js';
 import {refineRidges} from './ridge-detail.js';
@@ -223,7 +224,7 @@ export class World {
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile,textureLoader});
     this.configureGrass();
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
-    if(county)this.headlandModels=createHeadlandModels(this);
+    if(county){this.headlandModels=createHeadlandModels(this);this.siteDetails=createSiteDetails(this);}
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.scannedProps=createScannedProps(this);
     this.countySilhouettes=createCountySilhouettes(this);

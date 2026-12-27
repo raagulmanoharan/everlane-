@@ -17,6 +17,7 @@ export function authoredSiteDistance(plan,position){
 export function updateAuthoredSites(world,position){
  if(!world.authoredRenderer||!world.scene)return;
  world.headlandModels?.prepare(position);
+ world.siteDetails?.update(position);
  world.authoredSiteInstances ||= new Map();
  const candidates=[];
  for(const plan of world.authored().near(position.z,520)){
@@ -25,7 +26,7 @@ export function updateAuthoredSites(world,position){
  }
  const wanted=new Set(candidates.map(c=>c.plan.id));
  for(const [id,instance]of world.authoredSiteInstances)if(!wanted.has(id)){
-  world.release(instance);world.authoredSiteInstances.delete(id);world.streamRevision++;
+  world.siteDetails?.release(id);world.release(instance);world.authoredSiteInstances.delete(id);world.streamRevision++;
  }
  const preparation=world.authoredSitePreparation;
  if(preparation&&!wanted.has(preparation.plan.id))cancelAuthoredSitePreparation(world);
@@ -37,7 +38,10 @@ export function updateAuthoredSites(world,position){
  if(world.authoredSitePreparation)return;
  const next=candidates.filter(c=>!world.authoredSiteInstances.has(c.plan.id))
   .sort((a,b)=>a.distance-b.distance||a.plan.id.localeCompare(b.plan.id))[0];
- if(next)world.authoredSitePreparation={plan:next.plan,task:buildAuthoredSite(world,next.plan),ready:false};
+ if(next){
+  world.siteDetails?.prepare(next.plan.id);
+  world.authoredSitePreparation={plan:next.plan,task:buildAuthoredSite(world,next.plan),ready:false};
+ }
 }
 
 export function advanceAuthoredSites(world,position,deadline){
@@ -60,6 +64,7 @@ function publishAuthoredSite(world,position){
  const preparation=world.authoredSitePreparation;
  if(!preparation?.ready||authoredSiteDistance(preparation.plan,position)>ADMIT_DISTANCE)return;
  const instance=preparation.instance;
+ world.siteDetails?.attach(instance.site,preparation.plan.id);
  world.scene.add(instance.group);world.authoredSiteInstances.set(preparation.plan.id,instance);
  world.authoredSitePreparation=null;world.streamRevision++;
 }
@@ -68,6 +73,7 @@ export function cancelAuthoredSitePreparation(world){
  const preparation=world.authoredSitePreparation;if(!preparation)return;
  world.authoredSitePreparation=null;
  try{
+  world.siteDetails?.release(preparation.plan.id);
   if(preparation.ready)world.release(preparation.instance);
   else preparation.task.return();
  }finally{world.authoredRenderer?.cancelBuild?.(preparation.plan);}
@@ -107,6 +113,6 @@ export function* buildAuthoredSite(world,plan){
    yield;const w=plan.waterLayout,b=w.basin,g=createBasinWaterGeometry(b.rx,b.rz),water=new THREE.Mesh(g,world.lakeMaterial);
    water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);
   }
-  complete=true;return{group,plan};
+  complete=true;return{group,plan,site};
  }finally{if(!complete)world.release({group,plan});}
 }
