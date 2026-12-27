@@ -143,7 +143,7 @@ export function createEncounter({
   const kg=mass[id];
   let phase='loading',age=0,still=0,wave=0,clock=0,hold=0,windowLean=0;
   let hailStart=0,hailDistance=0;
-  let routeTime=0,entry=0,door=null,belt=null,trace=null;
+  let routeTime=0,liftAge=0,entry=0,door=null,belt=null,trace=null;
   let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0,lookHold=0;
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
   let returning=null,reboard=false,failed=false,released=false;
@@ -195,7 +195,7 @@ export function createEncounter({
       // Start the belt draw from the actual grip. The far hand stays
       // planted from the moment it lets go of the door.
       if(hour&&id!=='reluctant'&&(motion==='entry'||motion==='riding'))
-        costume.grip(p,internal,motion==='riding',t);
+        costume.grip(p,internal,motion==='riding',t,liftAge);
       if(motion!=='riding')return;
       bucklePose(p,t,internal,v6||hour);
       if(hour){
@@ -454,6 +454,7 @@ export function createEncounter({
     return angle;
   }
   function sway(frame,dt){
+    if(hour)liftAge=frame.liftAge??0;
     const stranger=v6&&!photograph;
     page=stranger?frame.pageAge??-1:-1;
     listen=pulse(.17,.59,1.35,3.4,page);

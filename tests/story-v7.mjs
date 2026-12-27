@@ -99,3 +99,17 @@ for(const first of ['Arthur','Clara'])for(let mask=0;mask<4;mask++){
   assert.ok(seen.includes('A4-06'));
 }
 console.log('Eight stalled hours retained all cues with no repeats.');
+
+// At this saved clock on the first real-time parked drive, the next
+// checkpoint was 4.4997 s away. "Probably" played between the two draws.
+{
+  const s=fresh(),clock=timeline(s);
+  clock.advance(3146.594);
+  const resumed=read(JSON.stringify(s));
+  for(const [state,d] of [[s,clock],[resumed,timeline(resumed)]]){
+    d.advance(d.frameStep(4.4997));
+    assert.equal(state.line,'E1-05');
+    assert.ok(state.offset>=0&&state.offset<.25);
+    assert.ok(Object.hasOwn(state.heard,'E1-05'));
+  }
+}

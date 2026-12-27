@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Clear the tunnel mouth and let both passengers settle](../v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Screen the revised door and the last minute](../v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Protect short captions and refresh the hinged pane](../v7/STATUS.md#task-07) · provisional, historical results retained.

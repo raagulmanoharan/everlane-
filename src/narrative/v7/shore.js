@@ -45,17 +45,29 @@ function pine(quad,x,y,z,h,seed){
 }
 function coast(){
   const {block,quad,mesh}=facets();
+  // Let the wet surface pick up daylight on both sides of a portal.
+  // Share sample positions between adjacent rings including the curved exit.
+  const shade=k=>tunnels.reduce((s,[a,b])=>Math.max(s,
+    ease(a-5,a+11,k)*(1-ease(b-12,b+6,k))),0);
   for(let m=-60;m<1370;m+=4){
     const x=lane(m),y=lane(m+4),z=-m;
     const strip=(i,j,h,color,end=color)=>quad([x+i,h,z],[x+j,h,z],[y+j,h,z-4],[y+i,h,z-4],color,end);
     const bore=tunnels.find(([a,b])=>m>=a&&m<b);
-    const road=bore?0x0d0f10:0x363e43;
-    strip(-2.36,6.15,0,road);
-    strip(-2.05,-1.94,.016,bore?0x494947:0x898c88);
-    strip(5.48,5.6,.016,bore?0x494947:0x898c88);
-    strip(-1.4,-.93,.007,bore?0x0b0d0e:0x30383d);
-    strip(.64,1.13,.007,bore?0x0b0d0e:0x30383d);
-    if(!(m%12))strip(1.68,1.81,.018,bore?0x584e3e:0xc7c1ac);
+    const near=shade(m),far=shade(m+4);
+    const paint=(sun,covered,v)=>!v?sun:v===1?covered:new Color(sun).lerp(new Color(covered),v);
+    const wet=(i,j,h,sun,covered)=>strip(i,j,h,paint(sun,covered,near),paint(sun,covered,far));
+    const road=paint(0x363e43,0x0d0f10,near),ahead=paint(0x363e43,0x0d0f10,far);
+    strip(-2.36,6.15,0,road,ahead);
+    wet(-2.05,-1.94,.016,0x898c88,0x494947);
+    wet(5.48,5.6,.016,0x898c88,0x494947);
+    wet(-1.4,-.93,.007,0x30383d,0x0b0d0e);
+    wet(.64,1.13,.007,0x30383d,0x0b0d0e);
+    if(!(m%12))wet(1.68,1.81,.018,0xc7c1ac,0x584e3e);
+    // Continuous shoulders beneath the lining, including the last ring.
+    const apron=(i,j,sun)=>quad([x+i,0,z],[x+j,0,z],[y+j,0,z-4],[y+i,0,z-4],
+      road,ahead,paint(sun,0x16191c,near),paint(sun,0x16191c,far));
+    apron(-2.36,-3.58,0x293138);
+    apron(6.15,9,0x333a36);
     if(!bore){
       // Flecks of wet gravel in the tyre runs and pooled water on the verge.
       for(let k=0;k<5;k++){
@@ -94,12 +106,10 @@ function coast(){
         }else block(x,6.28,z,.26,.064,2,0xbcb5a5);
         block(x-3.31,1.35,z,.07,.20,.52,0xb18350);
         block(x+6.67,1.35,z,.07,.20,.52,0xb18350);
-        strip(-1.94,1.66,.012,0x373632,road);
+        strip(-1.94,1.66,.012,0x373632,ahead);
       }
       continue;
     }
-    strip(-3.58,-2.36,0,0x293138);
-    strip(6.15,9,0,0x333a36);
     const bank=k=>[lane(k)+8,-.02,-k];
     const crest=k=>[lane(k)+28,(10+Math.sin(k/39)*7+jitter(k)*2)*
       (1-ease(mouth+8,mouth+62,k)),-k];
@@ -118,14 +128,17 @@ function coast(){
     if(m%8===0)block(x-2.78,0,z,.17,.68,.19,0x676a68);
   }
   for(const [a,b] of tunnels){
-    for(const d of [a,b]){
+    for(const d of [a,Math.ceil(b/4)*4]){
       const x=lane(d),z=-d;
       for(let i=0;i<16;i++){
         const edge=(k,r)=>[x+1.69+(5.2+r)*Math.cos(k*Math.PI/16),(6.95+r)*Math.sin(k*Math.PI/16),z+.09];
         quad(edge(i,0),edge(i+1,0),edge(i+1,2),edge(i,2),i%2?0x454b4d:0x404748);
       }
+      // The rectangular foot must clear the arch along its full depth.
+      // A flush axis-aligned block cuts into the last bend like a fin.
+      const drift=Math.max(Math.abs(lane(d-2)-x),Math.abs(lane(d+2)-x));
       for(const side of [-1,1])
-        block(x+1.69+side*8,0,z,5.56,5.5,3.6,0x353d3c);
+        block(x+1.69+side*(8.18+drift),0,z,5.56,5.5,3.6,0x353d3c);
     }
     // Rock cover around the shell. Preserve the narrow sky between bores.
     for(let i=0;i<18;i++){

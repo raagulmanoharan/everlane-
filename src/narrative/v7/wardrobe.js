@@ -85,7 +85,7 @@ export function dress(platform,man,id){
     hand.curl=lerp(hand.curl,lerp(start.curl,end.curl,release),turn);
     hand.drape=lerp(hand.drape,lerp(start.drape,end.drape,release),turn);
   }
-  function grip(p,internal,ride,t){
+  function grip(p,internal,ride,t,liftAge=0){
     const turn=ride?1:ease(t,1.32,2.05);
     if(!turn)return;
     travel(ride,t);
@@ -100,6 +100,30 @@ export function dress(platform,man,id){
     if(land){
       fit(p.left,internal,marks.left,marks.left,land,land,1);
       p.left.wrist.y+=(metal?.033:.085)*ease(t,5.25,5.35)*(1-land);
+    }
+    // The three seconds of road after Clara's joke or Arthur's pier.
+    // Use the interview clock so reloading keeps the new grip.
+    if(!ride||liftAge<48)return;
+    const hand=p.right;
+    if(metal){
+      // Her shoulder catches on the laugh. The thumb then follows the
+      // tilted rim, the fingers opening just enough to slip around it.
+      const slide=ease(liftAge,48.43,49.42),loose=4*slide*(1-slide);
+      hand.drop+=.023*ease(liftAge,48.27,49.67)-.017*ease(liftAge,48,48.31);
+      hand.elbow.x+=.12*ease(liftAge,48.29,49.24);
+      const axis=point.copy(up).applyQuaternion(stuff.quaternion),angle=.22*slide;
+      hand.wrist.add(offset).sub(lap.copy(offset).applyAxisAngle(axis,angle));
+      hand.reach.applyAxisAngle(axis,angle);hand.edge.applyAxisAngle(axis,angle);
+      hand.wrist.x+=.003*loose;hand.curl-=.04*loose;
+    }else{
+      // He takes a breath, draws his hand back on the paper and lets
+      // his elbow fall. The far palm keeps the parcel level.
+      const slide=ease(liftAge,55.35,56.82),loose=4*slide*(1-slide);
+      hand.wrist.x+=.027*slide;hand.wrist.z+=.016*slide;
+      hand.wrist.y+=.002*loose-.0015*slide;
+      hand.drape+=.07*loose;hand.curl-=.053*loose;
+      hand.elbow.x-=.23*ease(liftAge,55.58,57.14);
+      hand.drop+=.015*ease(liftAge,55.76,57.46);
     }
   }
   for(const m of materials){m.alphaHash=true;m.needsUpdate=true;}

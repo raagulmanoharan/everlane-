@@ -46,7 +46,7 @@ export function createLifts(options){
       const fond=live.who==='Arthur'?n===11||n===17:n===16||n===18;
       if(age>111&&!tail){sound.fx('record',.44);tail=true;}
       const loading={id,site:places.site(live.site)||places.site('narrows'),resume:true};
-      stage.update({...f,offer:loading,seconds,speaking:talk,
+      stage.update({...f,offer:loading,seconds,liftAge:age,speaking:talk,
         smile:fond?.47:0,look:aside?'across':fond?'down':age<13||talk&&n%3===1?'driver':'window',
         presence:1-MathUtils.smoothstep(age,112.5,114.7)});
       return;

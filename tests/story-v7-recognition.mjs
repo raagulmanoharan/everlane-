@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {practicalLightLevel} from '../src/night-lighting.js';
-import {Group,PerspectiveCamera,Scene,Vector3} from 'three';
+import {Group,PerspectiveCamera,Raycaster,Scene,Vector3} from 'three';
 import {createShore} from '../src/narrative/v7/shore.js';
-import {minute,mouth,tunnels,distance} from '../src/narrative/v7/minute.js';
+import {minute,mouth,tunnels,distance,lane} from '../src/narrative/v7/minute.js';
 import {fresh,timeline,read} from '../src/narrative/v7/director.js';
 
 const circuits=countyClosing=>['quay','street','beacon'].map(group=>practicalLightLevel({daylight:0,countyClosing},group));
@@ -36,6 +36,33 @@ for(const t of [6,35,54,74,90,112,119,129,129.5,141,145]){
     scene.updateMatrixWorld();
     const root=scene.getObjectByName('Across the bay');
     assert.ok(root&&cabin.visible&&!world.visible&&!hidden.visible);
+    if(t===90){
+      // The last metre of the verge cannot open onto the water beneath
+      // the set. Cast in road coordinates to avoid testing camera pose.
+      const surface=root.children[0].children[2].clone();
+      surface.updateMatrixWorld();
+      for(const [a,b] of tunnels){
+        for(const m of [a+2,b-1,b-5]){
+          for(const offset of [-2.85,6.45]){
+            const ray=new Raycaster(new Vector3(lane(m)+offset,.35,-m),new Vector3(0,-1,0),0,.4);
+            const [hit]=ray.intersectObject(surface,false);
+            assert.ok(hit&&Math.abs(hit.point.y)<.001,`Open verge at ${m} / ${offset}`);
+          }
+        }
+      }
+      const {position,color}=surface.geometry.attributes;
+      // Asphalt rings must use the same value on both sides of a join.
+      const joins=new Map();
+      for(let n=0;n<position.count;n++){
+        if(position.getY(n)!==0)continue;
+        const m=-position.getZ(n);
+        if(Math.abs(position.getX(n)-lane(m)+2.36)>.0001)continue;
+        const r=color.getX(n);
+        if(joins.has(m))assert.equal(r,joins.get(m),`Hard light seam at ${m}`);
+        joins.set(m,r);
+      }
+      assert.ok(joins.size>300);
+    }
     const pt=root.children[0].localToWorld(new Vector3(33,17,-mouth-232)).project(camera);
     if(t>=90&&t<130)assert.ok(Math.abs(pt.x)<.33&&pt.y>.22&&pt.y<.7);
     assert.deepEqual(car.position.toArray(),[0,0,0]);
