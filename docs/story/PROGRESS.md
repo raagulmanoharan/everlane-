@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Recover the V7 launch when Chrome has no GPU adapter](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Clear the tunnel mouth and let both passengers settle](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Screen the revised door and the last minute](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.

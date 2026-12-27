@@ -16,6 +16,8 @@ Every numbered task was planned, entered production, implemented and exercised. 
 | QA | Review | [8dff7aa](https://github.com/raagulmanoharan/everlane-/commit/8dff7aa207d44ad65bceb2acdc8b72773b1e022e) | Original captures and observations · [Measurements](performance.md) | Sparse frames and audio skips in the capture. |
 | 07b | Integration | [b4bc167](https://github.com/raagulmanoharan/everlane-/commit/b4bc16768b79e9e37b385e26603d3a5f4cf3849b) | Speaker ownership and isolated decoder · [200 starts](decoder.json) | First pass at checking the mouth pose. |
 | 07c | Animation and integration | [895af0f](https://github.com/raagulmanoharan/everlane-/commit/895af0fbf226d02e4353c8c95669572263bf23ea) | Protection against stalls, moving glass and wrists · [Time trace](ending-retake.json) | Full runs were launched before this fix. |
+| 07d | QA | [ebb7032](https://github.com/raagulmanoharan/everlane-/commit/ebb7032dcce12b5acfc9102c1b47c6fa75525108) | Door retest, steady camera, recording origin · [One minute](last-minute.json) | Agent review and game time samples. |
+| 07e | Integration, sound and rigging | [5bcd0d7](https://github.com/raagulmanoharan/everlane-/commit/5bcd0d7de5cbf05ef539b0a656f3109000002b00) | Portal, grip, late caption and listening tracks · [In-car capture](in-car.json) | Both complete clock recordings predate this final game revision. |
 
 ## Changed files by milestone
 
@@ -650,6 +652,65 @@ src/narrative/v7/wardrobe.js
 tests/story-v7-road.mjs
 tests/story-v7.mjs
 tests/weather-glass-lifecycle.mjs
+```
+
+</details>
+
+<details><summary>07d · Door retest, steady camera, recording origin · 17 files</summary>
+
+```text
+docs/elsewhere-narrative/progress/OPEN.md
+docs/elsewhere-narrative/progress/remaining.md
+docs/elsewhere-narrative/progress/v3.md
+docs/elsewhere-narrative/v7/STATUS.md
+docs/elsewhere-narrative/v7/evidence/checkpoints.md
+docs/elsewhere-narrative/v7/evidence/ending-retake.json
+docs/elsewhere-narrative/v7/evidence/last-minute.json
+docs/elsewhere-narrative/v7/evidence/review-ledger.md
+docs/elsewhere-narrative/v7/evidence/tunnel-before.jpg
+docs/elsewhere-narrative/v7/evidence/witness-Cbelt.jpg
+docs/elsewhere-narrative/v7/evidence/witness-Cclick.jpg
+docs/elsewhere-narrative/v7/evidence/witness-Cdown.jpg
+docs/elsewhere-narrative/v7/evidence/witness-Cface.jpg
+docs/elsewhere-narrative/v7/evidence/witness-m0220.jpg
+docs/elsewhere-narrative/v7/evidence/witness-m0224.jpg
+docs/story/PROGRESS.md
+tools/narrative/v7-recording.py
+```
+
+</details>
+
+<details><summary>07e · Portal, grip, late caption and listening tracks · 28 files</summary>
+
+```text
+docs/elsewhere-narrative/progress/OPEN.md
+docs/elsewhere-narrative/progress/remaining.md
+docs/elsewhere-narrative/progress/v3.md
+docs/elsewhere-narrative/v7/STATUS.md
+docs/elsewhere-narrative/v7/evidence/acting-Ah06.jpg
+docs/elsewhere-narrative/v7/evidence/acting-Ah34.jpg
+docs/elsewhere-narrative/v7/evidence/acting-Ch08.jpg
+docs/elsewhere-narrative/v7/evidence/acting-Ch33.jpg
+docs/elsewhere-narrative/v7/evidence/dialogue-stems.txt
+docs/elsewhere-narrative/v7/evidence/gesture-retest.txt
+docs/elsewhere-narrative/v7/evidence/grip-change.md
+docs/elsewhere-narrative/v7/evidence/grip-samples.txt
+docs/elsewhere-narrative/v7/evidence/in-car.json
+docs/elsewhere-narrative/v7/evidence/parked-hour.json
+docs/elsewhere-narrative/v7/evidence/probably.jpg
+docs/elsewhere-narrative/v7/evidence/quick-retest.json
+docs/elsewhere-narrative/v7/evidence/review-ledger.md
+docs/elsewhere-narrative/v7/evidence/tunnel-after.jpg
+docs/story/PROGRESS.md
+src/narrative/passenger-encounter.js
+src/narrative/v7/riders.js
+src/narrative/v7/shore.js
+src/narrative/v7/wardrobe.js
+tests/story-v7-grip.mjs
+tests/story-v7-recognition.mjs
+tests/story-v7.mjs
+tools/narrative/v7-listen.mjs
+tools/run-checks.mjs
 ```
 
 </details>

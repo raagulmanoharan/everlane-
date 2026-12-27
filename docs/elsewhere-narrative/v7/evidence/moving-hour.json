@@ -1,0 +1,153 @@
+{
+  "savedSeconds": 3600,
+  "wall": 3786.61,
+  "atEnd": true,
+  "finishedRecording": true,
+  "checkpointCount": 1128,
+  "phases": [
+    "opening",
+    "drive",
+    "film",
+    "continued"
+  ],
+  "cameras": [
+    "third-person",
+    "cockpit"
+  ],
+  "contextStates": [
+    "running"
+  ],
+  "expectedStarts": 141,
+  "persistedStarts": 140,
+  "missingAtSave": [
+    "A4-06"
+  ],
+  "captionChanges": 140,
+  "memory": "rain",
+  "facts": {},
+  "departed": true,
+  "lifts": {
+    "B1": {
+      "who": "Arthur",
+      "take": "radio",
+      "at": 810,
+      "site": null
+    },
+    "B3": {
+      "who": "Clara",
+      "take": "radio",
+      "at": 1200,
+      "site": null
+    }
+  },
+  "screen": {
+    "take": "radio",
+    "at": 1925
+  },
+  "heardFinal": 3569,
+  "firstHeap": 266918415,
+  "maxHeap": 296863571,
+  "lastHeap": 286823829,
+  "screencastFrames": 5615,
+  "marks": [
+    {
+      "mark": 0,
+      "save": 2,
+      "wall": 4.687,
+      "frame": 1,
+      "heap": 266918415,
+      "heard": 0
+    },
+    {
+      "mark": 40,
+      "save": 40.2989,
+      "wall": 52.791,
+      "frame": 28,
+      "heap": 268636852,
+      "heard": 8
+    },
+    {
+      "mark": 300,
+      "save": 300.5889,
+      "wall": 325.076,
+      "frame": 360,
+      "heap": 272494173,
+      "heard": 15
+    },
+    {
+      "mark": 720,
+      "save": 720.3388,
+      "wall": 744.011,
+      "frame": 896,
+      "heap": 269216209,
+      "heard": 24
+    },
+    {
+      "mark": 1500,
+      "save": 1502.9743,
+      "wall": 1539.164,
+      "frame": 1804,
+      "heap": 265827119,
+      "heard": 43
+    },
+    {
+      "mark": 2280,
+      "save": 2280.7603,
+      "wall": 2322.29,
+      "frame": 2765,
+      "heap": 262793645,
+      "heard": 75
+    },
+    {
+      "mark": 3120,
+      "save": 3123.1453,
+      "wall": 3174.59,
+      "frame": 3627,
+      "heap": 266882552,
+      "heard": 106
+    },
+    {
+      "mark": 3450,
+      "save": 3450.3017,
+      "wall": 3510.62,
+      "frame": 4075,
+      "heap": 269890770,
+      "heard": 134
+    },
+    {
+      "mark": 3540,
+      "save": 3543.7647,
+      "wall": 3606.901,
+      "frame": 4867,
+      "heap": 277674545,
+      "heard": 137
+    },
+    {
+      "mark": 3562,
+      "save": 3564.0138,
+      "wall": 3626.794,
+      "frame": 5053,
+      "heap": 273630541,
+      "heard": 139
+    },
+    {
+      "mark": 3569,
+      "save": 3572.3469,
+      "wall": 3633.433,
+      "frame": 5115,
+      "heap": 277554719,
+      "heard": 140
+    },
+    {
+      "mark": 3600,
+      "save": 3600,
+      "wall": 3663.266,
+      "frame": 5385,
+      "heap": 269752189,
+      "heard": 140
+    }
+  ],
+  "captionTextUnmatched": [
+    "A4-06"
+  ]
+}

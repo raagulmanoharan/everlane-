@@ -65,7 +65,7 @@ import {readyAt,startRPM} from './ignition.js';
 import {roadSedanConfig} from './vehicle-handling.js';
 import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
-import {rememberGPUFailure,driveGuard} from './entry-device.js';
+import {rememberGPUFailure,driveGuard,storyGraphicsRetry} from './entry-device.js';
 import { createDrivingAudio } from './drive-audio.js';
 import { bindDrivingAudio } from './drive-audio-lifecycle.js';
 import {boardingControls,boardingShot,createBoardingCamera} from './narrative/boarding-shot.js';
@@ -1262,4 +1262,16 @@ try {
       usePose(pose){qaReplayController=pose;forceCloudUpdate=true;}});
   }else if(!graphicsLost)ui.ready({autoStart:(automaticEntry||modeEntry)&&!needsAudioGesture&&(journey.free||!journey.blocked)});
   usageEvent('game_loaded');
-}catch(error){console.error(error);ui.fail();if(error.code==='WEBGPU_UNAVAILABLE'){const detail=document.querySelector('#error p');if(detail)detail.textContent=error.message;}}
+}catch(error){
+  const retry=storyGraphicsRetry(location.href,error.code,
+    document.documentElement.dataset.device==='desktop'&&!driveGuard.safe);
+  if(retry)location.replace(retry);
+  else{
+    console.error(error);
+    ui.fail();
+    if(error.code==='WEBGPU_UNAVAILABLE'){
+      const detail=document.querySelector('#error p');
+      if(detail)detail.textContent=error.message;
+    }
+  }
+}

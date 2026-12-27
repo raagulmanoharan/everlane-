@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';
-import {isMobileDevice,createDriveGuard} from '../src/entry-device.js';
+import {isMobileDevice,createDriveGuard,storyGraphicsRetry} from '../src/entry-device.js';
+
+const story='https://example.org/play/?story=v7&mode=elsewhere&view=cockpit';
+for(const code of ['WEBGPU_GL_FALLBACK','WEBGPU_UNAVAILABLE']){
+  const retry=storyGraphicsRetry(story+'#road',code,true);
+  assert.equal(retry,story+'&graphics=safe#road');
+  assert.equal(storyGraphicsRetry(retry,code,true),null);
+  assert.equal(storyGraphicsRetry(story+'&graphics=native',code,true),null);
+  assert.equal(storyGraphicsRetry(story,code,false),null);
+  assert.equal(storyGraphicsRetry(story.replace('v7','v6'),code,true),null);
+  assert.equal(storyGraphicsRetry(story.replace('elsewhere','roam'),code,true),null);
+}
+assert.equal(storyGraphicsRetry(story,'MAP_FAILURE',true),null);
 
 for (const userAgent of [
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',

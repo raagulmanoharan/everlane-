@@ -29,7 +29,13 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     await renderer.init();
     // Only the phone profile uses the smaller, depth-independent post chain.
     const gl = renderer.backend.isWebGPUBackend ? null : renderer.backend.gl;
-    if (!renderer.backend.isWebGPUBackend && (!mobile || !gl)) throw new Error('A native WebGPU device could not be initialized.');
+    if (!renderer.backend.isWebGPUBackend && (!mobile || !gl)) {
+      const error=new Error('A native WebGPU device could not be initialized.');
+      // Chromium may expose navigator.gpu yet return no adapter. Three
+      // already found a GL context, but the desktop post stack needs WebGPU.
+      if(!mobile&&gl)error.code='WEBGPU_GL_FALLBACK';
+      throw error;
+    }
     if (gl && !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
       throw Object.assign(new Error('This phone needs a browser with WebGPU or floating-point WebGL 2 support.'), {code:'WEBGPU_UNAVAILABLE'});
     }

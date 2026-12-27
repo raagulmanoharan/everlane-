@@ -1,0 +1,39 @@
+probe http://127.0.0.1:3000/?story=v7&mode=elsewhere [
+  true,
+  'loading',
+  '0 km/h\nELSEWHERE\nPreparing the world…\n08\nSOUND'
+] []
+No available adapters.
+THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.
+THREE.MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".
+THREE.TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values. Stack trace not available. Enable "THREE.Node.captureS
+1 menu Story Mode 106726
+1 playing 109402
+before [
+  44.913718,
+  'drive',
+  'cockpit',
+  '{"road":"peninsula-sound","index":214,"direction":1}'
+]
+THREE.TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values. Stack trace not available. Enable "THREE.Node.captureS
+saved [
+  63.996218,
+  'drive',
+  'third-person',
+  '{"road":"peninsula-sound","index":214,"direction":1}'
+]
+No available adapters.
+THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.
+probe http://127.0.0.1:3000/?story=v7&mode=elsewhere&graphics=safe [ true, 'loading', '0 km/h\nELSEWHERE\nReading the map…\n16\nSOUND' ] []
+THREE.MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".
+THREE.TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values. Stack trace not available. Enable "THREE.Node.captureS
+THREE.TSL: Return statement used in an inline 'Fn()'. Define a layout struct to allow return values. Stack trace not available. Enable "THREE.Node.captureS
+2 menu Continue 62496
+2 playing 63330
+resumed [
+  70.579318,
+  'drive',
+  'third-person',
+  '{"road":"peninsula-sound","index":214,"direction":1}'
+]
+errors []

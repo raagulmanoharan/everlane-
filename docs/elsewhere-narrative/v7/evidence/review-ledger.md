@@ -50,3 +50,15 @@ The lack of control prompts and the changing point of view remain deliberate. Te
 ### Revisiting the two tunnel exits
 
 R14 saw two 10.5 s silent clips with ten frames per game second. No earlier samples or problem description. The reviewer saw the cool arch open at 00:03.7–00:04.0 and searched for a person after reading the caption at 00:04–00:07. They missed the first glimpse of the dome and recognised it later. In clip two “The warm arch frames that rounded shape almost perfectly.” They found the lane clear and the destination uncertain. They no longer reported a projecting wedge. Water, vegetation and static beads looked simplified. Compare the [first observation](tunnel-before.jpg) with the [revised exit](tunnel-after.jpg).
+
+### Passenger motion after the grip change
+
+R15 saw both ten-second, fixed-step game entrances and two four-second samples of the interview at 10 fps. The observer reviewed consecutive strips of frames without audio.
+
+- **Clips 01 and 02, 00:00–00:03.2** · Both passengers seemed to check who was in the car. “Their first lines made me feel expected.” The roof hid the outside latch.
+- **00:04.0–00:04.7** · The tin turned flat. The paper hung from the string. Then both passengers seemed to sit too soon and slide sideways. The sill crossing was distracting the second time. Reproduced at 00:04.4 in both clips.
+- **00:04.7–00:08.3** · The inner pull, second foot, door and belt were readable together. The transfer to Clara’s left hand while her right took the belt tongue was the strongest detail. “The tin seemed to matter to her.”
+- **00:08.4–00:09.9** · One wide frame as the boarding camera hands back to the user, then both passengers look across at the same point. The test head turn resumes on the next sample. Mouth movement was subtle behind the beard.
+- **Clip 03** · Clara’s avoidance and a small movement of her fingers at 00:01.6 read on a second look. The observer saw a finger shift around 00:05.8–00:07.0 for Arthur. Both still seemed stiff through the shoulders. The difference was clearest in the words and belongings.
+
+The next boarding pass changes the transfer of weight. The fitted outer heel remains at its original mark until the first foot has crossed. The torso tips forward and the hip comes down later. Arthur takes more time over this step. The change ends before the belt draw and does not move the dialogue or change V6.

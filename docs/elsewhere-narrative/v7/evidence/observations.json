@@ -1,0 +1,112 @@
+{
+  "parked": {
+    "first": {
+      "road": "peninsula-sound",
+      "index": 214,
+      "direction": 1
+    },
+    "last": {
+      "road": "peninsula-sound",
+      "index": 214,
+      "direction": 1
+    },
+    "laneSamples": [
+      214
+    ],
+    "firstWallAtEnd": 3663.929,
+    "recordedSeconds": 3786.319,
+    "traceSamples": 1131,
+    "maxHeapBytes": 277384122,
+    "elapsed": 3600,
+    "heard": 137,
+    "memory": "rain",
+    "cue": 3569,
+    "captionMissing": [
+      "E1-05"
+    ],
+    "cameraChanges": [
+      [
+        3.398,
+        "cockpit"
+      ]
+    ],
+    "phaseChanges": [
+      [
+        3.398,
+        "opening"
+      ],
+      [
+        39.819,
+        "drive"
+      ],
+      [
+        3513.497,
+        "film"
+      ],
+      [
+        3663.929,
+        "continued"
+      ]
+    ]
+  },
+  "moving": {
+    "first": {
+      "road": "peninsula-sound",
+      "index": 214,
+      "direction": 1
+    },
+    "last": {
+      "road": "peninsula-sound",
+      "index": 222,
+      "direction": 1
+    },
+    "laneSamples": [
+      214,
+      221,
+      222
+    ],
+    "firstWallAtEnd": 3663.266,
+    "recordedSeconds": 3786.61,
+    "traceSamples": 1129,
+    "maxHeapBytes": 296863571,
+    "elapsed": 3600,
+    "heard": 140,
+    "memory": "rain",
+    "cue": 3569,
+    "captionMissing": [
+      "A4-06"
+    ],
+    "cameraChanges": [
+      [
+        4.687,
+        "third-person"
+      ],
+      [
+        288.468,
+        "cockpit"
+      ],
+      [
+        591.194,
+        "third-person"
+      ]
+    ],
+    "phaseChanges": [
+      [
+        4.687,
+        "opening"
+      ],
+      [
+        52.791,
+        "drive"
+      ],
+      [
+        3510.62,
+        "film"
+      ],
+      [
+        3663.266,
+        "continued"
+      ]
+    ]
+  }
+}
