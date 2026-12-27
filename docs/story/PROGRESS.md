@@ -4,9 +4,23 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## The road he remembers
+
+[Desktop field notes](ROAD_MEMORY.md) · [Coverage, timing and reproduction](QA_REPORT.md#the-road-he-remembers) · [The survey](ROUTE.md)
+
+| ID | Owner and state | Change and evidence | Still to check |
+| --- | --- | --- | --- |
+| WR03, WR04 | D · Tested | One small yellow line style across the opening, pickups and normal play. [Opening frame](evidence/wr4-caption.jpg) and computed desktop styles checked. Existing takes and dialogue stay intact. | Read at normal speed against brighter sky and wet glass. The [unbriefed reader](QA_REPORT.md#a-reading-of-the-complete-arc) followed the story but struggled to assign the last replies without sound. Check with a first-time listener. |
+| WR05 | B · Driven | Greyhaven Picture Field now shares an asphalt parking bay between Story and Free Roam. [Destination and route](evidence/wr4-free.jpg) selected in the desktop Places menu. Four local Jolt drives entered, parked and exited. [Entrance](evidence/wr4-approach.jpg) and [parking marks](evidence/wr4-bay.jpg) revised after the first reading. | The returning reader recognised the bay but was unsure how far forward to park. Check whether a new player notices the entrance at speed and chooses to stop. |
+| WR06, WR07 | A, B · Tested | House, screen and research conversations follow valid approaches across a wider speed range. The actual trees and sign remain at their surveyed positions. | Validate the rush past the house and research lettering at real speed. A late arrival can miss the optional exchange. |
+| WR13 | A, Lead · Tested and seen | [Seven chart states and an interaction](ROAD_MEMORY.md). Nine road addresses, six signed forks, personal incident positions and 18 optional associations. Tested 36 visit and stop combinations, including [Blue Hour Baths](evidence/wr4-detour.jpg). Real chart interaction and automatic tests cover loss and return. | Compare two unprompted drives with different choices. Confirm comprehension without access to this page. |
+| WR12 | Lead · Driven · Verify | [Stepped opening](evidence/wr4-drive.json) and [native opening](evidence/wr4-native.json) · Each completed 18 events, 122 ordered lines, 122 successful audio responses, restart and a moving return from the map. The chart uses the existing relief cache, local station runs and save slots. No added frame pass. Desktop CPU and test scope are recorded in QA. | Confirm frame pacing and long-session behaviour on physical hardware. |
+
+The V6 scene order below is the nominal edit. The updated local windows and detour rules in [the circuit notes](ROUTE.md#following-the-places) take precedence at their actual locations. Earlier reviews are retained for comparison.
+
 ## Desktop story review
 
-**Current pass** · [Open-air theatre and blind readings](OPEN_AIR.md) · [Desktop review PDF](West-Reach-Desktop.pdf?raw=1) · [Test record](QA_REPORT.md#desktop-approach) · [First drive protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol)
+**Earlier pass** · [Open-air theatre and blind readings](OPEN_AIR.md) · [Desktop review PDF](West-Reach-Desktop.pdf?raw=1) · [Test record](QA_REPORT.md#desktop-approach) · [First drive protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol)
 
 | ID | State | What changed | What would close it |
 | --- | --- | --- | --- |

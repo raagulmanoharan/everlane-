@@ -117,6 +117,7 @@ try{
       const text=state.labels.map(p=>p.text);
       assert(!text.includes('Orchard Picture Field'));
       if(name==='departure')assert(!text.includes('Greyhaven Picture Field')&&!text.includes('North Meridian'));
+      if(name==='detour')assert(text.includes('Blue Hour Baths')&&text.includes('He’s stopped.'));
       if(name==='town')assert(text.includes('The red house'));
       if(name==='field'||name==='heights')assert(text.includes('Greyhaven Picture Field'));
       if(name==='return')assert(text.includes('Her window')&&!text.includes('Greyhaven Picture Field'));

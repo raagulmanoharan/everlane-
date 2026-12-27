@@ -4,6 +4,22 @@
 
 These are test directions. The player chooses every turn. In Story Mode a safe pass in the near lane briefly hands steering and braking to the pickup shot. The car never follows the full test route by itself. Both game modes use the same county and physics. The [survey](../../src/narrative/v6-route.js) orders 83 directed sections for reproduction. Only the QA driver asks for that list.
 
+## Following the places
+
+The [story map](ROAD_MEMORY.md) grows around the driver. Getting to every existing address from the first ignition requires at least 217.35 km even with straight connections. The main drive keeps its 46.22 km loop. The [associations](../../src/narrative/reach-memory.js) use the county's original twelve sites and six scenic addresses as independent detours. A visit grants the place. Hearing the relevant conversation supplies the thought. Either can happen first.
+
+The house can leave two faint fragments on its stretch of hill. At each difficult sign, the approach gives a little ink to the turn and to the beginning of the outgoing road. These fragments fade with the source. A player can leave the circuit or use neither lift. Where there was a real pickup, the map remembers the actual bay. The original passenger-window address becomes “Her window” after ignition.
+
+| Place or choice | Local opportunity in story time | Evidence required |
+| --- | --- | --- |
+| Missed photographer | 13:00–16:15 | Only after a genuine miss, moving with the engine on along Greywater. Bring forward the existing engine exchange once. |
+| Red house | 16:30–26:00 | Uphill, looking towards the plot. Never play it after the cinema. |
+| Picture field | 18:00–29:30 | The front of the screen is in view from the approach or parking strip. Passing identifies it. Entering the central bay gives a lasting visit. |
+| Chosen detour | 20:00–27:00 or 36:00–40:00 | The driver has visited one of the 18 destinations and braked to a voluntary stop there for at least four seconds. The first interval allows the engine conversation. The second allows the stop observation, with a departure line only if the car moves again. |
+| North Meridian | 34:20–47:00 | Actual facility approach, no passenger in the car and room for a conversation. At ordinary speeds the interview still arrives in the original 44:00–47:00 window. A driver already in the revelation can pass silently. |
+
+Local opportunities respect ongoing lines and the quiet interval. They reuse the same dialogue IDs as the original fallbacks. The location can still be found when the conversation is missed.
+
 ## Road survey
 
 | Distance from ignition | Location and direction | Purpose |
@@ -17,11 +33,12 @@ These are test directions. The player chooses every turn. In Story Mode a safe p
 | 9.545–13.348 km | Afterglow, Greyhaven Bluff and Harbour Outlook | Three opportunities for one photographer. Approach Greywater 77 station 38, 74 station 33, or 70 station 21, decreasing. These are breaks in the Greyhaven frontage. Each retains the original door sweep and stopping test. No invite at a junction or above the braking limit. |
 | 14.430–14.591 km | `coast:68/turn-1-2`, increasing | Leave the shore via Headland Approach 68. The road climbs past the settlement. |
 | 18.336 km | Headland 68, station 463, left | Three surveyed trees then a vacant plot between two actual lots. The existing timber house can return out of sight after the conversation. |
+| 19.669 km | Headland 68, station 631 | The widened strip has a driveable entrance and exit. The outside barrier follows the parking edge. In Free Roam the place name is Greyhaven Picture Field. |
 | 19.716 km | Headland 68, station 637, right | The open-air theatre stands on the rising bank 301 m past the old site. Look for a blank screen above timber benches and a separate sign for The Long Afternoon. A forward view of the screen, the story window and a clear conversational gap are all required. A sign, the back of the screen or the old mill frontage cannot start the memory. |
 | 21.895–24.594 km | `network-junction-420`, Regional 145, then `valley--24-3:access:63` | Continue along the upland circuit. |
 | 26.877–37.367 km | Belt 24, sections 3 and 4, increasing | The Stranger has five isolated shoulder opportunities. The first is `upland-cut` at `belt--24-3/part-9-2` station 205. Stop clear of junction arms. |
 | 33.127 km | `belt--24-4/part-1-2` station 28, left | An old recruitment notice in a bus shelter. Its small print is for drivers who slow down. |
-| 37.754 km | `belt--24-4/part-7-2` station 138, left | A one-storey county civic building adapted for North Meridian. The local approach cue requires the car to be on this road and aligned. Look towards the frontage up to 92 m out or pass its door within 12 m. The director controls the 44–47 minute window. |
+| 37.754 km | `belt--24-4/part-7-2` station 138, left | A one-storey county civic building adapted for North Meridian. The local approach cue requires the car to be on this road and aligned. Look towards the frontage up to 92 m out or pass its door within 12 m. The director checks the early arrival window above. |
 | 40.607–42.304 km | `valley--24-4:access:68`, Regional 106, then Headland 88 decreasing | Rejoin the approach from inland. |
 | 46.217–49.735 km | Same start, county board and crest | The original bend can be reached again without moving the vehicle artificially. |
 

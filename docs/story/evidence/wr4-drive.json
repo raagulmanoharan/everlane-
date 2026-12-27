@@ -1,0 +1,1034 @@
+{
+  "scope": "Desktop Chromium, WebGPU on SwiftShader. Automated Touring Jolt drive with keyboard ignition and restart. Simulation advances between selected rendered frames. This build predates final paint, approach, timing and map labelling changes.",
+  "passed": true,
+  "errors": [],
+  "openingClock": "stepped",
+  "profile": {
+    "coastSpeed": 47.5,
+    "speed": 55,
+    "stopAt": 2520,
+    "noRaster": false
+  },
+  "cast": "7b0e2bb1004e",
+  "captionsInOrder": 122,
+  "audioReturned200": 122,
+  "at": 3502.349999997921,
+  "km": 50.45602253723145,
+  "completed": {
+    "opening": "done",
+    "window": "done",
+    "familiarity": "done",
+    "photographer": "done",
+    "echo": "done",
+    "house": "done",
+    "cinema": "done",
+    "driver": "done",
+    "stranger": "done",
+    "road": "done",
+    "stop": "done",
+    "meridian": "done",
+    "destination": "done",
+    "reveal": "done",
+    "loss": "done",
+    "disconnection": "done",
+    "final": "done",
+    "credits": "done"
+  },
+  "secondIgnition": "keyboard",
+  "mapReturn": {
+    "before": {
+      "ui": {
+        "screen": "playing",
+        "panel": "overview",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.3738485363918,
+      "position": [
+        -30832.45712404728,
+        39.05609679127152,
+        -42426.178383507366
+      ],
+      "off": false
+    },
+    "open": {
+      "ui": {
+        "screen": "paused",
+        "panel": "map",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.3738485363918,
+      "position": [
+        -30832.45712404728,
+        39.05609679127152,
+        -42426.178383507366
+      ],
+      "off": false
+    },
+    "back": {
+      "ui": {
+        "screen": "playing",
+        "panel": "map",
+        "started": true,
+        "ready": true
+      },
+      "speed": 52.3738485363918,
+      "position": [
+        -30832.45712404728,
+        39.05609679127152,
+        -42426.178383507366
+      ],
+      "off": false
+    }
+  },
+  "checkpoints": {
+    "departure": [
+      46.650000000000006,
+      2,
+      []
+    ],
+    "coast": [
+      465.1500000000369,
+      8,
+      [
+        "window",
+        "familiarity"
+      ]
+    ],
+    "town": [
+      1393.349999999828,
+      13,
+      [
+        "window",
+        "familiarity",
+        "photographer"
+      ]
+    ],
+    "field": [
+      1483.9499999997456,
+      13,
+      [
+        "window",
+        "familiarity",
+        "photographer"
+      ]
+    ],
+    "heights": [
+      2764.7499999985807,
+      33,
+      [
+        "window",
+        "familiarity",
+        "photographer",
+        "stranger",
+        "road",
+        "stop"
+      ]
+    ],
+    "loss": [
+      3376.4499999980244,
+      33,
+      [
+        "window",
+        "familiarity",
+        "photographer",
+        "stranger",
+        "road",
+        "stop",
+        "destination"
+      ]
+    ],
+    "return": [
+      3485.749999997936,
+      33,
+      [
+        "window",
+        "familiarity",
+        "photographer",
+        "stranger",
+        "road",
+        "stop",
+        "destination"
+      ]
+    ]
+  },
+  "changes": [
+    {
+      "at": 282.35,
+      "km": 3.008,
+      "line": "window01",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 63
+    },
+    {
+      "at": 285.45,
+      "km": 3.048,
+      "line": "window02",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 58
+    },
+    {
+      "at": 288.15,
+      "km": 3.088,
+      "line": "window03",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 53
+    },
+    {
+      "at": 292.75,
+      "km": 3.145,
+      "line": "window04",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 46
+    },
+    {
+      "at": 438.85,
+      "km": 5.015,
+      "line": "familiarity01",
+      "rider": "idle",
+      "road": "greywater-coast/part-85-1",
+      "station": 46
+    },
+    {
+      "at": 450.15,
+      "km": 5.159,
+      "line": "familiarity02",
+      "rider": "idle",
+      "road": "greywater-coast/part-85-1",
+      "station": 28
+    },
+    {
+      "at": 452.25,
+      "km": 5.183,
+      "line": "familiarity03",
+      "rider": "idle",
+      "road": "greywater-coast/part-85-1",
+      "station": 25
+    },
+    {
+      "at": 454.65,
+      "km": 5.215,
+      "line": "familiarity04",
+      "rider": "idle",
+      "road": "greywater-coast/part-85-1",
+      "station": 21
+    },
+    {
+      "at": 756.15,
+      "km": 9.505,
+      "rider": "waiting",
+      "automatic": "photographer",
+      "kmh": 53.7,
+      "driverBrake": 0,
+      "road": "greywater-coast/part-77-1",
+      "station": 43
+    },
+    {
+      "at": 763.15,
+      "km": 9.545,
+      "line": "photographer01",
+      "rider": "entry",
+      "road": "greywater-coast/part-77-1",
+      "station": 38
+    },
+    {
+      "at": 770.45,
+      "km": 9.545,
+      "line": "photographer02",
+      "rider": "riding",
+      "road": "greywater-coast/part-77-1",
+      "station": 38
+    },
+    {
+      "at": 791.65,
+      "km": 9.818,
+      "line": "photographer03",
+      "rider": "riding",
+      "road": "greywater-coast/part-77-1",
+      "station": 4
+    },
+    {
+      "at": 796.15,
+      "km": 9.889,
+      "line": "photographer04",
+      "rider": "riding",
+      "road": "greywater-coast/part-76-1",
+      "station": 70
+    },
+    {
+      "at": 800.65,
+      "km": 9.953,
+      "line": "photographer05",
+      "rider": "riding",
+      "road": "greywater-coast/part-76-1",
+      "station": 62
+    },
+    {
+      "at": 804.65,
+      "km": 10.01,
+      "line": "photographer06",
+      "rider": "riding",
+      "road": "greywater-coast/part-76-1",
+      "station": 55
+    },
+    {
+      "at": 838.95,
+      "km": 10.524,
+      "line": "photographer07",
+      "rider": "riding",
+      "road": "greywater-coast/part-75-1",
+      "station": 56
+    },
+    {
+      "at": 843.65,
+      "km": 10.595,
+      "line": "photographer08",
+      "rider": "riding",
+      "road": "greywater-coast/part-75-1",
+      "station": 47
+    },
+    {
+      "at": 849.75,
+      "km": 10.682,
+      "line": "photographer09",
+      "rider": "riding",
+      "road": "greywater-coast/part-75-1",
+      "station": 36
+    },
+    {
+      "at": 855.75,
+      "km": 10.777,
+      "line": "photographer10",
+      "rider": "riding",
+      "road": "greywater-coast/part-75-1",
+      "station": 24
+    },
+    {
+      "at": 859.15,
+      "km": 10.825,
+      "line": "photographer11",
+      "rider": "riding",
+      "road": "greywater-coast/part-75-1",
+      "station": 18
+    },
+    {
+      "at": 873.95,
+      "km": 11.046,
+      "line": "photographer12",
+      "rider": "riding",
+      "road": "greywater-coast/part-74-1",
+      "station": 56
+    },
+    {
+      "at": 875.05,
+      "km": 11.062,
+      "line": "photographer13",
+      "rider": "riding",
+      "road": "greywater-coast/part-74-1",
+      "station": 54
+    },
+    {
+      "at": 921.75,
+      "km": 11.75,
+      "line": "photographer14",
+      "rider": "riding",
+      "road": "greywater-coast/part-73-1",
+      "station": 30
+    },
+    {
+      "at": 1364.25,
+      "km": 18.121,
+      "line": "house01",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 436
+    },
+    {
+      "at": 1368.75,
+      "km": 18.185,
+      "line": "house02",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 444
+    },
+    {
+      "at": 1370.65,
+      "km": 18.209,
+      "line": "house03",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 447
+    },
+    {
+      "at": 1375.95,
+      "km": 18.289,
+      "line": "house04",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 457
+    },
+    {
+      "at": 1468.95,
+      "km": 19.645,
+      "line": "cinema01",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 628
+    },
+    {
+      "at": 1475.55,
+      "km": 19.74,
+      "line": "cinema02",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 640
+    },
+    {
+      "at": 1479.35,
+      "km": 19.795,
+      "line": "cinema03",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 647
+    },
+    {
+      "at": 1620.05,
+      "km": 21.879,
+      "line": "driver01",
+      "rider": "idle",
+      "road": "coast-feeder-68",
+      "station": 911
+    },
+    {
+      "at": 1624.25,
+      "km": 21.944,
+      "line": "driver02",
+      "rider": "idle",
+      "road": "network-junction-420/turn-0-2",
+      "station": 6
+    },
+    {
+      "at": 1626.25,
+      "km": 21.973,
+      "line": "driver03",
+      "rider": "idle",
+      "road": "network-junction-420/turn-0-2",
+      "station": 10
+    },
+    {
+      "at": 1633.05,
+      "km": 22.073,
+      "line": "driver04",
+      "rider": "idle",
+      "road": "regional-145/part-3-2",
+      "station": 1
+    },
+    {
+      "at": 1960.75,
+      "km": 26.836,
+      "rider": "waiting",
+      "automatic": "stranger",
+      "kmh": 54.7,
+      "driverBrake": 0,
+      "road": "belt--24-3/part-9-2",
+      "station": 200
+    },
+    {
+      "at": 2005.25,
+      "km": 27.291,
+      "line": "stranger01",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 256
+    },
+    {
+      "at": 2009.15,
+      "km": 27.355,
+      "line": "stranger02",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 264
+    },
+    {
+      "at": 2012.55,
+      "km": 27.404,
+      "line": "stranger03",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 270
+    },
+    {
+      "at": 2015.05,
+      "km": 27.436,
+      "line": "stranger04",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 274
+    },
+    {
+      "at": 2018.15,
+      "km": 27.485,
+      "line": "stranger05",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 280
+    },
+    {
+      "at": 2025.35,
+      "km": 27.591,
+      "line": "stranger06",
+      "rider": "riding",
+      "road": "belt--24-3/part-9-2",
+      "station": 293
+    },
+    {
+      "at": 2068.65,
+      "km": 28.227,
+      "line": "stranger07",
+      "rider": "riding",
+      "road": "belt--24-3/part-10-2",
+      "station": 45
+    },
+    {
+      "at": 2076.15,
+      "km": 28.33,
+      "line": "stranger08",
+      "rider": "riding",
+      "road": "belt--24-3/part-10-2",
+      "station": 58
+    },
+    {
+      "at": 2079.35,
+      "km": 28.382,
+      "line": "stranger09",
+      "rider": "riding",
+      "road": "belt--24-3/part-10-3",
+      "station": 6
+    },
+    {
+      "at": 2084.75,
+      "km": 28.461,
+      "line": "stranger10",
+      "rider": "riding",
+      "road": "belt--24-3/part-11-1",
+      "station": 8
+    },
+    {
+      "at": 2092.85,
+      "km": 28.579,
+      "line": "stranger11",
+      "rider": "riding",
+      "road": "belt--24-3/part-11-2",
+      "station": 14
+    },
+    {
+      "at": 2101.35,
+      "km": 28.706,
+      "line": "stranger12",
+      "rider": "riding",
+      "road": "belt--24-3/part-11-2",
+      "station": 30
+    },
+    {
+      "at": 2104.55,
+      "km": 28.753,
+      "line": "stranger13",
+      "rider": "riding",
+      "road": "belt--24-3/part-11-2",
+      "station": 36
+    },
+    {
+      "at": 2141.65,
+      "km": 29.313,
+      "line": "stranger14",
+      "rider": "riding",
+      "road": "belt--24-3/part-12-2",
+      "station": 28
+    },
+    {
+      "at": 2144.35,
+      "km": 29.353,
+      "line": "stranger15",
+      "rider": "riding",
+      "road": "belt--24-3/part-12-2",
+      "station": 33
+    },
+    {
+      "at": 2146.65,
+      "km": 29.385,
+      "line": "stranger16",
+      "rider": "riding",
+      "road": "belt--24-3/part-12-2",
+      "station": 37
+    },
+    {
+      "at": 2153.45,
+      "km": 29.474,
+      "line": "stranger17",
+      "rider": "riding",
+      "road": "belt--24-3/part-12-2",
+      "station": 48
+    },
+    {
+      "at": 2156.45,
+      "km": 29.513,
+      "line": "stranger18",
+      "rider": "riding",
+      "road": "belt--24-3/part-12-2",
+      "station": 53
+    },
+    {
+      "at": 2166.95,
+      "km": 29.669,
+      "line": "stranger19",
+      "rider": "riding",
+      "road": "belt--24-3/part-13-1",
+      "station": 3
+    },
+    {
+      "at": 2400.35,
+      "km": 32.905,
+      "line": "road01",
+      "rider": "idle",
+      "road": "belt--24-4/part-1-1",
+      "station": 11
+    },
+    {
+      "at": 2404.35,
+      "km": 32.961,
+      "line": "road02",
+      "rider": "idle",
+      "road": "belt--24-4/part-1-2",
+      "station": 7
+    },
+    {
+      "at": 2407.05,
+      "km": 33.008,
+      "line": "road03",
+      "rider": "idle",
+      "road": "belt--24-4/part-1-2",
+      "station": 13
+    },
+    {
+      "at": 2409.65,
+      "km": 33.04,
+      "line": "road04",
+      "rider": "idle",
+      "road": "belt--24-4/part-1-2",
+      "station": 17
+    },
+    {
+      "at": 2415.45,
+      "km": 33.128,
+      "line": "road05",
+      "rider": "idle",
+      "road": "belt--24-4/part-1-2",
+      "station": 28
+    },
+    {
+      "at": 2526.65,
+      "km": 34.674,
+      "line": "stop01",
+      "rider": "idle",
+      "road": "belt--24-4/part-3-3",
+      "station": 9
+    },
+    {
+      "at": 2529.65,
+      "km": 34.674,
+      "line": "stop02",
+      "rider": "idle",
+      "road": "belt--24-4/part-3-3",
+      "station": 9
+    },
+    {
+      "at": 2532.75,
+      "km": 34.674,
+      "line": "stop03",
+      "rider": "idle",
+      "road": "belt--24-4/part-3-3",
+      "station": 9
+    },
+    {
+      "at": 2537.45,
+      "km": 34.674,
+      "line": "stop04",
+      "rider": "idle",
+      "road": "belt--24-4/part-3-3",
+      "station": 9
+    },
+    {
+      "at": 2745.15,
+      "km": 37.665,
+      "line": "meridian01",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 127
+    },
+    {
+      "at": 2747.05,
+      "km": 37.697,
+      "line": "meridian02",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 131
+    },
+    {
+      "at": 2750.25,
+      "km": 37.746,
+      "line": "meridian03",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 137
+    },
+    {
+      "at": 2754.35,
+      "km": 37.802,
+      "line": "meridian04",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 144
+    },
+    {
+      "at": 2758.15,
+      "km": 37.859,
+      "line": "meridian05",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 151
+    },
+    {
+      "at": 2760.65,
+      "km": 37.899,
+      "line": "meridian06",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 156
+    },
+    {
+      "at": 2823.75,
+      "km": 38.823,
+      "line": "destination01",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 271
+    },
+    {
+      "at": 2834.65,
+      "km": 38.975,
+      "line": "destination02",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 290
+    },
+    {
+      "at": 2837.75,
+      "km": 39.014,
+      "line": "destination03",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 295
+    },
+    {
+      "at": 2840.55,
+      "km": 39.054,
+      "line": "destination04",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 300
+    },
+    {
+      "at": 2844.65,
+      "km": 39.118,
+      "line": "destination05",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 308
+    },
+    {
+      "at": 2849.85,
+      "km": 39.19,
+      "line": "destination06",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 317
+    },
+    {
+      "at": 2853.45,
+      "km": 39.238,
+      "line": "destination07",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 323
+    },
+    {
+      "at": 2861.05,
+      "km": 39.341,
+      "line": "destination08",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 336
+    },
+    {
+      "at": 2872.75,
+      "km": 39.508,
+      "line": "destination09",
+      "rider": "idle",
+      "road": "belt--24-4/part-7-2",
+      "station": 357
+    },
+    {
+      "at": 3001.35,
+      "km": 41.399,
+      "line": "reveal01",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 81
+    },
+    {
+      "at": 3004.65,
+      "km": 41.447,
+      "line": "reveal02",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 87
+    },
+    {
+      "at": 3010.15,
+      "km": 41.535,
+      "line": "reveal03",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 98
+    },
+    {
+      "at": 3019.25,
+      "km": 41.671,
+      "line": "reveal04",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 115
+    },
+    {
+      "at": 3022.95,
+      "km": 41.728,
+      "line": "reveal05",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 122
+    },
+    {
+      "at": 3025.55,
+      "km": 41.768,
+      "line": "reveal06",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 127
+    },
+    {
+      "at": 3029.15,
+      "km": 41.824,
+      "line": "reveal07",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 134
+    },
+    {
+      "at": 3033.05,
+      "km": 41.879,
+      "line": "reveal08",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 141
+    },
+    {
+      "at": 3042.05,
+      "km": 42.015,
+      "line": "reveal09",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 158
+    },
+    {
+      "at": 3045.45,
+      "km": 42.062,
+      "line": "reveal10",
+      "rider": "idle",
+      "road": "regional-106/part-1-2",
+      "station": 164
+    },
+    {
+      "at": 3050.55,
+      "km": 42.141,
+      "line": "reveal11",
+      "rider": "idle",
+      "road": "regional-106/part-0-2",
+      "station": 1
+    },
+    {
+      "at": 3053.15,
+      "km": 42.18,
+      "line": "reveal12",
+      "rider": "idle",
+      "road": "regional-106/part-0-2",
+      "station": 6
+    },
+    {
+      "at": 3076.35,
+      "km": 42.52,
+      "line": "reveal13",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 889
+    },
+    {
+      "at": 3079.35,
+      "km": 42.56,
+      "line": "reveal14",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 884
+    },
+    {
+      "at": 3085.55,
+      "km": 42.648,
+      "line": "reveal15",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 873
+    },
+    {
+      "at": 3089.15,
+      "km": 42.696,
+      "line": "reveal16",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 867
+    },
+    {
+      "at": 3098.45,
+      "km": 42.825,
+      "line": "reveal17",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 851
+    },
+    {
+      "at": 3103.75,
+      "km": 42.898,
+      "line": "reveal18",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 842
+    },
+    {
+      "at": 3107.85,
+      "km": 42.962,
+      "line": "reveal19",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 834
+    },
+    {
+      "at": 3109.75,
+      "km": 42.986,
+      "line": "reveal20",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 831
+    },
+    {
+      "at": 3114.95,
+      "km": 43.058,
+      "line": "reveal21",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 822
+    },
+    {
+      "at": 3120.65,
+      "km": 43.138,
+      "line": "reveal22",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 812
+    },
+    {
+      "at": 3125.85,
+      "km": 43.21,
+      "line": "reveal23",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 803
+    },
+    {
+      "at": 3316.05,
+      "km": 45.999,
+      "line": "loss01",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 457
+    },
+    {
+      "at": 3324.15,
+      "km": 46.12,
+      "line": "loss02",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 442
+    },
+    {
+      "at": 3328.25,
+      "km": 46.185,
+      "line": "loss03",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 434
+    },
+    {
+      "at": 3334.05,
+      "km": 46.274,
+      "line": "loss04",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 423
+    },
+    {
+      "at": 3376.45,
+      "km": 46.889,
+      "line": "loss05",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 348
+    },
+    {
+      "at": 3380.95,
+      "km": 46.951,
+      "line": "loss06",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 341
+    },
+    {
+      "at": 3389.15,
+      "km": 47.069,
+      "line": "loss07",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 328
+    },
+    {
+      "at": 3396.25,
+      "km": 47.168,
+      "line": "loss08",
+      "rider": "idle",
+      "road": "coast-feeder-88",
+      "station": 317
+    }
+  ]
+}

@@ -4,6 +4,71 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## The road he remembers
+
+[Visual walk-through](ROAD_MEMORY.md) · [Scene register](PROGRESS.md) · [Story opportunities and access](ROUTE.md#following-the-places)
+
+West Reach game revision `1ec57c9`, based on `675b895`. The chart and save changes are incremental. V6 now draws remembered addresses in the same cartography as the player's driven road. The destination browser remains specific to Free Roam. There are no new performances, mandatory visits, player-facing progress counters or routes set by the voices.
+
+### What changed under test
+
+- **Captions.** Chromium at 1440 × 900 computed 14.976 px, #ffdf69, transparent background, no background image and no backdrop filter during the opening, pickup and normal play. [The desktop frame](evidence/wr4-caption.jpg) displays the last line of the opening. With software rendering the shutter request at 16 s returned late. The frame is evidence for type treatment only.
+- **Route.** The planning graph found 19,668.65 m to the viewing bay from ignition. The closest of the 18 original destinations is 3.55 km from the reference drive even in a straight line. A minimum spanning tree in straight-line distance through ignition and those places measures 217,353 m. That lower bound excludes bends and backtracking. Keep the optional detours and the shorter circuit.
+- **Access.** [Four Touring Jolt drives](../../tests/story-v6-cinema.mjs) started roughly 80 m from the bay. Both directions in both modes entered, stopped for 3 s, then joined the road without a collision, wreck or recovery. The test checks each tyre within 24 m of the bay centre. All four stayed in contact on asphalt. The 6,803 height samples across the ten new triangles had 35 mm minimum clearance from the underlying terrain. The viewer still needs to see the front of the screen to hear the line. [The bay](evidence/wr4-bay.jpg) was captured in the 1600 × 900 WebGPU desktop renderer with the QA camera at the actual parking position. That view reported 81 loaded chunks, 539 draw calls and 1,610,338 triangles for the frame, without a WebGPU error or lost device. The same view before the parking marks drew 539 calls and 1,610,282 triangles. The revised frame added 56 triangles. The camera was relocated for this composition.
+- **Discovery.** [The survey](../../tests/story-v6-reach.mjs) checks every county association against saved identified and visited states, early visits, no words before the corresponding dialogue, the stop's elevation, loss, reload, and retained visits. [The physical site tests](../../tests/v3-world.mjs) check the original visitor surfaces separately. The survey also fed up to 96 m of real approach geometry into fresh story sessions at two times per destination. All 36 runs established a visit, stayed quiet on a pass or a 3.8 s pause, and responded to a deliberate stop. The late tests stayed parked through the departure question. None played “There he goes.” The [Blue Hour Baths map](evidence/wr4-detour.jpg) reopened a save from one such trial. These are isolated tests with a seeded clock, not a single drive through every address.
+- **Map and return.** A 52 km/h survey without passengers ran the real director through blackout, restart, the second window and credits, reaching continued play at 57:54. This samples the actual atlas and director with generated poses. It does not use Jolt or stream the landscape. [The desktop chart](../../tests/story-v6-chart.mjs) opened those saves in the game UI, confirmed the title stays put under the pointer and showed a remembered line without setting a route. Free Roam’s Places menu set a 19.7 km route from the matching start.
+- **Timing.** The director suite checks the approved 122 lines, the missed-ride alternate, a parked screen view, two detour windows, skipped beats, both passenger branches and 140 sampled coastal speed combinations. Optional events still require enough quiet time. A 45 km/h through drive passes the research site too late for that interview. The road and building remain available.
+
+| Survey, no passengers | House | Cinema | Meridian |
+| --- | --- | --- | --- |
+| 45 km/h | 24:56 | 26:56 | Passed during a later scene |
+| 52 km/h | 21:40 | 23:25 | 44:13 |
+| 60 km/h | 18:52 | 20:24 | 38:25 |
+| 65 km/h | 17:28 | 18:53 | 35:31 |
+| 60 km/h, skipped opening | 18:07 | 19:39 | 37:40 |
+
+The samples end when the atlas survey runs out or disconnection begins. Only the 52 km/h sample follows the director through the second ignition. The other survey checks also evaluate a reversed-state fixture.
+
+### In the game
+
+The desktop QA build used Chromium WebGPU, SwiftShader, 1280 × 720 scene and presentation, post-processing and the balanced desktop profile. A stepped opening run with keyboard ignition and initial throttle reached the photographer at 9.5 km. The first red-house line played at 18.1 km and the cinema exchange began at 19.6 km, 51.86 km/h, 24:29 of story time. The [map from the Jolt save](evidence/wr4-passenger-map.jpg) carries the photographer's real bay on Greywater Coast. A separate opening run captured the [first pane](evidence/wr4-window.jpg) in the actual cockpit. The browser tests render selected frames and step the driving simulation between them. These runs began before the later map layout, detour, reverse fork and earlier facility timing refinements. The desktop chart reopened the original checkpoints with those changes.
+
+[Automated drive record](evidence/wr4-drive.json) · The stepped run reached continued play at 58:22 with 18 completed events, all 122 authored captions in order, 122 distinct successful voice responses and no page errors. The car entered both pickup shots without braking input at 53.7 and 54.7 km/h. The driver used the keyboard to restart, then opened and closed the map after the credits. The recorded position stayed identical and the car returned at the same 52.37 km/h. The [return map](evidence/wr4-ride-return.jpg) preserves both rides. The recorded 50.456 km is a station on the test path including the return leg. It is not a vehicle odometer. HTTP success confirms delivery only. The tests do not establish performance quality or sound balance.
+
+[Second drive with the native opening clock](evidence/wr4-native.json) · Continued play at 58:23, 18 completed events, 122 captions in order, 122 successful voice responses, no page errors and 52.38 km/h before and after opening the map. This is the run that supplied the [photographer](evidence/wr4-rider.jpg), [approach to the research site](evidence/wr4-meridian.jpg), [last window](evidence/wr4-last-pane.jpg) and [continued driving](evidence/wr4-continued.jpg). After the opening the test steps the physics and draws selected frames. Both drives used the same earlier build. For the later gameplay edits, the reruns covered the survey, director, saved charts, turnouts, geometry and desktop approach views separately.
+
+### Independent visual review
+
+Two AI readers saw chronological desktop images without source, brief or explanation. The first followed the loop and distinguished the fading house and cinema from the retained road. The reader noticed a backwards arrow. The saved-image harness had passed body yaw where the normal UI takes the velocity bearing. Corrected the replay and added contours over the middle zoom range. Kept the returning thought legible later in the fade. A separate issue surfaced when the You badge hid the cinema at arrival. Extra positions around the badge restored the name.
+
+The second reader correctly traced the drive and picked up the change to “Her window.” They only realised that older thoughts were interactive after seeing an example. A fine underline now identifies inspectable names. The active phrase's place name has a warm accent, including at the research building. The readers saw stills. They did not play, hear a mix or independently validate the complete story. First-time player comprehension and real-time hardware performance remain open.
+
+A third reader saw the original [bay](evidence/wr4-bay-before.jpg) and the chase camera. They recognised an outdoor screen but mistook the parking area for a shoulder. The sign sat behind the roadside wall. The revised approach raises the sign and uses worn edge breaks and two parking dividers on the existing asphalt geometry. Rechecked tyre contact, surface clearance and the marking mesh. See the [approach](evidence/wr4-approach.jpg) and [driver position](evidence/wr4-bay.jpg). In a follow-up, the same reader recognised the outdoor cinema, could read the showtime and identified where to pull in. The single visible stripe left the exact stopping point ambiguous. The bank partly hides the seats. Keeping the screen unlit fits the deserted present. Confirm the entrance from a moving seat with a new player.
+
+### A reading of the complete arc
+
+A fresh AI reader received the 122 visible lines in order and fourteen numbered images of the drive and map. They received no brief, character names beyond the dialogue, game code or sound. They identified the brother as June remembers him, followed the loop, and took the unscripted stop and the unfamiliar road as evidence that he could act for himself. Watching fragments of films from the road helped them understand why the destination was “Nowhere.” Their strongest clues were the empty seat, fading names and the change from “The open window” to “Her window.”
+
+They could not tell from one path whether driving differently would matter and struggled to assign the last lines without sound. Retain the requested plain yellow text. Check attribution with first-time listeners and check the chance of spontaneous detours in unprompted play. This was a reading of one recorded route, with no steering, performance or audio review.
+
+### Cost and reproduction
+
+The five survey save samples used 14,584–15,051 UTF-8 bytes across the story and geography keys before the return. The story adapter keeps nine road addresses, at most six additional incident addresses and small keyed fragments. Only the local road is checked at each discovery sample. The window reuses the original coastal address. An extra site lookup is gated by deliberate braking and an eligible time. The desktop chart uses its existing mask and contour sampling budget. There is no additional game render pass. The screen streams in within 480 m and retires beyond 570 m. A warm sample of 168,036 calls to the V6 place adapter measured 7.78 microseconds at p95 under shared CPU load. A repeat after the WebGPU work finished measured 0.14 microseconds at p50, 4.39 at p95 and 7.52 at p99 over the same 168,036 samples. This excludes rendering, streamed object creation, dialogue and the map. It does not establish a desktop GPU frame rate.
+
+Run from the project root. The charts and JSON records go to the ignored artifacts directory.
+
+```sh
+node tests/story-v6-sequence.mjs --coasts
+node tests/story-v6-geography.mjs --bench
+node tests/story-v6-cinema.mjs
+SURVEY_OUT=artifacts/wr4/survey node tests/story-v6-reach.mjs
+OUT=artifacts/wr4/survey MAP_OUT=artifacts/wr4/chartFinal node tests/story-v6-chart.mjs
+OUT=artifacts/wr4/survey MAP_OUT=artifacts/wr4/mapDetour node tests/story-v6-chart.mjs detour
+node tests/story-v6-map.mjs --desktop
+```
+
+For the full renderer, build with `VITE_STORY_QA=1` and run `CHARTS=1 DESKTOP_SIZE=1280x720 EXPECT_BEND=done MARKS='^(cinema01)$' OUT=artifacts/wr4/keydrive node tests/story-v6-browser.cjs --desktop --road --study-opening`. Omit the last argument for native opening timing. Set `GAME_DIST` for an external QA build. The desktop runner uses keyboard ignition, throttle and return, with automated Jolt controls between captures. Selected frames run through desktop WebGPU. Its elapsed clock cannot demonstrate live frame pacing.
+
 ## Desktop approach
 
 [Greyhaven and the complete story](OPEN_AIR.md) · [Protocol](IMPLEMENTATION_PLAN.md#first-drive-protocol) · [Scene status](PROGRESS.md#desktop-story-review)

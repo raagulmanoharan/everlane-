@@ -11,6 +11,9 @@ import {createPlaces} from '../src/narrative/places.js';
 import {storyRoute,TOWN_ROAD,FIELD_ID,cinemaParking} from '../src/narrative/v6-route.js';
 import {countyEchoes} from '../src/narrative/reach-memory.js';
 import {roadStation} from '../src/narrative/turnouts.js';
+import {sitePoint} from '../src/authored-sites.js';
+import {sampleJourney} from '../src/authored-journeys.js';
+import {sampleCountyRoad} from '../src/county-interchanges.js';
 import {destinations} from '../src/map-destinations.js';
 import {createRoutePlanner} from '../src/county-route-planner.js';
 import {mapRoads} from '../src/map-roads.js';
@@ -44,6 +47,61 @@ for(const rank of [2,3]){
   assert.equal(chart().length,rank===3?18:0);
   assert(!chart().some(p=>p.echo));
 }
+// Each alternate drive starts with no visits. Feed the final approach into
+// both the real discovery index and the interview. Only the clock is seeded.
+// The paths use survey positions rather than the Jolt or renderer harness.
+for(const p of catalogue){
+  const site=p.site&&world.authored().plan(p.id);
+  const q=!site&&county.nearest(p.x,p.z,{radius:8});
+  const length=site?site.journey.edges.find(e=>e.id==='main').length:q.s;
+  function approach(left){
+    if(!site){
+      const at=sampleCountyRoad(county,q.road,q.s-left);
+      return {position:at,heading:Math.atan2(-at.tx,-at.tz)};
+    }
+    const at=sampleJourney(site,'main',1-left/length);
+    return {position:{...sitePoint(site,at.x,at.z),y:at.y},
+      heading:site.angle+Math.atan2(-at.tx,-at.tz)};
+  }
+  for(const [second,key] of [[1270,'driver'],[2190,'stop']]){
+    const keys=new Map(),said=[];
+    const storage={getItem:k=>keys.get(k),setItem:(k,v)=>keys.set(k,v)};
+    const memory=createKnowledge({world,story:{version:6},qa:true,storage});
+    const director=createDirector({knowledge:memory,flags:{passenger:false},
+      sound:{say(line){said.push(line.id);}}});
+    director.openingComplete(45);
+    director.state.elapsed=second;
+    const move=(left,speed,braking=false)=>{
+      const frame={...approach(left),speed,braking,grounded:true,engineOn:true,dt:.2,places:{}};
+      memory.update(frame);
+      director.update(frame);
+    };
+    assert(!memory.visited(p.id));
+    for(let d=Math.min(96,Math.floor(length/2)*2);d>0;d-=2)move(d,10,d<8);
+    assert(memory.visited(p.id),p.name+' approach');
+    assert.equal(memory.atDetour(approach(0).position),p.id);
+    assert.deepEqual(said,[],p.name+' drive-by');
+    for(let i=0;i<19;i++)move(0,0,true);
+    assert.deepEqual(said,[],p.name+' brief pause');
+    for(let i=0;i<70;i++)move(0,0,i<4);
+    assert.equal(said[0],key+'01',p.name+' brake');
+    if(key==='stop'){
+      assert.equal(director.state.memories.stopPlace,p.id);
+      // Wait out the departure question. The driver never left this spot.
+      for(let i=0;i<80;i++)move(0,0);
+      assert(!said.includes('stop04'));
+      assert.equal(memory.chartPlaces(catalogue).find(place=>place.id===p.id)?.echo,'He’s stopped.');
+      if(process.env.SURVEY_OUT&&p.id==='blue_hour_lido'){
+        const path=process.env.SURVEY_OUT,{heading,position}=approach(0);
+        mkdirSync(path,{recursive:true});
+        assert(memory.save());
+        writeFileSync(path+'/chart-detour.json',JSON.stringify({position,heading,story:director.state,keys:[...keys]}));
+      }
+    }
+    director.dispose();
+  }
+}
+console.log('36 alternate stop opportunities across the 18 county destinations');
 const parking=cinemaParking(county);
 const route=storyRoute(county),points=[];
 for(const {road,from,to,direction:d} of route){
