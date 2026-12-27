@@ -94,7 +94,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     // A path from a different drive must never take the unrestricted
     // traceRoute branch when it reaches a narrative canvas.
     if(memory&&route?.knowledge!==knowledge)route=null;
-    if(memory)places=places.filter(p=>knowledge.level(p.id)>=2);
+    if(memory)places=knowledge.chartPlaces?.(places)??places.filter(p=>knowledge.level(p.id)>=2);
     memory?.layout(view,position,places);
     const {width,height,scale,x,z,angle,tilt}=view;
     // Resolve the road ink at native phone density, independently of the
@@ -117,7 +117,12 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       c.lineWidth=pixels/lineScale;c.strokeStyle=color;c.stroke(path);
     }
     c.save();transform();
-    if(relief.naturalWidth)c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
+    // At local scale a single texel of the county plate can span an
+    // entire corner. Let the live contour survey carry the fine detail.
+    if(relief.naturalWidth){
+      if(knowledge?.storyMap)c.globalAlpha=Math.max(.38,Math.min(1,.07/scale));
+      c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
+    }
     if(memory){
       c.restore();
       memory.draw(c,view,transform,route,lineScale);

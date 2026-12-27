@@ -11,7 +11,16 @@ export const MERIDIAN=Object.freeze({road:'belt--24-4/part-7-2',index:138});
 // The last loft ends at 4824 m. The summer field occupies the open bank
 // beyond the town. Local +X points up the approach, +Z towards the road.
 export const FIELD=Object.freeze({index:637,x:0,y:6.84,z:-12.4,width:15.6,height:7.9,
-  signX:4.8,signZ:-1.85,signYaw:1.18,signY:1.65,gateOffset:19.8});
+  signX:4.8,signZ:-1.85,signYaw:1.18,signY:2.94,gateOffset:19.8});
+
+// The former overflow strip has a view over the benches. The walking gate
+// stays on the screen side of the last taper. Both ends rejoin the same road.
+export const FIELD_ID='greyhaven_field';
+export const FIELD_NAME='Greyhaven Picture Field';
+export function cinemaParking(county){
+  const index=FIELD.index-6,road=TOWN_ROAD,edge=county.roads.get(road).width/2;
+  return {id:FIELD_ID,name:FIELD_NAME,road,index,...roadStation(county,road,index,1,-edge-2.25)};
+}
 
 // Fit the old seating terrace into the hill. Blend out before the shoulder
 // and the natural crest, preserving both the road and the bank under the feet.

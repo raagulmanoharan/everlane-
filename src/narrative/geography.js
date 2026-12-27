@@ -22,7 +22,8 @@ export function createGeography({world,camera}) {
   const county = world.county, sites = world.authored().all(), ahead = new Vector3();
   const local = new Map(), gates = new Map(), scenic = new Map(), precincts = new Map();
   const byId = new Map(sites.map(p => [p.id,p]));
-  for (const destination of destinations(county,sites)) {
+  const catalogue = destinations(county,sites);
+  for (const destination of catalogue) {
     const plan = byId.get(destination.id);
     if (!plan) {
       const q = county.nearest(destination.x,destination.z,{radius:8});
@@ -126,5 +127,5 @@ export function createGeography({world,camera}) {
     const recognised = entry && Math.abs(y-p.y)<10 && d < 90+90*range;
     if ((recognised || known === 0) && clear(position,target)) mark(p.id,recognised?2:1);
   }
-  return {observe,hint,interrupt(){sight=null;}};
+  return {observe,hint,catalogue,interrupt(){sight=null;}};
 }

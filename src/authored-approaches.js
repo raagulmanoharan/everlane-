@@ -1,7 +1,7 @@
 import {creekDeck,creekApproach} from './saw-creek.js';
 import {retainingFace} from './meridian-cuttings.js';
 import {vergeWalls} from './road-corridor.js';
-import {laneDashes,noPassingZone,markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
+import {laneDashes,parkingDivider,noPassingZone,markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 
 import {buildCivicSpaces} from './civic-space-renderer.js';
@@ -395,7 +395,19 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   }
   if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved&&!cell.crossing){
    const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
-   for(const side of [-1,1])if(!urbanLocal&&(cell.edgePaint?.[side===1?0:1]!==false||cell.splitInside!==undefined||cell.junctionArm))strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.13,world.paintMaterial||materials.concrete,.025,cell.structure!=='deck');
+   for(const side of [-1,1]){
+    const index=side===1?0:1;
+    if(urbanLocal||cell.edgePaint?.[index]===false&&cell.splitInside===undefined&&!cell.junctionArm)continue;
+    const offset=side*(cell.width/2-(cell.structure==='deck'?.7:.22));
+    const paint=world.paintMaterial||materials.concrete;
+    if(cell.turnout?.parking&&cell.turnout.side===index){
+     // One metre of worn edge paint every three metres across the opening.
+     for(const [start,end] of laneDashes(cell.fromS*4,cell.toS*4))
+      strip(cell,offset,.13,paint,.025,true,start,end);
+     const divider=parkingDivider(cell);
+     if(divider)quad(divider,paint,false,null,null,cell,divider);
+    }else strip(cell,offset,.13,paint,.025,cell.structure!=='deck');
+   }
    if(cell.county&&(cell.laneLayout==='four-lane'||cell.role==='highway'&&cell.width>=14)){
     for(const side of [-1,1]){strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);for(const [start,end] of laneDashes(cell.fromS,cell.toS))
       strip(cell,side*cell.width/4,.10,world.paintMaterial||materials.concrete,.025,false,start,end);}

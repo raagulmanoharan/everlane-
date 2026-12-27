@@ -47,6 +47,19 @@ export function* laneDashes(start, end) {
  }
 }
 
+// A pair of weathered parking dividers on the level-width part of the
+// viewing strip. Use the actual apron, including its slope and crossfall.
+// No paint extends onto the taper or the running lane.
+export function parkingDivider({turnout}) {
+ if(!turnout?.parking||turnout.weights.some(w=>w!==1))return null;
+ const [a,b,c,d]=turnout.apron;
+ const point=(t,u)=>a.map((v,i)=>{
+  const near=v+(b[i]-v)*u,far=c[i]+(d[i]-c[i])*u;
+  return near+(far-near)*t+(i===1?.019:0);
+ });
+ return [point(.11,.135),point(.11,.173),point(.86,.78),point(.86,.818)];
+}
+
 export function noPassingZone(cell) {
  if(cell.centerMarking==='double-yellow')return true;
  if(!cell.county||cell.width<7.5||cell.laneLayout==='slip'||cell.role==='fork')return false;

@@ -13,7 +13,7 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
   const {readAtlas}=await import('../tools/world/read-atlas.mjs');
   const county=readAtlas(),a=county.points;
   const {storyPrints,printAddress}=await import('../src/narrative/v6-clues.js');
-  const {TOWN_ROAD,townAddresses,SHELTER,MERIDIAN,FIELD}=await import('../src/narrative/v6-route.js');
+  const {TOWN_ROAD,townAddresses,SHELTER,MERIDIAN,FIELD,cinemaParking}=await import('../src/narrative/v6-route.js');
   const {roadStation}=await import('../src/narrative/turnouts.js');
   const town=townAddresses(county);
   const {readNarrativeState,STORY_KEY}=await import('../src/narrative/v6-director.js');
@@ -104,6 +104,13 @@ const names=process.argv.slice(2).filter(s=>s!=='--desktop');
     await lane('cinema-lane',TOWN_ROAD,FIELD.index-6,1,
       {...town.cinema,x:town.cinema.x+Math.sin(town.cinema.yaw)*FIELD.z,
         z:town.cinema.z+Math.cos(town.cinema.yaw)*FIELD.z},FIELD.y);
+    const bay=cinemaParking(county);
+    const bx=town.cinema.x+Math.sin(town.cinema.yaw)*FIELD.z-bay.x;
+    const bz=town.cinema.z+Math.cos(town.cinema.yaw)*FIELD.z-bay.z;
+    await frame('cinema-bay',TOWN_ROAD,bay.index,bay,0,0,1.31,FIELD.y+town.cinema.y-bay.y,{
+      x:bx*Math.cos(bay.yaw)-bz*Math.sin(bay.yaw),z:bx*Math.sin(bay.yaw)+bz*Math.cos(bay.yaw)
+    });
+    await frame('cinema-approach',TOWN_ROAD,bay.index-5,town.cinema,11.8,91,4.5,2.3,{x:18,z:FIELD.z});
     await frame('cinema',TOWN_ROAD,FIELD.index-4,town.cinema,9.6,32,1.57,3.7,{x:8,z:FIELD.z});
     // Park beyond the reverse camera. At +4 the car itself filled the frame.
     await frame('cinema-back',TOWN_ROAD,FIELD.index+10,town.cinema,9.6,-32,1.85,4.2,FIELD);

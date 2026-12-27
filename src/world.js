@@ -388,6 +388,8 @@ export class World {
   highwaySurfaceAt(x,z) { return highwaySurfaceAt(this,x,z); }
   driveSurfaceAt(x,z,y) {
     const candidates=authoredSurfaceCandidates(this,x,z),civic=worksSurface(this.county,x,z)||civicSurface(this.county,x,z);
+    const parking=this.narrativeBays?.parkingSurface?.(x,z);
+    if(parking)candidates.push(parking);
     if(civic){const {p}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
     if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);

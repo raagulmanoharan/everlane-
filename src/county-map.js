@@ -77,6 +77,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     if(paths)return;
     const sites=world.authored().all();
     catalogue=destinations(atlas,sites);
+    if(!knowledge&&world.pictureField)catalogue.push({...world.pictureField,site:true});
     // Narrative views read just their known station ranges from the atlas.
     // Only the locally engineered approaches need a second set of points.
     paths=mapRoads(atlas,sites,!!knowledge);
@@ -350,16 +351,21 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   // the county or set a waypoint on release.
   area.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
   canvas.addEventListener('pointerdown',e=>{
-    if(story||e.button!==0)return;
+    if(e.button!==0)return;
+    if(story){
+      hover=hitAt(coords(e))?.id??null;
+      schedule();
+      return;
+    }
     canvas.focus({preventScroll:true});
     pointers.set(e.pointerId,coords(e));dragged=pointers.size>1;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
-    if(story)return;
+    if(story&&e.pointerType==='touch')return;
     if(!pointers.has(e.pointerId)){
       const id=hitAt(coords(e))?.id;
-      if(id!==hover){hover=id;canvas.style.cursor=id?'pointer':'';schedule();}
+      if(id!==hover){hover=id;canvas.style.cursor=id?'pointer':story?'default':'';schedule();}
       return;
     }
     const start=pointers.get(e.pointerId),to=coords(e);

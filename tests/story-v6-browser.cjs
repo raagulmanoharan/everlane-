@@ -232,11 +232,24 @@ const report={errors:[],audio:[],frames:[]};
       const full=desktop&&end>=3600&&!pass&&!report.section&&!probe;
       const coastSpeed=Number(process.env.COAST_KPH||(full?47.5:speed));
       report.profile={coastSpeed,speed,stopAt:Number(process.env.STOP_AT||(full?2520:0)),noRaster:!!process.env.NO_SHOTS};
+      const charts=process.env.CHARTS?['departure','coast','town','field','heights','loss','return']:null;
+      if(charts)report.charts={};
       let step,limit=0;
       do {
         const kph=(step?.at??0)<530?coastSpeed:speed;
         step=await page.evaluate(args=>__everwild.roadTest.run(args),{pass,end,samples:reel,limit:kph,pauseAt:report.profile.stopAt});
         report.trace.push(step);
+        if(charts?.length){
+          const t=step.at;
+          const wanted=[t<165,step.completed.familiarity&&t<600,step.completed.house==='done'&&t<1450,
+            step.completed.cinema==='done',step.completed.meridian==='done',
+            step.mark==='loss05',step.phase==='continued'];
+          if(wanted[7-charts.length]){
+            const name=charts.shift(),data=await page.evaluate(()=>__everwild.roadTest.chartStudy());
+            fs.writeFileSync(out+'/chart-'+name+'.json',JSON.stringify(data));
+            report.charts[name]=[t,data.keys.length,Object.keys(data.story.memories.impressions??{})];
+          }
+        }
         if(step.log.length||step.mark||step.at>limit){
           console.log(Math.round(step.at), step.km.toFixed(1),step.mark||'-',step.rider,step.log.map(l=>l.line||l.rider).join(','));
           limit=step.at+45;

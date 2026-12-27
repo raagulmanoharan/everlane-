@@ -1,3 +1,4 @@
+import {createReachMemory} from './reach-memory.js';
 import {createGeography, independentRoad} from './geography.js';
 import {authoredSurfaceCandidates} from '../authored-road-surfaces.js';
 
@@ -368,9 +369,18 @@ function knowledgeStore(storage, qa, network, geography) {
 
 export function createKnowledge({world,storage,qa=false,story,camera}) {
   const network = localNetwork(world);
+  let reach = story?.version === 6 ? createReachMemory(world) : null;
   const geography = createGeography({world,camera});
-  const store = knowledgeStore(storage,qa,network,geography);
+  const store = knowledgeStore(storage,qa,network,{
+    hint:id => reach?.hint(id) ?? geography.hint(id)
+  });
   const {parts,places,memories} = store;
+  const byRoad = new Map();
+  function indexHint(hint) {
+    if(!byRoad.has(hint.road))byRoad.set(hint.road,[]);
+    byRoad.get(hint.road).push(hint);
+  }
+  for(const hint of memories.values())indexHint(hint);
   let revision = 0;
   const localRanges = id => parts[partition(id)].get(id) || EMPTY;
   const level = id => places.get(id) || 0;
@@ -388,32 +398,32 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
   function recall(id) {
     if (!opacity() || memories.has(id) || visited(id)) return false;
     if (!store.addHint(id)) return false;
+    indexHint(memories.get(id));
     store.touch();
     revision++;
     return true;
   }
   function hints() {
     if (!opacity()) return EMPTY;
-    return Array.from(memories.values(),({x,z,label}) => ({x,z,label}));
+    // Road fragments already carry their own wash. Only named districts
+    // need a second position for lettering on the large chart.
+    return Array.from(memories.values()).filter(p=>!reach||p.label)
+      .map(({x,z,label}) => ({x,z,label}));
   }
   function ranges(id) {
     let result = localRanges(id);
-    // V6 doesn't seed the map with suggested destinations. The faint
-    // through-line and nearby branch strokes are the details that recede.
-    // Leave both the travelled intervals and the stored survey untouched.
-    if (story?.version === 6 && result.length) {
-      const fade = opacity();
-      if (fade === 1) return result;
+    const fade = opacity();
+    if (story?.version === 6 && result.length && fade < 1) {
       if (!fade) return result.filter(([, ,weight]) => weight === 1);
-      return result.map(part => part[2] === 1 ? part : [part[0],part[1],part[2]*fade]);
+      result = result.map(part => part[2] === 1 ? part : [part[0],part[1],part[2]*fade]);
     }
-    const amount = PREVIEW * opacity();
-    if (amount > 0) {
-      for (const {road,station} of memories.values()) {
-        if (road !== id) continue;
-        const r = network.lookup(id);
-        result = overlay(result,Math.max(r.min ?? 0,station-170),
-          Math.min(r.length,station+170),amount);
+    // A road can be partly driven and partly recalled. Compose only this
+    // edge's fragments. The persistent runs still contain physical data only.
+    if (fade > 0 && byRoad.has(id)) {
+      const r = network.lookup(id);
+      for (const {station,span=170} of byRoad.get(id)) {
+        result = overlay(result, Math.max(r.min ?? 0,station-span),
+          Math.min(r.length,station+span),PREVIEW*fade);
       }
     }
     return result;
@@ -467,8 +477,9 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     const {road,s,direction} = hit;
     if (preview?.road === road && preview.direction === direction && Math.abs(s-preview.s) < 18) return;
     preview = hit;
-    const reach = 250 + Math.min(250,80+speed*6)*Math.min(1,Math.max(0,visibility));
-    network.preview(hit,reach,record);
+    reach?.approach(hit,recall);
+    const metres = 250 + Math.min(250,80+speed*6)*Math.min(1,Math.max(0,visibility));
+    network.preview(hit,metres,record);
   }
   function drive(hit,distance) {
     const {road,s} = hit;
@@ -573,6 +584,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
         traversing = undefined;
       }
       lastHit = hit;
+      reach?.observe(hit,p,mark,level);
       geography.observe({position:p,heading,speed,weather,dt:elapsed/count,visibility,
         road:hit?.road.id,station:hit?.s},mark,level);
     }
@@ -588,7 +600,21 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
   return {update, interrupt, save:store.save, recall, level, visited, roads, ranges, localRanges, strength,
     independentRoad, independent, firstTraversal, hints,
     recalled:id => memories.has(id),
-    setStory(state){ story = state; },
+    setStory(state){
+      if(state?.version===6)reach??=createReachMemory(world);
+      story = state;
+    },
+    // Only queried at a voluntary standstill. The person has to get to
+    // the real visitor entrance or turnout, not merely see a road sign.
+    atDetour(pos){
+      return reach && pos && geography.catalogue.find(p=>visited(p.id)&&
+        Math.abs(p.y-pos.y)<3&&Math.hypot(p.x-pos.x,p.z-pos.z)<65)?.id;
+    },
+    witness(key,frame){
+      if(reach?.witness(story,key,frame,recall))revision++;
+    },
+    chartPlaces(catalogue){return reach?.chart(story,catalogue,level,opacity()) ??
+      catalogue.filter(p=>level(p.id)>=2);},
     get storyMap(){ return story?.version === 6; },
     get previewWeight(){ return PREVIEW; },
     get sourceOpacity(){ return opacity(); },

@@ -203,17 +203,13 @@ html[data-device="mobile"] {
   #app:not(.opening-active) .story-voice {
     bottom: calc(82px + var(--safe-bottom));
     max-width: min(47ch, 54%);
-    font-size: clamp(13px, 1.75vmax, 17px);
+    font-size: clamp(13px, 1.48vmax, 15px);
   }
   /* Leave the passenger's hands, the car and the centre brake clear. */
   #app:not(.opening-active) .story-voice.memory-line {
     bottom: auto;
     top: calc(var(--safe-top) + 10.5%);
     max-width:min(60%, 50ch);
-    background:#0a101355;
-    color:#f1e3b8;
-    font-weight:450;
-    text-shadow:0 1px 4px #0a0f11, 0 1px 2px #0a0f11;
   }
   #app.boarding:not(.opening-active) .story-voice.memory-line {top:auto; bottom:7%;}
   .discovery-notice { left: calc(12px + var(--safe-left)); bottom: calc(88px + var(--safe-bottom)); }

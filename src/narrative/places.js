@@ -4,8 +4,8 @@ import {coastDistance} from '../county-coast.js';
 import {receivingCell} from '../authored-road-surfaces.js';
 import {vergeWalls,ROAD_SHOULDER} from '../road-corridor.js';
 import {brakingDistance,createTurnouts,cottageAddress,roadStation,RESERVOIR_ROAD} from './turnouts.js';
-import {V6_COAST,TOWN_ROAD,MERIDIAN,FIELD,summerField,townAddresses,sampleBend,storySigns} from './v6-route.js';
-import {createClues} from './v6-clues.js';
+import {V6_COAST,TOWN_ROAD,MERIDIAN,FIELD,cinemaParking,summerField,townAddresses,sampleBend,storySigns} from './v6-route.js';
+import {createClues,streamField} from './v6-clues.js';
 
 // Station intervals where the coast is still on the far side of a crest,
 // cut or headland. The heading is part of the address: an inland departure
@@ -196,33 +196,53 @@ function viewFrom(world,camera){
 
 const distance=(a,b)=>b?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
 
+// The same civil works carry both modes. Only the story gets a cottage,
+// a lab, riders and the clues that point towards them.
+function installGates(world,town,story){
+  const house=story&&{s:town.house.s-3.46,width:1.62,landing:town.house,depth:6.25};
+  const lab=story&&{s:town.meridian.s,width:2.38,landing:town.meridian,depth:.71,service:true};
+  const origin=town.cinema;
+  const field=world.storyField=summerField(origin);
+  const landing={...origin,x:origin.x+FIELD.gateOffset*Math.cos(origin.yaw),
+    z:origin.z-FIELD.gateOffset*Math.sin(origin.yaw)};
+  const cinema={s:origin.s-FIELD.gateOffset,width:2.76,landing,depth:.2};
+  function gatePlan(cell,side){
+    const gate=cell.edge===TOWN_ROAD?(side===0?house:cinema):
+      cell.edge===MERIDIAN.road&&side===0?lab:null;
+    if(gate&&cell.fromS<gate.s+gate.width/2&&cell.toS>gate.s-gate.width/2)return gate;
+  }
+  world.storyGate=gatePlan;
+  return ()=>{
+    if(world.storyGate===gatePlan)delete world.storyGate;
+    if(world.storyField===field)delete world.storyField;
+  };
+}
+
+export function createFreeField(world,scene){
+  const county=world.county;
+  if(!county.roads.has(TOWN_ROAD))return null;
+  const town=townAddresses(county);
+  const parking=world.pictureField=cinemaParking(county);
+  const release=installGates(world,town,false);
+  const bays=createTurnouts(world,false,true,null,parking);
+  const field=streamField(world,scene,town.cinema);
+  return {update:field.update,dispose(){
+    field.dispose();bays.dispose();release();
+    if(world.pictureField===parking)delete world.pictureField;
+  }};
+}
+
 export function createPlaces({world,camera,scene,cockpit,flags={}}){
   const enabled=flags.narrative!==false,county=world.county;
   const v6=enabled&&flags.v6===true;
   const town=v6?townAddresses(county):null;
   let signs;
   const signPlan=()=>signs??=storySigns(county);
-  if(v6){
-    world.storySigns=signPlan;
-    // The cottage is canted to the road. Project its front path onto
-    // the nearside wall. The laboratory doors straddle a station seam.
-    const house={s:town.house.s-3.46,width:1.62,landing:town.house,depth:6.25};
-    const origin=town.cinema;
-    world.storyField=summerField(origin);
-    const landing={...origin,x:origin.x+FIELD.gateOffset*Math.cos(origin.yaw),
-      z:origin.z-FIELD.gateOffset*Math.sin(origin.yaw)};
-    const cinema={s:origin.s-FIELD.gateOffset,width:2.76,landing,depth:.2};
-    const lab={s:town.meridian.s,width:2.38,landing:town.meridian,depth:.71,service:true};
-    world.storyGate=gatePlan;
-    function gatePlan(cell,side){
-      const gate=cell.edge===TOWN_ROAD?(side===0?house:cinema):
-        cell.edge===MERIDIAN.road&&side===0?lab:null;
-      if(gate&&cell.fromS<gate.s+gate.width/2&&cell.toS>gate.s-gate.width/2)return gate;
-    }
-  }
-  const gates=v6?world.storyGate:null,field=v6&&world.storyField;
+  if(v6)world.storySigns=signPlan;
+  const release=v6&&installGates(world,town,true);
   const clues=v6&&scene?createClues(world,scene,town,camera,cockpit):null;
-  const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment);
+  const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,town?.recruitment,
+    v6?cinemaParking(county):null);
   const house=town?.house??cottageAddress(county);
   const plan=id=>world.authored().plan(id);
   const cinema=plan('orchard_screen'),baths=plan('blue_hour_lido');
@@ -269,7 +289,7 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     clues?.update(position,mode,transitioning);
     lastHeading=heading;lastSpeed=speed;lastValid=valid;
     const q=county.nearest(x,z,{radius:13});
-    const onRoad=q&&q.distance<=q.width*.5+ROAD_SHOULDER&&
+    const onRoad=q&&(q.distance<=q.width*.5+ROAD_SHOULDER||world.narrativeBays?.parkingSurface?.(x,z))&&
       (!Number.isFinite(position.y)||Math.abs(q.surfaceY-position.y)<2.2);
     const surface=onRoad?q:world.driveSurfaceAt(x,z,position.y);
     const alignment=surface&&(-Math.sin(heading)*surface.tx-Math.cos(heading)*surface.tz);
@@ -293,9 +313,13 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     const turn=v6&&forward&&sampleBend(county,q,direction,speed);
     const bend=turn&&faces(position,heading,{x:x+direction*q.tx,z:z+direction*q.tz},.84)?turn:null;
     const inTown=v6&&forward&&q.edge===TOWN_ROAD&&q.structure==='ground';
-    const frontage=inTown&&Math.abs(town.cinema.s-q.s)<92;
-    const marquee=frontage&&faces(position,heading,town.cinema);
-    const inField=frontage&&direction===1&&fieldVisible(position,heading);
+    // Suspension creep, or looking at the screen after stopping across
+    // the bay, need not match the uphill heading of the through lane.
+    const frontage=v6&&valid&&onRoad&&q.edge===TOWN_ROAD&&q.structure==='ground'&&
+      Math.abs(town.cinema.s-q.s)<92;
+    const marquee=frontage&&forward&&faces(position,heading,town.cinema);
+    const viewingBay=frontage&&Math.abs(speed)<.35&&!!world.narrativeBays?.parkingSurface?.(x,z);
+    const inField=frontage&&(forward&&direction===1||viewingBay)&&fieldVisible(position,heading);
     // This survey is for the roadside facility, not the distant dome.
     // The last few metres count as passing even with a sideways glance.
     const approaching=v6&&forward&&q.edge===MERIDIAN.road&&q.structure==='ground'?
@@ -317,7 +341,8 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
       coast:coastDistance(x,z)<480,
       seaApproach:hidden<0?null:v6?surveyedCoast(q.edge):q.edge,
       ...(v6?{seaHidden:hidden,approach:hidden>=0?windowApproach(county,q,direction,hidden):null,
-        strangerBay,upcomingBay,meridianApproach,...bend}:null),
+        strangerBay,upcomingBay,meridianApproach,...bend,
+        inTown,viewingBay,inField,coastalDrive:forward&&q.edge.startsWith('greywater-coast/')}:null),
       // V6 speaks for 14.6 seconds before the three-second regulator.
       // The earlier script takes 10 seconds before the same motion.
       seaCanStart:hidden>=(v6?18.5:13.75)*speed&&hidden>=0,
@@ -346,7 +371,6 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
     dispose(){
       interrupt();turnouts.dispose();clues?.dispose();nearby.delete(world);
       if(world.storySigns===signPlan)delete world.storySigns;
-      if(gates&&world.storyGate===gates)delete world.storyGate;
-      if(field&&world.storyField===field)delete world.storyField;
+      if(release)release();
     }};
 }

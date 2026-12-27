@@ -94,6 +94,21 @@ const radius=430, nextRadius=510;
 const key=(x,z)=>Math.floor(x/512)*512+Math.floor(z/512);
 export const brakingDistance=speed=>Math.max(118,3*speed+speed*speed/9);
 
+// A paved parking strip needs space for both wheel tracks. Match each
+// taper to the actual station ends so the masonry joins the gate without
+// a gap. This isn't a passenger stop and can be present in Free Roam.
+// A shallow fall back to the gutter at the edge of the existing road
+// keeps the outer track above even the coarse triangles of the hillside.
+// Extend 8 cm into the 5.25 m masonry foot to seal the cut at the bank.
+const viewingWidth=5.33,crossfall=.01;
+function viewingBay(county,centre){
+  const {road,index}=centre;
+  const station=offset=>county.points[8*(county.roads.get(road).start+index+offset)+3];
+  const a=station(-3),b=station(-1),c=station(1),d=station(3);
+  return {...centre,direction:-1,parking:true,
+    weight:s=>Math.max(0,Math.min(1,(s-a)/(b-a),(d-s)/(d-c)))};
+}
+
 // Flare the existing protection on the graded shelf. Its far edge is
 // 5.25 m out, still within the 6.01 m support margin. Outer panels share
 // unmodified endpoints with the county. No new gaps or shortened beams.
@@ -102,17 +117,18 @@ function flare(world,cell,entry){
     cell.crossing||cell.pavementCuts||cell.markingPoints||cell.accessTransition)return cell;
   const side=entry.direction===1?0:1;
   if(!cell.edgePaint[side])return cell;
-  const width=s=>Math.min(1,Math.max(0,(31-Math.abs(s-entry.s))/19));
+  const width=entry.weight??(s=>Math.min(1,Math.max(0,(31-Math.abs(s-entry.s))/19)));
   const weights=[width(cell.fromS),width(cell.toS)];
   if(!weights[0]&&!weights[1])return cell;
-  const turnout={side,weights,mud:entry.index===cell.index?entry.mud:null};
+  const turnout={side,weights,parking:!!entry.parking,mud:entry.index===cell.index?entry.mud:null};
   // A bare edge of the raised county road can snag the outboard tyre
   // on a shallow re-entry. Join the graded verge with a tapered apron.
   // Exact common asphalt endpoints, same triangles for Jolt and drawing.
   const edge=[cell.points[side],cell.points[side+2]];
   const outer=edge.map((a,i)=>{
-    const b=cell.centers[i],w=weights[i],f=w*2.68*2/cell.width;
+    const b=cell.centers[i],w=weights[i],f=w*(entry.parking?viewingWidth:2.68)*2/cell.width;
     const x=a[0]+(a[0]-b[0])*f,z=a[2]+(a[2]-b[2])*f;
+    if(entry.parking)return [x,a[1]+crossfall*viewingWidth*w,z];
     return [x,a[1]+(world.groundHeightAt(x,z)+.018-a[1])*w,z];
   });
   turnout.apron=!weights[0]?[edge[0],edge[1],outer[1]]:
@@ -143,7 +159,7 @@ function vergeSegments(county,entry){
     const b=roadStation(county,road,i,direction,edge);
     if(!b)continue;
     const d=Math.abs(b.s-entry.s);
-    b.width=Math.max(0,Math.min(1,(31-d)/19))*4.83;
+    b.width=entry.weight?entry.weight(b.s)*(viewingWidth+.32):Math.max(0,Math.min(1,(31-d)/19))*4.83;
     if(a&&(a.width||b.width)){
       const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
       segments.push({x:a.x,z:a.z,w:a.width,delta:b.width-a.width,
@@ -171,8 +187,10 @@ const storyAddresses=[
 const storyBays=addresses.filter(([id,,,,roles])=>
   roles.includes('photographer')&&!['tideline','ebb','long-shore'].includes(id)).concat(storyAddresses);
 
-export function createTurnouts(world,enabled,v6=false,shelter=null){
+export function createTurnouts(world,enabled,v6=false,shelter=null,parking=null){
   const sites=new Map(),byRoad=new Map(),near=new Map();
+  const field=parking&&viewingBay(world.county,parking);
+  if(field)byRoad.set(field.road,[field]);
   // Story Mode may warm the next actor before the normal 430 m offer.
   const span=v6?2:1;
   if(enabled)for(const address of (v6?storyBays:addresses)){
@@ -195,12 +213,24 @@ export function createTurnouts(world,enabled,v6=false,shelter=null){
   };
   const stopGap=(u,v)=>Math.hypot(u-stop.x,v-stop.z)-2.2;
   const bays={
+    // Match the sloped apron above. The outer wheel track lies beyond
+    // the ordinary shoulder limit. Only the paved pocket is driveable.
+    parkingSurface:field?(x,z)=>{
+      if(Math.abs(x-field.x)>30||Math.abs(z-field.z)>30)return null;
+      const q=world.county.nearest(x,z,{radius:10});
+      if(q?.edge!==field.road)return null;
+      const out=-q.lateral-q.width/2,width=field.weight(q.s)*viewingWidth;
+      if(out<=0||out>width)return null;
+      return {...q,surfaceY:q.surfaceY+out*crossfall,width,distance:Math.abs(out-width/2)};
+    }:null,
     growthClearance(x,z){
       const list=near.get(key(x,z));
       const pad=stop&&Math.abs(stop.x-x)<42&&Math.abs(stop.z-z)<42?stopGap:null;
-      if(!list)return pad;
+      const viewing=field&&Math.abs(x-field.x)<80&&Math.abs(z-field.z)<80;
+      if(!list&&!viewing)return pad;
       const segments=[];
-      for(const entry of list){
+      if(viewing)segments.push(...(field.segments??=vergeSegments(world.county,field)));
+      for(const entry of list??[]){
         if(Math.abs(x-entry.x)>80||Math.abs(z-entry.z)>80)continue;
         entry.segments??=vergeSegments(world.county,entry);
         segments.push(...entry.segments);
@@ -244,7 +274,7 @@ export function createTurnouts(world,enabled,v6=false,shelter=null){
       return result&&Object.assign(siteAt(result),{distance:closest,ahead:forward});
     },
   };
-  if(enabled||stop)world.narrativeBays=bays;
+  if(enabled||stop||field)world.narrativeBays=bays;
   return {sites,entry:id=>sites.get(id),candidate:bays.candidate,
     dispose(){if(world.narrativeBays===bays)delete world.narrativeBays;}};
 }

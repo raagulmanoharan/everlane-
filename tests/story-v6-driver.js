@@ -4,6 +4,7 @@
 // Between screenshots skip GPU submissions. This is a continuity test, never
 // a performance or frame pacing measurement.
 import {safeDoorPath} from '../src/narrative/places.js';
+import {knowledgeKeys} from '../src/narrative/knowledge.js';
 import {storyRoute} from '../src/narrative/v6-route.js';
 import {boardingControls} from '../src/narrative/boarding-shot.js';
 
@@ -240,5 +241,15 @@ export function createRoadTest({story,film,county,car,world,physics,poses,cockpi
     if(drawFrame){post.resetMotion();render(0,1);}
     return film.state;
   }
-  return {run,draw,section,engine,studyOpening,inspect:()=>({i,seconds,peak,here:path[i],position,stop,phase:story.riderPhase})};
+  // Read only the disposable QA map slot. A fresh map instance can now
+  // paint this exact drive at multiple resolutions without moving the car.
+  function chartStudy(){
+    if(!knowledge.save())throw Error('Map checkpoint failed');
+    const {elapsed,heard,memories,completed,rides,decline,reversed,phase,version}=story.qa.inspect();
+    const {x,z}=physics.body.linvel();
+    return {position:{x:position.x,y:position.y,z:position.z},bearing:Math.hypot(x,z)<.4?null:Math.atan2(x,z),
+      story:{elapsed,heard,memories,completed,rides,decline,reversed,phase,version},
+      keys:knowledgeKeys(true).map(k=>[k,journey.storage.getItem(k)]).filter(([,v])=>v!=null)};
+  }
+  return {run,draw,section,engine,studyOpening,chartStudy,inspect:()=>({i,seconds,peak,here:path[i],position,stop,phase:story.riderPhase})};
 }

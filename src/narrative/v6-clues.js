@@ -498,13 +498,31 @@ function millElevation(lot){
 
 // Survey cadence only. No world scan, atlas rewrite, persistent canvas or
 // new lights. Retire the print and its GPU texture once the region unloads.
+// Free Roam streams only the screen. Share its distance gate, materials
+// and teardown without creating a story director or changing the mill kit.
+export function streamField(world,scene,cinema){
+  const slot={ad:{id:'cinema',index:FIELD.index,width:5.4},p:cinema};
+  return {update:position=>streamPrint(world,scene,slot,position),
+    dispose:()=>slot.live?.dispose()};
+}
+
+function streamPrint(world,scene,slot,{x,z}){
+  const {ad,p}=slot,d=(x-p.x)**2+(z-p.z)**2;
+  if(!slot.live&&d<480**2){
+    slot.live=campaign(world,ad,p);
+    scene.add(slot.live.root);
+  }else if(slot.live&&d>570**2){
+    slot.live.dispose();slot.live=null;
+  }
+}
+
 export function createClues(world,scene,town,camera,cockpit){
   const kit=world.buildingKit;
   const finish=kit&&waterfront(kit);
   if(kit){kit.storyWall=finish;kit.storyElevation=millElevation;}
   const ads=storyPrints.map(ad=>({ad,p:printAddress(world.county,ad)}));
+  const field=streamField(world,scene,town.cinema);
   ads.push({ad:{id:'photograph',index:61,width:2.4},p:town.photograph},
-    {ad:{id:'cinema',index:FIELD.index,width:5.4},p:town.cinema},
     {ad:{id:'recruitment',index:SHELTER.index,width:2},p:town.recruitment},
     {ad:{id:'meridian',index:MERIDIAN.index,width:5.36},p:town.meridian});
   let house,story,emptySeen=false;
@@ -512,16 +530,10 @@ export function createClues(world,scene,town,camera,cockpit){
   const plot=new Sphere(new Vector3(),12);
   return {
     setStory(state){story=state;},
-    update({x,z},mode,transitioning){
-      for(const slot of ads){
-        const {ad,p}=slot,d=(x-p.x)**2+(z-p.z)**2;
-        if(!slot.live&&d<480**2){
-          slot.live=campaign(world,ad,p);
-          scene.add(slot.live.root);
-        }else if(slot.live&&d>570**2){
-          slot.live.dispose();slot.live=null;
-        }
-      }
+    update(position,mode,transitioning){
+      const {x,z}=position;
+      field.update(position);
+      for(const slot of ads)streamPrint(world,scene,slot,position);
       // The director commits after the first pass and beyond 320 m. A
       // driver looking back might still see the gap. Keep it empty until
       // it has passed behind the eye or the whole region has unloaded.
@@ -554,6 +566,7 @@ export function createClues(world,scene,town,camera,cockpit){
     dispose(){
       if(kit&&kit.storyWall===finish)delete kit.storyWall;
       if(kit?.storyElevation===millElevation)delete kit.storyElevation;
+      field.dispose();
       for(const slot of ads)slot.live?.dispose();
       house?.dispose();
     }

@@ -63,6 +63,7 @@ function parse(raw) {
       s.memories.roads.some(id => typeof id !== 'string') ||
       (s.echoAt !== null && !validTime(s.echoAt))) return null;
     s.memories.window = usableWindow(s.memories.window);
+    if (!record(s.memories.impressions)) delete s.memories.impressions;
     s.blackout ??= false;
     s.room ??= 0;
     if (!phases.has(s.phase) || !validTime(s.room) || s.room > 1 || typeof s.blackout !== 'boolean' ||
@@ -202,6 +203,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       physical:true, final:false, entry:entry || p.approach, at:state.elapsed};
     if (onEvent('window',data) === false) return false;
     state.memories.window = data;
+    knowledge?.witness?.('window',frame);
     state.completed.window = 'done';
     state.windowPending = false;
     quiet();
@@ -209,10 +211,14 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     return true;
   }
   function finish(frame, success=true) {
-    const {key:name,entry} = state.sequence;
+    const {key:name,entry,forced} = state.sequence;
     state.sequence = null;
     prepare();
-    if (success) state.heard[name] = true;
+    if (success) {
+      state.heard[name] = true;
+      if (!forced && ['house','meridian','photographer','stranger','destination'].includes(name))
+        knowledge?.witness?.(name,frame);
+    }
     if (name === 'window') {
       // A turn, acceleration or a reload may have invalidated the approach.
       // Keep the regulator armed instead of playing the ocean inland.
@@ -243,6 +249,11 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (state.line) {
       remaining -= seconds;
       if (remaining > 1e-6) return;
+      if (state.line === 'stop01' && !q.forced && stopped) {
+        const detour=knowledge?.atDetour?.(frame.position);
+        if (detour) state.memories.stopPlace=detour;
+        else knowledge?.witness?.('stop',frame);
+      }
       if (state.line === 'reveal14') room(0);
       if (state.line === 'loss05') room(.92);
       cancel();
@@ -277,6 +288,10 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     // The first reply stops the room, not the car. It comes back with
     // the question, five seconds later. Keep this transition resumable.
     if (beat.id === 'reveal15') room(.58);
+    // The place is the bend seen through the glass, or the new road
+    // under the wheels when he asks. Both can be gone by the last word.
+    if (!q.forced && (beat.id==='familiarity02'||beat.id==='road01'))
+      knowledge?.witness?.(q.key,frame);
     state.line = beat.id;
     remaining = LINES[beat.id].seconds;
     sound?.say?.(LINES[beat.id],'dialogue');
@@ -365,6 +380,21 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       save();
     }
   }
+  // Real landmarks can pass the windscreen well before the nominal minute
+  // at 60 km/h. A stop at the screen also counts, even after a slower climb.
+  // A missed invitation leaves room for the engine exchange on the coast.
+  function localScene(frame,p,now){
+    if (offer || state.ride || state.reversed) return;
+    if (moving && p.coastalDrive && state.completed.photographer==='missed' &&
+        !state.completed.driver && now>=780 && now<975 && frame.engineOn) return 'driver';
+    let name;
+    if (moving && p.inTown && p.houseAhead && !state.heard.cinema) name='house';
+    else if ((moving || p.viewingBay) && p.inField) name='cinema';
+    else if (moving && p.meridianApproach) name='meridian';
+    if (!name || state.completed[name] && state.completed[name]!=='expired') return;
+    const [lo,hi]=SCENES[name].arrival;
+    if (now>=lo && now<hi) return name;
+  }
   function schedule(frame) {
     if (state.sequence || !safe || state.reversed) return;
     const p = frame.places || {}, now = state.elapsed;
@@ -382,6 +412,26 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     }
     if (now < state.quietUntil) return;
     const voluntary = braking > 0 && rolling > 0 && stopped >= 4;
+    // Give the player's own detour a part in the interview. Keep a
+    // single copy of each exchange, its silence and its normal fallback.
+    if (voluntary && !offer && !state.ride && !p.viewingBay) {
+      const listening=now>=1200 && now<SCENES.driver.start && !state.completed.driver && frame.engineOn;
+      const observed=now>=2160 && now<SCENES.stop.start && !state.completed.stop &&
+        !state.completed.road && !state.completed.meridian;
+      if ((listening||observed) && knowledge?.atDetour?.(frame.position)) {
+        if (observed) state.completed.road='missed';
+        return begin(observed?'stop':'driver',p);
+      }
+    }
+    const local=localScene(frame,p,now);
+    if (local) {
+      // Never let an earlier, still pending scene catch up out of sequence.
+      if (local==='cinema') state.completed.house??='expired';
+      // If we saw the lab on an early climb, later independent driving
+      // can still prompt the interview. No need to repeat the lab.
+      delete state.completed[local];
+      return begin(local,p);
+    }
     if (!moving && !voluntary && now < SCENES.disconnection.start) return;
     if (!offer && moving && flags.memory !== false && !state.completed.window &&
         now >= SCENES.window.start && state.drivingSeconds >= 120 &&
@@ -574,7 +624,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     const seconds = raw * rate;
     state.elapsed += seconds;
     if (!state.reversed) phase();
-    if (state.elapsed >= SCENES.house.start && safe) updateHouse(frame.places);
+    if (state.elapsed >= SCENES.house.arrival[0] && safe) updateHouse(frame.places);
     if (moving) {
       state.distance += speed * dt;
       state.drivingSeconds += seconds;

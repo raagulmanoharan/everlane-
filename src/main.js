@@ -9,7 +9,7 @@ import {createCountyEchoes} from './county-echoes.js';
 import {narrativeFlags,firstLaunch} from './narrative/flags.js';
 import {createOpening} from './narrative/opening.js';
 import {createNarrativeSound} from './narrative/sound.js';
-import {createPlaces} from './narrative/places.js';
+import {createPlaces,createFreeField} from './narrative/places.js';
 import {personalArrival} from './narrative/return.js';
 import {createJourneySession,journeyLink,photographerPreview} from './narrative/modes.js';
 import {createKnowledge} from './narrative/knowledge.js';
@@ -237,6 +237,8 @@ try {
   const knowledge=flags.narrative?createKnowledge({world,storage:journey.storage,qa,camera,
     story:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
+  const freeField=journey.mode==='free'?createFreeField(world,scene):null;
+  if(freeField)window.addEventListener('pagehide',e=>{if(!e.persisted)freeField.dispose();});
   const places=flags.narrative?createPlaces({world,county,scene,camera,cockpit,flags}):null;
   const lab=__STORY_QA__&&flags.narrative&&params.has('qa')&&!launch.play
     ?(await import('./narrative/lab.js')).rehearsal(params,places,county):null;
@@ -785,6 +787,7 @@ try {
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position,orientation:car.quaternion});
+    freeField?.update(position);
     coast.update(dt,position,state,null);
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.

@@ -96,9 +96,9 @@ function interpolateRows(values,cols,rows){
 // The overview plate is too coarse at the first bend. Trace local contours
 // from the playable height field, under the same wash as the relief. Bound
 // the work to 825 soundings on a changed local view, none at regional scale.
-function localContours(atlas,view){
+function localContours(atlas,view,story){
   const {scale,width,height}=view;
-  if(scale<.28||!atlas.terrainAt)return;
+  if(scale<(story ? .042 : .28)||!atlas.terrainAt)return;
   const nx=32,ny=24;
   const grid=new Float32Array((nx+1)*(ny+1));
   let low=Infinity,high=-Infinity;
@@ -129,7 +129,7 @@ function localContours(atlas,view){
       if((d<h)!==(a<h))cross(x,y+dy*(h-a)/(d-a));
     }
   }
-  return {fine,major};
+  return {fine,major,strength:Math.min(1,scale/.14)};
 }
 
 // Ink is built only while the map is open, from remembered station ranges.
@@ -218,7 +218,7 @@ export function createMemoryChart(world,paths,knowledge){
     const tilt=Math.min(.88,(height-foot)/(h*scale));
     const camera={scale,tilt,x:(left+right)/2,z:(top+bottom)/2-foot/(2*scale*tilt)};
     Object.assign(view,camera);
-    if(!same)frame={width,height,camera,px:x,pz:position.z,contours:localContours(atlas,view)};
+    if(!same)frame={width,height,camera,px:x,pz:position.z,contours:localContours(atlas,view,knowledge.storyMap)};
     const mw=Math.ceil(width/4),mh=Math.ceil(height/4);
     if(mask.width!==mw)mask.width=mw;
     if(mask.height!==mh)mask.height=mh;
@@ -249,15 +249,17 @@ export function createMemoryChart(world,paths,knowledge){
       m.fillStyle=fade;m.globalAlpha=amount;m.fillRect(u-r,v-r,r*2,r*2);
     }
     wash(position,1);
-    for(const place of places)wash(place,.55*(!knowledge.storyMap||knowledge.visited(place.id)?1:opacity));
+    for(const place of places)wash(place,.55*(!knowledge.storyMap||place.personal||knowledge.visited(place.id)?1:opacity));
     if(opacity>0)for(const region of knowledge.hints())wash(region,.66*opacity);
   }
   function draw(c,view,transform,route,lineScale){
     const {width,height,scale}=view;
     c.save();
     if(frame.contours){
+      c.globalAlpha=frame.contours.strength;
       c.lineCap='round';c.lineWidth=.9;c.strokeStyle='#d2d6aa38';c.stroke(frame.contours.fine);
       c.lineWidth=1.1;c.strokeStyle='#d2d6aa59';c.stroke(frame.contours.major);
+      c.globalAlpha=1;
     }
     c.globalCompositeOperation='destination-in';
     c.drawImage(mask,0,0,width,height);
@@ -282,7 +284,7 @@ export function createMemoryChart(world,paths,knowledge){
     if(!knowledge.storyMap)occupied.push([0,height-(small?58:80),small?360:470,height]);
     if(!small)occupied.push([width-150,height-108,width,height]);
     for(const p of places){
-      if(!knowledge.visited(p.id))continue;
+      if(!p.personal&&!knowledge.visited(p.id))continue;
       const [u,v]=project(view,p.x,p.z);
       occupied.push([u-5,v-5,u+5,v+5]);
     }
@@ -307,9 +309,14 @@ export function createMemoryChart(world,paths,knowledge){
     c.font='500 '+(small?15:19)+'px EverwildDisplay, Georgia, serif';
     // Reserve the car and the selected caption first. No dots for an
     // unvisited place, and its type alone never grants route permission.
-    for(const p of [...places].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected))){
+    // One overheard fragment at a time. The nearest story place speaks
+    // first. Inspecting another name never calls the route planner.
+    let echo=null,bestEcho=3200;
+    // Hover changes the phrase, never the placement of the type beneath it.
+    const order=knowledge.storyMap?places:[...places].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected));
+    for(const p of order){
       const [u,v]=project(view,p.x,p.z),hot=p.id===selected;
-      const visited=knowledge.visited(p.id),a=c.measureText(p.name).width*.5+5;
+      const visited=p.personal||knowledge.visited(p.id),a=c.measureText(p.name).width*.5+5;
       if(knowledge.storyMap&&!visited&&!opacity)continue;
       if(visited&&!knowledge.storyMap){
         hits.push({place:p,x:u,y:v,a:16,d:16});
@@ -323,7 +330,16 @@ export function createMemoryChart(world,paths,knowledge){
         const gap=small?33:52;
         choices.push([u+side*(a+gap),v],[u-side*(a+gap),v]);
       }
-      if(hot||Math.hypot(px-u,py-v)<55)choices.push([u,v+57],[u,v-61]);
+      // The driver's badge can otherwise suppress the field as soon as
+      // someone parks. Leave room either side for a short remembered line.
+      if(knowledge.storyMap){
+        for(const d of [side,-side]){
+          const x=u+d*(a+14);
+          for(const dy of [-33,33,-58,58])choices.push([x,v+dy]);
+          choices.push([u+d*(a+59),v]);
+        }
+      }
+      if((hot&&!knowledge.storyMap)||Math.hypot(px-u,py-v)<55)choices.push([u,v+57],[u,v-61]);
       const label=placeLabel(a,choices);
       if(!label)continue;
       const [x,y]=label;
@@ -337,8 +353,40 @@ export function createMemoryChart(world,paths,knowledge){
       c.strokeStyle='#152220ce';c.lineWidth=3.7;c.strokeText(p.name,x,y);
       c.fillStyle=hot?'#ffe2ad':visited?'#f6edd7':'#d9dbce';
       c.fillText(p.name,x,y);
-      if(knowledge.storyMap)c.globalAlpha=1;
+      if(knowledge.storyMap){
+        c.globalAlpha=1;
+        if(p.echo){
+          hits.push({place:p,x,y,a,d:14});
+          // The paper itself suggests interaction. No persistent prompt
+          // or marker, and only names with something to recall are tagged.
+          c.fillStyle='#efd6a6';c.globalAlpha=.42*opacity;
+          c.fillRect(x-a+5,y+(small?9:11),2*a-10,1);
+          c.globalAlpha=1;
+          const distance=hot?-1:Math.hypot(position.x-p.x,position.z-p.z);
+          if(distance<bestEcho){echo={x,y,text:p.echo,personal:p.personal,name:p.name,visited};bestEcho=distance;}
+        }
+      }
       else if(visited)hits.push({place:p,x,y,a,d:14});
+    }
+    if(echo&&opacity>0){
+      // The closest phrase and an explicitly inspected phrase have
+      // the same accent, even in the tightly spaced upland settlement.
+      c.globalAlpha=echo.visited?1:opacity;
+      c.fillStyle='#ffe2ad';c.fillText(echo.name,echo.x,echo.y);
+      c.globalAlpha=1;
+      c.font='italic '+(small?13:16)+'px Georgia, serif';
+      const a=c.measureText(echo.text).width*.5+5;
+      const x=Math.max(a+6,Math.min(width-a-6,echo.x));
+      const label=placeLabel(a,[[x,echo.y+28],[x,echo.y-28],
+        [x+32,echo.y+28],[x-32,echo.y+28],[x+32,echo.y-28],[x-32,echo.y-28]]);
+      if(label){
+        // Hold the driver's own returning thought for longer than the
+        // borrowed lettering. All interview words still go at blackout.
+        c.globalAlpha=(echo.personal?Math.min(1,opacity*4):opacity)*.94;
+        c.lineWidth=3;c.strokeStyle='#132120df';c.strokeText(echo.text,...label);
+        c.fillStyle='#e9d6a9';c.fillText(echo.text,...label);
+        c.globalAlpha=1;
+      }
     }
     // A recalled district has no exact pin or hit box. Let its lettering
     // thin from one side with the relief, leaving personal names intact.
@@ -349,9 +397,17 @@ export function createMemoryChart(world,paths,knowledge){
         const [u,v]=project(view,x,z);
         const a=c.measureText(label).width*.5+5;
         const cx=Math.min(width-a-8,Math.max(a+8,u));
-        const at=placeLabel(a,[[cx,v-28],[cx,v+28],[cx,v-46],[cx,v+46]]);
+        const options=[[cx,v-28],[cx,v+28],[cx,v-46],[cx,v+46]];
+        if(knowledge.storyMap){
+          // The car can be level with the trees when the line ends. Fit
+          // the house to the left of the lane even with a quote above town.
+          options.unshift([u-a-22,v-31],[u-a-22,v-59],[u-a-52,v-31],
+            [u-a-57,v-61],[u-a-65,v+32],[u-a-62,v+61]);
+          options.push([u+a+60,v-31],[u+a+60,v+31]);
+        }
+        const at=placeLabel(a,options);
         if(!at)continue;
-        const fade=c.createLinearGradient(cx-a,at[1],cx+a,at[1]);
+        const fade=c.createLinearGradient(at[0]-a,at[1],at[0]+a,at[1]);
         fade.addColorStop(Math.max(0,opacity*1.35-.35),'#ece6d5');
         fade.addColorStop(Math.min(1,opacity*1.35),'#ece6d500');
         c.fillStyle=fade;c.globalAlpha=opacity*.85;

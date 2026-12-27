@@ -78,6 +78,56 @@ const ids=(name,count)=>Array.from({length:count},(_,i)=>name+String(i+1).padSta
   assert.equal(free.data.size,0);
   assert(!free.calls.length && !free.passenger.offered && !free.controller.qa);
 }
+// At a personally reached place it is our choice to brake that brings
+// the interview into the car. Parking from a cold start is insufficient.
+for(const [second,key] of [[1270,'driver'],[2190,'stop']]){
+  let here=false;
+  const v=visit({knowledge:{setStory(){},atDetour:()=>here?'crescent':undefined}});
+  v.controller.openingComplete(45);
+  v.state.elapsed=second;
+  v.tick(7,{},0,{braking:true});
+  v.tick(2);
+  v.tick(5,{},0,{braking:true});
+  assert.equal(v.calls.length,0);
+  here=true;
+  v.tick(2);
+  v.tick(5,{},0,{braking:true});
+  v.tick(12,{},0);
+  v.tick(15);
+  assert.deepEqual(v.calls.map(c=>c.line),ids(key,4));
+  if(key==='stop')assert.equal(v.state.memories.stopPlace,'crescent');
+  v.tick(500);
+  assert.equal(v.calls.filter(c=>c.line===key+'01').length,1);
+}
+// A genuinely missed photographer can give the engine exchange a
+// different home. A clock alone, non-coastal position or idle car cannot.
+{
+  const v=visit();
+  v.tick(605,{firstBay:bay});
+  v.passenger.phase='missed';
+  v.tick(184);
+  assert.equal(v.state.completed.photographer,'missed');
+  assert.equal(v.calls.length,0);
+  v.tick(8,{coastalDrive:true},0);
+  assert.equal(v.calls.length,0);
+  v.tick(25,{coastalDrive:true});
+  assert.deepEqual(v.calls.map(c=>c.line),ids('driver',4));
+  const after=visit(v);
+  after.tick(980,{coastalDrive:true});
+  assert(!after.calls.length,'the coast exchange should not return in the hills');
+}
+{
+  const v=visit();
+  v.tick(1060);
+  v.tick(7,{inField:true},0);
+  assert(!v.calls.length);
+  v.tick(20,{inField:true,viewingBay:true},0);
+  v.tick(20,{inField:true,viewingBay:true},0);
+  assert.deepEqual(v.calls.map(c=>c.line),ids('cinema',3));
+  const after=visit(v);
+  after.tick(440,{inTown:true,inField:true,cinema:true,screenFacing:true});
+  assert(!after.calls.length,'the second approach cannot repeat the first viewing');
+}
 for (const intro of [0,45]) {
   const v=visit();
   v.controller.openingComplete(intro);
