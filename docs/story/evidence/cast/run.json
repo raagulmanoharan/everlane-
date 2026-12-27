@@ -1,0 +1,411 @@
+{
+  "scope": "Automated Chromium Jolt follower, stepped simulation after actual throttle. Desktop draws selected frames. Touch emulation runs without WebGL draws. No hardware FPS. See QA_REPORT.md.",
+  "base": "4b26a39cf5ee41d4c654a4941b07d45bbc2a5cec",
+  "runs": [
+    {
+      "name": "go",
+      "scope": "Desktop WebGPU before the final action, hair, sound, short-return and hold fixes",
+      "opening": "stepped",
+      "pass": true,
+      "chromiumErrors": [],
+      "profile": {
+        "coastSpeed": 47.5,
+        "speed": 55,
+        "stopAt": 2520,
+        "noRaster": false
+      },
+      "graphics": {
+        "size": [
+          1280,
+          720
+        ],
+        "renderer": "WebGPU",
+        "adapter": "swiftshader",
+        "post": true
+      },
+      "shots": [
+        "window.jpg",
+        "photographer-glass.jpg",
+        "photographer-handoff.jpg",
+        "photographer-ground.jpg",
+        "photographer-settled.jpg",
+        "photographer-cabin.jpg",
+        "photographer09-cabin.jpg",
+        "stranger-glass.jpg",
+        "stranger-middle.jpg",
+        "stranger-cabin.jpg",
+        "stranger14-cabin.jpg",
+        "paper-cabin.jpg",
+        "reveal14.jpg",
+        "return.jpg",
+        "continued.jpg"
+      ],
+      "cast": "7b0e2bb1004e",
+      "uniqueAudio": 122,
+      "non200": [],
+      "spokenCuesLogged": 107,
+      "captionsMatched": 122,
+      "completed": {
+        "opening": "done",
+        "window": "done",
+        "familiarity": "done",
+        "photographer": "done",
+        "echo": "done",
+        "house": "done",
+        "cinema": "done",
+        "driver": "done",
+        "stranger": "done",
+        "road": "done",
+        "stop": "done",
+        "meridian": "done",
+        "destination": "done",
+        "reveal": "done",
+        "loss": "done",
+        "disconnection": "done",
+        "final": "done",
+        "credits": "done"
+      },
+      "secondIgnition": "keyboard",
+      "at": 3502.355,
+      "km": 50.456,
+      "phase": "continued",
+      "rides": {
+        "photographer": 933.855,
+        "stranger": 2194.255
+      },
+      "effects": {
+        "shutter": 872.055,
+        "echo": 1054.055,
+        "page": 2153.155,
+        "transport": 3000.055,
+        "revealChair": 3003.355,
+        "revealPage": 3015.355,
+        "breath": 3105.955,
+        "away": 3123.355,
+        "lossChair": 3392.755
+      },
+      "auto": [
+        {
+          "at": 755.65,
+          "km": 9.505,
+          "rider": "waiting",
+          "automatic": "photographer",
+          "kmh": 53.7,
+          "driverBrake": 0,
+          "road": "greywater-coast/part-77-1",
+          "station": 43
+        },
+        {
+          "at": 1962.15,
+          "km": 26.836,
+          "rider": "waiting",
+          "automatic": "stranger",
+          "kmh": 54.7,
+          "driverBrake": 0,
+          "road": "belt--24-3/part-9-2",
+          "station": 200
+        }
+      ],
+      "timing": [
+        [
+          "coast",
+          292.355,
+          3.145
+        ],
+        [
+          "window",
+          299.155,
+          3.236
+        ],
+        [
+          "bend",
+          449.755,
+          5.159
+        ],
+        [
+          "black",
+          3409.155,
+          49.233
+        ],
+        [
+          "second-key",
+          3417.055,
+          49.233
+        ],
+        [
+          "return",
+          3434.455,
+          49.453
+        ],
+        [
+          "credits",
+          3463.555,
+          49.895
+        ],
+        [
+          "continued",
+          3485.755,
+          50.217
+        ]
+      ],
+      "returnedFromMap": {
+        "from": "playing",
+        "panel": "map",
+        "to": "playing",
+        "samePosition": true,
+        "speed": 52.386
+      }
+    },
+    {
+      "name": "last-drive",
+      "scope": "Skipped opening. This ran before the short-return and last actor edits. EXPECT_BEND=done failed at the end. The route took the bend before 07:00.",
+      "opening": "skipped",
+      "pass": false,
+      "chromiumErrors": [],
+      "profile": {
+        "coastSpeed": 47.5,
+        "speed": 55,
+        "stopAt": 2520,
+        "noRaster": true
+      },
+      "graphics": null,
+      "cast": "7b0e2bb1004e",
+      "uniqueAudio": 104,
+      "non200": [],
+      "spokenCuesLogged": 103,
+      "completed": {
+        "opening": "skipped",
+        "window": "done",
+        "familiarity": "expired",
+        "photographer": "done",
+        "echo": "done",
+        "house": "done",
+        "cinema": "done",
+        "driver": "done",
+        "stranger": "done",
+        "road": "done",
+        "stop": "done",
+        "meridian": "done",
+        "destination": "done",
+        "reveal": "done",
+        "loss": "done",
+        "disconnection": "done",
+        "final": "done",
+        "credits": "done"
+      },
+      "secondIgnition": "touch",
+      "at": 3502.342,
+      "km": 50.456,
+      "phase": "continued",
+      "rides": {
+        "photographer": 897.342,
+        "stranger": 2157.042
+      },
+      "effects": {
+        "shutter": 834.942,
+        "echo": 1017.342,
+        "page": 2114.442,
+        "transport": 3000.042,
+        "revealChair": 3003.542,
+        "revealPage": 3015.542,
+        "breath": 3106.142,
+        "away": 3123.542,
+        "lossChair": 3392.742
+      },
+      "auto": [
+        {
+          "at": 718.44,
+          "km": 9.505,
+          "rider": "waiting",
+          "automatic": "photographer",
+          "kmh": 53.7,
+          "driverBrake": 0,
+          "road": "greywater-coast/part-77-1",
+          "station": 43
+        },
+        {
+          "at": 1923.34,
+          "km": 26.836,
+          "rider": "waiting",
+          "automatic": "stranger",
+          "kmh": 54.7,
+          "driverBrake": 0,
+          "road": "belt--24-3/part-9-2",
+          "station": 200
+        }
+      ],
+      "timing": [
+        [
+          "coast",
+          249.842,
+          3.153
+        ],
+        [
+          "window",
+          256.642,
+          3.244
+        ],
+        [
+          "black",
+          3409.142,
+          49.233
+        ],
+        [
+          "second-key",
+          3417.042,
+          49.233
+        ],
+        [
+          "return",
+          3434.842,
+          49.461
+        ],
+        [
+          "credits",
+          3463.942,
+          49.895
+        ],
+        [
+          "continued",
+          3486.142,
+          50.217
+        ]
+      ],
+      "returnedFromMap": {
+        "from": "playing",
+        "panel": "map",
+        "to": "playing",
+        "samePosition": true,
+        "speed": 52.361
+      }
+    },
+    {
+      "name": "release-drive",
+      "scope": "Slower coast, skipped opening. Includes the short-return integration, before last palm shading.",
+      "opening": "skipped",
+      "pass": true,
+      "chromiumErrors": [],
+      "profile": {
+        "coastSpeed": 42.5,
+        "speed": 55,
+        "stopAt": 2520,
+        "noRaster": true
+      },
+      "graphics": null,
+      "cast": "7b0e2bb1004e",
+      "uniqueAudio": 107,
+      "non200": [],
+      "spokenCuesLogged": 107,
+      "completed": {
+        "opening": "skipped",
+        "window": "done",
+        "familiarity": "done",
+        "photographer": "done",
+        "echo": "done",
+        "house": "done",
+        "cinema": "done",
+        "driver": "done",
+        "stranger": "done",
+        "road": "done",
+        "stop": "done",
+        "meridian": "done",
+        "destination": "done",
+        "reveal": "done",
+        "loss": "done",
+        "disconnection": "done",
+        "final": "done",
+        "credits": "done"
+      },
+      "secondIgnition": "touch",
+      "at": 3502.438,
+      "km": 50.456,
+      "phase": "continued",
+      "rides": {
+        "photographer": 944.838,
+        "stranger": 2204.538
+      },
+      "effects": {
+        "shutter": 882.438,
+        "echo": 1064.938,
+        "page": 2161.938,
+        "transport": 3000.138,
+        "revealChair": 3003.638,
+        "revealPage": 3015.638,
+        "breath": 3106.238,
+        "away": 3123.638,
+        "lossChair": 3392.638
+      },
+      "auto": [
+        {
+          "at": 765.94,
+          "km": 9.505,
+          "rider": "waiting",
+          "automatic": "photographer",
+          "kmh": 53.7,
+          "driverBrake": 0,
+          "road": "greywater-coast/part-77-1",
+          "station": 43
+        },
+        {
+          "at": 1970.94,
+          "km": 26.836,
+          "rider": "waiting",
+          "automatic": "stranger",
+          "kmh": 54.7,
+          "driverBrake": 0,
+          "road": "belt--24-3/part-9-2",
+          "station": 200
+        }
+      ],
+      "timing": [
+        [
+          "coast",
+          278.538,
+          3.137
+        ],
+        [
+          "window",
+          285.338,
+          3.219
+        ],
+        [
+          "bend",
+          455.238,
+          5.159
+        ],
+        [
+          "black",
+          3409.238,
+          49.233
+        ],
+        [
+          "second-key",
+          3417.138,
+          49.233
+        ],
+        [
+          "return",
+          3433.738,
+          49.445
+        ],
+        [
+          "credits",
+          3462.838,
+          49.878
+        ],
+        [
+          "continued",
+          3485.038,
+          50.2
+        ]
+      ],
+      "returnedFromMap": {
+        "from": "playing",
+        "panel": "map",
+        "to": "playing",
+        "samePosition": true,
+        "speed": 52.362
+      }
+    }
+  ]
+}

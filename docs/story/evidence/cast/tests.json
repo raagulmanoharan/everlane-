@@ -1,0 +1,189 @@
+{
+  "suite": "narrative",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "story-v6-foundation",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 23843
+    },
+    {
+      "name": "story-v6-sequence",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1155
+    },
+    {
+      "name": "story-v6-coverage",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1154
+    },
+    {
+      "name": "story-v6-geography",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 14200
+    },
+    {
+      "name": "story-v6-turnout-clearance",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 17299
+    },
+    {
+      "name": "story-v6-riders",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 67718
+    },
+    {
+      "name": "story-v6-pull-in",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 17667
+    },
+    {
+      "name": "story-v6-reach",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 10115
+    },
+    {
+      "name": "story-v6-cinema",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 18755
+    },
+    {
+      "name": "narrative-session",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 835
+    },
+    {
+      "name": "narrative-continuity",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4882
+    },
+    {
+      "name": "narrative-opening",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 440
+    },
+    {
+      "name": "narrative-key",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 336
+    },
+    {
+      "name": "narrative-sound",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 555
+    },
+    {
+      "name": "narrative-places",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 7867
+    },
+    {
+      "name": "narrative-approach",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3476
+    },
+    {
+      "name": "narrative-driving",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 126362
+    },
+    {
+      "name": "narrative-passenger",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 17293
+    },
+    {
+      "name": "photographer-cut",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2118
+    },
+    {
+      "name": "coachwork",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 448
+    },
+    {
+      "name": "narrative-director",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 7141
+    },
+    {
+      "name": "narrative-foundations",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 21985
+    },
+    {
+      "name": "narrative-ride-retry",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 22293
+    },
+    {
+      "name": "narrative-variants",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 8700
+    },
+    {
+      "name": "narrative-trip",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 43513
+    },
+    {
+      "name": "narrative-perf-harness",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1090
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+Elsewhere V6 speaking riders, including phone editions
+
+photographer.glb and hitchhiker.glb are modified Microsoft Rocketbox characters.
+Copyright (c) 2020 Microsoft. Distributed under the MIT License in LICENSE.txt.
+
+The facial rest shapes and regional shading on these two characters were
+modified using Google GNM Body v4, Apache License 2.0. The original licence
+and included third-party notice are in GNM-LICENSE.txt in this directory.
+https://github.com/google/GNM
+https://huggingface.co/google/gnm-v4/tree/8d61589a34a9d2edbaf29a36bf280421f3aab632
+
+Changes include a partial transfer of identity and surface relief to the
+existing face, baked colour, hairline adjustments and a new skinned collar.
+There is no GNM model archive, solver or motion data in the game.

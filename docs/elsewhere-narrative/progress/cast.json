@@ -11,10 +11,22 @@
   },
   "authoring": "tools/narrative/characters/cast.py",
   "changes": "Fitted skins, facial changes, cloth, hair, held objects, prop animation and distance meshes",
+  "v6Fit": {
+    "actors": [
+      "photographer.glb",
+      "hitchhiker.glb"
+    ],
+    "authoring": "tools/narrative/characters/fit_gnm.py",
+    "source": "google/gnm-v4",
+    "revision": "8d61589a34a9d2edbaf29a36bf280421f3aab632",
+    "license": "Apache-2.0",
+    "notice": "public/assets/narrative/people/CAST-NOTICE.txt",
+    "changes": "Rest-face fit, region tint, hairline and skinned collar. Phone shares the same geometry."
+  },
   "outputs": {
     "photographer.glb": {
-      "bytes": 1842532,
-      "sha256": "d6d733ac8af5a92427383267a2577c5dda53c66ef475b891f8ae56d100ed2e0c",
+      "bytes": 1868244,
+      "sha256": "b83e747e38a2bfd98781e393f16c3feaf9bfc9f9381991066714b1845b12e05f",
       "actions": [
         "Lower",
         "Stow"
@@ -29,7 +41,7 @@
           "draws": 4
         },
         "near": {
-          "triangles": 18450,
+          "triangles": 18930,
           "draws": 7
         }
       }
@@ -96,8 +108,8 @@
       }
     },
     "hitchhiker.glb": {
-      "bytes": 1280128,
-      "sha256": "8d0e6842b86e1c5fc168313307057c163e38c0fad9b06dc0ee715830efe0340e",
+      "bytes": 1305804,
+      "sha256": "60d988c7aa9308ccff0280b2a6d1ff4b77aa1f949664c4f9c7bed1453f1ea966",
       "actions": [],
       "surfaces": {
         "far": {
@@ -109,7 +121,7 @@
           "draws": 2
         },
         "near": {
-          "triangles": 13972,
+          "triangles": 14452,
           "draws": 3
         }
       }

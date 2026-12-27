@@ -55,7 +55,7 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
   camera.aspect=mobile?9/19.5:16/9;
   const state={kg:0,reflection:false,cuts:[],fx:[],restores:0};
   world.mobile=mobile;
-  const passenger=createPassenger({flags:{v6:true},world,camera,scene,cockpit:{cabin,mirrors:{seesVolume:()=>state.reflection}},
+  const passenger=createPassenger({flags:{v6:true},world,camera,scene,cockpit:{cabin,driverEye:driver.eye,mirrors:{seesVolume:()=>state.reflection}},
     physics:{vehicle:{setPassengerLoad(kg){state.kg=kg;}}},sound:{fx(cue){state.fx.push(cue);}}});
   const host=createBoardingCamera({camera,begin:()=>frame.mode,restore:mode=>{state.restores++;frame.mode=mode;},
     cut:mode=>{state.cuts.push(mode);frame.mode=mode;}});
@@ -144,6 +144,36 @@ async function rehearse({id='photographer',mobile=false,resume=false,approach=fa
   return {passenger,frame,state,host,tick,run,park,road,close,man};
 }
 
+// Use the same seated motion loop across revisions. Per-tick thread
+// timings can quantise to zero, so time whole blocks after warmup.
+if(process.argv.includes('--bench')){
+  for(const id of ['photographer','stranger']){
+    const p=await rehearse({id,resume:true});
+    const samples=[];
+    const {frame,passenger}=p;
+    frame.speed=15;
+    frame.dt=1/60;
+    for(let block=0;block<12;block++){
+      const start=process.threadCpuUsage();
+      for(let i=0;i<600;i++){
+        frame.look=i<180?'window':i<346?'driver':'down';
+        frame.speaking=i>=160&&i<264;
+        frame.smile=id==='photographer'&&frame.speaking?1:0;
+        frame.pageAge=id==='stranger'?i/60-1.8:-1;
+        frame.shutterAge=id==='photographer'?i/60-6.5:-1;
+        passenger.update(frame);
+      }
+      const cpu=process.threadCpuUsage(start);
+      if(block>=2)samples.push((cpu.user+cpu.system)/600000);
+      assert.equal(passenger.status.phase,'riding');
+    }
+    p.close();
+    samples.sort((a,b)=>a-b);
+    console.log(JSON.stringify({id,frames:6000,ms:(samples[4]+samples[5])/2,blocks:samples}));
+  }
+  process.exit(0);
+}
+
 // The upholstered console is higher than the original slot. Check the
 // skinned fingers against both the pad and the extended receiver, even
 // on the first few frames after the hand lets go.
@@ -179,7 +209,21 @@ function checkCase(man,t){
   man.updateWorldMatrix(true,true);
   if(t>=3.69){
     const rest=cabin.worldToLocal(bag.getWorldPosition(V()));
-    assert.ok(rest.distanceTo(V(-.665,.475,-.59))<.002,'case missed the footwell');
+    assert.ok(rest.distanceTo(V(-.665,.3955,-.59))<.002,'case missed the footwell');
+    if(t===Infinity){
+      // Test the actual underside and upholstered floor, independently
+      // of the authored case translation. A matching marker can float.
+      const a=bag.geometry.attributes.position;
+      let contacts=0;
+      for(let i=0;i<a.count;i++)if(a.getY(i)<-.068){
+        const base=bag.localToWorld(V().fromBufferAttribute(a,i));
+        const ray=new T.Raycaster(base.clone().add(V(0,.04,0)),V(0,-1,0));
+        const floor=ray.intersectObject(body,false)[0];
+        assert.ok(floor&&Math.abs(floor.distance-.04)<.002,'unplanted case base');
+        contacts++;
+      }
+      assert.ok(contacts>=4,'missing case geometry');
+    }
   }
   if(t>=1.84&&t<=3.7){
     const bone=name=>bag.worldToLocal(man.getObjectByName('Bip01_R_'+name).getWorldPosition(V()));
@@ -233,7 +277,7 @@ function checkGrip(man,clasp){
 
 // Signed gaps to the trousers, measured vertically in the cabin. A heel
 // on the lap can still leave all four fingertips suspended or embedded.
-function checkRestingHands(man){
+function checkRestingHands(man,clearance=.007){
   man.updateWorldMatrix(true,true);
   const mesh=man.getObjectByName('Mesh'),{index,attributes:{skinIndex}}=mesh.geometry;
   const toCar=cabin.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
@@ -253,7 +297,17 @@ function checkRestingHands(man){
         if(ray.intersectTriangle(a,b,c,false,hit))gaps.set(name,Math.min(gaps.get(name),p.y-hit.y));
       }
     }
-    for(const [name,gap] of gaps)assert.ok(gap>-.005&&gap<.007,name+' gap to lap '+gap);
+    for(const [name,gap] of gaps)assert.ok(gap>-.005&&gap<clearance,name+' gap to lap '+gap);
+    // The lower edge of each resting hand should lose some sky light
+    // without washing out its knuckles or darkening the entire skin.
+    let low=1,high=0;
+    const color=mesh.geometry.attributes.color;
+    for(const [i,name] of names.entries())if(gaps.has(name)){
+      const light=color.getX(i);
+      assert.ok(light>=.17&&light<=1,'bad hand shade at '+name);
+      low=Math.min(low,light);high=Math.max(high,light);
+    }
+    assert.ok(low<.4&&high>.86,'missing palm contact gradient on '+side);
   }
 }
 
@@ -293,6 +347,65 @@ function checkCollar(man){
   }
 }
 
+// Compare the optical axes of both deformed eyes with the actual
+// driver's position. The dashboard camera may look somewhere else.
+function checkDriverFocus(man){
+  const {skeleton}=man.getObjectByName('Mesh_1');
+  for(const side of ['L','R']){
+    const eye=man.getObjectByName('Bip01_'+side+'Eye');
+    const axis=skeleton.boneInverses[skeleton.bones.indexOf(eye)];
+    const ray=V(0,0,-1).transformDirection(axis).applyQuaternion(eye.getWorldQuaternion(new T.Quaternion()));
+    const target=cabin.localToWorld(driver.eye.clone()).sub(eye.getWorldPosition(V()));
+    const miss=ray.angleTo(target);
+    assert.ok(miss<.08,side+' eye missed the driver by '+miss+' rad');
+  }
+}
+
+function checkShutterActing(p){
+  const bone=name=>p.man.getObjectByName('Bip01_'+name);
+  const eyes=[bone('LEye'),bone('REye')],index=bone('R_Finger11'),thumb=bone('R_Finger0');
+  const tracked=[...eyes,index,thumb],rest=tracked.map(b=>b.quaternion.clone());
+  const lids=()=>bone('LEyeBlinkTop').getWorldPosition(V()).distanceTo(bone('LEyeBlinkBottom').getWorldPosition(V()));
+  const camera=p.man.getObjectByName('Reflex'),mesh=p.man.getObjectByName('Mesh');
+  const {skinIndex}=mesh.geometry.attributes;
+  const finger=[];
+  for(let i=0;i<skinIndex.count;i++)if(mesh.skeleton.bones[skinIndex.getX(i)]===index)finger.push(i);
+  // Measure the skinned finger against the physical shutter in equipment.py.
+  function releaseGap(){
+    p.man.updateWorldMatrix(true,true);
+    const local=camera.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+    const button=V(.058,.042,-.008);
+    return Math.min(...finger.map(i=>mesh.getVertexPosition(i,V()).applyMatrix4(local).distanceTo(button)));
+  }
+  for(const look of ['light','down','driver']){
+    p.run(.1,{look});
+    assert.ok(eyes.every((eye,j)=>rest[j].angleTo(eye.quaternion)>.15),'no eye lead to '+look);
+    if(look==='driver'){
+      p.run(1.5);
+      checkDriverFocus(p.man);
+      checkSeat(p.man);
+      continue;
+    }
+    p.run(.85);
+    assert.ok(eyes.every((eye,j)=>rest[j].angleTo(eye.quaternion)<.01),'eyes kept turning after '+look);
+  }
+  p.run(2,{look:'window'});
+  assert.ok(releaseGap()>.003,'finger already on shutter');
+  let opened=0;
+  for(let i=0;i<=45;i++){
+    p.frame.shutterAge=i*p.frame.dt;
+    p.tick();
+    if(i===3){
+      assert.ok(releaseGap()<.002,'index missed release');
+      opened=lids();
+    }
+    if(i===10)assert.ok(opened-lids()>.006,'missing blink after shutter');
+    if(i===18)assert.ok(thumb.quaternion.angleTo(rest[3])>.1,'thumb failed to lift off lever');
+  }
+  assert.ok(tracked.every((node,i)=>node.quaternion.angleTo(rest[i])<.01),'residual SLR pose or squint');
+  checkSeat(p.man);
+}
+
 function checkPageActing(p){
   // Observe the actual skinned rig with the cue clock advanced in sync.
   // Looking only at a frame after the turn misses a simultaneous snap.
@@ -321,14 +434,15 @@ function checkPageActing(p){
       assert.ok(head().angleTo(face)>.5,'no head follow-through');
       assert.ok(hand().distanceTo(palm)>.02,'palm stuck through turn');
       assert.ok(knuckles.every((node,j)=>node.quaternion.angleTo(rest[j])>.09),'fingers stayed rigid through turn');
-      checkRestingHands(p.man);
+      checkRestingHands(p.man,.004);
       checkSeat(p.man);
       checkCollar(p.man);
     }
   }
   assert.ok(eyes.every((eye,j)=>original[j].angleTo(eye.quaternion)<.01),'eye drift');
   p.run(1.5,{passengerLine:'stranger19',speaking:true});
-  checkRestingHands(p.man);
+  checkDriverFocus(p.man);
+  checkRestingHands(p.man,.004);
   checkSeat(p.man);
   checkCollar(p.man);
   Object.assign(p.frame,{passengerLine:null,pageAge:-1});
@@ -465,7 +579,12 @@ for(const mobile of [false,true]){
     }
     const t=p.passenger.status.entry;
     p.frame.dt=t>=1&&t<2.07||t>=3.25&&t<4.55?1/240:1/30;
-    if(t>=1.64&&t<=1.71)sharedSamples++;
+    if(t>=1.64&&t<=1.71){
+      sharedSamples++;
+      const knuckle=side=>p.man.getObjectByName('Bip01_'+side+'_Finger2').getWorldPosition(V()).project(camera);
+      const a=knuckle('L'),b=knuckle('R');
+      assert.ok(Math.abs(a.x-b.x)*camera.aspect>.07,'case handoff hidden from the dashboard at '+t);
+    }
     if(t>=2.1&&t<=3.25){
       const joint=name=>p.man.getObjectByName('Bip01_'+name).getWorldPosition(V());
       const foot=cabin.worldToLocal(joint('L_Foot'));
@@ -488,6 +607,7 @@ for(const mobile of [false,true]){
   assert.equal(body.geometry.index,bodyIndex);assert.equal(glass.geometry.index,glassIndex);
   assert.deepEqual(p.state.fx,['hinge','seat','door','buckle']);
   p.run(5);checkSeat(p.man);checkCase(p.man,Infinity);
+  checkShutterActing(p);
   p.run(3,{exit:true,driving:true});
   checkExitPose(p);
   p.run(1.9,{driving:false});assert.equal(p.host.shot,null);
@@ -577,7 +697,12 @@ for(const [id,road,index,d,left] of [
   assert.ok(duration>=7.4&&duration<=7.65);
   p.run(18,{elapsed:.1,speed:12,yaw:1.5});
   assert.deepEqual(lines,['photographer01','photographer02']);
-  p.run(180);
+  let pressed=false;
+  for(let i=0;i<1800;i++){
+    p.tick();
+    if(p.frame.shutterAge>=0&&p.frame.shutterAge<=.13)pressed=true;
+  }
+  assert.ok(pressed,'director did not time a shutter pose');
   assert.deepEqual(lines,Array.from({length:14},(_,i)=>'photographer'+String(i+1).padStart(2,'0')));
   assert.equal(shutters.length,1);assert.equal(p.passenger.status.phase,'riding');
   p.run(6,{speed:0});

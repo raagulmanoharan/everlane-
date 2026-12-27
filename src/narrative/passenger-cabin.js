@@ -14,7 +14,7 @@ const box = (x,y,z,X,Y,Z) => new Box3(v(x,y,z),v(X,Y,Z));
 // original fitted occupant. Keep boxes separate at the sloping footwell.
 // Otherwise the empty space between the kneecap and the toe is in frame.
 const carried = [
-  box(-.76,.36,-.659,-.54,.59,-.48),
+  box(-.76,.324,-.659,-.54,.59,-.48),
   box(-.704,.67,-.432,-.116,.88,-.016),
   box(-.744,.43,-.45,-.12,.697,.23),
   box(-.67,.30,-.846,-.202,.377,-.75),
@@ -106,6 +106,43 @@ export function shadeSeatContact(man,cabin,restingHands=false){
     color.setXYZ(i,shade,shade,shade);
   }
   color.needsUpdate=true;
+}
+
+// After the belt releases, the palms face dark fabric. The dome light
+// otherwise reaches the undersides of the fingers as if they were in air.
+// Sample each finger segment once in the settled pose. Keep the shading
+// on the skin during the small listening gesture, then clear on exit.
+export function restingPalmShade(man,cabin){
+  man.updateWorldMatrix(true,true);
+  const suit=man.getObjectByName('Mesh'),point=v();
+  const {color,skinIndex}=suit.geometry.attributes;
+  const local=cabin.matrixWorld.clone().invert().multiply(suit.matrixWorld);
+  const joints=suit.skeleton.bones.map(b=>/_(Hand|Finger\d+)$/.test(b.name)?
+    {low:Infinity,high:-Infinity}:null);
+  const samples=[];
+  for(let i=0;i<skinIndex.count;i++){
+    const joint=joints[skinIndex.getX(i)];
+    if(!joint)continue;
+    const y=suit.getVertexPosition(i,point).applyMatrix4(local).y;
+    joint.low=Math.min(joint.low,y);
+    joint.high=Math.max(joint.high,y);
+    samples.push({i,y,joint});
+  }
+  for(const sample of samples){
+    const {y,joint}=sample;
+    const underside=1-ease(joint.low,joint.high+.001,y);
+    sample.occlusion=.67*underside+.15*(1-ease(.709,.763,y));
+  }
+  let previous=0;
+  return weight=>{
+    if(weight===previous)return;
+    previous=weight;
+    for(const {i,occlusion} of samples){
+      const shade=1-weight*occlusion;
+      color.setXYZ(i,shade,shade,shade);
+    }
+    color.needsUpdate=true;
+  };
 }
 
 // The left belt runs around the passenger's (smaller) jacket. Each part

@@ -201,10 +201,12 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       take.clip = clip;
     } catch {
       if (!signal.aborted) failures++;
+    } finally {
+      take.settled = true;
     }
   }
   function requestTake(line, channel) {
-    const take = {id: line.id, file: line.file, channel, request: new AbortController()};
+    const take = {id: line.id, file: line.file, channel, request: new AbortController(), settled: false};
     take.ready = decode(take, line, bus.context);
     return take;
   }
@@ -226,6 +228,9 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     prepared = requestTake(line, channel);
     return prepared?.ready;
   }
+  function preparing(line) {
+    return matches(prepared, line, 'dialogue') && !prepared.settled && audible(line, 'dialogue');
+  }
   function playTake(cue) {
     const {line, channel, take, offset, at} = cue;
     const {context} = bus;
@@ -245,10 +250,10 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
         away ? -.19 : line.speaker==='Man' ? -.13 : line.speaker==='Driver' ? .08 : .14;
       // First hail is through the side window. Inside the sedan the voice
       // moves to the seat, then leans closer for the final warning.
-      // The same room and microphones across the interview, even after
-      // June is named. Only an actual change of position changes the filter.
+      // Bring the room into focus over the drive. Keep the relative tone
+      // of the two microphones and the two deliberate off-mic remarks.
       const roomHz=line.voice==='researcher' ? 8600 : line.voice==='june' ? 9500 : 0;
-      const cutoff=atDoor ? 2650 : radio ? 0 : away ? 3800 : roomHz;
+      const cutoff=atDoor ? 2650 : radio ? 0 : away ? 3800 : roomHz*(.55+.45*cue.interview);
       const trim = atDoor ? .76 : aside ? .79 : line.id==='photographer10' ? .87 :
         away ? .83 : line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
       cue.voice = player(take.clip, channel, radio ? .94 : trim, pan, {
@@ -279,20 +284,24 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     current.offset = Math.max(current.offset, offset);
     speak(current);
   }
-  function say(line, channel = channelOf(line), offset = 0) {
+  function say(line, channel = channelOf(line), offset = 0, {preparedOnly = false, interview = 1} = {}) {
     if (disposed || !line || offset >= line.seconds) return;
     cancel();
     if (channel !== 'radio') channel = 'dialogue';
-    const enabled = audible(line, channel);
-    if (!enabled || !matches(prepared, line, channel)) prepare();
-    current = {line, channel, offset, remaining: line.seconds - offset};
+    const primed = matches(prepared, line, channel);
+    // A missed driving deadline commits to captions for this whole phrase.
+    // Abort the request so it can never join partway through a word.
+    const enabled = audible(line, channel) && (!preparedOnly || primed && prepared.clip);
+    if (!enabled || !primed) prepare();
+    current = {line, channel, offset, remaining: line.seconds - offset,
+      interview: line.start == null ? unit(interview) : 0};
     caption.className = line.file?.startsWith('/audio/story-v6/') ? 'story-voice memory-line' : 'story-voice';
     caption.firstChild.textContent = '';
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
     if (enabled) speak(current);
-    else current.waiting = line.recorded && !muted(channel) && audio.interrupted;
+    else current.waiting = !preparedOnly && line.recorded && !muted(channel) && audio.interrupted;
   }
   function update(dt) {
     if ((current?.waiting || current?.take || prepared || beds.has('carrier')) && bus?.destination.gain?.value === 0)
@@ -443,7 +452,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     disposed = true;
   }
   return {
-    say, prepare, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
+    say, prepare, preparing, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
     prepareBoarding, passengerDoor, releaseBoarding, prepareKey:prepareBoarding,
     get speechLevel() {
       if (!current?.voice || !current.take.envelope) return undefined;

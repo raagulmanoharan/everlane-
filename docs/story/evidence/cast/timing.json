@@ -1,0 +1,295 @@
+{
+  "scope": "Node 24, same --bench harness on 4b26a39 and revised sources. Thread user + system CPU milliseconds per seated update. 2 warmup blocks and 10 timed blocks of 600. No GPU or main game. Quiet follows the completion of other tests. Parallel overlaps other checks and software rendering.",
+  "quiet": [
+    {
+      "revision": "previous",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.082572,
+      "perUpdateMs": [
+        0.079828,
+        0.079963,
+        0.079993,
+        0.079993,
+        0.08001,
+        0.085135,
+        0.08577,
+        0.086423,
+        0.086617,
+        0.093337
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.026668,
+      "perUpdateMs": [
+        0.019992,
+        0.019998,
+        0.020015,
+        0.026648,
+        0.026667,
+        0.026668,
+        0.026668,
+        0.03321,
+        0.033332,
+        0.033333
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.106123,
+      "perUpdateMs": [
+        0.086643,
+        0.093187,
+        0.099812,
+        0.100007,
+        0.105578,
+        0.106667,
+        0.113333,
+        0.113337,
+        0.11998,
+        0.146635
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.033331,
+      "perUpdateMs": [
+        0.032908,
+        0.03323,
+        0.03325,
+        0.033322,
+        0.03333,
+        0.033332,
+        0.033333,
+        0.033438,
+        0.040002,
+        0.046648
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.113328,
+      "perUpdateMs": [
+        0.086672,
+        0.092693,
+        0.100162,
+        0.106632,
+        0.106667,
+        0.11999,
+        0.120217,
+        0.124172,
+        0.1702,
+        0.175928
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.03,
+      "perUpdateMs": [
+        0.026667,
+        0.026667,
+        0.026667,
+        0.026668,
+        0.026668,
+        0.033332,
+        0.033332,
+        0.033332,
+        0.033333,
+        0.039697
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.09328,
+      "perUpdateMs": [
+        0.079998,
+        0.08666,
+        0.086667,
+        0.086668,
+        0.093258,
+        0.093302,
+        0.105697,
+        0.106913,
+        0.132613,
+        0.15326
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.030003,
+      "perUpdateMs": [
+        0.02661,
+        0.026652,
+        0.026663,
+        0.026667,
+        0.026672,
+        0.033333,
+        0.033337,
+        0.039992,
+        0.065653,
+        0.081837
+      ]
+    }
+  ],
+  "parallel": [
+    {
+      "revision": "previous",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.087181,
+      "perUpdateMs": [
+        0.078507,
+        0.079543,
+        0.08044,
+        0.08611,
+        0.087072,
+        0.08729,
+        0.10377,
+        0.114455,
+        0.156202,
+        0.168045
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.026413,
+      "perUpdateMs": [
+        0.023922,
+        0.024223,
+        0.024388,
+        0.025877,
+        0.026403,
+        0.026423,
+        0.028132,
+        0.034058,
+        0.048318,
+        0.056897
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.183968,
+      "perUpdateMs": [
+        0.169393,
+        0.171343,
+        0.177417,
+        0.179957,
+        0.180677,
+        0.187258,
+        0.189782,
+        0.201093,
+        0.255515,
+        0.439422
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.081357,
+      "perUpdateMs": [
+        0.061325,
+        0.067392,
+        0.072017,
+        0.073545,
+        0.079425,
+        0.083288,
+        0.14283,
+        0.167333,
+        0.176187,
+        0.205523
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.091057,
+      "perUpdateMs": [
+        0.081308,
+        0.081973,
+        0.083383,
+        0.085625,
+        0.088693,
+        0.09342,
+        0.10204,
+        0.128875,
+        0.148983,
+        0.424208
+      ]
+    },
+    {
+      "revision": "revised",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.032863,
+      "perUpdateMs": [
+        0.028557,
+        0.030787,
+        0.031193,
+        0.031227,
+        0.032485,
+        0.03324,
+        0.046395,
+        0.04823,
+        0.073615,
+        0.110408
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "photographer",
+      "frames": 6000,
+      "medianMs": 0.088347,
+      "perUpdateMs": [
+        0.078313,
+        0.07964,
+        0.082477,
+        0.085145,
+        0.086532,
+        0.090163,
+        0.093235,
+        0.0954,
+        0.144225,
+        0.300252
+      ]
+    },
+    {
+      "revision": "previous",
+      "actor": "stranger",
+      "frames": 6000,
+      "medianMs": 0.029952,
+      "perUpdateMs": [
+        0.026667,
+        0.026667,
+        0.026668,
+        0.026675,
+        0.026697,
+        0.033207,
+        0.033333,
+        0.063427,
+        0.066597,
+        0.069767
+      ]
+    }
+  ]
+}

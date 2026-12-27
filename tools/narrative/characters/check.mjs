@@ -41,9 +41,35 @@ function visibleGeometry(man){
   return {triangles,draws,height:box.max.y-box.min.y,box};
 }
 
+// Phone skins must use exactly the same bind, weights and geometry as
+// their desktop counterparts. Only the packed texture images may differ.
+function pairedStreams(bytes) {
+  const end = 20 + bytes.readUInt32LE(12);
+  const doc = JSON.parse(bytes.subarray(20,end));
+  const images = new Set(doc.images.map(i=>i.bufferView));
+  assert.equal(doc.skins[0].joints.length,80);
+  const {attributes} = doc.meshes[2].primitives[1];
+  const tint = doc.accessors[attributes.COLOR_0];
+  assert.ok(tint.normalized && tint.componentType===5121 && tint.type==='VEC4');
+  assert.equal(tint.count,doc.accessors[attributes.POSITION].count);
+  const hash = createHash('sha256');
+  for (const [i,view] of doc.bufferViews.entries()) {
+    const first = end+8+(view.byteOffset??0);
+    assert.ok(first%4===0 && first+view.byteLength<=bytes.length);
+    if (!images.has(i)) hash.update(bytes.subarray(first,first+view.byteLength));
+  }
+  return hash.digest('hex');
+}
+
 let shared;
 for(const id of ids){
   const bytes=readFileSync(directory+id+'.glb');
+  if(id==='photographer'||id==='hitchhiker'){
+    const phone = readFileSync('public/assets/phone/people/'+id+'.glb');
+    assert.equal(pairedStreams(bytes),pairedStreams(phone),id+' phone/body mismatch');
+    assert.ok(bytes.length<(id==='photographer'?1900000:1350000));
+    assert.ok(phone.length<(id==='photographer'?1400000:980000));
+  }
   const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
   const actions=gltf.animations.map(a=>a.name).sort();
   assert.deepEqual(actions,id==='photographer'?['Lower','Stow']:['teacher','fisherman'].includes(id)?['Stow']:[]);
@@ -112,7 +138,7 @@ for(const id of ids){
   const head=point('Bip01_Head');
   assert.ok(head.x<-.35&&head.x>-.53&&head.y<1.16&&head.y>1.04);
   if(['photographer','fisherman','teacher'].includes(id)){
-    assert.ok(point('Case').distanceTo(new Vector3(-.665,.475,-.59))<.002);
+    assert.ok(point('Case').distanceTo(new Vector3(-.665,id==='photographer'?.3955:.475,-.59))<.002);
   }
   if(id==='photographer'){
     const position=point('Reflex');
@@ -148,6 +174,12 @@ const provenance={
   },
   authoring:'tools/narrative/characters/cast.py',
   changes:'Fitted skins, facial changes, cloth, hair, held objects, prop animation and distance meshes',
+  v6Fit:{
+    actors:['photographer.glb','hitchhiker.glb'],authoring:'tools/narrative/characters/fit_gnm.py',
+    source:'google/gnm-v4',revision:'8d61589a34a9d2edbaf29a36bf280421f3aab632',
+    license:'Apache-2.0',notice:directory+'CAST-NOTICE.txt',
+    changes:'Rest-face fit, region tint, hairline and skinned collar. Phone shares the same geometry.'
+  },
   outputs
 };
 if(process.argv.includes('--manifest')){

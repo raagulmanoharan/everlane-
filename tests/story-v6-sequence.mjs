@@ -361,12 +361,13 @@ for (const intro of [0,45]) {
   assert.equal(v.state.completed.echo,'cancelled');
   assert.equal(v.state.echoAt,null);
   v.tick(29);
-  assert.equal(v.calls.length,14,'need 30 full seconds of driving after the second boarding');
+  assert.deepEqual(v.calls.map(c=>c.line),[...ids('photographer',14), ...ids('driver',4)],
+    'the engine memory can play with a silent passenger, but the Stranger waits for 30 seconds of driving');
   v.tick(2);
-  assert.equal(v.calls[14].line,'stranger01');
+  assert.equal(v.calls[18].line,'stranger01');
   for(let i=0;i<2400&&v.effects.length<2;i++) v.tick(.1);
   assert.deepEqual(v.effects.map(e=>e.id),['shutter','page']);
-  const beforePage=v.calls.slice(14);
+  const beforePage=v.calls.slice(18);
   assert.deepEqual(beforePage.map(c=>c.line),ids('stranger',16));
   const gap=i=>beforePage[i].start-beforePage[i-1].end;
   assert(gap(5)>5 && Math.abs(gap(6)-40)<.2 && Math.abs(gap(13)-30)<.2);
@@ -449,6 +450,37 @@ for(const pause of [4.8,32]){
   assert.deepEqual(v.calls.map(c=>c.line),ids('stop',pause===4.8?1:3),'no unsupported stop or departure observation');
 }
 {
+  // A chase-view driver who keeps going can still hear the town. The
+  // passenger does not disappear, take another booking or answer June.
+  const v=visit();
+  v.tick(605,{firstBay:bay});
+  v.passenger.phase='riding';
+  v.tick(565);
+  assert(v.state.ride.exit);
+  v.tick(45,{road:'hill',inTown:true,houseAhead:true,direction:1});
+  v.tick(185,{road:'hill'});
+  v.tick(45,{inField:true});
+  v.tick(385);
+  v.tick(100,{strangerBay:bay});
+  assert(v.state.heard.house && v.state.heard.cinema && v.state.heard.driver);
+  assert.equal(v.passenger.offered,'photographer');
+  assert(!v.state.heard.stranger && !v.state.completed.echo);
+  v.tick(772);
+  assert(v.state.ride.exit);
+  v.passenger.phase='departed';
+  v.tick(1);
+  const saved=visit(v);
+  saved.tick(118);
+  assert(!saved.state.completed.echo,'the second photograph must wait two minutes');
+  saved.tick(420);
+  assert(saved.state.heard.destination && saved.state.heard.reveal);
+  const echoes=saved.effects.filter(e=>e.id==='shutter');
+  assert.equal(echoes.length,1);
+  assert(echoes[0].at >= saved.state.rides.photographer+120);
+  assert(echoes[0].clock >= saved.calls.find(c=>c.line==='destination09').end+60);
+  assert(echoes[0].clock < saved.calls.find(c=>c.line==='reveal01').start);
+}
+{
   // The rider is visible continuously in chase. Keep him until the host
   // confirms full black, even while the interview reaches its conclusion.
   const v=visit();
@@ -525,6 +557,22 @@ for(const pause of [4.8,32]){
   continued.tick(300);
   assert.equal(continued.state.phase,'continued');
   assert(!continued.calls.length && !continued.effects.length && !continued.openings.length);
+}
+{
+  const v=visit({qa:true});
+  v.tick(205,{...coast,approach:{...coast.approach,index:3,hidden:19}});
+  v.controller.qa.force('disconnection');
+  v.controller.blackout();
+  assert(v.controller.restart());
+  v.tick(1,{...coast,seaHidden:53,direction:1});
+  v.tick(1,{...coast,seaHidden:34,seaCanOpen:false});
+  v.tick(1,{...coast,seaHidden:95});
+  assert.equal(v.state.finale.stage,'return','the same direction and a safe margin are required');
+  v.tick(.1,{...coast,seaHidden:53});
+  assert.equal(v.state.finale.stage,'pane','start before the short hidden stretch runs out');
+  assert(v.state.decline>0);
+  v.tick(3);
+  assert.equal(v.state.decline,0,'the island finishes returning while the glass moves');
 }
 {
   const v=visit({qa:true});
@@ -610,7 +658,8 @@ if (process.argv.includes('--coasts')) {
   const {readAtlas}=await import('../tools/world/read-atlas.mjs');
   const {World}=await import('../src/world.js');
   const {createCountyRoute}=await import('../src/county-route.js');
-  const {createPlaces}=await import('../src/narrative/places.js');
+  const {createPlaces,windowReturnPose}=await import('../src/narrative/places.js');
+  const {sampleCountyRoad}=await import('../src/county-interchanges.js');
   const {driveStartPose}=await import('../src/drive-starts.js');
   const {storyRoute}=await import('../src/narrative/v6-route.js');
   const county=readAtlas(), flags={v6:true};
@@ -661,7 +710,9 @@ if (process.argv.includes('--coasts')) {
     assert(d.qa.force('disconnection'));
     const site=d.blackout();
     assert(site,'the first drive must supply a valid restart lane');
-    const start=path.find(p=>p.road===site.road&&p.index===site.index).metres;
+    const pose=windowReturnPose(county,site);
+    if(site.hidden>172)assert.equal(pose.index,site.index,'retain a full-length entry');
+    const start=path.find(p=>p.road===pose.roadId&&p.index===pose.index).metres;
     for (const back of [40,60,80,100,120]) {
       const returned=session(new Map(data));
       assert.deepEqual(returned.blackout(),site);
@@ -672,6 +723,66 @@ if (process.argv.includes('--coasts')) {
       runs++;
     }
   }
-  places.dispose();
   console.log('Validated both windows and rolling credits across '+runs+' sampled coastal speed combinations.');
+
+  // A slow first pass can put even the entry station beyond a fast
+  // return's last chance to lower the glass. Include the short reverse
+  // saddles, the two-piece western bend and older station-only records.
+  let short=0,early=0;
+  for(const [road,direction,end] of [
+    ...[8,48,68,88,108,128].map(i=>['coast-feeder-'+i,-1,i===68?22:1]),
+    ['greywater-coast/part-82-1',-1,32],['greywater-coast/part-83-1',1,21],
+    ['greywater-coast/part-85-1',-1,1],['greywater-coast/part-85-1',1,52],
+    ['greywater-coast/part-102-1',-1,31],['greywater-coast/part-102-1',1,45],
+    ['peninsula-sound',1,24]
+  ]){
+    const r=county.roads.get(road),station=i=>points[8*(r.start+i)+3];
+    function drive(d,s,speed){
+      const q=sampleCountyRoad(county,r,s),heading=Math.atan2(-q.tx*direction,-q.tz*direction);
+      const position={x:q.x+1.8*direction*q.tz,z:q.z-1.8*direction*q.tx,y:q.y+.055};
+      const frame={dt:.1,speed,position,heading,engineOn:true};
+      frame.places=places.update(frame);
+      d.update(frame);
+      return frame.places;
+    }
+    const data=new Map(),out=session(data);
+    places.interrupt();
+    out.qa.jump('window');
+    for(let n=0;n<180;n++)drive(out,station(end)-direction*(28-n*.11),1.1);
+    assert.equal(out.state.completed.window,'done',road+' first pass');
+    out.qa.force('disconnection');
+    assert(out.blackout().hidden<30);
+    for(const legacy of [false,true])for(const acceleration of [1.5,4.25,6]){
+      const key=STORY_KEY+'.qa', raw=JSON.parse(data.get(key)), first=raw.memories.window;
+      if(legacy){delete first.entry;delete first.approach.hidden;}
+      const back=session(new Map([[key,JSON.stringify(raw)]]));
+      const entry=back.blackout(),pose=windowReturnPose(county,entry);
+      assert.equal(pose.roadId,road);
+      assert.equal(pose.direction,direction);
+      assert.ok((entry.index-pose.index)*direction>0,'allow room on the same lane');
+      assert(back.restart());
+      places.interrupt();
+      let s=station(pose.index),opened=false;
+      for(let n=1;n<=240&&!opened;n++){
+        const speed=Math.min(27,n*.1*acceleration);
+        s+=.1*speed*direction;
+        const p=drive(back,s,speed);
+        if(back.state.completed.final==='done'){
+          assert(p.seaCanOpen&&p.seaApproach===first.coast&&p.direction===direction);
+          if(n<50)early++;
+          opened=true;
+        }
+        if((station(end)-s)*direction<0)break;
+      }
+      assert(opened,road+' overtook the window at '+acceleration+' m/s²');
+      assert.deepEqual(back.state.memories.window,first);
+      for(let n=0;n<560;n++)back.update({dt:.1,speed:14,engineOn:true,places:{}});
+      assert.equal(back.state.phase,'continued');
+      assert.equal(back.state.decline,0);
+      short++;
+    }
+  }
+  assert(early>0);
+  console.log(short+' short approaches reached credits, '+early+' required glass during the return fade.');
+  places.dispose();
 }

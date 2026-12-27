@@ -6,6 +6,7 @@ import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
 import {LINES} from '../src/narrative/lines.js';
 import {CAST_VERSION, isPassengerLine, LINES as V6, OPENING_LINES} from '../src/narrative/v6-lines.js';
+import {createDirector} from '../src/narrative/v6-director.js';
 import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
 test('the archived voice bank still matches its original approved hashes', () => {
@@ -305,7 +306,9 @@ test('V6 captions reveal no speaker names and room voices remain distinct from t
       const first=f.starts.at(-1).voice.target;
       if(['researcher','june'].includes(line.voice)){
         assert.equal(first.type,'lowpass');
-        assert.equal(first.frequency.value,['reveal23','loss08'].includes(line.id)?3800:line.voice==='june'?9500:8600);
+        const studio = line.voice === 'june' ? 9500 : 8600;
+        assert.equal(first.frequency.value, ['reveal23','loss08'].includes(line.id) ? 3800 :
+          line.start == null ? studio : studio * .55);
       }
       if(line.id==='photographer01')assert.equal(first.frequency.value,2650);
       else if(line.voice==='driver'||isPassengerLine(line))assert.notEqual(first.type,'lowpass');
@@ -313,6 +316,135 @@ test('V6 captions reveal no speaker names and room voices remain distinct from t
       if (isPassengerLine(line)) assert(pan<-.2 && pan>-.65,line.id);
       else assert(Math.abs(pan)<.2 && (line.speaker==='Man' ? pan<0 : pan>0),line.id);
     }
+  } finally { f.close(); }
+});
+
+// Use the driving director with the real mixer. Scheduling and the sound
+// device have separate clocks, just as they do when a tab loses audio.
+function drive(f, scene) {
+  const director = createDirector({qa: true, sound: f.sound});
+  director.qa.jump(scene);
+  return {
+    director,
+    tick(frames, live = true) {
+      for (let i = 0; i < frames; i++) {
+        if (live) f.context.currentTime += .05;
+        f.sound.update(.05);
+        director.update({dt: .05, speed: 14, engineOn: true, places: {}});
+      }
+    }
+  };
+}
+
+test('a cold destination question starts at sample zero with its caption and keeps the long pause', async () => {
+  const f = fixture({slowFetch: true});
+  try {
+    const {tick, director} = drive(f, 'destination');
+    tick(14);
+    assert.equal(f.requests.length, 1);
+    assert.equal(director.state.line, null);
+    assert.equal(f.sound.state.caption, '');
+    assert(director.state.distance > 9, 'driving continues during the download');
+    f.loaded(); await flush();
+    tick(1);
+    assert.equal(f.sound.state.caption, V6.destination01.text);
+    assert.equal(f.starts[0].offset, 0);
+    assert.equal(f.starts[0].duration, V6.destination01.seconds);
+    assert.equal(f.requests[1].file, V6.destination02.file);
+    f.loaded(); await flush();
+    tick(Math.ceil(V6.destination01.seconds / .05));
+    assert.equal(f.sound.state.caption, '');
+    tick(149);
+    assert.equal(f.starts.length, 1);
+    tick(1);
+    assert.equal(f.starts.length, 2);
+    assert.equal(f.sound.state.caption, V6.destination02.text);
+    assert.equal(f.starts[1].offset, 0);
+  } finally { f.close(); }
+});
+
+test('a stalled take falls back to a full caption and never starts late, even with a frozen audio clock', async () => {
+  for (const [scene, frames] of [['destination', 30], ['driver', 8]]) {
+    const f = fixture({delay: true});
+    try {
+      const {tick} = drive(f, scene);
+      tick(frames - 1, false);
+      await flush();
+      assert.equal(f.sound.state.caption, '');
+      tick(2, false);
+      const line = V6[scene + '01'];
+      assert.equal(f.sound.state.caption, line.text);
+      assert(f.requests[0].signal.aborted);
+      assert.equal(f.requests.length, 2);
+      f.loaded(); await flush();
+      assert.equal(f.starts.length, 0);
+      tick(Math.floor(line.seconds / .05) - 2);
+      assert.equal(f.sound.state.caption, line.text);
+      tick(3);
+      assert.equal(f.sound.state.caption, '');
+    } finally { f.close(); }
+  }
+});
+
+test('resuming a phrase after its long lead-in gives the replacement take time to decode', async () => {
+  const f = fixture();
+  try {
+    const {director, tick} = drive(f, 'destination');
+    tick(1); await flush();
+    tick(1); await flush();
+    tick(Math.ceil(V6.destination01.seconds / .05) + 150);
+    assert.equal(director.state.line, 'destination02');
+    director.interrupt();
+    assert.equal(f.sound.state.caption, '');
+    tick(5);
+    assert.equal(director.state.line, null);
+    await flush(); tick(1);
+    assert.equal(director.state.line, 'destination02');
+    assert.equal(f.starts.length, 3);
+    assert.equal(f.starts.at(-1).offset, 0);
+    assert.equal(f.starts.at(-1).duration, V6.destination02.seconds);
+  } finally { f.close(); }
+});
+
+test('muted and failed driving takes use subtitles immediately without retrying', async () => {
+  for (const options of [{master: 0}, {running: false}, {fail: true}]) {
+    const f = fixture(options);
+    try {
+      const {tick} = drive(f, 'destination');
+      tick(1);
+      if (options.fail) { await flush(); tick(1); }
+      assert.equal(f.sound.state.caption, V6.destination01.text);
+      assert.equal(f.requests.filter(r => r.file === V6.destination01.file).length, options.fail ? 1 : 0);
+      assert.equal(f.starts.length, 0);
+    } finally { f.close(); }
+  }
+});
+
+test('the interview clears through the drive and preloads across the chair in the reveal', async () => {
+  const f = fixture();
+  try {
+    await f.sound.prepare(V6.opening01);
+    f.sound.say(V6.opening01);
+    const opening = f.starts.at(-1).voice.target.frequency.value;
+    f.sound.stop();
+    const middle = drive(f, 'destination');
+    middle.tick(1); await flush(); middle.tick(1);
+    const approaching = f.starts.at(-1).voice.target.frequency.value;
+    middle.director.dispose();
+    const reveal = drive(f, 'reveal');
+    reveal.tick(1); await flush(); reveal.tick(27);
+    assert.equal(f.sound.state.caption, V6.reveal01.text);
+    const clear = f.starts.at(-1).voice.target.frequency.value;
+    assert(opening < approaching && approaching < clear);
+    assert.equal(clear, 8600);
+    assert.equal(f.requests.at(-1).file, V6.reveal02.file);
+    await flush();
+    reveal.tick(40);
+    assert.equal(f.sound.state.caption, '');
+    assert(!f.requests.at(-1).signal.aborted);
+    reveal.tick(26);
+    assert.equal(f.sound.state.caption, V6.reveal02.text);
+    assert.equal(f.requests.filter(r => r.file === V6.reveal02.file).length, 1);
   } finally { f.close(); }
 });
 

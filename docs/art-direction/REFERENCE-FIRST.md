@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+## Two people in the passenger seat
+
+[Generated concept](cast/reference.webp) · [ImageGen direction](cast/reference.txt) · [Actual models and performance comparison](../story/CAST_AUDIT.md)
+
+The brief puts the two riders in the same weathered car under soft window light. The Photographer checks the weight of his SLR. The Stranger holds his hands low and listens. This board preceded the new Blender fit. The scene keeps the existing cloth and camera, the physical seat and the original skeleton. The close-up tests exposed a dropped collar, a hanging case, a hard edge above the ear and a bowed head that hid a line. The [review record](../story/CAST_AUDIT.md#blind-screenings) shows which edits survived the comparison. No concept image ships with the player.
+
 ## Site approaches
 
 [The turn you almost miss](site-design/discovery.md) applies the hilltop reference to the existing county. The brief and measured plan precede the [ImageGen study](site-design/discovery.webp). Compare with the [approach film](site-design/approaches/approaches.mp4) and [parking record](site-design/parking.md). This pass moves the existing Blender work, shapes its ground and reconnects it to the road.

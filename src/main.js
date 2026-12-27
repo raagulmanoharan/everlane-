@@ -9,7 +9,7 @@ import {createCountyEchoes} from './county-echoes.js';
 import {narrativeFlags,firstLaunch} from './narrative/flags.js';
 import {createOpening} from './narrative/opening.js';
 import {createNarrativeSound} from './narrative/sound.js';
-import {createPlaces,createFreeField} from './narrative/places.js';
+import {createPlaces,createFreeField,windowReturnPose} from './narrative/places.js';
 import {personalArrival} from './narrative/return.js';
 import {createJourneySession,journeyLink,photographerPreview} from './narrative/modes.js';
 import {createKnowledge} from './narrative/knowledge.js';
@@ -343,9 +343,7 @@ try {
       keys.clear();remoteInput.setBlocked(true);accumulator=0;
       // Only called under the opaque hold. Validate the remembered lane
       // against this version of the atlas before moving the actual body.
-      const lane=approach&&Number.isInteger(approach.index)&&Math.abs(approach.direction)===1
-        &&driveStartPose(county,approach,approach.direction);
-      const pose=lane||driveStartPose(county,V6_COAST,V6_COAST.direction);
+      const pose=windowReturnPose(county,approach)||driveStartPose(county,V6_COAST,V6_COAST.direction);
       initialBrake=true;drag=null;knowledge?.interrupt();
       if(pose){
         const {x,y,z,yaw}=pose,zero={x:0,y:0,z:0};
@@ -708,6 +706,9 @@ try {
   }):null;
   // The renderer has stopped, so a later frame cannot clear held throttle
   // or pause sound. Reuse the safe lane checkpoint, never the broken frame.
+  // A device can be lost while the opening pipelines are compiling,
+  // before the audio listeners below have been registered.
+  let unbindDrivingAudio;
   stopDrive=()=>{
     paused=true;
     keys.clear();
@@ -719,7 +720,7 @@ try {
     story?.interrupt();
     cockpit.radio.suspend();
     film?.dispose();
-    unbindDrivingAudio();drivingAudio.dispose();
+    unbindDrivingAudio?.();drivingAudio.dispose();
   };
   async function openPhoneController(){
     if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
@@ -997,7 +998,7 @@ try {
     }
   });
   // Let the story release its current take before the mixer suspends.
-  const unbindDrivingAudio=bindDrivingAudio(drivingAudio,{
+  if(!graphicsLost)unbindDrivingAudio=bindDrivingAudio(drivingAudio,{
     playing:()=>!paused&&!phoneHost?.isOpen,pending:()=>openingPending,film
   });
   window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,recoveryGraphics:reduced,riderPhase:story?.riderPhase,roadsideHint:!!story?.roadsideHint,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};

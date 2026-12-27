@@ -4,6 +4,20 @@
 
 **Implemented** means code or assets are present. **Tested** refers to the stated automated checks. **Driven** means a path was exercised in the actual browser build with Jolt. **Seen** means a rendered frame was inspected. Neither label implies a hardware benchmark or blind player approval. Scene numbers and statuses are internal only.
 
+## The two passenger performances
+
+[Before and after with dialogue](evidence/cast/takes.mp4) · [Tool audit and blind review](CAST_AUDIT.md) · [Acting by cue](PERFORMANCES.md) · [Story and clue coverage](STORY_COVERAGE.md) · [Run log](QA_REPORT.md#the-two-passenger-performances)
+
+| Scope | Owner and evidence | Remaining acceptance |
+| --- | --- | --- |
+| WR01, WR02 · Two riders | Character and animation · Implemented, tested, seen in rehearsal and in browser captures. Blender adapted both desktop and phone GLBs. 480 additional close triangles per actor. Same draw counts. The Photographer passes the case, settles the base on the floor and presses the release. The Stranger listens and relaxes his hands. | A blind reader still questioned the case handoff. Independent readers favoured the thinner crown and the new palm shading. The Stranger shares some of the driver’s profile. Recheck his free hand near the windscreen pillar and the finger spacing. Check occlusion in wet moving shots, off-axis seat contact, visible exits and sustained GPU cost. |
+| WR03, WR04, WR10 · Five voices | Sound · Tested. 122 original files. Bounded startup for the first word. The interview becomes clearer as the drive progresses. Independent dry audio review separated the three reveal voices. | Listen inside a moving car, especially over rain, a late load and a second ignition. The unchanged subtitle treatment alone did not resolve the disembodied reply for one reader. |
+| WR05, WR06, WR08 · Passing the town | Story · Tested. A visible silent passenger no longer suppresses the cinema, house or engine. A late second shutter waits for a real departure. No new cottage after reversal. | Check a spontaneous mirror return and a playthrough that never parks for the Stranger. A passenger still visible in chase cannot disappear to vacate the seat. |
+| WR11, WR13 · Window and ending | Director and QA · Tested. Eight simulated journeys, interrupted questions, 140 sampled coastal combinations, 78 short returns and saved restarts. | Remain honest about drivers who avoid every surveyed coast. Without the first window the final gesture loses its echo. After ignition a deliberate detour can defer the credits. See the [exceptions](STORY_COVERAGE.md#what-could-still-break-the-story). |
+| WR12 · Startup | Integration · Fixed an audio cleanup exception if the renderer is lost before audio listeners bind. | The underlying software graphics-device loss on one adapter is unresolved. A successful run on another adapter does not prove device recovery or hardware FPS. |
+
+**Driven and seen** · [Desktop and skipped-opening checks](QA_REPORT.md#browser-drives-for-this-change) cover a 50.46 km route. The stepped desktop run reached all 18 events with 122 captions in order. Both skipped-opening routes continued after the credits. One missed the optional bend and failed its explicit expectation. The slower route played it. The last finger and shade changes have isolated checks only. [Actor timings](QA_REPORT.md#seated-animation-cost) are CPU measurements. Human understanding and device frame pacing remain open.
+
 ## Visitor drives
 
 [Approach study and blind reviews](../art-direction/site-design/discovery.md) · [Chapter film](../art-direction/site-design/approaches/approaches.mp4) · [Latest checks](QA_REPORT.md#the-turn-you-almost-miss)

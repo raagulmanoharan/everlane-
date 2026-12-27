@@ -1,6 +1,7 @@
 import {Vector3} from 'three';
 import {sitePoint,localPoint} from '../authored-sites.js';
 import {coastDistance} from '../county-coast.js';
+import {driveStartPose} from '../drive-starts.js';
 import {receivingCell} from '../authored-road-surfaces.js';
 import {vergeWalls,ROAD_SHOULDER} from '../road-corridor.js';
 import {brakingDistance,createTurnouts,cottageAddress,roadStation,RESERVOIR_ROAD} from './turnouts.js';
@@ -59,6 +60,37 @@ function windowApproach(county,q,direction,hidden){
   return {road,index,direction,hidden,position:{x,y,z},heading:yaw};
 }
 
+function hiddenAtStation(county,road,index,direction){
+  const r=county.roads.get(road),at=r.start+index;
+  // Read the same deck bit as driveStartPose without building road panels
+  // for all the intermediate stations during the blackout.
+  if(county.points[8*at+6]&4)return -1;
+  return hiddenMetres(county,{edge:road,road:r,index:at,s:county.points[8*at+3],structure:'ground'},direction,true);
+}
+
+// Only under full black. A creeping first pass or a deferred regulator can
+// leave just a few metres to the sea. Keep the original mark and lane, but
+// give the starter and glass room for a faster return. At 5 m/s², five
+// seconds of acceleration and 3.25 seconds of headroom need about 144 m.
+export function windowReturnPose(county,entry){
+  if(!Number.isInteger(entry?.index)||![-1,1].includes(entry.direction))return null;
+  const {road,index,direction}=entry,r=county.roads.get(road);
+  if(!r)return null;
+  let start;
+  for(let i=index;i>0&&i<r.count-1;i-=direction){
+    const hidden=hiddenAtStation(county,road,i,direction);
+    if(hidden<0)break;
+    start=i;
+    if(hidden>=160)break;
+  }
+  if(start==null)return null;
+  for(let i=start;(index-i)*direction>=0;i+=direction){
+    const lane=driveStartPose(county,{road,index:i},direction);
+    if(lane)return lane;
+  }
+  return null;
+}
+
 // A final restart must reproduce an existing surveyed lane and direction.
 // Do this on save restore only. A live sample can be anywhere along the
 // eight-metre segment, while the saved car pose is fixed at its start.
@@ -69,9 +101,7 @@ function validWindow(county,approach,coast){
   const p=roadStation(county,road,index,direction,1.8);
   if(!p||![position.x,position.y,position.z,heading].every(Number.isFinite)||
     Math.hypot(p.x-position.x,p.y-position.y,p.z-position.z)>.02||Math.abs(p.yaw-heading)>.01)return false;
-  const r=county.roads.get(road);
-  const remaining=hiddenMetres(county,{edge:road,road:r,index:r.start+index,s:p.s,
-    structure:county.roadCell(road,index)?.structure},direction,true);
+  const remaining=hiddenAtStation(county,road,index,direction);
   return remaining>=0&&(hidden==null||Number.isFinite(hidden)&&hidden>=0&&Math.abs(hidden-remaining)<12);
 }
 

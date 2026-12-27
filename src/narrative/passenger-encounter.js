@@ -4,13 +4,24 @@ import {pullInControls} from './pull-in.js';
 import {frontDoor} from '../homecoming-door.js';
 import {createPerformance} from '../passenger-performance.js';
 import {ENTRY_SECONDS} from '../homecoming.js';
-import {BUCKLE_TIME,breathMark,bucklePose,footContacts,passengerSight,seatbelt,shadeSeatContact} from './passenger-cabin.js';
+import {BUCKLE_TIME,breathMark,bucklePose,footContacts,passengerSight,seatbelt,shadeSeatContact,restingPalmShade} from './passenger-cabin.js';
 import {riderCut,strangerCut} from './boarding-shot.js';
 
 const {clamp,damp,lerp}=MathUtils;
 const v=(...a)=>new Vector3(...a),up=v(0,1,0);
 const ease=(a,b,t)=>MathUtils.smoothstep(t,a,b);
 const pulse=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t));
+// The photographer closes his eyes more readily. The Stranger can go
+// several seconds without looking away, then blink twice while listening.
+const photographerBlinks=[1.43,4.78,10.25,13.9],strangerBlinks=[2.91,10.71,11.21,18.8];
+function seatedBlink(photo,age){
+  const beat=(age+.45*Math.sin(age*.43))%(photo?16.2:21.7);
+  for(const at of photo?photographerBlinks:strangerBlinks){
+    const since=beat-at;
+    if(since>=0&&since<.31)return photo?pulse(0,.09,.127,.31,since):pulse(0,.081,.11,.224,since);
+  }
+  return 0;
+}
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const seconds=frame=>clamp(frame.dt||0,0,.1);
 const seatedAt=ENTRY_SECONDS+BUCKLE_TIME;
@@ -100,64 +111,6 @@ export function feelingCold(p,phase,t,clock,hail,signalTime,walking=0){
   }
 }
 
-// Fit the separate knitted panels in the Stranger's metre-scale bind
-// pose once. Ease the ribbed hem against the jacket and keep the jumper
-// outside the shirt triangles when the upper spine turns.
-function fitJacket(detail,coat,skin){
-  if(!detail||detail.geometry.userData.fitted)return;
-  // The neck originally ended above the dropped collar, exposing the
-  // inside of the jacket in profile. Tuck only its fixed base under
-  // the shirt, leaving the head and the animated jaw untouched.
-  const neck=skin.geometry.attributes.position;
-  for(let i=0;i<neck.count;i++){
-    const y=neck.getY(i);
-    if(y<1.463)neck.setY(i,y-.047*(1-ease(1.44,1.463,y)));
-  }
-  neck.needsUpdate=true;
-  // The narrow inner seam is part of the base coat, beneath the knit.
-  // Roll it down too or it catches his jaw on the last look across.
-  const seam=coat.geometry.attributes.position;
-  for(let i=0;i<seam.count;i++){
-    const x=seam.getX(i),y=seam.getY(i),z=seam.getZ(i);
-    const fold=ease(1.367,1.455,y)*(1-ease(.092,.151,Math.abs(x)))*(1-ease(.026,.087,z));
-    if(fold)seam.setXYZ(i,x+.005*Math.sign(x)*fold,y-.034*fold,z-.011*fold*ease(0,.05,-z));
-  }
-  seam.needsUpdate=true;
-  const {position,color,skinIndex}=detail.geometry.attributes;
-  const bones=detail.skeleton.bones;
-  for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-    if(y>1.5)continue;
-    const bone=bones[skinIndex.getX(i)].name;
-    let tone=1;
-    if(bone==='Bip01_Pelvis'){
-      position.setXYZ(i,.924*x,y,.926*z);
-      tone=1.74;
-    }else if(bone.startsWith('Bip01_Spine')){
-      // The last row of the shirt was stitched to the *back* of the
-      // neck on both sides. Wrap that hem around the front instead.
-      const knit=y>1.35&&Math.abs(x)<.07&&color?.getX(i)>.09;
-      if(knit&&y>1.4){
-        const edge=Math.abs(x)/.036;
-        position.setXYZ(i,x,1.413+.006*edge*edge,-.070+.010*edge*edge);
-        tone=.36;
-      }else if(z<0){
-        // Fold the pointed knit away from the jaw. As the collar comes
-        // down it must also move forward along the slope of the chest.
-        const fold=ease(1.36,1.47,y);
-        position.setY(i,y-.034*fold);
-        position.setZ(i,z-.016*fold-(Math.abs(x)<.071&&y>1.06?.006:0));
-        if(knit)tone=1-.43*ease(1.35,1.4,y);
-        else if(Math.abs(x)>.066&&y>1.31)tone=1.62;
-      }
-    }
-    if(tone!==1&&color)color.setXYZ(i,tone*color.getX(i),tone*color.getY(i),tone*color.getZ(i));
-  }
-  position.needsUpdate=true;
-  if(color)color.needsUpdate=true;
-  detail.geometry.userData.fitted=true;
-}
-
 // A passenger's feet stay on the original verge even if the driver pulls
 // out mid-step. No code in this module owns a vehicle transform or control.
 export function createEncounter({
@@ -175,7 +128,6 @@ export function createEncounter({
     // Both body LODs share the field coat. Lift its dark canvas against
     // the shaded verge without adding light or changing facial albedo.
     man.getObjectByName('Mesh')?.material.color.setRGB(1.6,1.55,1.46);
-    if(!photograph)fitJacket(man.getObjectByName('Details'),man.getObjectByName('Mesh'),man.getObjectByName('Mesh_1'));
   }
   const sight=passengerSight(cabin,camera,mirrors);
   const platform=new Group();
@@ -192,11 +144,20 @@ export function createEncounter({
   let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0,lookHold=0;
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
   let returning=null,reboard=false,failed=false,released=false;
-  let blend=null,listen=0,seatedTime=0,shaded=false;
+  let blend=null,listen=0,seatedTime=0,shaded=false,palmShade;
   let shoulders=0,unfold=0,page=-1,eyeYaw=0,eyePitch=0,lookTime=0,release=0;
+  let focus='window',focusAge=1,shutter=-1,pressure=0;
+  const targetEye=v(),driverEye=cockpit.driverEye||v(.4,1.278,-.154);
+  let intent=0,fixation=0,shoulderTurn=0;
   const performance=createPerformance(man,{
     warmHands:false,askUntil:ask-.15,windowOffset,hailDuration,carryCase:v6&&photograph,
     pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
+      fixation=intent=0;
+      if(v6){
+        // Keep the recorded envelope. The Stranger speaks much more
+        // quietly through the lips, without an exaggerated jaw drop.
+        p.voice=Math.max(0,p.voice-(photograph?.055:.11))*(photograph?.87:.62);
+      }
       windowLean=bend;
       applyWindowPose(p,bend);
       if(v6&&bend&&motion==='approach'){
@@ -207,6 +168,8 @@ export function createEncounter({
         p.yaw+=.109*glance;
         p.pitch-=.076*glance+.045*nod;
         p.stoop+=.021*nod;
+        fixation=bend*ease(photograph?.59:.92,photograph?.97:1.4,age);
+        intent=bend*pulse(.43,.91,1.59,2.39,age);
       }
       signalDriver(p,hail);
       character.pose(p,{phase:motion,t,id,ask:bend});
@@ -256,7 +219,7 @@ export function createEncounter({
           // One change of weight during the long silence. Let the ear
           // lead a turn towards the sound of paper, then release the hand.
           const folded=phase==='riding'?pulse(9.3,11.8,14.7,16.8,age):0;
-          p.roll-=.018*listen+.044*folded;
+          p.roll-=.018*listen+.044*folded+.031*pulse(.15,.39,.64,1.28,page);
           p.pitch+=.076*listen-.135*folded;
           p.right.drop+=.015*listen;
           p.stoop+=.013*folded-.009*listen;
@@ -269,7 +232,7 @@ export function createEncounter({
           p.right.elbow.z+=.13*drape;
           p.left.reach.y-=.018*drape;
           p.right.reach.y-=.021*drape;
-          p.right.wrist.y+=.002*drape;
+          p.right.wrist.y+=.001*drape;
           p.right.curl-=.021*folded;
           // The turn starts at the eyes. A shorter movement through the
           // ribs follows it. Ease out before the final sight-line check.
@@ -293,7 +256,7 @@ export function createEncounter({
           p.left.reach.x+=.04*fingers;
           p.left.curl-=.009*fingers;
           p.left.wrist.z+=.012*fingers;
-          p.left.wrist.y-=.0075*fingers+.0016*follow+.001*across;
+          p.left.wrist.y-=.0075*fingers+.0016*follow+.001*across+.0015*drape;
           p.left.elbow.y+=.19*fingers;
           p.left.drop-=.011*fingers;
           // Draw the far thumb in while he listens. The near thumb and
@@ -302,7 +265,7 @@ export function createEncounter({
           const slide=drape*pulse(.29,1.15,2.45,4.24,page);
           p.right.drape-=.18*slide;
           p.right.wrist.z-=.026*slide;
-          p.right.wrist.y+=.008*slide+.0016*follow-.0032*across;
+          p.right.wrist.y+=.009*slide+.0016*follow-.0055*across;
           p.right.reach.y-=.081*slide;
           p.right.curl+=.030*slide;
           p.right.elbow.x-=.18*slide+.18*release;
@@ -320,6 +283,21 @@ export function createEncounter({
       }
       p.pitch-=lowerEyes*.305;
       faceDriver(p,eyeContact);
+      if(v6&&phase==='riding'){
+        // Transfer part of the head turn into the shoulders while
+        // preserving the sightline, pelvis, and arm contact targets.
+        p.twist-=shoulderTurn;
+        p.yaw+=shoulderTurn;
+        p.lean-=(photograph?.90:.55)*shoulderTurn;
+        p.right.drop-=.065*shoulderTurn;
+        fixation=eyeContact*ease(.15,.51,focusAge);
+        intent=photograph?Math.max(.44*smile,eyeContact*(1-.64*ease(.87,1.7,focusAge))):
+          Math.max(.56*unfold,.93*listen,.8*eyeContact);
+        const blink=seatedBlink(photograph,age)*ease(.48,.72,focusAge);
+        // A blink follows the exposure, never obscuring his first look.
+        p.blink=photograph?Math.max(blink*(1-pulse(-.05,0,.62,.79,shutter)),pulse(.23,.325,.361,.53,shutter),
+          focus==='down'?pulse(.57,.66,.72,.89,focusAge):0):blink;
+      }
       if(v6&&!photograph){
         // Hold the first fixation through the sound, then blink once as
         // his head catches up. Let his eyelids soften on the last line.
@@ -330,7 +308,7 @@ export function createEncounter({
       }
       // The small movement at the advance lever is confined to the thumb.
       // Keep wrists and camera planted throughout the recollection.
-      if(photograph)p.right.drape+=.12*lowerEyes;
+      if(photograph)p.right.drape+=.12*lowerEyes+.19*pulse(.34,.57,.62,.94,shutter);
       // One quiet palm toward the verge. During normal conversation only
       // a small turn of the wrist, never a lifted camera.
       const lift=gesture||(!photograph&&!v6?talk*.29:0);
@@ -430,10 +408,16 @@ export function createEncounter({
     // In the locked verge shot the Stranger stays a few metres from the
     // lens even with the sedan far away. Keep the jacket and hair stable.
     const close=v6&&!photograph&&motion==='waiting'&&status.pullIn;
-    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',eyeYaw,eyePitch,release});
+    if(fixation)cabin.localToWorld(targetEye.copy(driverEye));
+    character.update(dt,{phase:motion,t,distance:close?4:distance,smile,ask:windowLean,atGlass:v6&&motion==='approach',
+      eyeYaw,eyePitch,release,pressure,intent,fixation,targetEye});
     if(v6&&ride&&!shaded){
       shadeSeatContact(man,cabin,!photograph);
       shaded=true;
+    }
+    if(v6&&!photograph&&ride){
+      if(t>=3.1)palmShade??=restingPalmShade(man,cabin);
+      palmShade?.(ease(3.1,3.65,t));
     }
     feet.update(distance<36&&!ride&&(motion!=='entry'||t<3.85));
     return angle;
@@ -460,10 +444,33 @@ export function createEncounter({
         -.147*pulse(0,.095,.19,.57,lookTime);
       eyePitch=.064*pulse(.055,.19,.33,.91,page)-.025*listen;
     }
-    // Sustain his gaze on the camera through the gaps in the memory.
-    if(v6&&photograph)lookHold=turn||frame.exit?0:frame.look==='down'?2.7:Math.max(0,lookHold-dt);
+    // A glance at the camera when remembering his wife. Keep the slight
+    // smile in view and lift his chin on the breath after the line. Save
+    // the sustained bow for the later admission about the photographs.
+    const fond=v6&&photograph&&frame.smile>0;
+    if(v6&&photograph)lookHold=turn||frame.exit||fond?0:frame.look==='down'?2.7:Math.max(0,lookHold-dt);
     const down=frame.look==='down'||lookHold>0;
-    lowerEyes=damp(lowerEyes,down?1:0,3.6,dt);
+    if(v6){
+      const target=turn?'driver':down?'down':frame.look||'window';
+      focusAge=target===focus?focusAge+dt:dt;
+      focus=target;
+      shoulderTurn=damp(shoulderTurn,turn?(photograph?.117:.047):0,photograph?3.2:2.4,dt);
+      const lead=pulse(0,.086,.147,.52,focusAge);
+      if(photograph){
+        shutter=frame.shutterAge??-1;
+        pressure=pulse(0,.048,.13,.318,shutter);
+        // Find the horizon, then the driver, then the camera in his lap.
+        // The head follows on the slower, existing seated turn.
+        eyeYaw=(turn?-.185:down?-.081:focus==='light'?.18:.112)*lead;
+        eyePitch=(down?-.164:focus==='light'?.108:.036)*lead
+          -.061*pulse(.14,.23,.29,.63,shutter);
+      }else{
+        if(focus==='across')eyeYaw-=.158*lead;
+        if(down)eyePitch-=.144*lead;
+      }
+    }
+    const glance=fond?.29+.24*pulse(0,.31,.59,1.36,focusAge):1;
+    lowerEyes=damp(lowerEyes,down?glance:0,3.6,dt);
     eyeContact=damp(eyeContact,turn?1:0,7,dt);
     smile=damp(smile,clamp(frame.smile||0,0,1),frame.smile?3.4:1.45,dt);
     talk=damp(talk,frame.speaking?1:0,4,dt);

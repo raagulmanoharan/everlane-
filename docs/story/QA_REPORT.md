@@ -4,6 +4,46 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## The two passenger performances
+
+[Rehearsal and gameplay frames](CAST_AUDIT.md) · [Blind readings and complete scene audit](STORY_COVERAGE.md) · [Acting sheet](PERFORMANCES.md) · [Test list](evidence/cast/tests.json) · [Drive log](evidence/cast/run.json)
+
+The comparison starts at `4b26a39`. Story Mode V6 uses two physical passengers. Both were fitted in Blender with the Google GNM Body identity basis. The older five-character manifest remains compatible. No model weights, reader, report, screenshots or rehearsal video are part of the playable build.
+
+| Check | Result and limits |
+| --- | --- |
+| Character budget | Close view adds 480 triangles to each rider with no new draw calls. Both desktop files together grew 51,388 bytes. Both phone files grew 51,216 bytes. The actor remains streamed. The [asset checker](../../tools/narrative/characters/check.mjs) verified the skeletons, image budgets, resource release, output hashes and agreement of geometry between both tiers. |
+| Pose and contacts | The [rig test](../../tests/story-v6-riders.mjs) covers both tiers, fingers, door sweep, supporting foot, floor contact, eyelines, page response, shutter, visibility, resume and exits. The test loads of 71 kg and 76 kg settled the passenger corner 9.05 mm and 9.68 mm. A larger shoulder turn and a more extreme case rotation both failed contact tests and were rejected. |
+| Actor cost | In the first complete passing suite the non-rendered adapter took 0.30 / 0.77 ms median / p95 for the Photographer and 0.052 / 0.333 ms for the Stranger. Under load while rendering and rebuilding the measured wall-time p95 reached 7.37 and 0.37 ms respectively. See the paired thread timing below. This load-sensitive CPU timing excludes the GPU, streaming, full frame and driver input. |
+| Story and recordings | 26 narrative test files passed. Eight simulated journeys, all four pickup decisions, 18 script entries, eight environmental clues, 122 matching lines and recordings. 29 sound cases include delayed first words, captions, interruptions and a stalled decoder. Silent captions intentionally replace a whole missed recording instead of entering halfway through it. Successful HTTP responses alone cannot prove audibility. |
+| Reversal | The earlier sweep of 140 coastal speed combinations missed a player creeping to the end of a hidden bend. The additional 78 returns cover 13 directions × 2 save representations × 3 accelerations. All reached credits and continued driving. In 34 cases the glass started within the five-second fade. A four-address Node probe measured 0.27–2.75 ms on the first request per address and 0.038–0.185 ms warm p95. The lookup only runs under blackout. The atlas and timing tests exclude rendering and Jolt. |
+| Map and modes | Browser tests for desktop and phone layouts passed after running the local server with network permission. Seven saved chart stages from an earlier drive and Free Roam were checked separately. |
+| Graphics loss | A Mesa software adapter lost the device during startup. Cleanup attempted to invoke an uninitialised audio listener. The code now handles early loss before listeners bind. The original adapter failure remains unresolved. Desktop images below use SwiftShader. |
+| Blind review | Independent agents judged individual frames, randomly ordered stills, sequences, voice clips and two transcript paths. Their readings and the rejected changes are in the linked reports. This is partial evidence. Nobody has yet confirmed comprehension while playing a full uninterrupted hour on target hardware. |
+
+### Seated animation cost
+
+[Measurements including the more variable concurrent pass](evidence/cast/timing.json). The same test harness from this revision ran in two work trees with the corresponding sources and GLBs, in original, revised, revised, original order. Run `node tests/story-v6-riders.mjs --bench` on Node 24. The loop times the actor update alone over ten 600-frame blocks after two warm-up blocks and reports the median CPU time per step using `process.threadCpuUsage()`. After the software rendering finished, the mean of the two medians changed from 0.088 to 0.110 ms for the Photographer and 0.028 to 0.032 ms for the Stranger. The Photographer is costlier. A character is active only during the ride. The comparison cannot predict frame rate on a Mac or phone.
+
+### Browser drives for this change
+
+The local QA game uses the production driving systems with test access enabled. The runner starts the car and uses real throttle before a road follower drives Touring Jolt, with a planned voluntary stop near minute 42. It advances the simulation between sample points. Loading, plotting marks, inspection and pause handling affect wall time. There is no measured hardware FPS or unassisted human journey here.
+
+- **Desktop** · Chromium, WebGPU SwiftShader at 1280 × 720, stepped 45-second opening, keyboard ignition. 47.5 km/h on the coast followed by 55 km/h. The build includes both revised GLBs and the first acting pass. The later hair, hands, palm shading, glance, voice preparation, short-return and watched-passenger refinements were tested separately. At 3,502.4 active seconds the car had travelled 50.46 km. All 18 events completed. All 122 captions matched in order and all 122 distinct recordings responded successfully. No page errors. The map opened and closed without moving the car.
+- **Skipped opening** · Chromium touch emulation, graphics draws disabled. At 47.5 km/h the sedan was already 5.33 km into the route at 7:00. The optional familiarity exchange expired. An explicit expectation that it would play failed. There were no page errors. Both passengers, the later observations, manual second ignition, map and continued driving ran. This is retained as a failed expectation.
+- **Repeated approach** · The second touch run starts more slowly at 42.5 km/h to put the 5.1 km bend inside its authored period. The conditions in the game were unchanged. This build includes the short-return fix and revised face meshes. It predates the final palm shading. The bend played at 7:35. All 17 events after the skipped opening completed. All 107 subsequent recordings were requested and returned successfully. The post-credit map retained position after 50.46 km. This is a continuity check with rasterisation disabled. It is not a phone performance test.
+
+Reproduce the timing survey with `node tests/story-v6-sequence.mjs --coasts`. Run the fast independent branch checks with `node tests/story-v6-coverage.mjs`. The browser harness expects the game build and a local Chromium.
+
+```sh
+VITE_STORY_QA=1 VERCEL_ENV=preview npm run build:game
+DESKTOP_SIZE=1280x720 KPH=55 COAST_KPH=47.5 STOP_AT=2520 \
+  MARKS='^(window|photographer-(glass|handoff|ground|cabin|settled)|photographer09-cabin|stranger-(glass|middle|cabin)|paper-cabin|stranger14-cabin|reveal14|return|continued)$' \
+  node tests/story-v6-browser.cjs --desktop --road --study-opening
+NO_SHOTS=1 KPH=55 COAST_KPH=42.5 STOP_AT=2520 EXPECT_BEND=done END_AT=3600 \
+  node tests/story-v6-browser.cjs --road
+```
+
 ## The turn you almost miss
 
 [Measured site plan and unprompted reviews](../art-direction/site-design/discovery.md) · [Film](../art-direction/site-design/approaches/approaches.mp4) · [Parking results](../art-direction/site-design/parking.md) · [Roads](../art-direction/site-design/arrival-campus.json) · [Shoulders and vegetation](../art-direction/site-design/drives/sightlines.json)

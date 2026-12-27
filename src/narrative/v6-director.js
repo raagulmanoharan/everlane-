@@ -129,7 +129,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
   const restored = state.ride ? {...state.ride,resume:true} : state.waiting ? {...state.waiting,force:true} : null;
   let offer = riders ? restored || previewOffer : null;
   let lastFrame, status='idle', poll=0, idle=0, moving=false, safe=false, stopped=0;
-  let rate=1, prepared, remaining=0, warm=null, lastSave=state.elapsed;
+  let rate=1, prepared, preparedAt=0, remaining=0, warm=null, lastSave=state.elapsed;
   let next=1, braking=0, rolling=0, roomLevel=0, resumeFinal=!!state.finale;
   let resumePane = !state.reversed && !!state.memories.window;
   if (enabled) knowledge?.setStory(state);
@@ -155,7 +155,14 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
   function prepare(id) {
     if (prepared === id) return;
     prepared = id;
+    preparedAt = state.elapsed;
     sound?.prepare?.(LINES[id]);
+  }
+  function prepareSpeech(beats, index) {
+    // A shutter or page turn can sit between two lines. Keep the next
+    // actual recording warm across it, including after a resumed checkpoint.
+    while (beats[index]?.effect) index++;
+    prepare(beats[index]?.id);
   }
   function interrupt() {
     cancel();
@@ -193,7 +200,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       bend:p.bendAhead, road:p.road, direction:p.direction
     });
     if (id === 'house') state.sequence.road = p.road;
-    prepare(SCENES[id].beats[0]?.id);
+    prepareSpeech(SCENES[id].beats,0);
     save();
   }
   function lower(frame, entry) {
@@ -211,7 +218,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     return true;
   }
   function finish(frame, success=true) {
-    const {key:name,entry,forced} = state.sequence;
+    const {key:name,entry,forced,left} = state.sequence;
     state.sequence = null;
     prepare();
     if (success) {
@@ -222,7 +229,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (name === 'window') {
       // A turn, acceleration or a reload may have invalidated the approach.
       // Keep the regulator armed instead of playing the ocean inland.
-      if (!success || !lower(frame,entry)) state.windowPending = true;
+      if (!success || left || !lower(frame,entry)) state.windowPending = true;
     } else if (state.ride?.id === name) {
       state.ride.exit = true;
     } else state.completed[name] = success ? 'done' : 'missed';
@@ -246,6 +253,15 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (q.key === 'familiarity' && q.index <= 1 && !q.forced &&
         (frame.speed < -.35 || (q.road && p.road && p.road !== q.road) ||
          (q.direction && p.direction && p.direction !== q.direction))) q.left = true;
+    // Only the first line places June here. Once spoken, finish her memory
+    // even if the player turns inland. Retire the original lane immediately,
+    // including a turn during a line, so the pane waits for a fresh survey.
+    if (q.key === 'window' && !q.forced &&
+        (!p.seaApproach || p.seaApproach !== q.coast || frame.speed < 0 ||
+          (q.entry?.direction && p.direction !== q.entry.direction))) {
+      if (!q.index && !state.line) return finish(frame,false);
+      q.left = true;
+    }
     if (state.line) {
       remaining -= seconds;
       if (remaining > 1e-6) return;
@@ -264,11 +280,9 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (!q.forced && q.key === 'stop' && q.index < 3 && !stopped) return finish(frame,false);
     if (!q.forced && q.key === 'house' && q.index < 3 && (p.road !== q.road || frame.speed < 0 || p.direction === -1))
       return finish(frame,false);
-    if (!q.forced && q.key === 'window' && (!p.seaApproach || p.seaApproach !== q.coast || frame.speed < 0))
-      return finish(frame,false);
     const beats = SCENES[q.key].beats;
     const beat = beats[q.index];
-    prepare(beat.id);
+    prepareSpeech(beats,q.index);
     if (beat.gate === 'drive' && !moving || beat.gate === 'seated' && status !== 'riding') return;
     q.wait += seconds;
     if (beat.gate === 'depart' && !q.forced) {
@@ -285,6 +299,13 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       state.effects[beat.track || beat.effect] = state.elapsed;
       return advanceBeat(frame);
     }
+    // Keep the car and the gate checks live while a cold take loads.
+    // Respect short sightlines and the hidden coast's regulator margin.
+    // Count existing preparation time, but give an interrupted phrase
+    // a fresh deadline on resume. The audio clock itself can be frozen.
+    const budget = q.key === 'window' ? .6 : SCENES[q.key].essential ? 1.5 : .4;
+    const line = LINES[beat.id];
+    if (state.elapsed - preparedAt + 1e-6 < budget && sound?.preparing?.(line)) return;
     // The first reply stops the room, not the car. It comes back with
     // the question, five seconds later. Keep this transition resumable.
     if (beat.id === 'reveal15') room(.58);
@@ -293,10 +314,10 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (!q.forced && (beat.id==='familiarity02'||beat.id==='road01'))
       knowledge?.witness?.(q.key,frame);
     state.line = beat.id;
-    remaining = LINES[beat.id].seconds;
-    sound?.say?.(LINES[beat.id],'dialogue');
+    remaining = line.seconds;
+    sound?.say?.(line,'dialogue',0,{preparedOnly:true,interview:state.elapsed / SCENES.reveal.start});
     prepared = undefined;
-    prepare(beats[q.index+1]?.id);
+    prepareSpeech(beats,q.index+1);
   }
   function invite(id, site, force=false, resume=false) {
     if (!riders || !validSite(site)) return false;
@@ -316,6 +337,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     frame.exit = !!state.ride?.exit && !state.sequence && state.phase !== 'disconnection';
     frame.expired = !!offer && !(qa && offer.force) && state.elapsed >= SCENES[offer.id].end;
     frame.pageAge = state.effects.page == null ? -1 : state.elapsed - state.effects.page;
+    frame.shutterAge = state.effects.shutter == null ? -1 : state.elapsed - state.effects.shutter;
     frame.passengerLine = state.line;
     frame.speaking = !!state.line && isPassengerLine(LINES[state.line]);
     frame.smile = state.line === 'photographer05' || state.line === 'photographer06' ? 1 : 0;
@@ -384,7 +406,9 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
   // at 60 km/h. A stop at the screen also counts, even after a slower climb.
   // A missed invitation leaves room for the engine exchange on the coast.
   function localScene(frame,p,now){
-    if (offer || state.ride || state.reversed) return;
+    // Once his last line has finished a visible passenger can stay silent
+    // while the memories play. Never invite another person into that seat.
+    if (state.reversed || (offer && !state.ride?.exit)) return;
     if (moving && p.coastalDrive && state.completed.photographer==='missed' &&
         !state.completed.driver && now>=780 && now<975 && frame.engineOn) return 'driver';
     let name;
@@ -400,8 +424,12 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     const p = frame.places || {}, now = state.elapsed;
     // A chase view can keep a quiet passenger visible indefinitely. Never
     // force a disappearance and never hold up the interview for an exit.
-    if (offer && (!state.ride?.exit || now < SCENES.road.start)) return;
-    if (!offer && state.echoAt != null && now >= state.echoAt && now < SCENES.destination.start) {
+    if (offer && (!state.ride?.exit || status !== 'riding')) return;
+    // A late stop can put the echo beyond minute 47. Protect the minute
+    // of driving after “Nowhere” and the silence from the interview on.
+    if (!offer && state.echoAt != null && now >= state.echoAt && !state.heard.reveal &&
+        state.lossStart == null && (state.destinationDrive == null ||
+        state.drivingSeconds - state.destinationDrive >= 60)) {
       sound?.foley?.('shutter');
       state.effects.echo = now;
       state.completed.echo = 'done';
@@ -435,7 +463,11 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     if (!moving && !voluntary && now < SCENES.disconnection.start) return;
     if (!offer && moving && flags.memory !== false && !state.completed.window &&
         now >= SCENES.window.start && state.drivingSeconds >= 120 &&
-        now < SCENES.destination.start && p.seaApproach) {
+        now < SCENES.reveal.start && !state.heard.reveal && p.seaApproach &&
+        (state.destinationDrive == null || state.drivingSeconds - state.destinationDrive >= 60)) {
+      // A detour can put the first real coastal bend just past minute 47.
+      // Keep the uninterrupted drive after “Nowhere”. The normal quiet
+      // interval also protects the window before the interview resumes.
       if (state.heard.window && p.seaCanOpen) return lower(frame);
       if (!state.heard.window && p.seaCanStart) return begin('window',p);
     }
@@ -546,20 +578,25 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
       if (f.stage === 'credits') onEvent('credits',{offset:f.age,paneOffset:f.paneAge+f.age});
     }
     f.age += seconds;
+    state.decline = Math.max(0,1-(state.elapsed-state.reversedAt)/5);
     if (f.stage === 'return') {
-      state.decline = Math.max(0,1-f.age/5);
-      if (!safe || !moving || f.age < 5) return;
+      if (!safe || !moving) return;
       const p=frame.places, first=state.memories.window;
+      // A short saddle can run out before the island finishes fading in.
+      // Keep the full glass movement on the hidden side, even on older
+      // saves with only a station index. The fade keeps its own clock.
+      const urgent = first && p?.seaCanOpen && Number.isFinite(p.seaHidden) && p.seaHidden <= 4.25*frame.speed;
+      if (f.age < 5 && !urgent) return;
       if (flags.memory !== false) {
         if (!p?.seaCanOpen || !p.seaApproach) return;
         if (first && (p.seaApproach !== first.coast || p.direction !== first.direction)) return;
         const target = first?.approach;
-        if (target) {
+        if (target && !urgent) {
           // Remaining distance is continuous across atlas edge boundaries.
           // Reuse the first position unless a faster approach needs headroom
           // for the glass to lower before the coast comes into view.
           if (Number.isFinite(target.hidden) && Number.isFinite(p.seaHidden)) {
-            if (p.seaHidden > Math.max(target.hidden+3,4.25*frame.speed)) return;
+            if (p.seaHidden > target.hidden+3) return;
           } else if (!p.approach || p.approach.road !== target.road ||
               (p.approach.index-target.index)*target.direction < -3) return;
         }
@@ -624,7 +661,7 @@ export function createDirector({flags={}, sound, passenger, storage, knowledge, 
     const seconds = raw * rate;
     state.elapsed += seconds;
     if (!state.reversed) phase();
-    if (state.elapsed >= SCENES.house.arrival[0] && safe) updateHouse(frame.places);
+    if (!state.reversed && state.elapsed >= SCENES.house.arrival[0] && safe) updateHouse(frame.places);
     if (moving) {
       state.distance += speed * dt;
       state.drivingSeconds += seconds;
