@@ -3,7 +3,9 @@
 Integration lead · Codex · 27 December 2026 · [feat/elsewhere-v7](https://github.com/raagulmanoharan/everlane-/tree/feat/elsewhere-v7).
 Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29e80f6273a6c54e8c90bce2c72a1a52. New workspace, no local edits. Only this directory imported. No deployed revision. See [baseline](BASELINE.md). All gates remain open unless evidenced below. The checkpoint for each row is the commit with that task number (git log --oneline --grep='V7 [0-9]').
 
-**Next** · Follow the open acceptance list below.
+**Playable review build** · [Latest game code eb96ffc](https://github.com/raagulmanoharan/everlane-/commit/eb96ffc073abb9c72591810d8aa81a4ac85a557d) · [Report for local viewing](production/index.html) · [PDF](production/Elsewhere.pdf) · [Unaccelerated observations](evidence/real-time.md).
+
+**Next** · Task 07 is open for the human, MacBook and final art and performance checks in the continuation prompt. No production release.
 
 | Task | Deliverable | Dependency | State | Owner, evidence and blocker |
 |---|---|---|---|---|
@@ -19,7 +21,7 @@ Brief 8d9068929badfe5f6b73c1d0705a2fc822133f82, implementation parent 629f529e29
 
 ## Current production register
 
-Owner · Integration lead. Chapter V implemented. Current work is Task 07. The game build is [895af0f](https://github.com/raagulmanoharan/everlane-/commit/895af0fbf226d02e4353c8c95669572263bf23ea). Later evidence and tracker commits do not change the version in the game mirror. [Checkpoints, owners and complete file lists](evidence/checkpoints.md) · [review notes](evidence/review-ledger.md) · [timings](evidence/performance.md).
+Owner · Integration lead. Chapter V implemented. Current work is Task 07. The game build is [eb96ffc](https://github.com/raagulmanoharan/everlane-/commit/eb96ffc073abb9c72591810d8aa81a4ac85a557d). Later evidence and tracker commits do not change the version in the game mirror. [Checkpoints, owners and complete file lists](evidence/checkpoints.md) · [review notes](evidence/review-ledger.md) · [timings](evidence/performance.md).
 
 Run `npm ci` in a fresh checkout, then `npm run build:game` and `node node_modules/vite/bin/vite.js preview --outDir dist-game --host 127.0.0.1 --port 4173`. Open [Story Mode](http://127.0.0.1:4173/?story=v7&mode=elsewhere). Use a fresh Chrome profile to hear the first question again without changing an existing save. Keep this URL to resume. Default V6 and Free Roam remain separate. The private preview is a temporary mirror of the portable build.
 
@@ -140,3 +142,17 @@ Task 07 · delivery and QA. The desktop V7 route now retries the existing WebGL2
 ### Keep the outer boot planted through the step
 
 Task 07 · passenger follow-up. The two V7 lifts now use the existing loaded step, with separate timings for the two props. The time adjustment starts after the latch, relaxes at the door and ends before the belt. The other rides and control handoff retain their timing. Verified the [sampled positions](evidence/step-fit.csv), [two driving-camera studies](evidence/review-ledger.md#the-revised-step) and 60 consecutive frames per actor through the opening, step, turn and closure. The outside squat still looks too deep and the handle is partly obscured. No human or character sign-off. The portable build and the six targeted checks passed.
+
+### Deliver the V7 review build and production report
+
+Task 07 · Review build prepared. Release approval remains open. The [game revision eb96ffc](https://github.com/raagulmanoharan/everlane-/commit/eb96ffc073abb9c72591810d8aa81a4ac85a557d) on feat/elsewhere-v7 is unchanged by this documentation checkpoint. See the [39-page PDF](production/Elsewhere.pdf), [HTML report](production/index.html) and [play instructions](production/README.md). No production deployment or merge.
+
+[Private play](https://e5f708b543708191ba2e6b6dec8cec68--3000--preview.chatgpt.site/?story=v7&mode=elsewhere) · [Illustrated report](https://e5f708b543708191ba2e6b6dec8cec68--3000--preview.chatgpt.site/production/) · [Game ZIP](https://e5f708b543708191ba2e6b6dec8cec68--3000--preview.chatgpt.site/Elsewhere.zip) · [Offline report and short films](https://e5f708b543708191ba2e6b6dec8cec68--3000--preview.chatgpt.site/Screening.zip). The private preview and its two hour-long recordings are temporary. The illustrated report, short films and isolated tracks are also in the branch.
+
+The quick suite passed 220/220 on rerun. Narrative passed 32/32, phone 32/32 and exploration 12/12. The [last six targeted tests and rebuild](evidence/release-checks.txt) include the grip and missing-adapter checks. The broader sweeps and [two observed hours](evidence/real-time.md) preceded the final fixes. We ran 336 simulated hours, 4,368 save comparisons and eight mixed-stall runs. Both real-time Chromium runs spent most of their time parked, reached 60:00 and drove on after the credits. Each missed one visible caption while the line remained audible. Both corrected cues passed later stall replays. There are gaps in the audio and frame capture. See the [media inventory](evidence/screening.json) and [delivery checks](evidence/preview-check.txt).
+
+All 200 voice files are playable. Their performances remain provisional. [R17](evidence/review-ledger.md#doorway-follow-up) could follow both inside door pulls, but the cushion goes out of view during the weight transfer. Deep crouches, brief finger intersections, face and hair fidelity, distant scenery, the readability of the office light, and regional and age distinctions need attention. The independent reviewers were agents. No human or target-device approval. Software rendering at reduced quality cannot establish frame pacing on a MacBook.
+
+#### Continuation prompt
+
+> Resume The Minute You Keep on feat/elsewhere-v7. Read docs/elsewhere-narrative/v7/STATUS.md and ACCEPTANCE.md. Preserve V6, Free Roam and existing edits. Start with the open Task 07 gates. Run both acceptance routes on MacBook Chrome, measure three comparable cold and warm starts, check boarding weight, exits and the final minute. Collect fresh unbriefed human reviews using FIRST_DRIVE.md alone. Repair confirmed defects, rerun affected checks and refresh the production report. Keep production untouched.

@@ -1,0 +1,92 @@
+:root{color-scheme:dark;--ink:#e7e7de;--dim:#aab1b4;--gold:#eec48a;--line:#384249;--sea:#93bcb6}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1215;color:var(--ink);font:16px/1.5 'Liberation Sans',sans-serif}
+main{max-width:1220px;margin:auto}
+section{padding:5vw 6vw 4vw;border-bottom:1px solid var(--line)}
+header,footer{display:flex;justify-content:space-between;gap:1em;align-items:baseline}
+header,b,figcaption,footer,nav{font:normal .71rem/1.4 'Liberation Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+header{padding-bottom:1em;border-bottom:1px solid var(--line)}
+footer,figcaption{color:var(--dim);margin-top:.7em;letter-spacing:.03em}
+h1,h2,blockquote{font:normal clamp(36px,4vw,70px)/1.03 'Liberation Serif',serif;letter-spacing:-.035em;margin:.48em 0}
+h1{font-size:clamp(49px,7.7vw,115px)}
+h3{font-size:1rem;color:var(--sea);margin:0 0 .25em}
+a{color:var(--sea);text-underline-offset:4px}
+p{max-width:62ch;margin:0 0 .9em}
+figure{margin:0}
+img,video{width:100%;height:auto;display:block;background:#121a1e}
+audio{width:100%;height:34px}
+.grid,.trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5em;margin:1.35em 0}
+.trip{grid-template-columns:repeat(3,minmax(0,1fr))}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:1.5em 0}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:.54em .5em .54em 0;vertical-align:top}
+th{color:var(--sea)}
+small{display:block;color:var(--dim)}
+nav{display:flex;gap:2em;flex-wrap:wrap;margin-top:1em}
+@media screen and (max-width:720px){.grid,.trip{display:block}figure,.trip>div{margin:1.4em 0}section{padding:36px 22px}table{font-size:.75em}nav{gap:1em}}
+@page{size:300mm 300mm;margin:0}
+@media print{
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ section{padding:58px 70px;break-after:page;min-height:299mm}
+ h1{font-size:86px}h2{font-size:56px}
+ .screen,video,audio{display:none}
+ a{color:var(--sea)}
+}
+
+.print{display:none}
+nav{margin:1em 0 1.5em}
+h2+ .intro{font:italic 1.28rem 'Liberation Serif',serif;margin-top:-.5em}
+footer{margin-top:1.75em}
+section:first-child h2{font-size:clamp(3.6rem,7.3vw,107px)}
+section:first-child img{aspect-ratio:2.55/1;object-fit:cover;object-position:center 61%}
+@media print{
+ body{font-size:16px}
+ .print{display:block}
+ section{position:relative;height:299.6mm;min-height:0;padding:54px 64px 72px}
+ section:last-child{break-after:auto}
+ footer{position:absolute;bottom:40px;left:64px;right:64px;padding-top:1em;border-top:1px solid var(--line)}
+ h2{margin:.48em 0}
+ section:first-child h2{font-size:79px}
+ section .grid{gap:1.28em;margin:1.4em 0}
+ figure img{object-fit:contain}
+ section figure img{max-height:546px}
+ section .grid figure img{max-height:421px}
+ section:first-child figure img{max-height:413px;object-fit:cover}
+ .trip h3,.grid h3{font-size:17px}
+ .trip:has(audio),.grid:has(audio){margin:1.5em 0 2.5em}
+ tr{break-inside:avoid}
+}
+@media screen and (max-width:720px){.grid>div{margin-top:1em}footer{font-size:.625rem}h2{overflow-wrap:break-word}section:first-child h2{font-size:3.5rem}td{overflow-wrap:anywhere}header{font-size:.62rem}}
+
+@media print{
+section:has(img[src$="reference.png"])>figure img{max-height:527px}
+section:has(img[src$="reference.png"]) .grid figure img{max-height:203px}
+}
+
+.jump{display:none}
+@media screen{
+html{scroll-padding-top:3.2rem}
+.jump{margin:0;display:flex;flex-wrap:nowrap;align-items:center;overflow:auto;position:sticky;top:0;z-index:2;background:#0d1215f5;border-bottom:1px solid #353c41;gap:1.6rem;padding:1em max(calc((100vw - 1060px)/2),1.4rem);scrollbar-width:thin}
+.jump a{color:var(--dim);text-decoration:none;white-space:nowrap}
+.jump a:hover,.jump a:focus-visible{color:var(--gold)}
+figure a{cursor:zoom-in}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+}
+@media print{
+#p7 .grid{margin:.75em 0}
+#p7 figure img{max-height:259px}
+figure a{display:block}
+}
+
+@media print{
+section:has(img[src$="screen-Adown.jpg"]) .grid{margin:.9em 0}
+section:has(img[src$="screen-Adown.jpg"]) figure img{max-height:243px}
+}
+
+@media print{
+#p10 .grid,#p5 .grid{margin:1em 0}
+section:has(img[src$="screen-Cdown.jpg"]) figure img{max-height:238px}
+}
+@media print{
+section:has(a[href$="minute.mp4"]) .grid,section:has(a[href$="filmcase.mp4"]) .grid{margin:.89em 0}
+}
+@media print{section:has(a[href$="stepA.mp4"]) .grid{margin:.86em 0}}

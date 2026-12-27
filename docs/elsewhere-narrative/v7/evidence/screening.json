@@ -1,0 +1,729 @@
+{
+  "audio/A0-01.mp3": {
+    "bytes": 39884,
+    "seconds": 3.96,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "3.960000"
+      }
+    ]
+  },
+  "audio/A0-02.mp3": {
+    "bytes": 25964,
+    "seconds": 2.568,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "2.568000"
+      }
+    ]
+  },
+  "audio/Arthur-full-11.mp3": {
+    "bytes": 97484,
+    "seconds": 9.72,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "9.720000"
+      }
+    ]
+  },
+  "audio/C1-05.mp3": {
+    "bytes": 92924,
+    "seconds": 9.264,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "9.264000"
+      }
+    ]
+  },
+  "audio/C2-02.mp3": {
+    "bytes": 41324,
+    "seconds": 4.104,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "4.104000"
+      }
+    ]
+  },
+  "audio/Clara-full-18.mp3": {
+    "bytes": 46844,
+    "seconds": 4.656,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "4.656000"
+      }
+    ]
+  },
+  "audio/D4-rain-01.mp3": {
+    "bytes": 75404,
+    "seconds": 7.512,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "7.512000"
+      }
+    ]
+  },
+  "audio/D6-07-alternative.mp3": {
+    "bytes": 127244,
+    "seconds": 12.696,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "12.696000"
+      }
+    ]
+  },
+  "audio/D6-07.mp3": {
+    "bytes": 131324,
+    "seconds": 13.104,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "13.104000"
+      }
+    ]
+  },
+  "audio/D7-02-alternative.mp3": {
+    "bytes": 29804,
+    "seconds": 2.952,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "2.952000"
+      }
+    ]
+  },
+  "audio/D7-02.mp3": {
+    "bytes": 32204,
+    "seconds": 3.192,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "3.192000"
+      }
+    ]
+  },
+  "audio/E3-04.mp3": {
+    "bytes": 31964,
+    "seconds": 3.168,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "3.168000"
+      }
+    ]
+  },
+  "audio/E5-02-alternative.mp3": {
+    "bytes": 7244,
+    "seconds": 0.696,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "0.696000"
+      }
+    ]
+  },
+  "audio/E5-02.mp3": {
+    "bytes": 11084,
+    "seconds": 1.08,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "1.080000"
+      }
+    ]
+  },
+  "audio/E5-03-alternative.mp3": {
+    "bytes": 30044,
+    "seconds": 2.976,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "2.976000"
+      }
+    ]
+  },
+  "audio/E5-03.mp3": {
+    "bytes": 24044,
+    "seconds": 2.376,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "2.376000"
+      }
+    ]
+  },
+  "audio/bay.mp3": {
+    "bytes": 1396268,
+    "seconds": 116.328,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "116.328000"
+      }
+    ]
+  },
+  "audio/first.mp3": {
+    "bytes": 343052,
+    "seconds": 28.56,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "28.560000"
+      }
+    ]
+  },
+  "audio/home.mp3": {
+    "bytes": 588140,
+    "seconds": 48.984,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "48.984000"
+      }
+    ]
+  },
+  "audio/pier.mp3": {
+    "bytes": 1196684,
+    "seconds": 99.696,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "99.696000"
+      }
+    ]
+  },
+  "audio/sheet.mp3": {
+    "bytes": 1196684,
+    "seconds": 99.696,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "99.696000"
+      }
+    ]
+  },
+  "audio/work.mp3": {
+    "bytes": 1004876,
+    "seconds": 83.712,
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "codec_type": "audio",
+        "duration": "83.712000"
+      }
+    ]
+  },
+  "clips/answer.mp4": {
+    "bytes": 567196,
+    "seconds": 39.965,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 704,
+        "height": 396,
+        "duration": "38.080000",
+        "nb_frames": "28"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "39.965000",
+        "nb_frames": "1875"
+      }
+    ]
+  },
+  "clips/arch.mp4": {
+    "bytes": 512329,
+    "seconds": 10.5,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "10.500000",
+        "nb_frames": "105",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/boarding.mp4": {
+    "bytes": 1693043,
+    "seconds": 72.558,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "69.800000",
+        "nb_frames": "21",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "72.558000",
+        "nb_frames": "2884"
+      }
+    ]
+  },
+  "clips/clock.mp4": {
+    "bytes": 551251,
+    "seconds": 29.174,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 704,
+        "height": 396,
+        "duration": "27.920000",
+        "nb_frames": "36"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "29.174000",
+        "nb_frames": "1369"
+      }
+    ]
+  },
+  "clips/close.mp4": {
+    "bytes": 3155997,
+    "seconds": 167.392,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 704,
+        "height": 396,
+        "duration": "166.200000",
+        "nb_frames": "437"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "167.392000",
+        "nb_frames": "7848"
+      }
+    ]
+  },
+  "clips/ending.mp4": {
+    "bytes": 4561049,
+    "seconds": 176.778,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "173.920000",
+        "nb_frames": "216",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "176.778000",
+        "nb_frames": "7095"
+      }
+    ]
+  },
+  "clips/filmcase.mp4": {
+    "bytes": 1299383,
+    "seconds": 10.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "10.000000",
+        "nb_frames": "100",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/hour-parked.mp4": {
+    "bytes": 2636892,
+    "seconds": 171.812,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 512,
+        "height": 288,
+        "duration": "171.120000",
+        "nb_frames": "540"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "171.812000",
+        "nb_frames": "8055"
+      }
+    ]
+  },
+  "clips/minute.mp4": {
+    "bytes": 1835203,
+    "seconds": 60.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "60.000000",
+        "nb_frames": "600",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/moving.mp4": {
+    "bytes": 59831893,
+    "seconds": 3785.373,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 512,
+        "height": 288,
+        "duration": "3784.520000",
+        "nb_frames": "5614"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "3785.373000",
+        "nb_frames": "177441"
+      }
+    ]
+  },
+  "clips/opening.mp4": {
+    "bytes": 1315885,
+    "seconds": 55.878,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "45.320000",
+        "nb_frames": "21",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "55.878000",
+        "nb_frames": "2125"
+      }
+    ]
+  },
+  "clips/outlet.mp4": {
+    "bytes": 435825,
+    "seconds": 10.5,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "10.500000",
+        "nb_frames": "105",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/parcel.mp4": {
+    "bytes": 1310224,
+    "seconds": 10.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "10.000000",
+        "nb_frames": "100",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/parked.mp4": {
+    "bytes": 49528734,
+    "seconds": 3783.773,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 512,
+        "height": 288,
+        "duration": "3779.040000",
+        "nb_frames": "4518"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "3783.773000",
+        "nb_frames": "177366"
+      }
+    ]
+  },
+  "clips/passage.mp4": {
+    "bytes": 722698,
+    "seconds": 41.704,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 704,
+        "height": 396,
+        "duration": "40.280000",
+        "nb_frames": "24"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "41.704000",
+        "nb_frames": "1956"
+      }
+    ]
+  },
+  "clips/reel.mp4": {
+    "bytes": 1987793,
+    "seconds": 76.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "75.958333",
+        "nb_frames": "1824",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "76.000000",
+        "nb_frames": "3564"
+      }
+    ]
+  },
+  "clips/settle.mp4": {
+    "bytes": 786892,
+    "seconds": 8.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "8.000000",
+        "nb_frames": "80",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/sillA.mp4": {
+    "bytes": 1028078,
+    "seconds": 4.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "4.000000",
+        "nb_frames": "60",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/sillC.mp4": {
+    "bytes": 1015146,
+    "seconds": 4.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "4.000000",
+        "nb_frames": "60",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/stepA.mp4": {
+    "bytes": 587809,
+    "seconds": 2.5,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "2.500000",
+        "nb_frames": "75",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/stepC.mp4": {
+    "bytes": 570410,
+    "seconds": 2.5,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "2.500000",
+        "nb_frames": "75",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ]
+  },
+  "clips/take2.mp4": {
+    "bytes": 1609415,
+    "seconds": 48.04,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 832,
+        "height": 468,
+        "duration": "43.960000",
+        "nb_frames": "33",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "48.040000",
+        "nb_frames": "2181"
+      }
+    ]
+  },
+  "clips/turn.mp4": {
+    "bytes": 2726010,
+    "seconds": 158.315,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "duration": "157.160000",
+        "nb_frames": "312"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "158.315000",
+        "nb_frames": "7423"
+      }
+    ]
+  },
+  "clips/visit1.mp4": {
+    "bytes": 3203270,
+    "seconds": 187.353,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "duration": "185.440000",
+        "nb_frames": "180"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "187.353000",
+        "nb_frames": "8784"
+      }
+    ]
+  },
+  "clips/visit2.mp4": {
+    "bytes": 3177851,
+    "seconds": 195.905,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "duration": "194.360000",
+        "nb_frames": "137"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "195.905000",
+        "nb_frames": "9185"
+      }
+    ]
+  }
+}

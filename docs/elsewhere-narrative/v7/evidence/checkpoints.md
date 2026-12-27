@@ -18,6 +18,8 @@ Every numbered task was planned, entered production, implemented and exercised. 
 | 07c | Animation and integration | [895af0f](https://github.com/raagulmanoharan/everlane-/commit/895af0fbf226d02e4353c8c95669572263bf23ea) | Protection against stalls, moving glass and wrists · [Time trace](ending-retake.json) | Full runs were launched before this fix. |
 | 07d | QA | [ebb7032](https://github.com/raagulmanoharan/everlane-/commit/ebb7032dcce12b5acfc9102c1b47c6fa75525108) | Door retest, steady camera, recording origin · [One minute](last-minute.json) | Agent review and game time samples. |
 | 07e | Integration, sound and rigging | [5bcd0d7](https://github.com/raagulmanoharan/everlane-/commit/5bcd0d7de5cbf05ef539b0a656f3109000002b00) | Portal, grip, late caption and listening tracks · [In-car capture](in-car.json) | Both complete clock recordings predate this final game revision. |
+| 07f | Engineering and QA | [3b3e15a](https://github.com/raagulmanoharan/everlane-/commit/3b3e15a1279fd32e100592ec48829569461d5168) | WebGL compatibility retry and two observed hours · [Long sessions](real-time.md) | No native WebGPU adapter on this host. |
+| 07g | Character and integration | [eb96ffc073abb9c72591810d8aa81a4ac85a557d](https://github.com/raagulmanoharan/everlane-/commit/eb96ffc073abb9c72591810d8aa81a4ac85a557d) | Weight transfer through the door · [Position samples](step-fit.csv) | The two characters retain the same underlying animation. |
 
 ## Changed files by milestone
 
@@ -711,6 +713,51 @@ tests/story-v7-recognition.mjs
 tests/story-v7.mjs
 tools/narrative/v7-listen.mjs
 tools/run-checks.mjs
+```
+
+</details>
+
+<details><summary>07f · WebGL compatibility retry and two observed hours · 19 files</summary>
+
+```text
+docs/elsewhere-narrative/progress/OPEN.md
+docs/elsewhere-narrative/progress/remaining.md
+docs/elsewhere-narrative/progress/v3.md
+docs/elsewhere-narrative/v7/STATUS.md
+docs/elsewhere-narrative/v7/evidence/checkpoints.md
+docs/elsewhere-narrative/v7/evidence/menu-1.jpg
+docs/elsewhere-narrative/v7/evidence/moving-hour.json
+docs/elsewhere-narrative/v7/evidence/observations.json
+docs/elsewhere-narrative/v7/evidence/real-time.md
+docs/elsewhere-narrative/v7/evidence/release-checks.txt
+docs/elsewhere-narrative/v7/evidence/resume.jpg
+docs/elsewhere-narrative/v7/evidence/review-ledger.md
+docs/elsewhere-narrative/v7/evidence/start-restore.txt
+docs/elsewhere-narrative/v7/evidence/webgpu-before.jpg
+docs/story/PROGRESS.md
+src/entry-device.js
+src/main.js
+src/render/runtime.js
+tests/entry-device.mjs
+```
+
+</details>
+
+<details><summary>07g · Weight transfer through the door · 12 files</summary>
+
+```text
+docs/elsewhere-narrative/progress/OPEN.md
+docs/elsewhere-narrative/progress/remaining.md
+docs/elsewhere-narrative/progress/v3.md
+docs/elsewhere-narrative/v7/STATUS.md
+docs/elsewhere-narrative/v7/evidence/review-ledger.md
+docs/elsewhere-narrative/v7/evidence/sill-A19.jpg
+docs/elsewhere-narrative/v7/evidence/sill-A26.jpg
+docs/elsewhere-narrative/v7/evidence/sill-C19.jpg
+docs/elsewhere-narrative/v7/evidence/sill-C26.jpg
+docs/elsewhere-narrative/v7/evidence/step-fit.csv
+docs/story/PROGRESS.md
+src/narrative/passenger-encounter.js
 ```
 
 </details>

@@ -68,3 +68,14 @@ The next boarding pass changes the transfer of weight. The fitted outer heel rem
 R16 saw two silent 2.5 s segments at 30 fixed samples per second, ending as the foot crosses the sill. At 00:00.93 the camera cut from the eyes to the seat interrupts the movement. The door latch was hidden. At 00:01.53 the parcel string seemed balanced on open fingers. At 00:01.67 there was a patch of fingers on the far side of the tin. These points remain open. At 00:01.90–00:02.30 the planted boot and lifting knee were visible. The squat remained too deep. At 00:02.33–00:02.47 the foot, duck and reaching hand made the transfer clearer.
 
 The [sampled rig](step-fit.csv) confirms the outer foot is planted. That does not prove a convincing shift of weight. At 3.6 s on the boarding clock the vertical hip correction against the earlier pose measured 45 mm for Clara and 27 mm for Arthur. Actor, prop, door, footsteps and suspension load now share the adjusted clock. The scale and path of the doorway limit room to push the hips higher with the current skeleton. Keep the visible issue open for bespoke step animation. Compare [Arthur lifting his knee](sill-A19.jpg), [Arthur turning into the seat](sill-A26.jpg), [Clara lifting her knee](sill-C19.jpg) and [Clara turning](sill-C26.jpg).
+
+### Doorway follow-up
+
+R17 reviewed the [Arthur](../production/clips/sillA.mp4) and [Clara](../production/clips/sillC.mp4) clips in order, in a fresh context. These are four-second silent gameplay studies at 15 fixed samples per second. The observer examined all frames in sequence, sent a first account, then took a second look. The first impression was that the passengers were briefly suspended in the air and slid into the seat. Holding the door pull and keeping the parcel or tin clear felt convincing.
+
+- **00:00.400–00:00.733** · The door swung quickly. It hid the outside handle.
+- **00:01.067–00:01.467 for Arthur, 00:01.133–00:01.467 for Clara** · The outside shoe stayed planted, but the knee came almost to the chest. The cushion left the frame before the observer could see it take the weight. Retain this as a blocking and camera issue.
+- **00:01.467 for Arthur and 00:01.533 for Clara to 00:02.400** · The fingers followed the inside pull. The other hand protected the object. The return of both hands to the lap was clear by 00:02.800.
+- **00:03.400–00:03.933** · The belt tongue briefly looked like an object being raised to the mouth. Seeing the strap at 00:03.667 resolved the confusion. These excerpts end before the buckle closes.
+
+Further work should keep the seat visible through contact and test the height of the raised knee against the doorway, preserving the hand contact that read well here. No human assessment was conducted.
