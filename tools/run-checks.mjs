@@ -41,7 +41,7 @@ const suites = {
     'story-v6-map','v3-map-menu','v3-browser-history','v3-presentation-browser','v3-legacy-browser',
   ],
   narrative: [
-    'story-v7', 'story-v7-road', 'story-v7-absence',
+    'story-v7', 'story-v7-road', 'story-v7-absence', 'story-v7-field',
     'story-v6-foundation', 'story-v6-sequence', 'story-v6-coverage', 'story-v6-geography', 'story-v6-turnout-clearance', 'story-v6-riders', 'story-v6-pull-in',
     'story-v6-reach', 'story-v6-cinema',
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',

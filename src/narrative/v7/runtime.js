@@ -1,3 +1,5 @@
+import {createPicture} from './picture.js';
+import {createDish} from './dish.js';
 import {createLifts} from './riders.js';
 import {fresh,read,timeline,activeLift} from './director.js';
 import {createRoadSampler,collect,cut} from '../v7-road.js';
@@ -11,6 +13,7 @@ export function createHour(options){
   const key='elsewhere.main-session.v1'+(qa?'.qa':'');
   let stored;
   try{stored=read(storage?.getItem(key));}catch{}
+  const picture=createPicture(options),dish=createDish(options);
   const crossing=createCrossing(options),lifts=createLifts(options);
   const s=stored||fresh(),road=createRoadSampler(options),events=[];
   cut(s);
@@ -58,7 +61,7 @@ export function createHour(options){
     window.removeEventListener('blur',blur);
     window.removeEventListener('focus',focus);
     window.removeEventListener('pagehide',leave);
-    crossing.dispose();lifts.dispose();overlay.remove();places.dispose();sound.dispose();
+    picture.dispose();dish.dispose();crossing.dispose();lifts.dispose();overlay.remove();places.dispose();sound.dispose();
   }
   window.addEventListener('blur',blur);
   window.addEventListener('focus',focus);
@@ -125,7 +128,8 @@ export function createHour(options){
       hazard:collision||!grounded||Math.abs(speed)>4&&Math.abs(physics.drivetrain.handling?.steer||0)>.15,unsafe:collision||!grounded,input,climate,weather:climate.weather,
       daylight:climate.daylight,rain:climate.rainIntensity,wetness:climate.wetness,storyTime:s.elapsed});
     frame.places=places.update(frame);
-    const facts={...road.sample(frame)};
+    const facts={...road.sample(frame),cinemaDistrict:frame.places.cinema};
+    if(frame.hazard||transitioning||!grounded||controls.has('gas'))facts.screen=false;
     if(!s.departed&&Math.abs(speed)>.5)s.departed=true;
     if(!s.departed){facts.district=null;facts.affinity=null;facts.sea=null;}
     if(s.elapsed>=40&&s.elapsed<2280){
@@ -136,7 +140,7 @@ export function createHour(options){
     const previous=s.phase;
     if(s.elapsed<3450&&s.elapsed+seconds>=3450)options.bookmark();
     const current=clock.advance(seconds,facts);
-    crossing.update(s,frame);
+    crossing.update(s,frame);picture.update(s);dish.update(s,frame,facts);
     present(current,seconds);
     if((saveIn-=seconds)<=0||current.changed||previous!==s.phase)save();
   }

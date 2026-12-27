@@ -74,6 +74,15 @@ export function timeline(state,emit=()=>{}){
       s.cinema={take:field?'field':'radio',at:field?t:1925};
       choose('C3',s.cinema.take,s.cinema.at,field?'stopped facing field':'deadline');
     }
+    // Only a witnessed return earns the second house. An absent
+    // road sample or a reload at the screen cannot imply a departure.
+    if(signals.screen&&s.effects.away)s.effects.back=true;
+    if(signals.field)s.effects.visited=true;
+    if(s.effects.visited&&signals.road&&!signals.field&&!signals.cinemaDistrict)s.effects.away=true;
+    if(t>=2850&&t<=2900&&s.cinema?.take==='radio'&&s.effects.back&&signals.screen&&
+        !s.effects.second&&Object.values(s.lifts).some(r=>r.who==='Clara')){
+      s.effects.second=t;choose('R2','screen',t,'second visit');
+    }
     if(t>=2280&&!s.memory){
       s.memory=priority.find(k=>s.facts[k])||'rain';choose('D2+D4',s.memory,2280,'first eligible fact by priority');
     }

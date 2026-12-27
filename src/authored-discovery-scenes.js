@@ -220,11 +220,19 @@ export function* buildAuthoredSceneSteps(spec,t){
   for(const [x,z,r,h]of [[39,55,16,24],[-48,52,12,18]]){
    for(const s of [-1,1]){beam([x+s*5,.2,z-5],[x,h,z],.25,metal,8);beam([x+s*5,.2,z+5],[x,h,z],.25,metal,8);}box(x,.3,z,13,.6,13,concrete,true);
    // A real shallow paraboloid, with rear ribs, instead of a thin crescent cap.
+   // Only V7 needs the rotating reflector and feed on their own pivot.
+   // Give each a single template-owned batch, leaving all four legs fixed.
+   let shell=silver,ribs=metal;
+   if(world.v7Relay){
+    const {map,normalMap,normalScale,roughnessMap,color,metalness,roughness}=silver;
+    shell=ribs=t.material({map,normalMap,normalScale,roughnessMap,color,metalness,roughness});
+    shell.userData.dishCenter=[x,h,z];
+   }
    const points=Array.from({length:9},(_,i)=>new THREE.Vector2(r*i/8,(i/8)**2*r*.28));
-   const dish=new THREE.LatheGeometry(points,40);dish.rotateX(-Math.PI*.68);dish.translate(x,h,z);const back=dish.clone(),ix=back.index,n=back.attributes.normal;for(let i=0;i<ix.count;i+=3){const a=ix.getX(i);ix.setX(i,ix.getX(i+2));ix.setX(i+2,a);}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));add(dish,silver);add(back,silver);
+   const dish=new THREE.LatheGeometry(points,40);dish.rotateX(-Math.PI*.68);dish.translate(x,h,z);const back=dish.clone(),ix=back.index,n=back.attributes.normal;for(let i=0;i<ix.count;i+=3){const a=ix.getX(i);ix.setX(i,ix.getX(i+2));ix.setX(i+2,a);}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));add(dish,shell);add(back,shell);
    const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI*.68),transform=v=>new THREE.Vector3(...v).applyQuaternion(q).add(new THREE.Vector3(x,h,z)).toArray();
-   for(let k=0;k<16;k++){const a=k*TAU/16;let prev=transform([0,-.14,0]);for(let i=1;i<=8;i++){const rr=r*i/8,p=transform([Math.cos(a)*rr,(i/8)**2*r*.28-.14,Math.sin(a)*rr]);beam(prev,p,.07,metal);prev=p;}}
-   for(const a of [0,TAU/3,TAU*2/3])beam(transform([Math.cos(a)*r, r*.28,Math.sin(a)*r]),transform([0,r*.75,0]),.075,metal);cylinder(x,h,z,.42,.42,1.0,metal,10);
+   for(let k=0;k<16;k++){const a=k*TAU/16;let prev=transform([0,-.14,0]);for(let i=1;i<=8;i++){const rr=r*i/8,p=transform([Math.cos(a)*rr,(i/8)**2*r*.28-.14,Math.sin(a)*rr]);beam(prev,p,.07,ribs);prev=p;}}
+   for(const a of [0,TAU/3,TAU*2/3])beam(transform([Math.cos(a)*r, r*.28,Math.sin(a)*r]),transform([0,r*.75,0]),.075,ribs);cylinder(x,h,z,.42,.42,1.0,metal,10);
   }
   for(let i=0;i<5;i++){box(61,1.5,-20+i*6,4,3,2.5,blue,true);hatch(61,3.08,-20+i*6);}rail(-126,-32,-126,120);rail(126,-32,126,120);rail(-126,120,126,120);bed(-55,-36,12,24,18);bed(73,-36,12,24,18);break;
  }
