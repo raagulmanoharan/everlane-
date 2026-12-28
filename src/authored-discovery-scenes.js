@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {AFTER_HOURS} from './after-hours-bounds.js';
 import {buildOldGrowthGrove} from './old-growth-grove.js';
 import {buildSadHill} from './sad-hill.js';
 import {buildKeeperPierDetails,keeperLanternGeometry,KEEPER_LANTERN} from './keeper-pier-details.js';
@@ -12,6 +13,19 @@ import {markReturnBays} from './return-crossing-access.js';
 // a larger institution never scales its doors, rails or benches into giant props.
 export function* buildAuthoredSceneSteps(spec,t){
  const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
+ for(const bounds of AFTER_HOURS[spec.id]||[])solid(...bounds);
+ // Warm reflected light under fixtures uses the same limited night pool
+ // as the station roof. The emissive trim alone cannot light the wet road.
+ const fixtures={
+  orchard_screen:[[0,5.32,-47,0,-49,1200],[-67,3.32,-53,-67,-54,540]],
+  blue_hour_lido:[[15,2.89,-5,15,-7,210],[29,2.91,-33,29,-35,350]],
+  departure_court:[[0,3.27,28.35,0,26,380]],
+  echo_underpass:[[53,3.38,-50,51,-50,460]]
+ };
+ for(const [x,y,z,u,v,power] of fixtures[spec.id]||[]){
+  root.userData.practicalLights.push({kind:'canopy',position:[x,y,z],target:[u,.06,v],
+    power,range:18,angle:1.05,color:0xffcc96});
+ }
  const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  if(spec.id==='hollow_grove'){buildOldGrowthGrove(t);return;}
  if(spec.id==='sad_hill'){buildSadHill(t);return;}
@@ -23,10 +37,16 @@ export function* buildAuthoredSceneSteps(spec,t){
  const photo=spec.campus?.photo||{x:court.x+court.width*.25,z:court.z};
  if(spec.id==='echo_underpass')markReturnBays(t);
  else{
-  footprint(22,13,photo.x,photo.z,pavement);lamp(photo.x+9,photo.z+5,4.7);
-  // At Hollow Relay the spur crosses the yard diagonally. Set the bench
-  // against the opposite edge of the existing pad to leave the turn clear.
-  bench(photo.x+6,photo.z+(spec.id==='relay_garden'?-4.8:4.8));
+  footprint(22,13,photo.x,photo.z,pavement);
+  // Place furniture on the unused edge of the bay. The survey drives
+  // cut diagonally across the concrete at the lido and relay station.
+  const offset={
+   north_observatory:[-9,5,-6,4.8],
+   blue_hour_lido:[-9,5,-6,4.8],
+   relay_garden:[9,-5,6,-4.8]
+  }[spec.id]||[9,5,6,4.8];
+  lamp(photo.x+offset[0],photo.z+offset[1],4.7);
+  bench(photo.x+offset[2],photo.z+offset[3]);
   parkLines(photo.x-5,photo.z+1,3);
  }
  function ring(x,y,z,r,m=metal,tube=.09,segments=40){deferGeometry(()=>{const g=new THREE.TorusGeometry(r,tube,5,segments);g.rotateX(Math.PI/2);g.translate(x,y,z);return g;},m);}
@@ -159,7 +179,10 @@ export function* buildAuthoredSceneSteps(spec,t){
    for(let z=-14;z<=60;z+=18){box(x,10.5,z,2.8,21,3,concrete,true);box(x,21.5,z,10,1.1,5,concrete);for(let y=3;y<21;y+=4)box(x,y,z-1.56,2.2,.09,.08,dark);}
    box(x,22,22,11,.8,91,concrete);rail(x-4,-20,x-4,66,22.4);rail(x+4,-20,x+4,66,22.4);
   }
-  for(const x of [-45,45]){bench(x,66);bed(x,-11,11,18,14);}stairFlight(-79,-32,4,10);rubble(88,77,24);
+  // The return bend now occupies the old eastern bench position.
+  bench(-45,66);bench(46.5,78.5);
+  for(const x of [-45,45])bed(x,-11,11,18,14);
+  stairFlight(-79,-32,4,10);rubble(88,77,24);
   annex('records',-63,-49,Math.PI/2);break;
  }
  case 'reservoir_steps':{
@@ -239,7 +262,16 @@ export function* buildAuthoredSceneSteps(spec,t){
  case 'blue_hour_lido':{
   footprint(174,122,0,13,concrete);
   yield* drainedBaths(t,jitter);
-  for(const x of [-44,44]){box(x,.68,16,1.5,1.36,57,pale,true);rail(x,-12,x,44,1.36);}for(const z of [-12.5,44.5])box(0,.68,z,89,1.36,1.5,pale,true);
+  for(const x of [-44,44]){box(x,.68,16,1.5,1.36,57,pale,true);rail(x,-12,x,44,1.36);}
+  box(0,.68,44.5,89,1.36,1.5,pale,true);
+  // The near tile edge is low enough to see across from the sedan.
+  // The continuous steel stop further back still protects the promenade.
+  box(0,.16,-12.5,89,.32,1.5,pale,true);
+  box(0,.205,-13.261,89,.13,.045,blue);
+  for(let x=-35;x<=35;x+=7){
+   box(x,.51,-12.48,.44,.42,.48,blue);
+   box(x,.74,-12.48,.79,.09,.74,pale);
+  }
   box(0,7.2,70,142,14.4,24,concrete,true);gridRoof(0,14.7,70,146,28);
   for(let i=-5;i<=5;i++){
    const x=i*12.4;
@@ -259,7 +291,13 @@ export function* buildAuthoredSceneSteps(spec,t){
   for(const y of [.22,11.72,14.31])box(0,y,56.83,142,.35,2.48,pale);
   for(const side of [-1,1])for(let k=0;k<7;k++)box(side*(49+k*2.7),.45+k*.32,16,2.55,.9+k*.64,52,concrete);
   for(const x of [-28,28])for(const s of [-1,1])beam([x+s*.48,.2,-11.6],[x+s*.48,2.1,-11.6],.05,silver);
-  vehicleStop(-20,-46,46);stairFlight(-74,-32,8,7);bed(-88,-54,12,26,17);bed(88,-54,12,26,17);annex('mall',-74,70,Math.PI/2);break;
+  for(let x=-46;x<=46;x+=2){
+   cylinder(x,.34,-20,.079,.096,.68,metal,8);
+   cylinder(x,.53,-20,.082,.082,.11,x%8===0?amber:pale,8);
+  }
+  box(0,.33,-20,92,.086,.104,metal);
+  solid(0,.34,-20,92.2,.68,.21);
+  stairFlight(-74,-32,8,7);bed(-88,-54,12,26,17);bed(88,-54,12,26,17);annex('mall',-74,70,Math.PI/2);break;
  }
  case 'echo_underpass':{
   footprint(168,164,0,7,pavement);box(0,15,12,146,1.6,43,concrete,true);

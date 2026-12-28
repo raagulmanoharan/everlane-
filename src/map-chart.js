@@ -10,12 +10,13 @@ export {destinations} from './map-destinations.js';
 function roadLayer(paths,view){
   const strokes=Array.from({length:5},()=>new Path2D());
   for(const {r,points:p} of paths){
-    if(r.junction||r.kind==='fork')continue;
     const main=r.kind==='highway'||r.kind==='avenue';
-    if(r.site||r.urban&&!main||r.kind==='avenue'&&!r.crosstown&&r.width<12)continue;
+    // Keep side streets and campus access roads on the county plate.
+    // Use a lighter pen than the main roads even in a dense town.
+    const local=r.site||r.junction||r.kind==='fork'||r.urban&&!main||r.kind==='avenue'&&!r.crosstown&&r.width<12;
     const dirt=r.surface&&r.surface!=='asphalt';
     const arterial=r.kind==='avenue'||r.kind==='arterial'||r.kind==='coast'||r.width>=9;
-    const path=strokes[r.kind==='highway'?4:arterial?3:r.urban?0:dirt?1:2];
+    const path=strokes[local?0:r.kind==='highway'?4:arterial?3:dirt?1:2];
     for(let i=0;;i=Math.min(i+4,r.count-1)){
       const k=(r.start+i)*8;
       const y=-northing(view,p[k],p[k+2]);
@@ -175,7 +176,6 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       const close=active&&Math.hypot(u-px,v-py)<36;
       if(close)showEnd=false;
       const hot=close||(hover||focus)===p.id;
-      if(!p.site&&!hot&&!active)continue;
       // Put the tiny locator below the model. The road end remains
       // selectable even when the model is offset to clear the driver's car.
       const head=p.id==='keeper_pier'||p.id==='north_observatory';
@@ -202,7 +202,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       c.shadowColor='#0a0a0a';c.shadowBlur=3;
       c.lineWidth=1.1;
       c.strokeStyle='#efdfb9';c.fillStyle='#171a15eb';
-      c.beginPath();c.arc(0,0,fit*4.6,0,Math.PI*2);c.fill();c.stroke();
+      c.beginPath();c.arc(0,0,fit*(p.site?4.6:3.5),0,Math.PI*2);c.fill();c.stroke();
       c.shadowBlur=0;c.fillStyle='#f3e6be';
       c.beginPath();c.arc(0,0,fit*1.48,0,Math.PI*2);c.fill();
       c.restore();
@@ -216,7 +216,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       c.fillStyle='#0f1211ed';c.strokeStyle='#ffdf9c73';c.lineWidth=1;
       c.beginPath();c.roundRect(u-a,v-d,a*2,d*2,3);c.fill();c.stroke();
       c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff0d0';c.fillText(p.name,u,v);
-      c.restore();hits.unshift({x:u,y:v,a,d,place:p});
+      c.restore();hits.unshift({x:u,y:v,a,d,place:p,caption:true});
     }
     if(proposal){
       c.strokeStyle='#ffcf83';c.lineWidth=2;c.beginPath();

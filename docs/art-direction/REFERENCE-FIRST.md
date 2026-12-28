@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Mere County after hours
+
+[ImageGen study](after-hours/reference.png) · [Brief](after-hours/reference.txt) · [Field observations, plan and measured assets](after-hours/README.md). The design sheet preceded the Blender models. Only the physical meshes and material data ship with the game.
+
 ## Two people in the passenger seat
 
 [Generated concept](cast/reference.webp) · [ImageGen direction](cast/reference.txt) · [Actual models and performance comparison](../story/CAST_AUDIT.md)

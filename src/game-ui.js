@@ -87,7 +87,7 @@ export function createGameUI() {
     <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
-      <button type="button" data-menu-action="drive" class="menu-item"><span>New Story</span></button>
+      <button type="button" data-menu-action="drive" class="menu-item"><span>Drive</span></button>
       <button type="button" data-menu-action="new-journey" class="menu-item" hidden>New Story</button>
       <button type="button" data-menu-action="free" class="menu-item">Free Roam</button>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
@@ -308,11 +308,12 @@ export function createGameUI() {
     const changed=journey?.error==='changed';
     const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
     const openingPreview=journey?.preview==="opening";
-    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":journey?.shortDrive?"Story Mode · 20 min":"Story Mode";
+    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":journey?.openRoad?"Drive":openingPreview?"Play opening":journey?.shortDrive?"Story Mode · 20 min":"Story Mode";
     primary.hidden=!!journey?.blocked;
-    menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney||changed||!!journey?.preview;
+    const restart=menu.querySelector('[data-menu-action="new-journey"]');
+    if(restart)restart.hidden=!journey?.hasJourney||changed||!!journey?.preview;
     const free=menu.querySelector('[data-menu-action="free"]');
-    free.textContent=started&&journey?.free?"Resume Free Roam":"Free Roam";
+    if(free)free.textContent=started&&journey?.free?"Resume Free Roam":"Free Roam";
     const warning=menu.querySelector('[data-save-notice]');
     warning.hidden=!journey?.error&&!journey?.preview;
     warning.textContent=openingPreview?"This preview won’t change your journey.":journey?.preview?"Photographer preview · This drive won’t change your journey.":changed?"Your journey changed in another tab. Reload to continue.":
@@ -324,7 +325,7 @@ export function createGameUI() {
       el.hidden = context !== "home";
     menu.scrollTop = 0;
     setPanel(context === "pause" ? initialPanel : "overview");
-    if(context === "home")(primary.hidden||journey?.free?free:primary).focus({preventScroll:true});
+    if(context === "home")(free&&(primary.hidden||journey?.free)?free:primary).focus({preventScroll:true});
   }
   function resume() {
     frameRate.reset();fpsOutput.textContent="— FPS";
@@ -357,7 +358,7 @@ export function createGameUI() {
     if (!button) return;
     const action = button.dataset.menuAction;
     const journey=callbacks.journey;
-    if (action === "drive" && context==="home" && journey?.free) callbacks.onJourney("elsewhere",false);
+    if (action === "drive" && context==="home" && journey?.free && !journey.openRoad) callbacks.onJourney("elsewhere",false);
     else if (action === "drive") resume();
     else if (action === "free") {
       if(journey?.free)resume();
@@ -517,6 +518,9 @@ export function createGameUI() {
     },
     connect(value) {
       callbacks = value;
+      if(value.journey?.openRoad){
+        menu.querySelectorAll('[data-menu-action="free"],[data-menu-action="new-journey"],[data-menu-panel="new-journey"]').forEach(el=>el.remove());
+      }
       if(value.journey&&!value.journey.free){
         menu.querySelectorAll('[data-menu-action="drives"],[data-menu-panel="drives"]').forEach(el=>el.remove());
       }else if(params.has('qa')){

@@ -4,6 +4,10 @@
 
 Internal review. Includes spoilers. The rehearsals use the branch starting at `c5b5f3e`. The comparison lane, time of day and assets match the previous West Reach build. Free Roam keeps the original county and controls. The old V3 evidence remains historical.
 
+## Mere County after hours
+
+[Photos and construction notes](../art-direction/after-hours/README.md) · [Jolt runs](../art-direction/after-hours/driving.json). The packaged game opened in Linux Chromium using compatibility graphics. The title entered Drive, accepted steering controls and displayed 19 public stops with a route to the baths. The separate map fixture routed every stop with mouse and emulated touch and restored Continue. The island simulation covers 24 through runs, 22 parking approaches and nine additional short drives. Shelter, screen and access changes do not constitute a story acceptance or a physical device benchmark.
+
 ## The two passenger performances
 
 [Rehearsal and gameplay frames](CAST_AUDIT.md) · [Blind readings and complete scene audit](STORY_COVERAGE.md) · [Acting sheet](PERFORMANCES.md) · [Test list](evidence/cast/tests.json) · [Drive log](evidence/cast/run.json)

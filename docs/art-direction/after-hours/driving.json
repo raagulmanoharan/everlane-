@@ -1,0 +1,1488 @@
+{
+  "keeper_pier": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Mere Lantern Wharf",
+      "entry": 1147,
+      "exit": 355,
+      "from": 129,
+      "to": 146,
+      "up": 21,
+      "down": 4,
+      "turn": 379,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 1809.273,
+        "passed": true,
+        "progress": 1806.273,
+        "maxError": 0.56,
+        "seconds": 325.75,
+        "maxSpeed": 5.998,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 1809.273,
+        "passed": true,
+        "progress": 1806.291,
+        "maxError": 0.578,
+        "seconds": 323.55,
+        "maxSpeed": 6.057,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 111.837,
+        "passed": true,
+        "parked": {
+          "x": 24.277,
+          "z": -55.768,
+          "offset": 0.277,
+          "short": 1.768,
+          "bearingError": 9.624,
+          "margin": 2.984,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 26.773,
+        "departed": 72.23,
+        "progress": 109.526,
+        "reverseMetres": 21.743,
+        "maxError": 1.072,
+        "seconds": 57.533,
+        "tyreMargin": 1.166,
+        "endMargin": 0.082,
+        "maxSpeed": 2.409,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 111.837,
+        "passed": true,
+        "parked": {
+          "x": 23.723,
+          "z": -55.776,
+          "offset": 0.277,
+          "short": 1.776,
+          "bearingError": 9.532,
+          "margin": 2.976,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 55.234,
+        "departed": 9.777,
+        "progress": 109.518,
+        "reverseMetres": 21.742,
+        "maxError": 1.077,
+        "seconds": 57.467,
+        "tyreMargin": 1.168,
+        "endMargin": 0.086,
+        "maxSpeed": 2.41,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "keeper_pier",
+      "length": 21,
+      "remaining": 0.8674249093528488,
+      "elapsed": 440,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": -23,
+        "z": -44.86742490935285
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "north_observatory": {
+    "profileMetresAndTurnDegrees": {
+      "name": "North Meridian Observatory",
+      "entry": 2969,
+      "exit": 2916,
+      "from": 91,
+      "to": 254,
+      "up": 170,
+      "down": 7,
+      "turn": 1164,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 6617.622,
+        "passed": true,
+        "progress": 6614.689,
+        "maxError": 1.699,
+        "seconds": 1165.983,
+        "maxSpeed": 6.045,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      },
+      {
+        "direction": -1,
+        "length": 6617.622,
+        "passed": true,
+        "progress": 6614.658,
+        "maxError": 0.525,
+        "seconds": 1165.65,
+        "maxSpeed": 6.002,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 113.229,
+        "passed": true,
+        "parked": {
+          "x": 86.778,
+          "z": 65.052,
+          "offset": 0.052,
+          "short": 1.778,
+          "bearingError": 4.358,
+          "margin": 5.025,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 460.472,
+        "departed": 505.928,
+        "progress": 110.906,
+        "reverseMetres": 23.846,
+        "maxError": 0.937,
+        "seconds": 58.983,
+        "tyreMargin": 0.744,
+        "endMargin": 0.171,
+        "maxSpeed": 2.384,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 113.229,
+        "passed": true,
+        "parked": {
+          "x": 86.776,
+          "z": 64.947,
+          "offset": 0.053,
+          "short": 1.776,
+          "bearingError": 4.455,
+          "margin": 5.026,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 488.926,
+        "departed": 443.471,
+        "progress": 110.908,
+        "reverseMetres": 23.836,
+        "maxError": 0.93,
+        "seconds": 58.867,
+        "tyreMargin": 0.742,
+        "endMargin": 0.167,
+        "maxSpeed": 2.392,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "north_observatory",
+      "length": 58,
+      "remaining": 0.8733241908139462,
+      "elapsed": 971,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 0,
+        "z": -41.873324190813946
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "last_mile_overlook": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Last Mile Survey Terrace",
+      "entry": 473,
+      "exit": 476,
+      "from": 100,
+      "to": 89,
+      "up": 0,
+      "down": 11,
+      "turn": 315,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 1372.196,
+        "passed": true,
+        "progress": 1369.199,
+        "maxError": 1.709,
+        "seconds": 248.133,
+        "maxSpeed": 6.038,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 1372.196,
+        "passed": true,
+        "progress": 1369.228,
+        "maxError": 0.451,
+        "seconds": 248.433,
+        "maxSpeed": 5.961,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 113.227,
+        "passed": true,
+        "parked": {
+          "x": 52.871,
+          "z": 56.767,
+          "offset": 0.129,
+          "short": 1.767,
+          "bearingError": 5.3,
+          "margin": 5.025,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 144.215,
+        "departed": 189.666,
+        "progress": 110.907,
+        "reverseMetres": 23.976,
+        "maxError": 0.963,
+        "seconds": 58.8,
+        "tyreMargin": 0.729,
+        "endMargin": 0.15,
+        "maxSpeed": 2.379,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 112.998,
+        "passed": true,
+        "parked": {
+          "x": 53.125,
+          "z": 56.773,
+          "offset": 0.125,
+          "short": 1.773,
+          "bearingError": 5.321,
+          "margin": 5.019,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 172.663,
+        "departed": 127.217,
+        "progress": 110.671,
+        "reverseMetres": 23.982,
+        "maxError": 0.999,
+        "seconds": 58.583,
+        "tyreMargin": 0.684,
+        "endMargin": 0.156,
+        "maxSpeed": 2.386,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ]
+  },
+  "reservoir_steps": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Stillwater Gauge House",
+      "entry": 709,
+      "exit": 700,
+      "from": 18,
+      "to": 27,
+      "up": 9,
+      "down": 0,
+      "turn": 310,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 1995.072,
+        "passed": true,
+        "progress": 1992.117,
+        "maxError": 1.408,
+        "seconds": 362.4,
+        "maxSpeed": 5.955,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      },
+      {
+        "direction": -1,
+        "length": 1995.072,
+        "passed": true,
+        "progress": 1992.139,
+        "maxError": 1.233,
+        "seconds": 361.367,
+        "maxSpeed": 5.952,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 128.295,
+        "passed": true,
+        "parked": {
+          "x": -74.625,
+          "z": -33.739,
+          "offset": 0.181,
+          "short": 1.77,
+          "bearingError": 3.495,
+          "margin": 12.39,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 41.558,
+        "departed": 87.013,
+        "progress": 125.98,
+        "reverseMetres": 31.16,
+        "maxError": 0.866,
+        "seconds": 65,
+        "tyreMargin": 0.785,
+        "endMargin": 0.176,
+        "maxSpeed": 2.388,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 128.409,
+        "passed": true,
+        "parked": {
+          "x": -74.629,
+          "z": -33.743,
+          "offset": 0.176,
+          "short": 1.773,
+          "bearingError": 3.401,
+          "margin": 12.388,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 70.04,
+        "departed": 24.566,
+        "progress": 126.093,
+        "reverseMetres": 31.578,
+        "maxError": 0.828,
+        "seconds": 65.65,
+        "tyreMargin": 0.886,
+        "endMargin": 0.182,
+        "maxSpeed": 2.381,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "reservoir_steps",
+      "length": 53,
+      "remaining": 0.8755900215328438,
+      "elapsed": 896,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 60,
+        "z": -8.875590021532844
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "orchard_screen": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Orchard Picture Field",
+      "entry": 1003,
+      "exit": 1542,
+      "from": 151,
+      "to": 144,
+      "up": 0,
+      "down": 7,
+      "turn": 367,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 3257.606,
+        "passed": true,
+        "progress": 3254.685,
+        "maxError": 0.445,
+        "seconds": 583.6,
+        "maxSpeed": 6,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 3257.606,
+        "passed": true,
+        "progress": 3254.654,
+        "maxError": 0.449,
+        "seconds": 582.617,
+        "maxSpeed": 5.946,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 134.429,
+        "passed": true,
+        "parked": {
+          "x": -81.753,
+          "z": 47.268,
+          "offset": 0.003,
+          "short": 1.773,
+          "bearingError": 0.261,
+          "margin": 15.868,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 205.796,
+        "departed": 251.243,
+        "progress": 132.102,
+        "reverseMetres": 34.527,
+        "maxError": 0.973,
+        "seconds": 68.633,
+        "tyreMargin": 0.683,
+        "endMargin": 0.225,
+        "maxSpeed": 2.384,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 134.422,
+        "passed": true,
+        "parked": {
+          "x": -81.753,
+          "z": 47.268,
+          "offset": 0.003,
+          "short": 1.773,
+          "bearingError": 0.217,
+          "margin": 15.868,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 234.251,
+        "departed": 188.796,
+        "progress": 132.103,
+        "reverseMetres": 34.673,
+        "maxError": 0.953,
+        "seconds": 68.65,
+        "tyreMargin": 0.631,
+        "endMargin": 0.225,
+        "maxSpeed": 2.393,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "orchard_screen",
+      "length": 146,
+      "remaining": 0.8743766683146532,
+      "elapsed": 2223,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 0,
+        "z": 69.12562333168535
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "departure_court": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Mere Departure Court",
+      "entry": 589,
+      "exit": 581,
+      "from": 84,
+      "to": 91,
+      "up": 7,
+      "down": 0,
+      "turn": 449,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 1447.113,
+        "passed": true,
+        "progress": 1444.129,
+        "maxError": 0.416,
+        "seconds": 255.2,
+        "maxSpeed": 5.936,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 1447.113,
+        "passed": true,
+        "progress": 1444.152,
+        "maxError": 0.403,
+        "seconds": 256.417,
+        "maxSpeed": 5.963,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 139.228,
+        "passed": true,
+        "parked": {
+          "x": 52.73,
+          "z": -14.23,
+          "offset": 0.27,
+          "short": 1.77,
+          "bearingError": 9.104,
+          "margin": 17.985,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 32.359,
+        "departed": 77.822,
+        "progress": 136.922,
+        "reverseMetres": 36.564,
+        "maxError": 0.84,
+        "seconds": 70.267,
+        "tyreMargin": 0.715,
+        "endMargin": 0.096,
+        "maxSpeed": 2.394,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 139.228,
+        "passed": true,
+        "parked": {
+          "x": 53.277,
+          "z": -14.233,
+          "offset": 0.277,
+          "short": 1.767,
+          "bearingError": 9.151,
+          "margin": 17.988,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 60.816,
+        "departed": 15.367,
+        "progress": 136.91,
+        "reverseMetres": 36.625,
+        "maxError": 0.842,
+        "seconds": 70.25,
+        "tyreMargin": 0.707,
+        "endMargin": 0.086,
+        "maxSpeed": 2.388,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "departure_court",
+      "length": 40,
+      "remaining": 0.8750843755897222,
+      "elapsed": 713,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 0,
+        "z": 20.124915624410278
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "relay_garden": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Hollow Relay Station",
+      "entry": 1045,
+      "exit": 1036,
+      "from": 106,
+      "to": 116,
+      "up": 10,
+      "down": 0,
+      "turn": 427,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 2811.73,
+        "passed": true,
+        "progress": 2808.793,
+        "maxError": 1.835,
+        "seconds": 508.8,
+        "maxSpeed": 5.972,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      },
+      {
+        "direction": -1,
+        "length": 2811.73,
+        "passed": true,
+        "progress": 2808.797,
+        "maxError": 0.577,
+        "seconds": 505.483,
+        "maxSpeed": 5.934,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1,
+        "insideHall": true
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 126.605,
+        "passed": true,
+        "parked": {
+          "x": 83.227,
+          "z": 82.273,
+          "offset": 0.032,
+          "short": 1.768,
+          "bearingError": 2.483,
+          "margin": 11.844,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 433.001,
+        "departed": 478.444,
+        "progress": 124.281,
+        "reverseMetres": 30.84,
+        "maxError": 1.065,
+        "seconds": 66.017,
+        "tyreMargin": 0.673,
+        "endMargin": 0.185,
+        "maxSpeed": 2.389,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 126.717,
+        "passed": true,
+        "parked": {
+          "x": 83.25,
+          "z": 82.263,
+          "offset": 0.057,
+          "short": 1.776,
+          "bearingError": 3.499,
+          "margin": 11.823,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 461.457,
+        "departed": 416.012,
+        "progress": 124.386,
+        "reverseMetres": 30.862,
+        "maxError": 0.886,
+        "seconds": 64.533,
+        "tyreMargin": 0.668,
+        "endMargin": 0.185,
+        "maxSpeed": 2.383,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "relay_garden",
+      "length": 26,
+      "remaining": 0.8887740775826387,
+      "elapsed": 514,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 0,
+        "z": -46.88877407758264
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "blue_hour_lido": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Blue Hour Baths",
+      "entry": 554,
+      "exit": 1169,
+      "from": 124,
+      "to": 115,
+      "up": 0,
+      "down": 9,
+      "turn": 152,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 2451.042,
+        "passed": true,
+        "progress": 2448.059,
+        "maxError": 0.446,
+        "seconds": 448.883,
+        "maxSpeed": 6.035,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 2451.042,
+        "passed": true,
+        "progress": 2448.069,
+        "maxError": 0.452,
+        "seconds": 450.683,
+        "maxSpeed": 5.957,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 124.249,
+        "passed": true,
+        "parked": {
+          "x": 82.745,
+          "z": -31.669,
+          "offset": 0.001,
+          "short": 1.776,
+          "bearingError": 0.066,
+          "margin": 17.283,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 562.68,
+        "departed": 594.376,
+        "progress": 121.939,
+        "reverseMetres": 36.05,
+        "maxError": 0.864,
+        "seconds": 63.917,
+        "tyreMargin": 0.801,
+        "endMargin": 0.231,
+        "maxSpeed": 2.382,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 124.148,
+        "passed": true,
+        "parked": {
+          "x": 82.739,
+          "z": -31.669,
+          "offset": 0.002,
+          "short": 1.77,
+          "bearingError": 0.138,
+          "margin": 17.287,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 591.147,
+        "departed": 545.698,
+        "progress": 121.827,
+        "reverseMetres": 36.097,
+        "maxError": 0.838,
+        "seconds": 64.033,
+        "tyreMargin": 0.829,
+        "endMargin": 0.224,
+        "maxSpeed": 2.386,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "blue_hour_lido",
+      "length": 27,
+      "remaining": 0.8742730910671526,
+      "elapsed": 525,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 16,
+        "z": -26.874273091067153
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "echo_underpass": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Return Crossing",
+      "entry": 680,
+      "exit": 1524,
+      "from": 47,
+      "to": 58,
+      "up": 11,
+      "down": 0,
+      "turn": 273,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 2480.053,
+        "passed": true,
+        "parked": {
+          "localX": 39.234,
+          "localZ": -50.086,
+          "speed": 0,
+          "grounded": 4
+        },
+        "progress": 2477.72,
+        "maxError": 0.762,
+        "seconds": 471.75,
+        "maxSpeed": 5.921,
+        "edges": [
+          "highway",
+          "main",
+          "photo-manoeuvre",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 2481.266,
+        "passed": true,
+        "parked": {
+          "localX": 39.232,
+          "localZ": -49.89,
+          "speed": 0,
+          "grounded": 4
+        },
+        "progress": 2478.937,
+        "maxError": 0.73,
+        "seconds": 472.333,
+        "maxSpeed": 5.921,
+        "edges": [
+          "highway",
+          "exit",
+          "main",
+          "photo-manoeuvre"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "echo_underpass",
+      "length": 40,
+      "remaining": 0.8769531251428595,
+      "elapsed": 710,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 39.123046875,
+        "z": -49.999984170839525
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "winter_conservatory": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Morrow Winter Garden",
+      "entry": 870,
+      "exit": 1489,
+      "from": 124,
+      "to": 115,
+      "up": 0,
+      "down": 9,
+      "turn": 348,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 3097.924,
+        "passed": true,
+        "progress": 3094.991,
+        "maxError": 1.68,
+        "seconds": 559.967,
+        "maxSpeed": 5.982,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 3097.924,
+        "passed": true,
+        "progress": 3094.94,
+        "maxError": 0.457,
+        "seconds": 560.083,
+        "maxSpeed": 5.999,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 118.17,
+        "passed": true,
+        "parked": {
+          "x": 118.273,
+          "z": 75.645,
+          "offset": 0.018,
+          "short": 1.762,
+          "bearingError": 0.051,
+          "margin": 7.382,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 465.155,
+        "departed": 510.611,
+        "progress": 115.857,
+        "reverseMetres": 25.846,
+        "maxError": 0.937,
+        "seconds": 61.05,
+        "tyreMargin": 0.813,
+        "endMargin": 0.222,
+        "maxSpeed": 2.39,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 118.06,
+        "passed": true,
+        "parked": {
+          "x": 118.27,
+          "z": 75.645,
+          "offset": 0.017,
+          "short": 1.766,
+          "bearingError": 1.407,
+          "margin": 7.359,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 493.619,
+        "departed": 448.162,
+        "progress": 115.752,
+        "reverseMetres": 25.968,
+        "maxError": 0.917,
+        "seconds": 61.017,
+        "tyreMargin": 0.781,
+        "endMargin": 0.201,
+        "maxSpeed": 2.381,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "excursion": {
+      "id": "winter_conservatory",
+      "length": 43,
+      "remaining": 0.8682345553424966,
+      "elapsed": 753,
+      "impacts": 0,
+      "scrapes": 0,
+      "pos": {
+        "x": 0,
+        "z": -29.868234555342497
+      },
+      "stopped": 61,
+      "recoveries": 0
+    }
+  },
+  "hollow_grove": {
+    "profileMetresAndTurnDegrees": {
+      "name": "The Old-Growth Grove",
+      "entry": 651,
+      "exit": 662,
+      "from": 117,
+      "to": 124,
+      "up": 8,
+      "down": 1,
+      "turn": 263,
+      "surface": "asphalt"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 1875.517,
+        "passed": true,
+        "progress": 1872.57,
+        "maxError": 0.542,
+        "seconds": 346.583,
+        "maxSpeed": 6.538,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 1875.517,
+        "passed": true,
+        "progress": 1872.544,
+        "maxError": 0.537,
+        "seconds": 345.033,
+        "maxSpeed": 6.57,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 131.227,
+        "passed": true,
+        "parked": {
+          "x": 34.867,
+          "z": 59.766,
+          "offset": 0.133,
+          "short": 1.766,
+          "bearingError": 4.573,
+          "margin": 14.434,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 190.211,
+        "departed": 235.66,
+        "progress": 128.91,
+        "reverseMetres": 33,
+        "maxError": 0.88,
+        "seconds": 67.233,
+        "tyreMargin": 0.715,
+        "endMargin": 0.159,
+        "maxSpeed": 2.388,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 131.228,
+        "passed": true,
+        "parked": {
+          "x": 35.133,
+          "z": 59.77,
+          "offset": 0.133,
+          "short": 1.77,
+          "bearingError": 4.568,
+          "margin": 14.431,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 218.674,
+        "departed": 173.213,
+        "progress": 128.919,
+        "reverseMetres": 33.094,
+        "maxError": 0.881,
+        "seconds": 67.283,
+        "tyreMargin": 0.738,
+        "endMargin": 0.161,
+        "maxSpeed": 2.396,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ]
+  },
+  "sad_hill": {
+    "profileMetresAndTurnDegrees": {
+      "name": "Sad Hill Cemetery",
+      "entry": 841,
+      "exit": 2156,
+      "from": 121,
+      "to": 144,
+      "up": 23,
+      "down": 0,
+      "turn": 259,
+      "surface": "gravel"
+    },
+    "arrival": [
+      {
+        "direction": 1,
+        "length": 3924.156,
+        "passed": true,
+        "progress": 3921.163,
+        "maxError": 1.662,
+        "seconds": 713.133,
+        "maxSpeed": 5.884,
+        "edges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 3924.156,
+        "passed": true,
+        "progress": 3921.236,
+        "maxError": 0.431,
+        "seconds": 711.583,
+        "maxSpeed": 5.908,
+        "edges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ],
+    "parking": [
+      {
+        "direction": 1,
+        "length": 109.837,
+        "passed": true,
+        "parked": {
+          "x": 8.238,
+          "z": -0.124,
+          "offset": 0.124,
+          "short": 1.762,
+          "bearingError": 5.112,
+          "margin": 2.433,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 140.766,
+        "departed": 186.219,
+        "progress": 107.528,
+        "reverseMetres": 20.743,
+        "maxError": 1.043,
+        "seconds": 57.767,
+        "tyreMargin": 0.916,
+        "endMargin": 0.133,
+        "maxSpeed": 2.435,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      },
+      {
+        "direction": -1,
+        "length": 109.837,
+        "passed": true,
+        "parked": {
+          "x": 8.234,
+          "z": 0.126,
+          "offset": 0.126,
+          "short": 1.766,
+          "bearingError": 5.155,
+          "margin": 2.428,
+          "grounded": 4,
+          "speed": 0,
+          "registered": true
+        },
+        "rejoined": 169.231,
+        "departed": 123.774,
+        "progress": 107.528,
+        "reverseMetres": 20.758,
+        "maxError": 1.043,
+        "seconds": 57.817,
+        "tyreMargin": 0.92,
+        "endMargin": 0.148,
+        "maxSpeed": 2.423,
+        "impacts": 0,
+        "scrapes": 0,
+        "airborne": 0,
+        "recoveries": 0,
+        "emergencyBuilds": 1
+      }
+    ]
+  }
+}

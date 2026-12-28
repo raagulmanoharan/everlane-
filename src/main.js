@@ -11,7 +11,7 @@ import {createOpening} from './narrative/opening.js';
 import {createNarrativeSound} from './narrative/sound.js';
 import {createPlaces,createFreeField,windowReturnPose} from './narrative/places.js';
 import {personalArrival} from './narrative/return.js';
-import {createJourneySession,journeyLink,photographerPreview} from './narrative/modes.js';
+import {createDriveSession,journeyLink,photographerPreview} from './narrative/modes.js';
 import {createKnowledge} from './narrative/knowledge.js';
 import {readNarrativeState,validStoryRecord} from './narrative/v6-director.js';
 import {V6_START,V6_COAST} from './narrative/v6-route.js';
@@ -127,7 +127,7 @@ try {
   const still=params.get('story')==='still'&&!params.has('preview');
   const hour=still||params.get('story')==='v7'&&!params.has('preview');
   const validator=still?(await import('./narrative/still/director.js')).validStoryRecord:hour?(await import('./narrative/v7/director.js')).validStoryRecord:validStoryRecord;
-  const journey=createJourneySession(params,browserStorage,validator,hour);
+  const journey=createDriveSession(params,browserStorage,validator,hour);
   const flags=narrativeFlags(params,journey.mode),qa=params.has('qa');
   const driveStartStorage=journey.free?browserStorage:journey.storage;
   const modeEntry=params.get('entry')==='drive';
@@ -701,12 +701,13 @@ try {
     }
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!story?.locked&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
-  const journal=journey.free?createDiscoveryJournal({world,seed:worldSeed,pauseMenu,qa}):null;
-  const echoes=!plain&&journal?createCountyEchoes({scene,world,known:journal.state.found,playSound:playCountySound,qa}):null;
+  const journal=journey.free&&(!journey.openRoad||fieldReview)?createDiscoveryJournal({world,seed:worldSeed,pauseMenu,qa}):null;
+  // Roadside sound and light can occur without the patrol UI or its journal.
+  const echoes=journey.free&&(journey.openRoad||!plain)?createCountyEchoes({scene,world,known:journal?.state.found,playSound:playCountySound,qa}):null;
   const turnGuide=createTurnGuide(scene),hud=$('game-hud');
   const countyMap=createCountyMap({
     world,position,menu:pauseMenu,hud,showMap:ui.showMap,
-    knowledge,discovered:()=>journal?.state.found,
+    knowledge,discovered:journal?()=>journal.state.found:undefined,
     facing:()=>carYaw()+Math.PI,
     heading:()=>{
       // Follow the actual direction of travel, including reverse and slides.

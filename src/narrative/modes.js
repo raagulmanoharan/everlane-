@@ -64,9 +64,25 @@ function laneAddress(county,world,{x,y,z},heading){
   return address;
 }
 
+// Regular launches, including old free-drive and scenic links, share the
+// existing lane bookmark. Only explicit story links and rehearsals use the
+// archived menu, survey and saves. A previous mode choice cannot opt us in.
+export function createDriveSession(params,store,storyV6,v7=false){
+  const explicit=params.has('story')||['photographer','opening'].includes(params.get('preview'))||
+    ['1','replay'].includes(params.get('opening'))||params.get('narrative')==='1'||
+    params.has('roadTest')||params.has('lab');
+  const archive=params.get('mode')==='elsewhere'||params.has('encounter')||
+    params.get('narrative')==='0'||(explicit&&params.get('mode')!=='free');
+  if(explicit&&!params.has('mode')){
+    params=new URLSearchParams(params);
+    params.set('mode','elsewhere');
+  }
+  return createJourneySession(params,store,storyV6,v7,!archive);
+}
+
 // The unprefixed slot is the original game. Keep reading it in place so an
 // upgrade doesn't require copying any saves or guessing which survey was June's.
-export function createJourneySession(params,store,storyV6,v7=false){
+export function createJourneySession(params,store,storyV6,v7=false,openRoad=false){
   // The journey and map are incompatible with the legacy five-rider clock.
   // Leave those slots intact. Mode settings and Free Roam use their old keys.
   const qa=params.has('qa'), suffix=qa?'.qa':'';
@@ -88,13 +104,13 @@ export function createJourneySession(params,store,storyV6,v7=false){
   const storyKey=STORY_KEY+suffix;
   let generation=0,preferred,issue=store?null:'unavailable',active=false,leaving=false;
   let expectedStory=null,alreadyDrove=false;
-  try{
+  if(!openRoad)try{
     preferred=store?.getItem(modeKey);
     const pointer=store?.getItem(slotKey)??'0';
     generation=Number(pointer);
     if(!Number.isSafeInteger(generation)||generation<0||String(generation)!==pointer)issue='unsupported';
   }catch{issue='unavailable';}
-  const free=lab||params.get('narrative')==='0'||(!qa&&addressed)||
+  const free=openRoad||lab||params.get('narrative')==='0'||(!qa&&addressed)||
     (params.get('mode')??(qa?'elsewhere':preferred))==='free';
   const mode=free?'free':'elsewhere';
   const prefix=n=>(edition?edition+'.':storyV6?'v6.':'')+(n?'journey.'+(1+n%2)+'.':'');
@@ -102,7 +118,7 @@ export function createJourneySession(params,store,storyV6,v7=false){
   // A different tab can advance the same journey without rotating slots.
   // Compare its last published story only on entry, reset or a batched save.
   function current(){
-    if(!store||issue==='unavailable')return true;
+    if(openRoad||!store||issue==='unavailable')return true;
     try{
       if((store.getItem(slotKey)??'0')===String(generation)&&
           store.getItem(key(storyKey))===expectedStory)return true;
@@ -132,7 +148,7 @@ export function createJourneySession(params,store,storyV6,v7=false){
     removeItem:id=>write(id,null,true)
   };
   let existing=false;
-  try{
+  if(!openRoad)try{
     expectedStory=storage?.getItem(storyKey)??null;
     if(expectedStory!=null){
       if(!(storyV6||validStoryRecord)(expectedStory))issue='corrupt';
@@ -145,7 +161,7 @@ export function createJourneySession(params,store,storyV6,v7=false){
   // generation in one write, after clearing the *inactive* slot. Stale
   // pagehide handlers and other tabs cannot overwrite the new journey.
   function startOver(){
-    if(!store||leaving||!Number.isSafeInteger(generation+1)||generation<0)return false;
+    if(openRoad||!store||leaving||!Number.isSafeInteger(generation+1)||generation<0)return false;
     try{
       if(!current()||issue==='unavailable'||issue==='changed')return false;
       const target=prefix(generation+1);
@@ -164,7 +180,9 @@ export function createJourneySession(params,store,storyV6,v7=false){
       const saved=JSON.parse((free?store:storage)?.getItem(bookmark)??'null');
       if(!saved||typeof saved.road!=='string'||!Number.isSafeInteger(saved.index)||
          ![-1,1].includes(saved.direction))return null;
-      return resolveLane(county,world,saved);
+      const pose=resolveLane(county,world,saved);
+      if(openRoad&&pose)existing=true;
+      return pose;
     }catch{return null;}
   }
   // Save only a safe road address. Resume uses the normal lane constructor,
@@ -190,16 +208,16 @@ export function createJourneySession(params,store,storyV6,v7=false){
     }
   }
   return {
-    free,mode,preview,storage,resume,checkpoint,startOver,addressed,current,
+    free,mode,preview,storage,resume,checkpoint,startOver,addressed,current,openRoad,
     shortDrive:edition==='still20',
-    get hasJourney(){return existing||(!free&&active)||this.blocked;},
+    get hasJourney(){return existing||((openRoad||!free)&&active)||this.blocked;},
     get blocked(){return ['unsupported','corrupt','changed'].includes(issue);},
     get error(){return issue;},
     protect(reason){if(reason&&!this.blocked)issue=reason;},
     begin(){
       if(!free&&(this.blocked||!current()))return false;
       active=true;
-      if(issue!=='unavailable')try{store?.setItem(modeKey,mode);}catch{issue??='write-failed';}
+      if(!openRoad&&issue!=='unavailable')try{store?.setItem(modeKey,mode);}catch{issue??='write-failed';}
       return true;
     }
   };

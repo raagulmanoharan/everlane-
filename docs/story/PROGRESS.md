@@ -1,5 +1,9 @@
 # West Reach · Story Mode V6
 
+## Open road · After hours
+
+[Island survey and Blender sources](../art-direction/after-hours/README.md) · Integrated and tested on a feature branch. A single default drive, full public map, 12 rebuilt foregrounds and seven new lanes. The old story records below describe optional archived URLs. Desktop hardware and physical touch review remain open.
+
 ## V7 production
 
 - [V7 07 · The long way home in twenty minutes](../elsewhere-narrative/still/PRODUCTION.md#twenty-minute-drive) · Separate story clock and save. Playable, with provisional character voices and staging. Historical evidence remains below.

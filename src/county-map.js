@@ -257,11 +257,11 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       if(panel==='field-guide'){
         prepareRoads();refreshPlaces();
         directory.replaceChildren();
-        if(knowledge){
+        if(knowledge||!discovered){
           directory.innerHTML='<h2>Places</h2>';
-          if(!places.length)directory.insertAdjacentHTML('beforeend','<p>Places you visit will appear here.</p>');
+          if(knowledge&&!places.length)directory.insertAdjacentHTML('beforeend','<p>Places you visit will appear here.</p>');
         }
-        const found=knowledge?null:new Set(discovered());
+        const found=knowledge||!discovered?null:new Set(discovered());
         for(const p of places){
           if(found?.has(p.id))continue;
           if(!directory.children.length)directory.innerHTML='<h3>Scenic destinations</h3>';
@@ -340,7 +340,17 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     return matchMedia('(orientation: portrait)').matches?[v*view.width,(1-u)*view.height]:[u*view.width,v*view.height];
   }
   function hitAt([u,v]){
-    return hits.find(h=>Math.abs(h.x-u)<=h.a&&Math.abs(h.y-v)<=h.d)?.place;
+    // On smaller phones a public viewpoint and a neighbouring landmark can
+    // share a touch target. Pick the closest mark, preserving text priority.
+    let best=Infinity,place;
+    for(const hit of hits){
+      const dx=hit.x-u,dy=hit.y-v;
+      if(Math.abs(dx)>hit.a||Math.abs(dy)>hit.d)continue;
+      if(knowledge||hit.caption)return hit.place;
+      const distance=dx*dx+dy*dy;
+      if(distance<best){best=distance;place=hit.place;}
+    }
+    return place;
   }
   function select(point){
     if(surveyPending||driver.hidden)return;

@@ -11,6 +11,7 @@ import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
 import {nearestRoadSurface,indexRoadNetwork,connectRoadNetwork,vergeClearance} from './destination-road-network.js';
 import {markRoadEndings} from './road-endings.js';
 import {addReturnAccess} from './return-crossing-access.js';
+import {addYardDrive} from './after-hours-access.js';
 import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
 import {returnCrossingPreview} from './return-crossing-clue.js';
 import {COUNTY} from './county-config.js';
@@ -61,6 +62,7 @@ export function createAuthoredSites(world){
    const bed={x,z,cut,alongZ:p.id==='keeper_pier',flat:p.id==='blue_hour_lido'};
    for(let row=Math.floor((z-24)/32);row<=Math.floor((z+24)/32);row++)entranceCuts.set(row,bed);
   }
+  if(addYardDrive(p))connectRoadNetwork(p,p.journey);
   p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
  function plan(id){

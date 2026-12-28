@@ -1,0 +1,62 @@
+{
+  "blue_hour_lido": {
+    "triangles": 8599,
+    "vertices": 15885,
+    "bytes": 81367
+  },
+  "departure_court": {
+    "triangles": 5922,
+    "vertices": 10839,
+    "bytes": 58211
+  },
+  "orchard_screen": {
+    "triangles": 6626,
+    "vertices": 12531,
+    "bytes": 65195
+  },
+  "echo_underpass": {
+    "triangles": 5743,
+    "vertices": 11047,
+    "bytes": 60323
+  },
+  "keeper_pier": {
+    "triangles": 8798,
+    "vertices": 16608,
+    "bytes": 117590
+  },
+  "reservoir_steps": {
+    "triangles": 12414,
+    "vertices": 23082,
+    "bytes": 133178
+  },
+  "north_observatory": {
+    "triangles": 10140,
+    "vertices": 19088,
+    "bytes": 138854
+  },
+  "relay_garden": {
+    "triangles": 10352,
+    "vertices": 20508,
+    "bytes": 114688
+  },
+  "hollow_grove": {
+    "triangles": 6732,
+    "vertices": 12852,
+    "bytes": 73461
+  },
+  "last_mile_overlook": {
+    "triangles": 6240,
+    "vertices": 11460,
+    "bytes": 61446
+  },
+  "winter_conservatory": {
+    "triangles": 13288,
+    "vertices": 25596,
+    "bytes": 215325
+  },
+  "sad_hill": {
+    "triangles": 7056,
+    "vertices": 13260,
+    "bytes": 83795
+  }
+}

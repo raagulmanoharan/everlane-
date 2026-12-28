@@ -1,25 +1,33 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from 'three/webgpu';
-import {float,normalLocal,positionGeometry,texture,uv,vec2} from 'three/tsl';
+import {attribute,float,normalLocal,positionGeometry,texture,uv,vec2} from 'three/tsl';
 import {surfaceLayer,live,projectedUV} from './render/surface-nodes.js';
 import {configureSnowMaterial} from './snow.js';
+import {AFTER_HOURS} from './after-hours-bounds.js';
 import {ROAD_SITE_ANCHORS} from './road-site-anchors.js';
 
 // Vertex colour includes contact shading baked at the joinery in Blender.
 // The only UV carries metal and roughness. Sample the county scans in metres
 // so rain streaks stay in place on both the distant sites and small props.
-function countyFinish(world){
+function countyFinish(world,afterHours){
   const material=new MeshStandardNodeMaterial({name:'County / exposed fittings',vertexColors:true});
   const wet=live(world.surfaceUniforms.surfaceWetness),p=positionGeometry;
   const {concrete,metal}=world.architecture.surfaces;
   const pores=texture(concrete.color,projectedUV(p,normalLocal).div(1.85)).g.sub(.24);
   const run=texture(metal.color,vec2(p.x.add(p.z.mul(.72)).mul(.75),p.y.mul(.12))).r;
+  // One triangle batch for all the painted parts and lit glass at a stop.
+  // Metal values above .95 are reserved for lamps in this second library.
+  const lamp=uv().x.greaterThan(.95).select(1.,0.);
+  if(afterHours){
+    material.name='County / after hours';
+    material.emissiveNode=attribute('color','vec3').mul(lamp).mul(1.5);
+  }
   surfaceLayer(material,'exposed fittings',24,s=>{
     const stain=run.sub(.12).mul(.58).clamp(0,.27);
     const soak=wet.mul(normalLocal.y.max(0).mul(.1).add(.07));
     return {
       color:s.color.mul(pores.mul(.8).add(1).sub(stain).clamp(.58,1.34)).mul(float(1).sub(soak)),
-      metalness:uv().x,
+      metalness:afterHours?uv().x.mul(lamp.oneMinus()):uv().x,
       roughness:uv().y.add(pores.mul(.19)).sub(soak).clamp(.24,.97)
     };
   });
@@ -27,13 +35,14 @@ function countyFinish(world){
   return material;
 }
 
-export function createSiteDetails(world){
+export function createSiteDetails(world,{afterHours=false}={}){
+  const folder=afterHours?'after-hours':'site-design';
   const loader=new GLTFLoader(),slots=new Map();
   let finish,lastX=Infinity,lastZ=Infinity,disposed=false;
 
   async function read(slot){
     const {id,controller}=slot;
-    const response=await fetch('/assets/site-design/'+id+'.glb.gz',{signal:controller.signal});
+    const response=await fetch('/assets/'+folder+'/'+id+'.glb.gz',{signal:controller.signal});
     if(!response.ok)throw Error('HTTP '+response.status);
     let data=await response.arrayBuffer();
     if(new Uint8Array(data)[0]===31)
@@ -45,7 +54,7 @@ export function createSiteDetails(world){
     model.material.dispose();
     if(controller.signal.aborted){model.geometry.dispose();return;}
     model.name='County / '+id;
-    model.material=finish??=countyFinish(world);
+    model.material=finish??=countyFinish(world,afterHours);
     model.receiveShadow=true;
     if(slot.anchor){
       const {x,y,z,yaw}=slot.anchor;
@@ -98,5 +107,32 @@ export function createSiteDetails(world){
       for(const id of slots.keys())release(id);
       finish?.dispose();
     }
+  };
+}
+
+// The detail meshes share the existing site's transform and lifetime. A late
+// arrival is aborted by the same eviction as its parent, including during
+// preparation. Roadside anchors have no second model.
+export function createIslandDetails(world){
+  const base=createSiteDetails(world);
+  const places=createSiteDetails(world,{afterHours:true});
+  return {
+    update:base.update,
+    prepare(id,anchor){
+      base.prepare(id,anchor);
+      if(Object.hasOwn(AFTER_HOURS,id))places.prepare(id);
+    },
+    attach(root,id,anchor){
+      const release=base.attach(root,id,anchor);
+      if(!Object.hasOwn(AFTER_HOURS,id))return release;
+      const drop=places.attach(root,id);
+      return ()=>{drop();release();};
+    },
+    release(id){places.release(id);base.release(id);},
+    async ready(){
+      const [ids]=await Promise.all([base.ready(),places.ready()]);
+      return ids;
+    },
+    dispose(){places.dispose();base.dispose();}
   };
 }

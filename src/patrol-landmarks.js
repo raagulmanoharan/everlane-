@@ -35,8 +35,7 @@ function* oatBanks(t,jitter,patches){
 
 export function* drainedBaths(t,jitter){
  const {box,beam,footprint,deferGeometry,concrete,pale,blue,metal,silver,dark,water,enamel}=t;
- // The raised coping and original pedestrian barrier retain their surveyed
- // dimensions. Only shallow pools remain between the broken lane markings.
+ // Shallow pools remain between the broken lane markings.
  box(0,.054,16,86.5,.052,54.5,blue);
  for(let x=-35;x<=35;x+=7){
   box(x,.085,16,.23,.01,50,concrete);
@@ -160,10 +159,13 @@ export function* pictureField(t,jitter){
    const k=side*(n+1)*237,edge=n<49;
    const x=side*(edge?6.8+jitter(k)*4.35:13+jitter(k)*60);
    const z=-48+jitter(k+1)*107;
-   if(x<-51&&z<-28)continue;
+   // Keep the booth foundations and both sightlines clean. Patches
+   // spread up to seven metres from a root in the windiest banks.
+   if((x<-51&&z<-28)||(Math.abs(x)<16&&z<-38))continue;
    const height=(.66+jitter(k+2)*.87)*(edge?.93:1.1);
    for(let j=0;j<19;j++){
     const u=x+(jitter(k+7+j)-.5)*(edge?3.2:7.5),v=z+(jitter(k+66+j)-.5)*9.5;
+    if(Math.abs(u)<6.15)continue;
     const h=(.55+jitter(k+106+j)*.65)*height;
     patches.push([u,.012,v,.62+.97*h,h]);
    }
