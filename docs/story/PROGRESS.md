@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · The long way home structure](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Audition the island voices and sketch the last crossing](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Compare the V7 cast and the separate ferry reading with Whisper](../elsewhere-narrative/v7/STATUS.md#task-07) · provisional, historical results retained.
