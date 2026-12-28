@@ -6,6 +6,16 @@ Open Drive · feature branch `feat/mere-county-after-hours` · baseline `ef8fba5
 
 The brief was a quieter road surface, a visible harbour light and more varied ground under the tyres. The reference informed the materials and the light. No reference imagery is loaded by the game. The photographs here use the car cameras in Chromium, on Linux software graphics, with scripted locations and times. The map captures use the game's map controls. There was no human drive or MacBook measurement. The game entry point in the distribution is `game-Drkgjhn4.js`.
 
+## In motion
+
+[Watch the 12.2-second capture](drive.mp4) · [Wheel samples, package and video checksums](playback.json)
+
+Wet clay at 0.0 s, loose gravel at 2.9 s, the harbour bend at 5.8 s and the stationary car at 8.5 s. These are four cuts of actual game output, captured silently at 20 frames per second of simulation with 60 Hz physics. The camera starts at a specified road position with an initial velocity on the moving shots. This is not a wall-clock performance recording. No images or light effects were composited over the game.
+
+![Actual gameplay after correction. The first row shows the approach and the second row shows the beam high above the quay](lantern.jpg)
+
+The packaged [game revision 318b8a6](https://github.com/raagulmanoharan/everlane-/commit/318b8a691e890dc12e9bc08021534cd5c4adebd4) passed a separate Chrome run. Drive opened, the car took input, all 19 places were available, a route to Blue Hour Baths opened the local survey, and Escape returned to driving. The zip contains 1,161 entries and a local launch guide. The full-frame mist correction was rechecked after finding a thin missing triangle in an early sweep.
+
 ## Reading the county
 
 Press Escape, choose Places, select a stop and choose Approach. The gold line follows the planned route. Drag to pan, scroll or pinch to zoom and press 0 to return to the county. All 19 public stops are available from the start. Minor service roads remain unlabelled.
@@ -70,6 +80,8 @@ The [raw samples](probe.json) compare the original and a candidate before the la
 The highway and cinema samples took longer while the other five medians fell. Small sample size, concurrent jobs and differences in streaming make the timings inconclusive. Texture counts do not measure texture bytes. Hardware frame pacing, long-session memory and real touch performance remain unverified.
 
 An independent agent reviewed stills without code or the brief. It found the main lanes clear and identified a hard edge in the mist, flat rails near the sites, a distant sign that was difficult to read and a label on top of a road. These prompted a new beam profile and triangle check, formed rails, larger two-line lighthouse lettering and adjacent-road checks for the map labels. The harbour apron is a stopping place. The pedestrian pier remains closed to cars. Grass still reaches the extreme shoulder in places. The fixed viewing angle can make a crossing look like a junction.
+
+A fresh agent reviewed the corrected images. It could read the lighthouse arrow, follow the bend and identify the parking route on the phone. No obstacle was visible across a lane. It still found the small lettering hard to read and the left turn harder to distinguish on wet pavement. The cabin pillar can partly mask the sign as it leaves frame. On the gravel road the timber rails repeat, and the bright reflections in two dirt ruts can resemble paint in a still. The light demonstration starts over the centreline to hold the beacon in view. The parking label and the name of the approach road may differ.
 
 One extra camera survey jumped to the grass outside the driving corridor at Stillwater, triggering vehicle recovery during the subsequent teleports. Those frames were excluded. The timing samples precede that jump. Driving footage uses separate fresh runs with wheel contacts checked.
 

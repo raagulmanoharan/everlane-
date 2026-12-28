@@ -1,0 +1,163 @@
+{
+  "Wet clay": {
+    "camera": "third-person",
+    "output": {
+      "x": 800,
+      "y": 450
+    },
+    "contact": [
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt"
+    ],
+    "wake": {
+      "active": 50,
+      "dust": 0,
+      "mud": 50,
+      "grit": 0,
+      "capacity": 180,
+      "looseDraws": 1,
+      "drawCalls": 1
+    },
+    "peak": {
+      "active": 50,
+      "dust": 0,
+      "mud": 50,
+      "grit": 0
+    },
+    "recoveries": 0,
+    "axisStart": [
+      1,
+      0,
+      0
+    ],
+    "axisLastSample": [
+      1,
+      0,
+      0
+    ]
+  },
+  "Gravel": {
+    "camera": "third-person",
+    "output": {
+      "x": 800,
+      "y": 450
+    },
+    "contact": [
+      "gravel",
+      "gravel",
+      "gravel",
+      "gravel"
+    ],
+    "wake": {
+      "active": 58,
+      "dust": 32,
+      "mud": 0,
+      "grit": 26,
+      "capacity": 180,
+      "looseDraws": 1,
+      "drawCalls": 1
+    },
+    "peak": {
+      "active": 57,
+      "dust": 33,
+      "mud": 0,
+      "grit": 28
+    },
+    "recoveries": 0,
+    "axisStart": [
+      1,
+      0,
+      0
+    ],
+    "axisLastSample": [
+      1,
+      0,
+      0
+    ]
+  },
+  "Harbour bend": {
+    "camera": "third-person",
+    "output": {
+      "x": 800,
+      "y": 450
+    },
+    "contact": [
+      "asphalt",
+      "asphalt",
+      "asphalt",
+      "asphalt"
+    ],
+    "wake": {
+      "active": 0,
+      "dust": 0,
+      "mud": 0,
+      "grit": 0,
+      "capacity": 180,
+      "looseDraws": 0,
+      "drawCalls": 0
+    },
+    "peak": {
+      "active": 0,
+      "dust": 0,
+      "mud": 0,
+      "grit": 0
+    },
+    "recoveries": 0,
+    "axisStart": [
+      0.026176948306528974,
+      0,
+      -0.9996573249755925
+    ],
+    "axisLastSample": [
+      0.9723699203929007,
+      0,
+      -0.23344536387579817
+    ]
+  },
+  "Lantern Quay": {
+    "camera": "third-person",
+    "output": {
+      "x": 800,
+      "y": 450
+    },
+    "contact": [
+      "asphalt",
+      "asphalt",
+      "asphalt",
+      "asphalt"
+    ],
+    "wake": {
+      "active": 0,
+      "dust": 0,
+      "mud": 0,
+      "grit": 0,
+      "capacity": 180,
+      "looseDraws": 0,
+      "drawCalls": 0
+    },
+    "peak": {
+      "active": 0,
+      "dust": 0,
+      "mud": 0,
+      "grit": 0
+    },
+    "recoveries": 0,
+    "axisStart": [
+      0.4771587602605959,
+      0,
+      0.8788171126614293
+    ],
+    "axisLastSample": [
+      -0.9723699203913372,
+      0,
+      0.23344536388231035
+    ]
+  },
+  "revision": "318b8a691e890dc12e9bc08021534cd5c4adebd4",
+  "build": "game-Drkgjhn4.js",
+  "archiveSHA256": "f949e9bd6af41a13880ee324a915ba152191d63ce52e99ce3cc83589ab29a854",
+  "timestamps": "20 frames per simulation second. The first and second shots start at 0 and 2.9 seconds. The third and fourth start at 5.8 and 8.5 seconds. Wheel and light diagnostics sampled every fifth frame.",
+  "footageSHA256": "d3e2507873155848936ce84897a9a8d6a3f5f8e1815c337eed93b594e001ffd8"
+}
