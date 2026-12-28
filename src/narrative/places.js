@@ -268,10 +268,11 @@ export function createPlaces({world,camera,scene,cockpit,flags={}}){
   const town=v6?townAddresses(county):null;
   let signs;
   const signPlan=()=>signs??=storySigns(county);
-  if(flags.v6&&v6)world.storySigns=signPlan;
-  const release=v6&&installGates(world,town,!flags.v7);
-  const field=flags.v7&&scene?streamField(world,scene,town.cinema):null;
-  const clues=v6&&!flags.v7&&scene?createClues(world,scene,town,camera,cockpit):null;
+  const greyhaven=flags.v6||flags.still;
+  if(greyhaven&&v6)world.storySigns=signPlan;
+  const release=v6&&installGates(world,town,greyhaven);
+  const field=flags.v7&&!greyhaven&&scene?streamField(world,scene,town.cinema):null;
+  const clues=v6&&greyhaven&&scene?createClues(world,scene,town,camera,cockpit):null;
   const turnouts=createTurnouts(world,enabled&&flags.passenger!==false,v6,flags.v7?null:town?.recruitment,
     v6?cinemaParking(county):null);
   const house=town?.house??cottageAddress(county);

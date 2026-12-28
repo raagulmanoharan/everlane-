@@ -7,15 +7,24 @@ import {openMapHost} from '../tools/narrative/bench-v3.mjs';
 import {priority,score,speakingRider} from '../src/narrative/v7/score.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const lines=new Map();
-for(const local of ['station','west','port','town','hill','garden'])
-  for(const memory of priority)
-    for(const first of ['Arthur','Clara'])
-      for(const take of ['radio','full']){
-        const cues=score({local,memory,first,lifts:{B1:{who:first,take,at:810}},
-          cinema:{take:take==='radio'?'radio':'field',at:1925}});
-        for(const line of cues)lines.set(line.id,{...line,rider:!!speakingRider(line)});
-      }
-assert.equal(lines.size,200);
+const still=process.argv.includes('--still');
+if(still){
+  const {score:drive,asides}=await import('../src/narrative/still/director.js');
+  for(const line of drive.concat(...Object.values(asides))){
+    if(line.text)lines.set(line.id,{...line,duration:line.seconds,rider:!!line.seated});
+  }
+  assert.equal(lines.size,163);
+}else{
+  for(const local of ['station','west','port','town','hill','garden'])
+    for(const memory of priority)
+      for(const first of ['Arthur','Clara'])
+        for(const take of ['radio','full']){
+          const cues=score({local,memory,first,lifts:{B1:{who:first,take,at:810}},
+            cinema:{take:take==='radio'?'radio':'field',at:1925}});
+          for(const line of cues)lines.set(line.id,{...line,rider:!!speakingRider(line)});
+        }
+  assert.equal(lines.size,200);
+}
 
 const host=await openMapHost();
 let browser;
@@ -59,14 +68,14 @@ try{
       if(!caption.hidden)throw Error('overhang '+line.id);
     }
     const starts=sound.state.starts;
-    const line=lines.find(l=>l.id==='E5-02');
+    const line=lines.find(l=>l.id==='E5-02'||l.id==='m053');
     await sound.prepare(line);
     sound.schedule(line,1);
     await Promise.resolve();
     sound.stop();
     await sound.prepare(line);
     sound.say(line,'dialogue',.33);
-    if(sound.state.caption!=='No.')throw Error('resume');
+    if(sound.state.caption!==line.text)throw Error('resume');
     sound.stop();
     sound.setVolume('dialogue',0);
     const before=requests;
@@ -82,9 +91,11 @@ try{
     return {starts,maxDelta,minGap,jaws,interrupted:true,muted:true,missing:true};
   },[...lines.values()]);
   console.log(JSON.stringify(result));
-  assert.equal(result.starts,200);
+  assert.equal(result.starts,lines.size);
   assert.ok(result.maxDelta<.05);
-  assert.ok(result.minGap>0);
+  // Still uses gapless PCM lengths. The pauses between turns are external.
+  if(still)assert.ok(result.minGap>-.001);
+  else assert.ok(result.minGap>0);
   assert.equal(result.jaws,[...lines.values()].filter(l=>l.rider).length);
 }finally{
   await browser?.close();

@@ -124,8 +124,9 @@ try {
     params.get('entry')==='drive'&&params.get('mode')==='free'&&params.get('view')==='chase'&&parent!==window
     ?(await import('../tools/site_design/field-playback.js')).connectGallery():null;
   if(__FIELD_REVIEW__&&fieldReview)browserStorage=undefined;
-  const hour=params.get('story')==='v7'&&!params.has('preview');
-  const validator=hour?(await import('./narrative/v7/director.js')).validStoryRecord:validStoryRecord;
+  const still=params.get('story')==='still'&&!params.has('preview');
+  const hour=still||params.get('story')==='v7'&&!params.has('preview');
+  const validator=still?(await import('./narrative/still/director.js')).validStoryRecord:hour?(await import('./narrative/v7/director.js')).validStoryRecord:validStoryRecord;
   const journey=createJourneySession(params,browserStorage,validator,hour);
   const flags=narrativeFlags(params,journey.mode),qa=params.has('qa');
   const driveStartStorage=journey.free?browserStorage:journey.storage;
@@ -258,7 +259,7 @@ try {
   // Optical A/B on an identical lane in instrumented builds only.
   const startStation=__STORY_QA__&&qa&&params.has('referenceStart')
     ?{...V6_START,index:776}:V6_START;
-  const firstBend=flags.v7&&!savedPose?{...places.site('narrows').stop,id:'narrows'}:launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,startStation,startStation.direction):null;
+  const firstBend=flags.still&&!savedPose?driveStartPose(county,V6_START,V6_START.direction):flags.v7&&!savedPose?{...places.site('narrows').stop,id:'narrows'}:launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,startStation,startStation.direction):null;
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
@@ -341,8 +342,9 @@ try {
     turnKey:ignitionKey,
     duck:active=>cockpit.radio.setVolume(muted?0:ui.settings.radio/100*(active?.15:1)),
     setView:mode=>toggleCamera(mode),
-    releaseShot(){
-      keys.clear();drag=null;accumulator=0;initialBrake=true;awaitPedalRelease=true;post.resetMotion();
+    releaseShot(preserveDrive=false){
+      if(!preserveDrive){keys.clear();initialBrake=true;awaitPedalRelease=true;}
+      drag=null;accumulator=0;post.resetMotion();
       remoteInput.setBlocked(remoteBlocked());
     },
     parkHere(morning){
@@ -857,7 +859,7 @@ try {
         ?null:engineMotion(motion,engineTime,motor.rpm,contact.speed??Math.abs(lastVelocity),dt);
     }
     const remembered=story?.coastal;
-    const idle=remembered?{...motor,rpm:1270+remembered.kph*15,load:.23,idleGain:1}:motor;
+    const idle=remembered?.stationary?{...motor,rpm:780,load:0,idleGain:1}:remembered?{...motor,rpm:1270+remembered.kph*15,load:.23,idleGain:1}:motor;
     camera.getWorldDirection(audioForward);drivingAudio.update(remembered?.kph??Math.abs(lastVelocity)*3.6,dt,state,idle,{position:camera.position,forward:audioForward,cockpit:film?.active?film.cabin:cameras.mode==='cockpit',contact:remembered?{...contact,speed:remembered.kph/3.6}:contact,parkingLights,handbrake:!remembered&&renderControls.has('handbrake'),shelter:remembered?.shelter??cover,canopy:remembered?0:world.forestAt(position.x,position.z),emitters:remembered?[]:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
     const valid=!paused&&!document.hidden&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked;

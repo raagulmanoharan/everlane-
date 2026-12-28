@@ -4,7 +4,8 @@ export const INTRO_KEY='elsewhere.recollection.v1';
 export function narrativeFlags(params,mode='elsewhere') {
   const inLab=['homecoming','second-bell'].includes(params.get('encounter'));
   const flags={narrative:mode!=='free'&&params.get('narrative')!=='0'&&!inLab};
-  if(flags.narrative&&params.get('story')==='v7'&&!params.has('preview'))flags.v7=true;
+  if(flags.narrative&&params.get('story')==='still'&&!params.has('preview'))flags.still=true;
+  if(flags.narrative&&(flags.still||params.get('story')==='v7')&&!params.has('preview'))flags.v7=true;
   flags.v6=flags.narrative&&!flags.v7;
   for(const key of ['intro','passenger','radio','variants','memory','ending']){
     flags[key]=flags.narrative&&params.get(key)!=='0';

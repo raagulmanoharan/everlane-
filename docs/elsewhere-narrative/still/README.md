@@ -39,3 +39,9 @@ The kilometre marks describe [one surveyed drive](../../story/ROUTE.md). They ar
 First we see a woman. Then we see a mother. Then we see somebody who has learned exactly how long it takes a man to walk to a door. In the last view, the familiar wait lasts one beat too long.
 
 Leave the marriage unresolved. They have managed to sit in the same place for one minute.
+
+## Playing this rehearsal
+
+Start the existing game with `npm run dev` and open `/?story=still&mode=elsewhere`. For the compatibility renderer use `/?story=still&mode=elsewhere&graphics=safe`. Choose **Story Mode**. Continue uses the same origin and a separate `still.` save. The normal entrance, V7 and Free Roam remain available. Hold W to drive, use A and D to steer, S to brake, drag to look, C to change cameras and Escape to pause. The story finishes without a dialogue prompt or a particular parking manoeuvre.
+
+[Implementation and review record](PRODUCTION.md) · [Five-act treatment](STRUCTURE.md)

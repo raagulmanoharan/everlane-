@@ -93,7 +93,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     if (channel === 'radio') reception();
   }
   function visibility() {
-    caption.hidden = !captions || hidden || !current;
+    caption.hidden = !captions || hidden || !current || !current.line.text;
   }
   function player(buffer, channel, level, pan, {offset = 0, when = 0, duration, rate = 1, loop = false, hz, cutoff} = {}) {
     const context = bus.context, nodes = [];
@@ -257,8 +257,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       const cutoff=atDoor ? 2650 : radio ? 0 : away ? 3800 : roomHz*(.55+.45*cue.interview);
       const trim = atDoor ? .76 : aside ? .79 : line.id==='photographer10' ? .87 :
         away ? .83 : line.id==='stranger12' ? .83 : line.id==='reveal18' ? 1.13 : 1;
-      cue.voice = player(take.clip, channel, radio ? .94 : trim, pan, {
-        offset: seek, duration, cutoff, hz: radio ? 1190 : 0
+      cue.voice = player(take.clip, channel, radio ? .94 : trim, line.pan??pan, {
+        offset: seek, duration, cutoff:line.cutoff||cutoff, hz: radio ? 1190 : 0
       });
       if (radio) reception();
       starts++;
@@ -276,8 +276,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       if(prepared!==take||!take.clip||!audible(line,'dialogue'))return;
       const pan=line.seated?-.39:line.medium==='inside'?0:line.medium==='tape'?-.12:.14;
       try{
-        take.scheduled=player(take.clip,'dialogue',1,pan,{
-          when,duration:Math.min(line.seconds,take.clip.duration)
+        take.scheduled=player(take.clip,'dialogue',1,line.pan??pan,{
+          when,cutoff:line.cutoff,duration:Math.min(line.seconds,take.clip.duration)
         });
         starts++;
       }catch{failures++;}
@@ -359,11 +359,11 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     passengerDoor(0);
     contactRequest?.abort();contactRequest=carTake=null;
   }
-  function fx(id, level = 1) {
+  function fx(id, level = 1, pan = FOLEY[id]?.pan) {
     if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0) || muted('effects')) return false;
     if(carTake&&Object.hasOwn(doorCuts,id)){
       const trim=quietArrival?quietEntry[id]:null;
-      contacts.add(player(carTake,'effects',unit(level)*(trim?.[0]??1),FOLEY[id].pan,
+      contacts.add(player(carTake,'effects',unit(level)*(trim?.[0]??1),pan,
         {offset:doorCuts[id],duration:id==='key'?.51:.635,rate:trim?.[1]??1}));
       return true;
     }
@@ -373,7 +373,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     if (buffers.size >= 8) buffers.delete(buffers.keys().next().value);
     buffers.set(id, buffer);
     const rate = id === 'step' ? [1, .914, 1.077, .968][step++ % 4] : 1;
-    contacts.add(player(buffer, 'effects', unit(level), FOLEY[id].pan, {rate}));
+    contacts.add(player(buffer, 'effects', unit(level), pan, {rate}));
     return true;
   }
   function bed(id, gain, pan, hz, rate, channel = 'effects') {

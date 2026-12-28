@@ -8,6 +8,9 @@ const ring = (at, span, gain, hz, glide = 0) => ({at, span, gain, hz, glide});
 const clip = (pan, ...layers) => ({pan, layers});
 
 export const FOLEY = Object.freeze({
+  phone: clip(-.16,ring(0,.164,.145,438),ring(0,.17,.12,486),brush(0,.14,.026,1220,.83)),
+  lid: clip(-.45,brush(0,.077,.13,1380,1.3,.12),ring(.016,.148,.081,619,-21),
+    ring(.023,.124,.081,1743),ring(.083,.085,.105,388,-41)),
   // One folded page lifts, rasps along its neighbour, then settles flat.
   page: clip(-.14,
     brush(0,.11,.051,3670,.83,.32),brush(.071,.27,.088,1560,.94,.51),

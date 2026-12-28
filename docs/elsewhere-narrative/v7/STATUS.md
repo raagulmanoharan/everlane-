@@ -184,3 +184,7 @@ Seven independent agent listeners reviewed audio only at different stages. The f
 ### The long way home structure
 
 Task 07 · Separate story proposal for Mere County under [The long way home](../still/STRUCTURE.md). The first cold editorial reader followed the invitation and the parents’ history but could not tell who Clara expected to meet or what Daniel did with the discovery. Added her admission about ringing him afterwards and his request for their son’s route. Her certainty holds until checkout. This checkpoint covers the five acts and a 46.217 km route plan only. No gameplay or performance claims. V7 remains separate.
+
+### Play The long way home in its own save
+
+Task 07 · [Mere County rehearsal](../still/PRODUCTION.md), based on structure checkpoint f8b75d2. The integration lead, camera and voice specialists fitted five acts to a separate active hour, with 163 lines and 2,214,884 bytes of audio. All 34 narrative checks passed. Chrome decoded 163 new and 200 original cues. A packaged drive and a checkout save returned to the correct camera and lane. The first menu took 83.25 s on a busy software renderer. Native WebGPU was unavailable. Cold-read, audio edit and held-shot agent feedback is recorded with changes to the script, timing and staging. Human pacing, physical devices, the unseen child, the partly implied door action and final acting remain open. No production approval.
