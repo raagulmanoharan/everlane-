@@ -1,5 +1,9 @@
 # Mere County after hours
 
+[Fieldbook · 28-page PDF](Elsewhere-Fieldbook.pdf) · [Blender source](After-Hours.blend) · [Measured approaches](#the-last-turn)
+
+The fieldbook shows the hidden stops. For a first drive, skip the book, select **Drive** and take a turn without a destination. The county chart is open from the start. The edition uses game revision `537c060`. To run that revision locally, install the locked dependencies, run `npm run build:game`, then serve `dist-game` as the web root. The downloadable build includes a PLAY.txt with local server instructions.
+
 ## First drive
 
 Starting revision c2ca111. Free drive, right-hand cockpit at the destinations, following camera on the western highway, one fixed morning sky. The first observatory placement used the atlas elevation before the mountain uplift. Discard that frame and use the resurvey at the physical surface. The second set follows particular turning and stopping places.

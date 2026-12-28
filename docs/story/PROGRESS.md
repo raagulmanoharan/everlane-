@@ -2,6 +2,8 @@
 
 ## Open road · After hours
 
+[Fieldbook](../art-direction/after-hours/Elsewhere-Fieldbook.pdf) · Documents 537c060. One plate and one approach page for each of the twelve destinations. First-person and chase stills, separate from the Jolt test runs.
+
 [The last turn](../art-direction/after-hours/README.md#the-last-turn) · Following 984b3d6. Twelve dressed approach roads, a dry road behind the beacon and nineteen stop surveys. Automated vehicle runs, desktop and touch map checks and game stills complete. Physical device and human review outstanding.
 
 [Island survey and Blender sources](../art-direction/after-hours/README.md) · Integrated and tested on a feature branch. A single default drive, full public map, 12 rebuilt foregrounds and seven new lanes. The old story records below describe optional archived URLs. Desktop hardware and physical touch review remain open.

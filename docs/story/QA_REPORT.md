@@ -6,6 +6,8 @@ Internal review. Includes spoilers. The rehearsals use the branch starting at `c
 
 ## Mere County after hours
 
+[Fieldbook](../art-direction/after-hours/Elsewhere-Fieldbook.pdf) · 537c060. Checked all 60 view switches at 375 and 1440 px. Inspected the 28 PDF pages. On a further reading the second reviewer could identify the turnoff on the phone. In the packaged game, Chromium opened Drive, drove, listed all 19 places, routed to the baths, loaded the local survey and resumed. The ZIP passed a CRC check. Both local preview interfaces returned exact copies of the files. External authenticated access and MacBook performance are unverified.
+
 [Approaches](../art-direction/after-hours/README.md#the-last-turn) · [Harbour runs](../art-direction/after-hours/harbour-runs.json) · Following 984b3d6. Rechecked parking and regional cut in both directions after correcting the waterline. The browser ran all 19 stops with mouse and emulated touch. Independent agents read the stills. Route length, approach length and the turnoff are now distinct. No MacBook timing or human test.
 
 [Photos and construction notes](../art-direction/after-hours/README.md) · [Jolt runs](../art-direction/after-hours/driving.json). The packaged game opened in Linux Chromium using compatibility graphics. The title entered Drive, accepted steering controls and displayed 19 public stops with a route to the baths. The separate map fixture routed every stop with mouse and emulated touch and restored Continue. The island simulation covers 24 through runs, 22 parking approaches and nine additional short drives. Shelter, screen and access changes do not constitute a story acceptance or a physical device benchmark.
