@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Restore direct access to the illustrated report and recordings](../v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Deliver the V7 review build and production report](../v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · Keep the outer boot planted through the step](../v7/STATUS.md#task-07) · provisional, historical results retained.

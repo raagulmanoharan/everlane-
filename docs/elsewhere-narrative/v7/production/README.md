@@ -2,7 +2,11 @@
 
 This is the V7 review material for Elsewhere. The report contains spoilers for all five chapters.
 
-Open [index.html](index.html) locally in Chrome for the illustrated report with recordings. The [PDF edition](Elsewhere.pdf) includes clickable media links while the private screening server is available. In a local copy the short videos and isolated dialogue tracks are in [clips](clips) and [audio](audio). The two hour-long recordings stay on the private preview server.
+[Read the 39-page PDF](Elsewhere.pdf) in GitHub or use Download raw file. Its media links go to the saved stills, short clips and audio at the original report checkpoint. Sign in to GitHub with access to this repository to use those links.
+
+For the illustrated copy, open [index.html](index.html) in Chrome after downloading the folder. Keep [stills](stills), [clips](clips) and [audio](audio) alongside it. The short recordings play locally.
+
+The separate full archive in the delivery chat includes both hour-long recordings. Extract the entire ZIP and open its index.html. Use sections 35 and 36 to play the sessions. Those two long files are outside Git. The original captures have gaps in both picture and sound.
 
 ## Play from a source checkout
 

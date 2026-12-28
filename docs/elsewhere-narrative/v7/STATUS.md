@@ -156,3 +156,9 @@ All 200 voice files are playable. Their performances remain provisional. [R17](e
 #### Continuation prompt
 
 > Resume The Minute You Keep on feat/elsewhere-v7. Read docs/elsewhere-narrative/v7/STATUS.md and ACCEPTANCE.md. Preserve V6, Free Roam and existing edits. Start with the open Task 07 gates. Run both acceptance routes on MacBook Chrome, measure three comparable cold and warm starts, check boarding weight, exits and the final minute. Collect fresh unbriefed human reviews using FIRST_DRIVE.md alone. Repair confirmed defects, rerun affected checks and refresh the production report. Keep production untouched.
+
+### Restore direct access to the illustrated report and recordings
+
+Task 07 · Documentation only. The [PDF](production/Elsewhere.pdf) and [local viewing instructions](production/README.md) now work independently of the temporary preview. The original report and measurements remain available at [32369e8](https://github.com/raagulmanoharan/everlane-/commit/32369e84a31236781de2d5ba3bd5e5dcec3f605e). The [original delivery checks](evidence/preview-check.txt) refer to that earlier copy. The game stays at eb96ffc.
+
+Checked all 169 PDF links against the repository, verified all 303 HTML references in this checkout and read back all 155 entries of the separate 170,792,027-byte archive. The full archive adds the two hour-long videos. A Chromium run against the extracted folder with external requests blocked rendered 39 sections, decoded all 98 displayed images and started all 47 local media files. A managed browser policy disabled direct file navigation, so this used a loopback server. Access through the recipient’s browser and GitHub account remains unobserved. No gameplay or acceptance change.
