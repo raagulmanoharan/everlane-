@@ -63,7 +63,7 @@ export const driveGuard=createDriveGuard(globalThis.window);
 export function storyGraphicsRetry(href,code,desktop){
   if(!desktop||!['WEBGPU_UNAVAILABLE','WEBGPU_GL_FALLBACK'].includes(code))return null;
   const url=new URL(href),params=url.searchParams;
-  if(params.get('story')!=='v7'||params.get('mode')!=='elsewhere'||params.has('graphics'))return null;
+  if(!['v7','still'].includes(params.get('story'))||params.get('mode')!=='elsewhere'||params.has('graphics'))return null;
   params.set('graphics','safe');
   return url.href;
 }

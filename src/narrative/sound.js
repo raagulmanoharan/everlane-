@@ -5,7 +5,7 @@ const unit = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
 const channelOf = line => line?.id?.startsWith('R') ? 'radio' : 'dialogue';
 // Five mono cells share a single download and decoder. See
 // tools/field-audio/boarding.py for the licensed source takes and timings.
-const doorCuts = {hinge:0,seat:.64,door:1.28,buckle:1.92,key:2.56};
+const doorCuts = {hinge:0,seat:.64,door:1.28,buckle:1.92,unbuckle:1.92,key:2.56};
 // A lighter pull, heavier step and a checked door for the silent arrival.
 // Use the same hardware but avoid copying the first rider's timing.
 const quietEntry = {hinge:[.76,.93],seat:[1,.87],door:[.64,.91],buckle:[.79,1.09]};
@@ -64,7 +64,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
 
   const levels = {dialogue: 1, radio: 1, effects: 1};
   const buffers = new Map(), contacts = new Set(), beds = new Map();
-  let bus, channels, current, prepared, disposed = false, captions = true, hidden = false;
+  let bus, channels, current, prepared, lastWord, disposed = false, captions = true, hidden = false;
   let starts = 0, failures = 0, step = 0, lastSwell = -Infinity, clarity = 0;
   const mixState = {weather: 1, vehicle: 1, ambience: 1, window: 0, rainFloor: 0};
 
@@ -133,12 +133,14 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     }
     output.connect(channels[channel]);
     function release() {
+      if(lastWord===voice)lastWord=null;
       contacts.delete(voice);
       for (const node of nodes) node.disconnect();
       source.onended = null;
     }
     const voice = {
       gain: gain.gain, filter,
+      get playing(){return !!source.onended;},
       stop() {
         if (!source.onended) return;
         source.stop();
@@ -170,13 +172,25 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       beds.delete('carrier');
     }
   }
+  // A late render can close a caption while the audio device is still
+  // sounding the last consonant. Let the bounded source reach its own end.
+  // There is at most one such voice, stopped on pause or the next take.
+  function finishPhrase(){
+    const voice=current?.voice;
+    if(current)current.voice=null;
+    cancel();
+    if(voice?.playing)lastWord=voice;
+  }
   function cancel() {
+    lastWord?.stop();
+    lastWord=null;
     silence();
     current = null;
     caption.hidden = true;
   }
   const muted = channel => !levels[channel] || bus?.destination.gain?.value === 0;
   function dropMuted() {
+    if(lastWord&&muted('dialogue'))lastWord.stop();
     if (prepared && muted(prepared.channel)) prepare();
     if (current && muted(current.channel)) silence(); // retain caption and clock
   }
@@ -359,12 +373,13 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     passengerDoor(0);
     contactRequest?.abort();contactRequest=carTake=null;
   }
-  function fx(id, level = 1, pan = FOLEY[id]?.pan) {
+  function fx(id, level = 1, pan = FOLEY[id]?.pan, delay = 0) {
     if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0) || muted('effects')) return false;
+    const when=delay>0?bus.context.currentTime+delay:0;
     if(carTake&&Object.hasOwn(doorCuts,id)){
       const trim=quietArrival?quietEntry[id]:null;
       contacts.add(player(carTake,'effects',unit(level)*(trim?.[0]??1),pan,
-        {offset:doorCuts[id],duration:id==='key'?.51:.635,rate:trim?.[1]??1}));
+        {when,offset:doorCuts[id],duration:id==='key'?.51:.635,rate:id==='unbuckle'?1.13:trim?.[1]??1}));
       return true;
     }
     // A source holds its buffer through playback even after cache eviction.
@@ -373,7 +388,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     if (buffers.size >= 8) buffers.delete(buffers.keys().next().value);
     buffers.set(id, buffer);
     const rate = id === 'step' ? [1, .914, 1.077, .968][step++ % 4] : 1;
-    contacts.add(player(buffer, 'effects', unit(level), pan, {rate}));
+    contacts.add(player(buffer, 'effects', unit(level), pan, {rate,when}));
     return true;
   }
   function bed(id, gain, pan, hz, rate, channel = 'effects') {
@@ -474,7 +489,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     disposed = true;
   }
   return {
-    say, prepare, schedule, preparing, cancel, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
+    say, prepare, schedule, preparing, cancel, finishPhrase, update, fade, fx, foley: fx, mix, room, opening, stop, dispose, setVolume, setSignal,
     prepareBoarding, passengerDoor, releaseBoarding, prepareKey:prepareBoarding,
     get speechLevel() {
       if (!current?.voice || !current.take.envelope) return undefined;

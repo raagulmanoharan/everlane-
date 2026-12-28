@@ -48,6 +48,10 @@ export function createStillShot({scene,camera,car,cockpit,world}){
   const driver=cabin.getObjectByName('Crosstown driver');
   const belt=cabin.getObjectByName('Right shoulder belt');
   const fingers=relaxedGlove(driver),mirrors=[];
+  // The driver rig excludes its own head from the normal cockpit pass.
+  // Only the view back through the windscreen can see both people.
+  const face=[];
+  driver?.traverse(o=>{if(o.isMesh&&!o.layers.isEnabled(0))face.push(o);});
   // Only the live silver sits on these mounts. Use the sedan's original
   // backing while the mirrors would otherwise carry a stale county view.
   cabin.traverse(o=>{if(o.material?.name==='Silvered shaped mirror')mirrors.push(o.parent);});
@@ -62,9 +66,10 @@ export function createStillShot({scene,camera,car,cockpit,world}){
   function frame(outside){
     const portrait=MathUtils.smoothstep(1.4-camera.aspect,0,.85);
     if(outside){
-      eye.set(-7.5,1.68,-5.5);
-      target.set(-.30,1.055,-.25+.21*portrait);
-      camera.fov=6.45+3*portrait;
+      // Keep the empty driver's seat fully in frame, even on a narrow display.
+      eye.set(-1.06,1.47,-4.9);
+      target.set(0,1.115,-.21);
+      camera.fov=12.6*Math.max(1,1.56/camera.aspect);
     }else{
       // Never chase a moving eye. Leave room to her right for the house
       // and hold exactly the same mark when the world falls away.
@@ -80,7 +85,7 @@ export function createStillShot({scene,camera,car,cockpit,world}){
 
   function render(draw,shot){
     if(!shot||shot.kind==='coast')return draw();
-    const outside=shot.kind==='outside',facility=shot.kind==='facility';
+    const outside=shot.kind==='outside'||shot.together,facility=shot.kind==='facility';
     const {light=0,vanish=0,reach=0}=shot;
     const room=facility?1-vanish:1,practical=facility?light:0;
     const hidden=[],lights=[],poses=[];
@@ -119,7 +124,11 @@ export function createStillShot({scene,camera,car,cockpit,world}){
         }else hide(o);
       }
       for(const mount of mirrors)hide(mount);
-      if(outside){hide(driver);hide(belt);}
+      if(outside){
+        if(shot.together)for(const mesh of face)mesh.layers.enable(0);
+        else hide(driver);
+        hide(belt);
+      }
       else if(room>0){
         house??=cottage(world);
         house.expose(room,facility?0:light);
@@ -140,7 +149,7 @@ export function createStillShot({scene,camera,car,cockpit,world}){
         // Replace the lost window bounce during the wait. Keep the face
         // readable against black, then let the higher, warm lamp take over.
         const bounce=MathUtils.lerp(.78,.415,room);
-        lamp(fill,-.09,1.46+.16*practical,-.39,0xd9e8ff,MathUtils.lerp(bounce,1.405,practical));
+        lamp(fill,-.09,1.46+.16*practical,-.39,0xd9e8ff,MathUtils.lerp(bounce,shot.together?1.7:1.405,practical));
         fill?.color.lerp(tungsten,practical);
         if(drops){
           rain=drops.glassRain.value;wetness=drops.glassWetness.value;
@@ -172,6 +181,7 @@ export function createStillShot({scene,camera,car,cockpit,world}){
         o.intensity=power;
         if(p){o.position.copy(p);o.color.copy(c);o.updateMatrixWorld(true);}
       }
+      if(shot.together)for(const mesh of face)mesh.layers.disable(0);
       house?.mesh.removeFromParent();
       for(const o of hidden)o.visible=true;
       scene.background=back;scene.fog=haze;scene.environmentIntensity=probe;

@@ -192,3 +192,8 @@ Task 07 · [Mere County rehearsal](../still/PRODUCTION.md), based on structure c
 ### Review the revised ending in context
 
 Task 07 · [Recorded scene, five acts and listening edit](../still/PRODUCTION.md#review-media) for game checkpoint 85bbdd9. At 15 controlled frames per second, the 93-second scene is 1,395 browser frames with a separate audio edit. Agent checks disagreed about the isolated gesture. The earlier listener read the decision correctly in context. The door handle remains outside the camera. Human testing, native hardware and performance approval remain open. No game changes in this evidence checkpoint.
+
+
+### The long way home in twenty minutes
+
+Task 07 · [New playable structure](../still/TWENTY.md) and [game checks](../still/PRODUCTION.md#twenty-minute-drive). This request shortens the Daniel and Clara edition to 1,200 active seconds. No change to the earlier V7 hour, the default story, or their save slots. Integration lead owns the script, clock, sound, camera and continuity tests. The two first readers independently recognised both parents and the invitation. Both were unsure what to make of the sleeve. The revised view uses the first composition again. Voice and character work remain provisional. The third blind agent read his decision from the new framing. The automated browser run of the first edit and the final saved-game checks are recorded separately in the linked log.

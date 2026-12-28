@@ -70,7 +70,7 @@ export function createJourneySession(params,store,storyV6,v7=false){
   // The journey and map are incompatible with the legacy five-rider clock.
   // Leave those slots intact. Mode settings and Free Roam use their old keys.
   const qa=params.has('qa'), suffix=qa?'.qa':'';
-  const edition=v7&&params.get('story')==='still'?'still':v7?'v7':null;
+  const edition=v7&&params.get('story')==='still'?'still20':v7?'v7':null;
   const slotKey='elsewhere.journey.slot.'+ (edition||(storyV6?'v6':'v1'))+suffix,modeKey='elsewhere.mode.'+(edition||'v1')+suffix;
   const addressed=ADDRESS.some(k=>params.has(k));
   // Shared rehearsals never read or write a previous journey, Free Drive
@@ -191,6 +191,7 @@ export function createJourneySession(params,store,storyV6,v7=false){
   }
   return {
     free,mode,preview,storage,resume,checkpoint,startOver,addressed,current,
+    shortDrive:edition==='still20',
     get hasJourney(){return existing||(!free&&active)||this.blocked;},
     get blocked(){return ['unsupported','corrupt','changed'].includes(issue);},
     get error(){return issue;},

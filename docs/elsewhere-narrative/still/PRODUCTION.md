@@ -1,4 +1,52 @@
-# The long way home · Rehearsal record
+# The long way home · Production record
+
+## Twenty-minute drive
+
+[Start the game](README.md) · [Read the story](TWENTY.md) · [See the playback code](../../../src/narrative/still/runtime.js)
+
+The first decision was what to repeat. We kept one view through a windscreen, one question and the view of the sea at the end of the tunnel. We cut the announcement of an hour, radio listings, repeated voicemail, abandoned wardrobe and the conversations interpreting the reconstruction. There is one direct acknowledgement of Noah’s death. No response prompt appears.
+
+The [timed script](../../../src/narrative/still/script.js) has 93 required lines, 444 words and 142.07 seconds of recorded speech. Up to seven extra lines depend on actual observations. The surname, location and marriage have no pop-up explanations. The original take lengths and voices are unchanged. A short reply can stay visible after the speaker stops moving their lips. The driver can take any road and continue on it after 20:00. New saves use `still20.` with the story tag `still-20`. The previous `still.` data is untouched.
+
+### First observations and corrections
+
+Two isolated agent reviewers saw the first build’s 166 captioned gameplay samples in order, without audio. Both inferred the estranged couple, Noah, Clara’s repeated drives and Daniel accepting her invitation. They independently understood the changed answer and the second “Now.” Both missed what the driver did with his arm at 19:33. One recognised his decision tentatively from Clara’s look. The other waited for a reply.
+
+- Give the empty driver’s seat the same space in all three views. At 19:35 the same view contains two people. Come back inside before Clara looks up. Keep the latch and footsteps out of this last passage.
+- The earlier sampling tool reset the visit record whenever it skipped to the next caption. Both readers saw the house direction five times in that sample. The test now holds the location for 200 seconds with repeated restores and checks one line. The final sampling run uses a continuous clock.
+- Move the credits to the game’s credits page. Remove the lingering title after loading a completed save. Keep the previous camera and fade back to the road within the twenty minutes.
+- Use the existing 31,724-byte car contact edit for the key, belt and door with a generated fallback. Schedule sounds against the audio clock so three rings or several footsteps can remain separate on a slow frame. No new assets or paid generation.
+
+A third reviewer received the revised captioned samples in order and the standalone first-drive sheet. They read the two attempts and the change at the end independently. “I think Clara finally contacted the living, estranged Daniel outside the memory experience, and he came and stayed beside her, though the solo drive afterward leaves me unsure whose next drive it is.” The empty passenger seat when control returned made them reconsider the reunion. We gave the shared look its own ending. The story title now appears on black between the two people and the return to open driving. It clears before the road comes back. A fourth agent saw just the last 48 seconds, silently. They took the title for the end of a prologue and read the road as their turn to drive. Without the earlier context they could not tell whether the passenger remained.
+
+A separate agent heard the last stretch directly from the browser mix without the script, visuals or captions. They caught every word and recognised the invitation and the reply about the stairs. They found Daniel occasionally stiff, the end of “You came?” abrupt, and the silence hard to interpret by sound alone. The silence accompanies the repeated view. Keep that picture and sound together in future tests. The motor at the very end of the recording was the browser test pressing the accelerator.
+
+### Actual gameplay · Provisional
+
+The first seven images are from the revised continuous story clock in Chromium with software rendering, sampled at controlled times and selected road positions. The last three are from real-time playback of a save at 19:30 in the final build. See also the [closing title on black](frames/short-close.jpg), actual gameplay at 19:56. These captures show framing and screen text. They cannot establish player response or frame pacing.
+
+| Waiting | The turn | The first reply | The hall light | The second reply |
+|---|---|---|---|---|
+| ![Actual gameplay at 00:05](frames/short-opening.jpg) | ![Actual gameplay at 02:35](frames/short-now.jpg) | ![Actual gameplay at 05:59](frames/short-no.jpg) | ![Actual gameplay at 06:20](frames/short-light.jpg) | ![Actual gameplay at 11:12](frames/short-yes.jpg) |
+| Alone again | The sea | Two in the car | She turns | Back on the road |
+| ![Actual gameplay at 11:30](frames/short-again.jpg) | ![Actual gameplay at 15:48](frames/short-sea.jpg) | ![Actual gameplay near 19:40](frames/short-two.jpg) | ![Actual gameplay near 19:51](frames/short-turn.jpg) | ![Actual gameplay after 20:00](frames/short-road.jpg) |
+
+### Checks
+
+- `node tests/story-still.mjs` checks four accelerated drives, saved and restored at intervals. All 93 required lines survive parking, missing all landmarks, visiting them and reversing. At quarter-second resolution, the camera and fades leave 988.75 seconds under player control. Sampling at 60 Hz gives 988.57 seconds.
+- `node tests/story-v7-audio-browser.mjs --still` decoded and started 100 cues in Chromium, including 47 seated speech envelopes. Maximum duration difference was 0.071 ms. Caption hold, mute, interrupted playback and missing-file fallback passed. The older V7 bank passed its separate 200-cue check.
+- An automated real-time Chromium run of the first edit lasted 1,227.3 wall seconds from the start of play for 1,200 story seconds under software rendering. It spent much of that time parked, changed camera, fetched 89 distinct required recordings and returned to the same road in third person with no browser error.
+- After revising the camera we checked 166 samples in order from the running game. All 93 required captions and one optional caption were present. A separate test covers parking by the house and repeatedly restoring the session. The direction plays once.
+- Late frames could stop speech when its caption cleared. The final build lets the recording finish, parks the wipers in the dry room and restores their setting on the road. After the audio change we replayed the last 104 active seconds from a save in Chromium. The invitation and final responses came through in the recorded game mix. The key and belt sounded, the door stayed quiet. A separate test drove on, reloaded and continued along coast-feeder-88 in third person at 1,200 with the title hidden and no replay.
+- In the final build we repeated the last 30 seconds and return from a save. The title appeared on a fully opaque black field, cleared by 20:00 and stayed hidden on reload. Continuing in third person restored the car on coast-feeder-88 at station 428 after driving from 430. No script or HTTP errors were observed.
+- `npm run build:game`, `npm run test:narrative` (34/34), the entry-device tests and the final 32 sound checks passed. The 260 MiB local package has 1,130 entries including `PLAY.txt`. It selects this drive by default when opened through a local server. Its SHA-256 is `7db5a2c17ba783d9383ee45ad65d8b32a97366d9485d79cdd3732a8e65e7b004`.
+- This build’s `dist-game/index.html` and the private preview entry `twenty.html` have SHA-256 `70dac3c348aa9adc8c04f70dc794418100f4c70e0a8fdd738e867e744e7455a9`. Query `?story=still&mode=elsewhere` selects the new edition. The compatibility renderer adds `&graphics=safe`. There is no production release.
+
+The cast still uses the original Kokoro rehearsal voices and the existing Rocketbox models. Noah is heard behind the two front seats. No child or bag is shown. Human playtesting, native MacBook graphics and phone validation remain open.
+
+## Previous one-hour study · Archived
+
+The timings, recordings and graphics below describe the older branch checkpoint.
 
 The [structure checkpoint](https://github.com/raagulmanoharan/everlane-/commit/f8b75d2e34896ae6d409ef959fa749f8276e408b) precedes the integration. This is a separate story study. It replaces no published edition. The frame studies below come from the actual browser renderer in compatibility mode. Scene samples use controlled story times and, for the house and cinema, surveyed road positions. They are provisional and do not establish real-time playback speed.
 

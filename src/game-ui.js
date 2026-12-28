@@ -308,7 +308,7 @@ export function createGameUI() {
     const changed=journey?.error==='changed';
     const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
     const openingPreview=journey?.preview==="opening";
-    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":"Story Mode";
+    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":journey?.shortDrive?"Story Mode · 20 min":"Story Mode";
     primary.hidden=!!journey?.blocked;
     menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney||changed||!!journey?.preview;
     const free=menu.querySelector('[data-menu-action="free"]');

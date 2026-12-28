@@ -3,6 +3,9 @@ import {isMobileDevice,createDriveGuard,storyGraphicsRetry} from '../src/entry-d
 
 const story='https://example.org/play/?story=v7&mode=elsewhere&view=cockpit';
 for(const code of ['WEBGPU_GL_FALLBACK','WEBGPU_UNAVAILABLE']){
+  const drive=story.replace('v7','still');
+  assert.equal(storyGraphicsRetry(drive,code,true),drive+'&graphics=safe');
+  assert.equal(storyGraphicsRetry(drive+'&graphics=safe',code,true),null);
   const retry=storyGraphicsRetry(story+'#road',code,true);
   assert.equal(retry,story+'&graphics=safe#road');
   assert.equal(storyGraphicsRetry(retry,code,true),null);

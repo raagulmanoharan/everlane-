@@ -265,6 +265,11 @@ test('boarding shares a bounded contact edit until latching and has a no-downloa
     for(const id of ['hinge','seat','door','buckle'])assert(f.sound.fx(id));
     assert.deepEqual(f.starts.map(x=>x.offset),[0,.64,1.28,1.92]);
     assert(f.starts.every(x=>x.voice.buffer===f.starts[0].voice.buffer&&x.duration===.635));
+    assert(f.sound.fx('unbuckle',1,.31,.72));
+    assert.equal(f.starts.at(-1).offset,1.92);
+    assert.equal(f.starts.at(-1).at,f.context.currentTime+.72);
+    assert(f.starts.at(-1).voice.playbackRate.value>1);
+    f.starts.at(-1).voice.onended();
     f.sound.releaseBoarding();
     assert.equal(f.sound.state.boarding,false);
     assert(f.sound.fx('hinge'));
@@ -814,5 +819,33 @@ test('V7 starts a prepared take on the audio clock and claims it once on a late 
     f.sound.stop();
     await Promise.resolve();
     assert.equal(f.starts.length,1);
+  }finally{f.close();}
+});
+
+test('a slow frame keeps the ring pulses apart and a pause cancels them all',()=>{
+  const f=fixture();
+  try{
+    f.context.currentTime=8;
+    for(const delay of [.14,.36,.58])assert(f.sound.fx('phone',1,undefined,delay));
+    assert.deepEqual(f.starts.map(s=>s.at),[8.14,8.36,8.58]);
+    f.sound.stop();
+    assert(f.starts.every(play=>play.voice.stopped));
+    assert.equal(f.sound.state.contacts,0);
+  }finally{ f.close(); }
+});
+
+test('a caption ending between two audio buffers keeps the last word but pausing stops it',async()=>{
+  const f=fixture();
+  try{
+    const line={...V6.opening01,medium:'tape'};
+    await f.sound.prepare(line);
+    f.sound.schedule(line,.1);
+    await Promise.resolve();
+    f.sound.say(line);
+    f.sound.finishPhrase();
+    assert.equal(f.sound.state.caption,'');
+    assert(!f.starts.at(-1).voice.stopped);
+    f.sound.stop();
+    assert(f.starts.at(-1).voice.stopped);
   }finally{f.close();}
 });

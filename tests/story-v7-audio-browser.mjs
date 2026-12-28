@@ -13,7 +13,7 @@ if(still){
   for(const line of drive.concat(...Object.values(asides))){
     if(line.text)lines.set(line.id,{...line,duration:line.seconds,rider:!!line.seated});
   }
-  assert.equal(lines.size,163);
+  assert.equal(lines.size,100);
 }else{
   for(const local of ['station','west','port','town','hill','garden'])
     for(const memory of priority)
@@ -56,7 +56,7 @@ try{
       minGap=Math.min(minGap,line.seconds-decoded);
       sound.schedule(line,.08);
       await Promise.resolve();
-      sound.say(line);
+      sound.say(line.captionSeconds?{...line,seconds:line.captionSeconds}:line);
       const caption=document.querySelector('.story-voice');
       if(caption.hidden||caption.firstChild.textContent!==line.role||caption.lastChild.textContent!==line.text)
         throw Error('caption '+line.id);
@@ -64,11 +64,17 @@ try{
         if(!Number.isFinite(sound.speechLevel))throw Error('no jaw envelope '+line.id);
         jaws++;
       }
-      sound.update(line.seconds+.01);
+      if(line.captionSeconds){
+        sound.update(line.seconds-.01);
+        if(caption.hidden)throw Error('premature caption end '+line.id);
+        sound.update(line.captionSeconds-line.seconds);
+        if(caption.hidden)throw Error('missing reading time '+line.id);
+        sound.update(.02);
+      }else sound.update(line.seconds+.01);
       if(!caption.hidden)throw Error('overhang '+line.id);
     }
     const starts=sound.state.starts;
-    const line=lines.find(l=>l.id==='E5-02'||l.id==='m053');
+    const line=lines.find(l=>l.id==='E5-02'||l.id==='m094');
     await sound.prepare(line);
     sound.schedule(line,1);
     await Promise.resolve();
