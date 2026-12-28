@@ -74,9 +74,34 @@ export function buildKeeperPierDetails(t){
   // Half-buried rock follows the actual final shore, including the waterline.
   records.push({x,z,y:ground+size*.27,size,rotation:hash(i+93)*Math.PI*2});
  }
+ const shoreRocks=records.length;
+ // Black rock breaks the flat slab silhouette of the lantern island. Clumps
+ // are rooted at the foot of the shelf, clear of the landing and boat lane.
+ const island=water.islands[0];
+ for(let j=0;j<16;j++){
+  const a=j*2.39996+.16,reach=1.03+hash(250+j)*.14;
+  const cx=island.x+Math.cos(a)*island.rx*reach,cz=island.z+Math.sin(a)*island.rz*reach;
+  if(Math.abs(cx)<9&&cz<72)continue;
+  const weight=1.25+2*hash(j+443);
+  for(let k=0;k<5;k++){
+   const id=701+j*27+k,x=cx+(hash(id)-.5)*9,z=cz+(hash(id+9)-.5)*7;
+   const size=weight*(k===0?1:.32+hash(id+13)*.56);
+   records.push({x,z,y:water.level+size*(hash(id+2)*.38-.26),size,rotation:hash(id+7)*Math.PI,basalt:true});
+  }
+ }
  const rocks=instanced(g,concrete,records.length);rocks.name='Keeper quay storm-rock revetment';
  const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),scale=new THREE.Vector3(),quaternion=new THREE.Quaternion(),axis=new THREE.Vector3(0,1,0),tint=new THREE.Color();
- records.forEach((r,i)=>{position.set(r.x,r.y,r.z);scale.set(r.size,r.size*.63,r.size*.78);quaternion.setFromAxisAngle(axis,r.rotation);matrix.compose(position,quaternion,scale);rocks.setMatrixAt(i,matrix);tint.setRGB(.68+hash(i+18)*.2,.72+hash(i+18)*.2,.69+hash(i+18)*.2);rocks.setColorAt(i,tint);});
+ records.forEach((r,i)=>{
+  position.set(r.x,r.y,r.z);
+  scale.set(r.size,r.size*.63,r.size*.78);
+  if(r.basalt){
+   scale.x*=1.44;
+   scale.y*=.56+hash(i+37)*.52;
+   tint.setRGB(.14,.157,.163).multiplyScalar(.55+hash(i+27)*.65);
+  }else tint.setRGB(.68+hash(i+18)*.2,.72+hash(i+18)*.2,.69+hash(i+18)*.2);
+  quaternion.setFromAxisAngle(axis,r.rotation);
+  matrix.compose(position,quaternion,scale);rocks.setMatrixAt(i,matrix);rocks.setColorAt(i,tint);
+ });
  rocks.instanceMatrix.needsUpdate=true;rocks.instanceColor.needsUpdate=true;rocks.computeBoundingSphere();rocks.computeBoundingBox();
 
  const cues=[{x:-18,z:-30,target:[-10,-.45,-17],power:520,range:36},{x:3.25,z:4,target:[0,.12,16],power:340,range:29}];
@@ -89,6 +114,6 @@ export function buildKeeperPierDetails(t){
   light(cue.x-.38,y-.04,cue.z,{kind:'street',ground:0});
   root.userData.practicalLights.push({kind:'quay',position:[cue.x-.38,y-.045,cue.z],target:cue.target,power:cue.power,range:cue.range,angle:1.13,penumbra:.92,color:0xffce9e});
  }
- root.userData.keeperPier={piles,pileBottom:-water.bedDepth-.45,waterLevel:water.level,shoreRocks:records.length,quayCues:cues.length,newLightPools:0,representation:'cached shared geometry and instanced revetment'};
+ root.userData.keeperPier={piles,pileBottom:-water.bedDepth-.45,waterLevel:water.level,shoreRocks,islandRocks:records.length-shoreRocks,quayCues:cues.length,newLightPools:0,representation:'cached shared geometry and instanced revetment'};
  return {concrete};
 }

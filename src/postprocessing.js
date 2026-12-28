@@ -95,7 +95,9 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     weatherAmount=weather.weatherAmount??0;
     const next=deriveFilmSettings(weather),blend=initialized?1-Math.exp(-seconds/2.5):1;for(const key of Object.keys(current))current[key]+=(next[key]-current[key])*blend;initialized=true;ao.strength=current.occlusionStrength;
     focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;
-    film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.06:0;
+    // Dirt is gated per pixel by incident highlights. Direct sun can
+    // reveal it in daylight even when airborne particles are culled.
+    film.uniforms.dirtAmount.value=dustEnabled&&!mobile?current.dust:0;
     bloom.strength.value=current.bloomStrength;bloom.radius.value=current.bloomRadius;bloom.threshold.value=current.bloomThreshold;
     for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];
     for(const key of ['halation','chromatic','grain','vignette'])film.uniforms[key].value=current[key];film.uniforms.grainFrame.value=Math.floor(time*24)%65536;
@@ -177,7 +179,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     },
     render(dt=0){draw(dt).next();},
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
-    setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
+    setBeacon(a){lens.setBeacon(a);focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
     setHeadlamps(beams,strength){
       const u=focus.uniforms;
       for(let i=0;i<2;i++){

@@ -2,9 +2,28 @@ import {SAW_CREEK} from './saw-creek.js';
 import {dressCreekBridge} from './render/saw-creek.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from 'three/webgpu';
-import {float,mix} from 'three/tsl';
-import {surfaceLayer,live} from './render/surface-nodes.js';
+import {float,mix,positionLocal,normalLocal,vec2,vec3} from 'three/tsl';
+import {surfaceLayer,live,finishSampler,noise2} from './render/surface-nodes.js';
+import {sourceReference} from './render/material-inputs.js';
 import {configureSnowMaterial} from './snow.js';
+
+// The beacon and observatory share a monochrome runoff scan. The baked UVs
+// restarted at each course and turned the same dark flake into rows of spots.
+// Blend the three projections around the curved shells and keep their vertical
+// streaks upright. Local metres follow the moving shutter and leave the baked
+// vertex tints, occlusion and panel edges in the original meshes.
+function dressHeadland(material){
+  const p=positionLocal,n=normalLocal.normalize(),w=n.mul(n);
+  const scan=plane=>finishSampler(plane)(material.map).rgb;
+  const walls=scan(p.xy.div(vec2(8.7,-14.9))).mul(w.z)
+    .add(scan(p.zy.div(vec2(8.7,-14.9))).mul(w.x));
+  const weather=walls.add(scan(p.xz.div(9.8)).mul(w.y));
+  const exposure=noise2(p.xz.add(p.y.mul(vec2(.51,.27))).mul(.119));
+  surfaceLayer(material,'headland-runoff',0,()=>({
+    color:weather.mul(sourceReference('color','color')).mul(exposure.mul(.24).add(.88)),
+    alpha:float(1),
+  }));
+}
 
 // At most four immutable models. The streaming owner clones transforms, while
 // the world owns GPU resources. Decode in the approach, outside the reveal.
@@ -97,6 +116,7 @@ export function createHeadlandModels(world){
         dressCreekBridge(next,world);
         configureSnowMaterial(next,world.surfaceUniforms.surfaceSnow);
       }else if(!m.emissiveIntensity||!m.emissive.getHex()){
+        if((p.id==='north_observatory'||p.id==='keeper_pier')&&m.map&&!m.name.includes('glass'))dressHeadland(next);
         const wet=live(world.surfaceUniforms.surfaceWetness);
         surfaceLayer(next,'rain-darkening',20,s=>({color:s.color.mul(mix(float(1),float(.84),wet)),
           roughness:s.roughness.mul(mix(float(1),float(.77),wet)).max(.2)}));

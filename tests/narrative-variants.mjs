@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {Group,MeshStandardMaterial,Scene} from 'three';
 import {World} from '../src/world.js';
 import {createHeadlandModels} from '../src/headland-models.js';
+import {materialNodes,nodeTextures} from './helpers/node-graph.mjs';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {createCountyRoute} from '../src/county-route.js';
 import {withinShoulder} from '../src/road-corridor.js';
@@ -130,7 +131,19 @@ try{await models.prepare(frame.position);}finally{globalThis.fetch=originalFetch
 assert.ok(models.has(summit));
 const model=models.instance(summit).clone(true);
 let zinc;
-model.traverse(m=>{if(m.material?.name==='Pitted zinc and wrought iron')zinc=m;});
+model.traverse(m=>{
+  const material=m.material;
+  if(!material)return;
+  if(material.name==='Pitted zinc and wrought iron')zinc=m;
+  if(material.name==='Dark wired glass'){
+    assert(!material.userData.surfaceLayers.includes('headland-runoff'));
+    return;
+  }
+  assert(material.userData.surfaceLayers.includes('headland-runoff'));
+  assert.deepEqual(nodeTextures(material),new Set([material.map]),'reuse the embedded runoff scan');
+  const taps=materialNodes(material).filter(n=>n.isTextureNode&&n.gradNode);
+  assert.equal(taps.length,6,'two samples for each side and the crown');
+});
 assert.ok(zinc);
 const parent=zinc.parent,original=parent.children.length;
 world.authoredSiteInstances.set('north_observatory',{group:model});
@@ -140,6 +153,7 @@ assert.ok(!zinc.visible&&parent.children.length===original+3);
 const views=parent.children.slice(original);
 assert.equal(views.reduce((n,m)=>n+m.geometry.drawRange.count,0),zinc.geometry.index.count);
 assert.ok(views.every(m=>m.geometry.index===zinc.geometry.index));
+assert.ok(views.every(m=>m.material===zinc.material),'rotating panels share their original finish');
 const g=views[1].geometry;
 for(let i=0;i<g.drawRange.count;i++){
   const k=g.index.getX(i+g.drawRange.start);

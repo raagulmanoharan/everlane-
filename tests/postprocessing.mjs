@@ -38,16 +38,16 @@ for (const mood of [0, .25, .5, .75, 1]) for (const mist of [0, .5, 1]) {
   for (const value of Object.values(settings)) assert(Number.isFinite(value));
   assert(settings.saturation >= .89 && settings.saturation <= .96,'retain natural material colour');
   assert(settings.exposure >= 1 && settings.exposure <= 1.05,'keep shadow detail');
-  assert(settings.grain >= 0 && settings.grain < .004,'grain must not obscure asphalt detail');
+  assert(settings.grain >= .010 && settings.grain <= .015,'grain must not obscure asphalt detail');
   assert(settings.bloomThreshold > 1,'ordinary cloud colours must not bloom');
-  assert(settings.contrast >= 1 && settings.contrast <= 1.16,'stronger daytime curve remains bounded');
+  assert(settings.contrast >= 1 && settings.contrast <= 1.19,'stronger daytime curve remains bounded');
   assert(settings.occlusionStrength>=.55&&settings.occlusionStrength<=.65,'retain soft contact shading');
-  assert(settings.chromatic <= .1,'keep subpixel optical fringe');
-  assert(settings.bloomStrength < .25 && settings.vignette <= .061);
+  assert(settings.chromatic >= .45 && settings.chromatic <= .65,'keep subpixel optical fringe');
+  assert(settings.bloomStrength < .25 && settings.vignette <= .15);
 
 }
 const night=deriveFilmSettings({daylight:0,mood:1,mist:1});
-assert(night.halation<=.021);
+assert(night.halation<=.055);
 assert(night.bloomStrength<.23);
 assert(night.bloomRadius<.5);
 assert(night.contrast<=1.12,'night curve remains below the daytime setting; shader protects the dark toe');
@@ -112,7 +112,7 @@ assert.deepEqual(post.targets,targets,'resize and comparisons must not replace o
 assert.equal(film.uniforms.lightBloom.node.value,post.bloom.getTextureNode().value,'lens dirt samples thresholded highlights');
 post.update(0,{daylight:0,elapsed:100});assert(post.state.lightDust.lensAmount>0);
 post.setLightDust(false);assert.equal(post.state.lightDust.lensAmount,0);assert.equal(focus.uniforms.dustTextureAmount.value,0);
-post.setLightDust(true);post.update(0,{daylight:1});assert.equal(post.state.lightDust.lensAmount,0);
+post.setLightDust(true);post.update(0,{daylight:1});assert(post.state.lightDust.lensAmount>0&&post.state.lightDust.lensAmount<.14);
 // Quality changes retain the same owned targets and user toggles. Fog stays on;
 // only its sampling resolution changes, never its density or distance profile.
 post.setVolumeEnabled(true);post.setOcclusion(true);

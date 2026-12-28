@@ -6,6 +6,8 @@ Internal review. Includes spoilers. The rehearsals use the branch starting at `c
 
 ## Mere County after hours
 
+[Harbour and lens review](../art-direction/after-hours/tide/README.md) · [Checks](../art-direction/after-hours/tide/checks.json). Game bundle game-CWJbHXOB.js. The overhead view caught a circular rim extending over the highway. Trimming the mesh to the physical coast removed it. The ferry clearance test identified a separate pinch point. After correction the hull, quay drive and all 36 site and seed cases passed. Pixel tests checked sun, lamp and beacon glare on both renderers. Linux CPU capture costs include readback. Hardware pacing remains open.
+
 [Weather and approaches](../art-direction/after-hours/weather/README.md) · [Game footage](../art-direction/after-hours/weather/drive.mp4) · 318b8a6, game-Drkgjhn4.js. Packaged drive and resume passed. 19 stops on desktop and touch, 22 scripted Jolt drives, 17.47 km. The WebGPU fixture held a flat road at zero false shadow pixels and left front-lit foliage unchanged. [Timing samples](../art-direction/after-hours/weather/probe.json) include readback on Linux software graphics. No MacBook measurements.
 
 [Fieldbook](../art-direction/after-hours/Elsewhere-Fieldbook.pdf) · 537c060. Checked all 60 view switches at 375 and 1440 px. Inspected the 28 PDF pages. On a further reading the second reviewer could identify the turnoff on the phone. In the packaged game, Chromium opened Drive, drove, listed all 19 places, routed to the baths, loaded the local survey and resumed. The ZIP passed a CRC check. Both local preview interfaces returned exact copies of the files. External authenticated access and MacBook performance are unverified.

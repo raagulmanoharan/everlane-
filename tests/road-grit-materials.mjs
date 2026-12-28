@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {positionWorld} from 'three/tsl';
 import {MeshPhysicalNodeMaterial} from '../src/render/materials.js';
-import {usesReference,nodeTextures} from './helpers/node-graph.mjs';
+import {finishSampler} from '../src/render/surface-nodes.js';
+import {usesReference,nodeTextures,materialNodes} from './helpers/node-graph.mjs';
 import {configureRoad} from '../src/surfaces.js';
 import {createPavementMaterials} from '../src/pavement-materials.js';
 
@@ -38,6 +40,27 @@ try{
   assert.equal(m.clearcoatNormalMap,null);assert.equal(m.clearcoatRoughnessMap,null);
   assert(usesReference(m,surfaceWetness)&&usesReference(m,surfaceSnow),'native pavement retains shared live weather');
   const maps=nodeTextures(m);assert(maps.has(m.bumpMap),'crack height remains layered even when aggregate normal map is present');
+  // The material's patina nodes defer normal and roughness until build.
+  // Inspect the bare sampling graph for those channels and check that the
+  // pavement also uses these same gradient pairs for its crack height.
+  const read=finishSampler(positionWorld.xz,kind==='asphalt');
+  const graph=materialNodes({albedo:read(m.map),normal:read(m.normalMap,true),surface:read(m.roughnessMap)});
+  const taps=map=>graph.filter(n=>n.isTextureNode&&n.value===map&&n.gradNode);
+  const color=taps(m.map);
+  assert.equal(color.length,2,'two samples per channel');
+  for(const map of [m.normalMap,m.roughnessMap]){
+   const samples=taps(map);
+   assert.equal(samples.length,2);
+   for(let i=0;i<2;i++){
+    if(kind==='asphalt')assert.equal(samples[i].uvNode,color[i].uvNode,'all maps use the same rotation and offset');
+    for(let axis=0;axis<2;axis++)assert.equal(samples[i].gradNode[axis],color[i].gradNode[axis],'matching mip gradients');
+   }
+  }
+  const live=materialNodes(m).filter(n=>n.isTextureNode&&n.gradNode);
+  const albedo=live.filter(n=>n.value===m.map),height=live.filter(n=>n.value===m.bumpMap);
+  assert.equal(albedo.length,2);
+  assert.equal(height.length,2);
+  for(let i=0;i<2;i++)for(let axis=0;axis<2;axis++)assert.equal(albedo[i].gradNode[axis],height[i].gradNode[axis]);
   assert(m.normalNode?.isNode&&m.clearcoatNormalNode?.isNode&&m.clearcoatNode?.isNode);
   const key=m.customProgramCacheKey(),nodes=[m.colorNode,m.normalNode,m.roughnessNode];surfaceWetness.value=1;surfaceSnow.value=.8;
   assert.equal(m.customProgramCacheKey(),key,'weather cannot compile a new pipeline');assert.deepEqual([m.colorNode,m.normalNode,m.roughnessNode],nodes);

@@ -1,3 +1,4 @@
+import {shoreCut,islandShelf} from './shore-profile.js';
 import {cuttingHeight} from './meridian-cuttings.js';
 import {engineerHeadland,headlandHeight,headlandBank} from './headland-routes.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
@@ -320,11 +321,10 @@ export function createAuthoredSites(world){
    // Shores cut the developed pad last. Dry islands and collision decks are
    // intentional structures in the basin, never a flat dirt island under water.
    const w=p.waterLayout;
-   if(w){const b=w.basin,e=Math.hypot((l.x-b.x)/b.rx,(l.z-b.z)/b.rz);
-    const shoreLine=w.shoreZ+(p.headland==='keeper'?smooth(60,125,Math.abs(l.x))*(6*Math.sin(l.x*.08)+2.2*Math.sin(l.x*.19)):0);
-    const shore=smooth(shoreLine,shoreLine+w.shoreBlend,l.z)*(1-smooth(.82,1.03,e))*roadBlend;
+   if(w){
+    const shore=shoreCut(w,l.x,l.z)*roadBlend;
     height+=(Math.min(height,p.y-w.bedDepth)-height)*shore;
-    for(const island of w.islands){const r=Math.hypot((l.x-island.x)/island.rx,(l.z-island.z)/island.rz),blend=1-smooth(.72,1.18,r);height+=(p.y+island.top-height)*blend;}
+    for(const island of w.islands)height+=(p.y+island.top-height)*islandShelf(island,l.x,l.z);
    }
    // Break up the engineered earthwork outside the road support shelf and
    // actual foundations. Smooth masks leave no ring or chunk boundary; shore
@@ -355,7 +355,7 @@ export function createAuthoredSites(world){
    // footprint is exempt here for foliage and reset queries at the surface.
    if(w.piers.some(d=>Math.abs(l.x-d.x)<d.width/2+.1&&Math.abs(l.z-d.z)<d.depth/2+.1))continue;
    const e=Math.hypot((l.x-b.x)/b.rx,(l.z-b.z)/b.rz);
-   if(e<1&&height(x,z,world.heightAt(x,z,true))<p.y+w.level-.1)return {id:p.id+':water',level:p.y+w.level};
+   if(e<1&&shoreCut(w,l.x,l.z)>0&&height(x,z,world.heightAt(x,z,true))<p.y+w.level-.1)return {id:p.id+':water',level:p.y+w.level};
   }return null;
  }
  function clarityAt(x,z){

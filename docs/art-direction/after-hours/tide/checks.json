@@ -1,0 +1,381 @@
+{
+  "baseline": "a09ac616ce315d9ca12f6deb5099f5065b3375a3",
+  "build": "game-CWJbHXOB.js",
+  "scene": "Open Drive",
+  "graphics": "Chromium, Linux CPU rendering. The frame costs include WebGL2 readback, JPEG encoding and shared host load. These are not live frame rates or MacBook measurements.",
+  "nodeChecks": [
+    "after-hours",
+    "approach-clearance",
+    "architecture-materials",
+    "authored-discovery-renderer",
+    "authored-material-weathering",
+    "authored-sites",
+    "backdrop-pool",
+    "caretaker-coast",
+    "county-water-gate",
+    "county-water-ownership",
+    "driving-cameras",
+    "fidelity-terrain",
+    "landmark-fidelity",
+    "light-dust",
+    "material-relief",
+    "mood-weather",
+    "mountain-detail",
+    "narrative-variants",
+    "night-scene",
+    "postprocessing",
+    "road-grit-materials",
+    "road-marking-geometry",
+    "road-material-junctions",
+    "shore-profile",
+    "site-details",
+    "snow-material",
+    "structural-material-sampling",
+    "terrain-relief",
+    "terrain-sampling",
+    "terrain-seams",
+    "terrain-sectors",
+    "terrain-streaming-slices",
+    "water-material",
+    "wet-reflections",
+    "xz-fog"
+  ],
+  "flareMaxLinearContribution": {
+    "WebGL2": {
+      "sun": {
+        "clear": 0.16226720809936523,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      },
+      "lamp": {
+        "clear": 0.0979461669921875,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      },
+      "beacon": {
+        "clear": 0.14148759841918945,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      }
+    },
+    "WebGPU": {
+      "sun": {
+        "clear": 0.16226673126220703,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      },
+      "lamp": {
+        "clear": 0.0979461669921875,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      },
+      "beacon": {
+        "clear": 0.14148759841918945,
+        "blocked": 0,
+        "dim": 0,
+        "off": 0,
+        "outside": 0
+      }
+    }
+  },
+  "approaches": {
+    "passed": true,
+    "sites": 36,
+    "worstGrade": 0.053846153846156555,
+    "worstRoadChange": 0.017307662222926012
+  },
+  "water": {
+    "passed": true,
+    "waveSamples": 2400,
+    "maxHeight": 0.2133331562533561,
+    "maxSlope": 0.177991601204014,
+    "maxFrameChange": 0.0021348430327531153,
+    "waves": 5,
+    "textures": 1,
+    "textureSize": 128,
+    "textureBytesWithMips": 87380,
+    "sharedSkyCacheReads": 2,
+    "additionalPasses": 0,
+    "maximumHeight": 0.22018500000000002
+  },
+  "matchedShots": {
+    "inlet": {
+      "camera": [
+        -24822.422112409353,
+        152.08866684933406,
+        -58769.6796875
+      ],
+      "car": [
+        -24741.424364102102,
+        146.02162724718607,
+        -58710.678273201775
+      ],
+      "fov": 36,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "backend": "WebGL2",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "drawCalls": 95,
+      "renderAndReadbackMs": 1082
+    },
+    "shallows": {
+      "camera": [
+        -24804.422112409353,
+        155.08866684933406,
+        -58880.6796875
+      ],
+      "car": [
+        -24741.424370762034,
+        146.02162730443945,
+        -58710.67825252922
+      ],
+      "fov": 28,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "backend": "WebGL2",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "drawCalls": 107,
+      "renderAndReadbackMs": 1328
+    },
+    "shoreline": {
+      "camera": [
+        -24864.760196282168,
+        162.7063704472835,
+        -58355.205023679846
+      ],
+      "car": [
+        -24872.80259609778,
+        149.7063704472835,
+        -58383.70624830627
+      ],
+      "fov": 37,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "backend": "WebGL2",
+      "lens": {
+        "candidate": null,
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "strength": 0
+      },
+      "drawCalls": 217,
+      "renderAndReadbackMs": 1323
+    },
+    "fly9": {
+      "camera": [
+        -24869.86552142462,
+        160.70637028886875,
+        -58366.07301704585
+      ],
+      "car": [
+        -24872.376743008834,
+        149.70637028886875,
+        -58383.92501318508
+      ],
+      "fov": 36,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "backend": "WebGL2",
+      "lens": {
+        "candidate": "sun",
+        "uv": [
+          0.37929158898623827,
+          0.09367589771386375
+        ],
+        "strength": 1
+      },
+      "drawCalls": 178,
+      "renderAndReadbackMs": 1535
+    },
+    "drizzle": {
+      "camera": [
+        -24872.51378977496,
+        150.9855445991657,
+        -58384.018301261545
+      ],
+      "car": [
+        -24872.80261015699,
+        149.70640107656135,
+        -58383.70625714118
+      ],
+      "fov": 49,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "backend": "WebGL2",
+      "lens": {
+        "candidate": "beacon",
+        "uv": [
+          0.770985517052181,
+          0.10839596901988435
+        ],
+        "strength": 0.0973576693016786
+      },
+      "drawCalls": 262,
+      "renderAndReadbackMs": 2290
+    }
+  },
+  "sequenceChecks": [
+    {
+      "camera": "mwet",
+      "frames": 47,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "msIncludingSampling": 82680,
+      "drawCalls": 159,
+      "samples": [
+        {
+          "frame": 0,
+          "speedMps": 11.35,
+          "wiperRad": 0.22,
+          "mud": 0
+        },
+        {
+          "frame": 16,
+          "speedMps": 10.63,
+          "wiperRad": 0.257,
+          "mud": 0
+        },
+        {
+          "frame": 32,
+          "speedMps": 12.61,
+          "wiperRad": 1.249,
+          "mud": 0
+        },
+        {
+          "frame": 46,
+          "speedMps": 14.64,
+          "wiperRad": 0.597,
+          "mud": 0
+        }
+      ]
+    },
+    {
+      "camera": "mblade",
+      "frames": 55,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "msIncludingSampling": 123941,
+      "drawCalls": 227,
+      "samples": [
+        {
+          "frame": 0,
+          "speedMps": 13.55,
+          "wiperRad": 1.27,
+          "mud": 0
+        },
+        {
+          "frame": 16,
+          "speedMps": 12.69,
+          "wiperRad": 0.2,
+          "mud": 0
+        },
+        {
+          "frame": 32,
+          "speedMps": 14.43,
+          "wiperRad": 1.259,
+          "mud": 0
+        },
+        {
+          "frame": 48,
+          "speedMps": 15.79,
+          "wiperRad": 0.049,
+          "mud": 0
+        },
+        {
+          "frame": 54,
+          "speedMps": 16.6,
+          "wiperRad": 0.574,
+          "mud": 0
+        }
+      ]
+    },
+    {
+      "camera": "mclay",
+      "frames": 70,
+      "size": {
+        "x": 1280,
+        "y": 540
+      },
+      "msIncludingSampling": 100990,
+      "drawCalls": 140,
+      "samples": [
+        {
+          "frame": 0,
+          "speedMps": 9.7,
+          "wiperRad": 1.0,
+          "mud": 24
+        },
+        {
+          "frame": 16,
+          "speedMps": 9.38,
+          "wiperRad": 0.455,
+          "mud": 55
+        },
+        {
+          "frame": 32,
+          "speedMps": 10.57,
+          "wiperRad": 0,
+          "mud": 58
+        },
+        {
+          "frame": 48,
+          "speedMps": 12.34,
+          "wiperRad": 0,
+          "mud": 56
+        },
+        {
+          "frame": 64,
+          "speedMps": 14.1,
+          "wiperRad": 0,
+          "mud": 60
+        },
+        {
+          "frame": 69,
+          "speedMps": 14.66,
+          "wiperRad": 0,
+          "mud": 59
+        }
+      ]
+    }
+  ]
+}

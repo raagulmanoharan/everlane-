@@ -1,7 +1,7 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn, vec2, vec3, float, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, add, sub, mul, clamp, property, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
+import {Fn, vec2, vec3, float, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, add, sub, mul, clamp, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
 import {live, reliefNormal, projectedNormal, foliageReflectance} from './surface-nodes.js';
-import {geometryAttribute, surfaceNoise, terrainSample, weatheredRock, wetStoneRoughness, ecologyFields} from './terrain-sampling.js';
+import {geometryAttribute, surfaceNoise, terrainSample, terrainSampler, weatheredRock, wetStoneRoughness, ecologyFields} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;
@@ -30,9 +30,9 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
  const {meadowPatch,ecologyWeights}=ecologyFields(ecologySeed);
  return Fn(()=>{
 		const diffuseColor = (baseColor).toVar();
-		const normal = (baseNormal).toVar();
+		const normal = (nonPerturbedNormal).toVar();
 		const roughnessFactor = (baseRoughness).toVar();
-		const clearcoatNormal = (baseNormal).toVar();
+		const clearcoatNormal = (nonPerturbedNormal).toVar();
 		const material = (Coat( 0., .2 )).toVar();
 		const p = (vSurfaceWorld.xz).toVar();
 		const broad = (surfaceNoise( p.mul( .027 ) )).toVar(), fine = (surfaceNoise( p.mul( .61 ) )).toVar();
@@ -44,7 +44,8 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		grass.assign( mix( grass, grass.mul( vec3( .88, .81, .88 ) ), meadow.y.mul( .42 ) ) );
 		grass.assign( mix( grass, grass.mul( vec3( .82, .95, .77 ) ), meadow.z.mul( .36 ) ) );
 		grass.assign( mix( grass, grass.mul( vec3( 1.14, .96, .72 ) ), surfaceSummer.mul( .15 ).add( surfaceAutumn.mul( .55 ) ) ) );
-		const soil = (terrainSample( uGroundSoil, p.mul( .5 ) )).toVar();
+		const readSoil = terrainSampler(p.mul(.5));
+		const soil = readSoil(uGroundSoil).toVar();
 		const grit = (terrainSample( uGroundGravel, p.mul( .64 ) ).mul( vec3( .79, .83, .77 ) )).toVar();
 		grit.assign( mix( grit, vec3( dot( grit, vec3( .2126, .7152, .0722 ) ) ).mul( vec3( .94, .99, 1.03 ) ), .72 ) );
 		const dist = (vSurfaceRoad.x).toVar();
@@ -66,29 +67,17 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		ground.assign( mix( ground, farmSoil, max( 0., vFieldMask ).mul( add( .10, exposedEarth.mul( .32 ) ) ) ) );
 		ground.assign( mix( ground, grit, gravelBand ) );
 
-		// Blend the two side projections over a narrow normal interval. The
-		// albedo and bedding follow continuous coordinates around buttresses.
-
-		const terrainNormal = (abs( normalize( vSurfaceNormal ) )).toVar();
-		const slope = (sub( 1., terrainNormal.y )).toVar();
-		const flank=smoothstep(-.12,.12,terrainNormal.x.sub(terrainNormal.z)).toVar();
+		// Keep the mineral colour, wet relief and fracture pattern on the same
+		// triplanar coordinates, including where cuttings turn a corner.
+		const terrainNormal = abs(normalize(vSurfaceNormal)).toVar();
+		const slope = sub(1., terrainNormal.y).toVar();
 		const cliffUV=vec2(vSurfaceWorld.x.mul(.64).add(vSurfaceWorld.z.mul(.77)),vSurfaceWorld.y).toVar();
-
-		// World-anchored, non-periodic offsets and rotated scales break the stone
-		// tile grid. Implicit texture derivatives retain mip filtering across the smooth warp.
-
-		const stoneWarp = (vec2( surfaceNoise( p.mul( .019 ) ), surfaceNoise( p.mul( .023 ).add( vec2( 31., 17. ) ) ) ).mul( 5. )).toVar();
-		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (vSurfaceWorld.xy.mul(.058).add(stoneWarp.mul(.19))).toVar();
-		const sideUV=vSurfaceWorld.zy.mul(.058).add(stoneWarp.mul(.19));
-		const rockTop = (terrainSample( uGroundRock, stoneUV )).toVar(), rockFace = mix(terrainSample(uGroundRock,faceUV),terrainSample(uGroundRock,sideUV),flank).toVar();
-		rockTop.mulAssign( add( .87, mul( .19, surfaceNoise( p.mul( .011 ) ) ) ) );
-		rockFace.mulAssign( add( .87, mul( .19, surfaceNoise( vec2( cliffUV.x.mul( .013 ), cliffUV.y.mul( .021 ) ) ) ) ) );
-		const rock = (mix( rockTop, rockFace, smoothstep( .08, .38, slope ) )).toVar();
+		const rockSample=weatheredRock(rockWeathering,vSurfaceWorld,vSurfaceNormal,uGroundRock);
+		const rock=rockSample.color.mul(broad.mul(.19).add(.87)).toVar();
 		const stoneLuma = (dot( rock, vec3( .2126, .7152, .0722 ) )).toVar();
 		rock.assign( mix( rock, vec3( stoneLuma ), .48 ).mul( vec3( .84, .88, .94 ) ) );
-		const mappedRockNormal = (property( 'vec3' )).toVar();
-		const mappedRockHeight = (property( 'float' )).toVar(), mappedRockRoughness = (property( 'float' )).toVar();
-		const rockSample=weatheredRock(rockWeathering,vSurfaceWorld,vSurfaceNormal);mappedRockNormal.assign(rockSample.normal);mappedRockHeight.assign(rockSample.height);mappedRockRoughness.assign(rockSample.roughness);
+		const mappedRockNormal=rockSample.normal.toVar();
+		const mappedRockHeight=rockSample.height.toVar(), mappedRockRoughness=rockSample.roughness.toVar();
 		// Dark fractures, warmer freshly exposed stone and broken moss on
         // ledges. The cliff albedo uses a larger scale across the valley.
         const seams=smoothstep(.45,.66,mappedRockHeight);
@@ -169,7 +158,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
         // Reuse the admitted soil normal in the same world scale as its colour.
         // The old mesh-UV input stretched/changed phase between terrain tiles.
         if(u.uGroundSoilNormal?.value){
-          const soilNormal=projectedNormal(terrainSample(u.uGroundSoilNormal.value,p.mul(.5)),vSurfaceWorld,vSurfaceNormal,.65);
+          const soilNormal=projectedNormal(readSoil(u.uGroundSoilNormal.value),vSurfaceWorld,vSurfaceNormal,.65);
           normal.assign(normalize(mix(normal,soilNormal,sub(1.,rockCoverage).mul(sub(1.,snowMask)))));
         }
 		const groundRelief = (surfaceNoise( vSurfaceWorld.xz.mul( 3.1 ) ).mul( .34 ).add( surfaceNoise( vSurfaceWorld.xz.mul( .73 ) ).mul( .66 ) ).mul( add( .028, mul( .112, slope ) ) )).toVar();

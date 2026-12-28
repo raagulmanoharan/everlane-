@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## The harbour at dusk
+
+[ImageGen study](after-hours/tide/reference.png) · [Live renderer comparison and limits](after-hours/tide/README.md). The study preceded the new bank and wet ledges. The game uses surveyed ground, instanced rocks, a directional water spectrum and the county sky. The reference stays in the review directory.
+
 ## Mere County in changing weather
 
 [Reference only](after-hours/weather/reference.png) · [In-game photographs, measurements and review](after-hours/weather/README.md). The study preceded the wet road, verge, light and material revisions. The road, loose stone, lens, plant shading and tyre wakes are rendered by the game. The study is excluded from distribution.

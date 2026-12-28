@@ -17,18 +17,39 @@ export const WATER_WAVES=Object.freeze([
 export const WATER_BUDGET=Object.freeze({waves:WATER_WAVES.length,textures:1,textureSize:128,textureBytesWithMips:87380,sharedSkyCacheReads:2,additionalPasses:0,maximumHeight:WATER_WAVES.reduce((n,w)=>n+w.amplitude,0)*1.35});
 const clamp=v=>Math.max(0,Math.min(1,v));
 export function createWaterRippleNormals(size=WATER_BUDGET.textureSize){
- const field=new Float32Array(size*size*2),data=new Uint8Array(size*size*4),wrap=(v,p)=>((v%p)+p)%p;
- const hash=(x,z,p,salt)=>{let h=Math.imul(wrap(x,p),374761393)^Math.imul(wrap(z,p),668265263)^salt;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;};
- const noise=(x,z,period,salt)=>{const ix=Math.floor(x),iz=Math.floor(z);let u=x-ix,v=z-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);const a=hash(ix,iz,period,salt),b=hash(ix+1,iz,period,salt),c=hash(ix,iz+1,period,salt),d=hash(ix+1,iz+1,period,salt);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v;};
- for(let z=0;z<size;z++)for(let x=0;x<size;x++)for(let channel=0;channel<2;channel++){
-  let h=0;for(const [period,weight]of [[4,.52],[8,.29],[16,.14],[32,.05]])h+=noise((x+.5)/size*period,(z+.5)/size*period,period,3917+channel*15137)*weight;
-  field[(z*size+x)*2+channel]=h;
+ // Build the directional spectrum once, on the CPU. Integer wave vectors
+ // close on the tile boundaries. Unlike lattice noise, their derivatives
+ // have no preferred rows or columns. The two slopes share one scale.
+ const field=new Float32Array(size*size*4),data=new Uint8Array(field.length);
+ let seed=3917;
+ const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+ const sine=Float32Array.from({length:size},(_,i)=>Math.sin(i*Math.PI*2/size));
+ const cosine=Float32Array.from({length:size},(_,i)=>Math.cos(i*Math.PI*2/size));
+ for(let wave=0;wave<80;wave++){
+  const swell=wave<64;
+  const bearing=.34+(random()-.5)*(swell?1.93:Math.PI);
+  const cycles=swell?4*Math.pow(10,random()):1+random()*4;
+  const kx=Math.round(Math.cos(bearing)*cycles),kz=Math.round(Math.sin(bearing)*cycles);
+  const scale=1/Math.hypot(kx,kz),phase=Math.floor(random()*size);
+  for(let z=0;z<size;z++){
+   let j=((phase+z*kz)%size+size)%size;
+   for(let x=0;x<size;x++,j=(j+kx+size)%size){
+    const i=(z*size+x)*4;
+    if(swell){
+     const slope=cosine[j]*scale;
+     field[i]+=kx*slope;field[i+1]+=kz*slope;
+     field[i+2]+=sine[j]*scale;
+    }else field[i+3]+=sine[j];
+   }
+  }
  }
- const at=(x,z,c)=>field[(wrap(z,size)*size+wrap(x,size))*2+c];
- for(let z=0;z<size;z++)for(let x=0;x<size;x++)for(let c=0;c<2;c++){
-  const dx=(at(x+1,z,c)-at(x-1,z,c))*5,dz=(at(x,z+1,c)-at(x,z-1,c))*5,i=(z*size+x)*4+c*2;
-  data[i]=Math.round(clamp(dx*.5+.5)*255);data[i+1]=Math.round(clamp(dz*.5+.5)*255);
- }
+ // RG = slope, B = corresponding signed height, A = slower gust envelope.
+ // Linear filtering therefore flattens short waves without moving the mean.
+ const energy=[0,0,0,0];
+ for(let i=0;i<field.length;i++)energy[i%4]+=field[i]*field[i];
+ energy[0]=energy[1]=Math.max(energy[0],energy[1]);
+ const gain=energy.map(e=>.125*size/Math.sqrt(e));
+ for(let i=0;i<field.length;i++)data[i]=Math.round(clamp(field[i]*gain[i%4]+.5)*255);
  const texture=new THREE.DataTexture(data,size,size);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.needsUpdate=true;texture.name='Shared wind ripple gradients';return texture;
 }
 export function createWaterUniforms(){return{materials:new Set(),waterClock:{value:0},waterWind:{value:.3},waterRain:{value:0},waterRipple:{value:createWaterRippleNormals()},waterSkyEnabled:{value:0},waterSkyPrevious:{value:null},waterSkyCurrent:{value:null},waterSkyBlend:{value:1},waterSkySun:{value:new THREE.Vector3(0,1,0)},waterSkyFogColor:{value:new THREE.Color()},waterSkyWeather:{value:.3},waterSkyMist:{value:.8},waterSkyLightning:{value:0},waterSkyLightningDirection:{value:new THREE.Vector3(0,.5,-1)}};}
@@ -57,8 +78,9 @@ export function sampleWaterWaves(x,z,time,wind=.3){
 }
 export function createWaterMaterial(uniforms=createWaterUniforms(),{persistent=false}={}){
  const material=new MeshPhysicalNodeMaterial({color:0x233138,metalness:0,roughness:.27,ior:1.333,specularIntensity:1,envMapIntensity:1,transparent:false,depthWrite:true,defines:{MATERIAL_RELIEF:1,...(persistent?{PERSISTENT_SCENERY:1}:{})}});
- // Some small authored pools need no shallow margin. The renderer's normal
- // default-attribute contract supplies deep water instead of stale vertex data.
+ // The general wear layer installs a clearcoat node even when its weight is
+ // zero. Water has just one interface. Skip the duplicate sky and BRDF work.
+ material.clearcoatNode=null;
  material.userData.surfaceRelief='water';
  material.userData.water={...WATER_BUDGET,uniforms,ior:1.333};
  applyWaterSpectrum(material,uniforms,WATER_WAVES);

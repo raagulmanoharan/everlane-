@@ -1,7 +1,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from 'three/webgpu';
-import {attribute,float,normalLocal,positionGeometry,texture,uv,vec2} from 'three/tsl';
-import {surfaceLayer,live,projectedUV} from './render/surface-nodes.js';
+import {attribute,float,normalLocal,positionGeometry,uv,vec2} from 'three/tsl';
+import {surfaceLayer,live,projectedUV,finishSampler} from './render/surface-nodes.js';
 import {configureSnowMaterial} from './snow.js';
 import {AFTER_HOURS} from './after-hours-bounds.js';
 import {ROAD_SITE_ANCHORS} from './road-site-anchors.js';
@@ -13,8 +13,8 @@ function countyFinish(world,afterHours){
   const material=new MeshStandardNodeMaterial({name:'County / exposed fittings',vertexColors:true});
   const wet=live(world.surfaceUniforms.surfaceWetness),p=positionGeometry;
   const {concrete,metal}=world.architecture.surfaces;
-  const pores=texture(concrete.color,projectedUV(p,normalLocal).div(1.85)).g.sub(.24);
-  const run=texture(metal.color,vec2(p.x.add(p.z.mul(.72)).mul(.75),p.y.mul(.12))).r;
+  const pores=finishSampler(projectedUV(p,normalLocal).div(1.85))(concrete.color).g.sub(.24);
+  const run=finishSampler(vec2(p.x.add(p.z.mul(.72)).mul(.75),p.y.mul(.12)))(metal.color).r;
   // One triangle batch for all the painted parts and lit glass at a stop.
   // Metal values above .95 are reserved for lamps in this second library.
   const lamp=uv().x.greaterThan(.95).select(1.,0.);

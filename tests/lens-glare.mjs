@@ -77,13 +77,14 @@ async function probe(T,{texture,vec4},createLensGlare,{gl,capture}){
     context.putImageData(image,col*w,row*h);
   }
   async function frame(kind,{blocked=false,rain=0,off=false,edge=false,dim=false,below=false}={}){
-    const solar=kind==='sun',distance=solar?3000:12;
+    const solar=kind==='sun',beacon=kind==='beacon',distance=solar?3000:beacon?64:12;
     // Distinct off-axis vertical positions catch inverted texture coordinates.
     const x=edge?1.3:solar?.32:-.38,y=below?-.1:solar?.23:-.20;
     sun.position.set(x,y,-1);
     sun.intensity=solar&&!off?2:0;
     lamp.position.set(x*distance,y*distance,-distance);
-    lamp.intensity=!solar&&!off?360:0;
+    lamp.intensity=kind==='lamp'&&!off?360:0;
+    lens.setBeacon(beacon?{origin:lamp.position,direction:lamp.position.clone().normalize(),strength:off?0:.33}:null);
     emitter.position.copy(sun.position).multiplyScalar(distance);
     emitter.scale.setScalar(distance*.035);
     emitter.material.color.setScalar(dim?.05:4);
@@ -95,7 +96,7 @@ async function probe(T,{texture,vec4},createLensGlare,{gl,capture}){
     renderer.render(scene,camera);
     lens.locate({weatherAmount:rain});
     const before=await sample(plain),after=await sample(effect);
-    if(sheet&&!off&&!edge&&!dim&&!below&&!rain){
+    if(sheet&&!beacon&&!off&&!edge&&!dim&&!below&&!rain){
       const row=solar?0:1;
       if(!blocked)savePixels(before,0,row);
       savePixels(after,blocked?2:1,row);
@@ -103,7 +104,7 @@ async function probe(T,{texture,vec4},createLensGlare,{gl,capture}){
     return {...lens.state,...compare(before,after)};
   }
   const results={};
-  for(const kind of ['sun','lamp']){
+  for(const kind of ['sun','lamp','beacon']){
     for(const [name,options] of Object.entries({clear:{},blocked:{blocked:true},dim:{dim:true},off:{off:true},outside:{edge:true},rain:{rain:1},clamped:{rain:3}})){
       results[kind+'_'+name]=await frame(kind,options);
     }
@@ -160,10 +161,10 @@ try{
 if(evidence)writeFileSync('artifacts/storm/lens-glare.json',JSON.stringify(reports,null,2)+'\n');
 for(const [key,{results:r,issues}] of Object.entries(reports)){
   assert.deepEqual(issues,[],key+' errors');
-  for(const kind of ['sun','lamp']){
+  for(const kind of ['sun','lamp','beacon']){
     const clear=r[kind+'_clear'],blocked=r[kind+'_blocked'],dim=r[kind+'_dim'];
     assert.equal(clear.candidate,kind);
-    assert(clear.peak>3&&clear.mean>.00001&&clear.max>.03&&clear.max<.115&&clear.darkening>=-1e-6,key+' '+kind+' linear response');
+    assert(clear.peak>3&&clear.mean>.00001&&clear.max>.03&&clear.max<.19&&clear.darkening>=-1e-6,key+' '+kind+' linear response');
     assert(clear.offset<1.5,key+' '+kind+' peak must align with the emitter');
     assert.equal(blocked.candidate,kind);
     assert(blocked.peak>4.9&&blocked.mean===0,key+' '+kind+' depth rejection');

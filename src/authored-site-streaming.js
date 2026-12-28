@@ -1,7 +1,39 @@
 import * as THREE from 'three';
 import {sitePoint} from './authored-sites.js';
 import {registerPracticalLights} from './night-lighting.js';
-import {createBasinWaterGeometry} from './water-material.js';
+import {setWaterDepth} from './water-material.js';
+import {shoreDepth,shoreRadius} from './shore-profile.js';
+
+// Use a clipped disc, including the quayside and island shallows. Depth
+// comes from the same local shore survey as the collision terrain.
+export function basinSurface(w,plan){
+ const b=w.basin;
+ const g=new THREE.RingGeometry(0,1,124,10);
+ g.rotateX(-Math.PI/2);
+ const pos=g.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i),r=Math.hypot(x,z);
+  if(r===0)continue;
+  const radius=shoreRadius(w,x/r,z/r);
+  pos.setXYZ(i,x*radius*b.rx,0,z*radius*b.rz);
+ }
+ // A coarse silhouette probe for the two tall masonry structures. Store
+ // metre offsets rather than absolute county coordinates in the varying.
+ if(plan){
+  const beacon=plan.id==='keeper_pier',data=new Float32Array(pos.count*4);
+  const dx=(beacon?14:20)-b.x,dz=(beacon?79:48)-b.z;
+  for(let i=0;i<pos.count;i++){
+   const x=dx-pos.getX(i),z=dz-pos.getZ(i);
+   data[i*4]=plan.c*x+plan.s*z;
+   data[i*4+1]=plan.c*z-plan.s*x;
+   data[i*4+2]=(beacon?59.1:46.3)-w.level;
+   data[i*4+3]=beacon?6.8:10.5;
+  }
+  g.setAttribute('waterLandmark',new THREE.BufferAttribute(data,4));
+ }
+ g.computeBoundingSphere();
+ return setWaterDepth(g,(x,y,z)=>shoreDepth(w,x+b.x,z+b.z));
+}
 
 const ADMIT_DISTANCE=250,RETAIN_DISTANCE=380;
 
@@ -110,7 +142,7 @@ export function* buildAuthoredSite(world,plan){
    else world.undergrowth?.populateGarden(world,group,garden,plan.x,plan.z);
   }
   if(plan.waterLayout){
-   yield;const w=plan.waterLayout,b=w.basin,g=createBasinWaterGeometry(b.rx,b.rz),water=new THREE.Mesh(g,world.lakeMaterial);
+   yield;const w=plan.waterLayout,b=w.basin,g=basinSurface(w,plan),water=new THREE.Mesh(g,world.lakeMaterial);
    water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);
   }
   complete=true;return{group,plan,site};

@@ -1,5 +1,5 @@
 import {drainageMap,WATER_GRID} from '../street-drainage.js';
-import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, uniformTexture, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, cos, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, uniformTexture, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
 import {sourceColor as materialColor,sourceOpacity as materialOpacity,sourceRoughness as materialRoughness,sourceMetalness as materialMetalness,sourceNormal as materialNormal,sourceClearcoat as materialClearcoat,sourceClearcoatRoughness as materialClearcoatRoughness,sourceClearcoatNormal as materialClearcoatNormal,sourceReference as materialReference} from './material-inputs.js';
 
 export const live=(shared,type='float')=>{
@@ -48,12 +48,36 @@ export const reliefNormal=Fn(([n,height])=>{
   return select(dot(changed,changed).greaterThan(1e-12),normalize(changed),n);
 });
 
-/** Coherent two-phase sampling. Colour, normal, height and roughness use one field. */
-export function surfaceSampler(p=positionWorld,scale=3.2,n=normalWorldGeometry) {
-  const coords=projectedUV(p,n).div(scale),phase=noise2(p.xz.add(p.y.mul(vec2(.61,.37))).mul(.061)).mul(8),cell=floor(phase);
-  const a=sin(vec2(3,7).mul(cell).add(vec2(1,2))).mul(13.7),b=sin(vec2(3,7).mul(cell.add(1)).add(vec2(1,2))).mul(13.7),blend=smoothstep(.15,.85,fract(phase));
-  const dx=dFdx(coords),dy=dFdy(coords);
-  return source=>mix(texture(source,coords.add(a)).grad(dx,dy),texture(source,coords.add(b)).grad(dx,dy),blend);
+/** Two reads per channel. Advance through offsets on the scale of the scan,
+ * even on a long flat wall. A noise-only phase used to stall for many tiles.
+ * The outgoing sample has zero weight when its index changes. Take gradients
+ * before the jump so the mip level stays continuous at a handoff. */
+export function finishSampler(coords,rotate=false){
+  const drift=noise2(coords.mul(.73).add(vec2(9.7,15.2))).sub(.5);
+  const phase=dot(coords,vec2(1.27,-.91)).add(drift.mul(3.2));
+  const cell=floor(phase),blend=smoothstep(.11,.89,fract(phase));
+  const uv=coords.add(drift.mul(vec2(.079,.11))),dx=dFdx(uv),dy=dFdy(uv);
+  function patch(i){
+    const offset=fract(sin(vec2(3.17,7.43).mul(i).add(vec2(1,2))).mul(13.7));
+    if(!rotate)return source=>texture(source,uv.add(offset)).grad(dx,dy);
+    // Asphalt has long, nearly parallel cracks. Change their bearing with
+    // each patch and take the tangent-space normal back into the road frame.
+    const a=i.mul(2.4),c=cos(a),s=sin(a);
+    const turn=v=>v.mul(c).add(v.yx.mul(vec2(s.negate(),s)));
+    const q=turn(uv).add(offset),gx=turn(dx),gy=turn(dy);
+    return (source,normal)=>{
+      const texel=texture(source,q).grad(gx,gy);
+      if(!normal)return texel;
+      const slope=texel.xy.sub(.5);
+      return vec4(slope.mul(c).add(slope.yx.mul(vec2(s,s.negate()))).add(.5),texel.zw);
+    };
+  }
+  const a=patch(cell),b=patch(cell.add(1));
+  return (source,normal=false)=>mix(a(source,normal),b(source,normal),blend);
+}
+
+export function surfaceSampler(p=positionWorld,scale=3.2,n=normalWorldGeometry,rotate=false){
+  return finishSampler(projectedUV(p,n).div(scale),rotate);
 }
 
 /** Reconstruct a normal in the projected plane, rather than using mesh UV tangents. */
@@ -106,13 +130,13 @@ export function applySnow(material,shared,{hold=float(1),color=vec3(.82,.86,.86)
   return surfaceLayer(material,'snow',100,s=>({color:mix(s.color,color,amount),roughness:mix(s.roughness,.96,amount),clearcoat:s.clearcoat.mul(float(1).sub(amount))}));
 }
 
-export function applyStructuralSampling(material,{metresPerTile=3.2}={}){
-  const read=surfaceSampler(positionWorld,metresPerTile);
+export function applyStructuralSampling(material,{metresPerTile=3.2,read=surfaceSampler(positionWorld,metresPerTile)}={}){
+  const color=material.map&&read(material.map);
   return surfaceLayer(material,'structural-mapping',0,s=>({
-    color:material.map?read(material.map).rgb.mul(materialReference('color','color')):s.color,
-    alpha:material.map?read(material.map).a:s.alpha,
+    color:color?color.rgb.mul(materialReference('color','color')):s.color,
+    alpha:color?color.a:s.alpha,
     roughness:material.roughnessMap?read(material.roughnessMap).g.mul(materialReference('roughness','float')):s.roughness,
-    normal:material.normalMap?projectedNormal(read(material.normalMap).rgb,positionWorld,normalWorldGeometry,material.normalScale?.x??1):material.bumpMap?reliefNormal(s.normal,read(material.bumpMap).r.mul(material.bumpScale??1)):s.normal,
+    normal:material.normalMap?projectedNormal(read(material.normalMap,true).rgb,positionWorld,normalWorldGeometry,material.normalScale?.x??1):material.bumpMap?reliefNormal(s.normal,read(material.bumpMap).r.mul(material.bumpScale??1)):s.normal,
   }));
 }
 
@@ -124,11 +148,12 @@ export function applyArchitecturalSampling(material,{metresPerTile,normalStrengt
   const coords=projectedUV(p,n).div(metresPerTile);
   const read=stochastic?surfaceSampler(p,metresPerTile,n):source=>texture(source,coords).grad(dFdx(coords),dFdy(coords));
   const color=read(material.map),normal=read(material.normalMap),rough=read(material.roughnessMap);
-  const metal=material.metalnessMap?read(material.metalnessMap).b:float(0);
+  const metal=material.metalnessMap?(material.metalnessMap===material.roughnessMap?rough:read(material.metalnessMap)).b:float(0);
   // Cavity occlusion affects indirect illumination only. Do not paint dark
   // shadows into the albedo or reuse the AO channel as a roughness map.
   material.aoNode=packedSurface?mix(1,rough.r,.45):null;
   return surfaceLayer(material,'architectural-mapping',1,()=>({
+    alpha:color.a,
     color:mix(vec3(dot(color.rgb,vec3(.2126,.7152,.0722))),color.rgb,colorSaturation).mul(albedoGain).mul(materialReference('color','color')).min(.9),
     roughness:rough.g.mul(materialReference('roughness','float')),
     metalness:metal.mul(materialReference('metalness','float')),

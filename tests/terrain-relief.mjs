@@ -11,6 +11,19 @@ for(const z of [-2500,-2700,-2900]){
  assert.equal(world.barrierAt(-side,z).kind,'guardrail','the exposed valley has a safety barrier');
  for(const x of [center-6,center,center+6])assert(Math.abs(world.heightAt(x,z)-height)<.03,'the drivable road shelf remains level');
 }
-installHeightFog();const vertex=THREE.ShaderChunk.fog_pars_vertex,fragment=THREE.ShaderChunk.fog_fragment;
-assert.match(fragment,/heightIntegral/);assert.match(fragment,/atmosphericFog/);assert.match(fragment,/lowIntegral/);installHeightFog();assert.equal(THREE.ShaderChunk.fog_pars_vertex,vertex,'fog installation is idempotent');
-console.log(JSON.stringify({passed:true,checks:['mountain flank','opposite valley','drop-sensitive guardrail','level road shelf','altitude and color fog','idempotent shader setup']}));
+// Native height fog belongs to the scene. It must not replace the global
+// Three shader chunks or bind a previous county's fog after a new drive.
+const oldVertex=THREE.ShaderChunk.fog_pars_vertex,oldFragment=THREE.ShaderChunk.fog_fragment;
+const first=new THREE.Scene(),second=new THREE.Scene();
+assert.throws(()=>installHeightFog(first),/weather/);
+first.fog=new THREE.FogExp2(0x657e87,.008);
+second.fog=new THREE.FogExp2(0x9fb8c1,.013);
+installHeightFog(first);
+const air=first.fogNode;
+installHeightFog(second);
+assert(air?.isNode&&second.fogNode?.isNode);
+assert.equal(first.fogNode,air);
+assert.notEqual(second.fogNode,air);
+assert.equal(THREE.ShaderChunk.fog_pars_vertex,oldVertex);
+assert.equal(THREE.ShaderChunk.fog_fragment,oldFragment);
+console.log(JSON.stringify({passed:true,checks:['mountain flank','opposite valley','drop-sensitive guardrail','level road shelf','scene-local height fog','stock shader chunks preserved']}));

@@ -1,7 +1,7 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn, vec2, vec3, float, fract, floor, exp, pow, dot, abs, max, min, length, normalize, mix, smoothstep, step, select, add, sub, mul, clamp, dFdx, dFdy, If, Discard, property, struct, texture, attribute, screenCoordinate, uv, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
-import {live,noise2 as wetNoise,pooledWater,roadGrain,roadRepair,rainRipple,reliefNormal,projectedNormal,footprint} from './surface-nodes.js';
-import {geometryAttribute, asphaltCoordinates, asphaltRead} from './terrain-sampling.js';
+import {Fn, vec2, vec3, float, fract, floor, exp, pow, dot, abs, max, min, length, normalize, mix, smoothstep, step, select, add, sub, mul, clamp, If, Discard, struct, texture, attribute, screenCoordinate, uv, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
+import {live,noise2 as wetNoise,pooledWater,roadGrain,roadRepair,rainRipple,reliefNormal,projectedNormal,footprint,finishSampler} from './surface-nodes.js';
+import {geometryAttribute} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
@@ -28,17 +28,14 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		const roughnessFactor = (baseRoughness).toVar();
 		const clearcoatNormal = (baseNormal).toVar();
 		const material = (Coat( 0., .2 )).toVar();
-		const p = (vSurfaceWorld.xz).toVar(), roadA = (property( 'vec2' )).toVar(), roadB = (property( 'vec2' )).toVar();
-		const roadBlend = (property( 'float' )).toVar();
-		const roadCoords=asphaltCoordinates(p);roadA.assign(roadCoords.a);roadB.assign(roadCoords.b);roadBlend.assign(roadCoords.blend);
-		const roadDx = (dFdx( p.div( 3. ) )).toVar(), roadDy = (dFdy( p.div( 3. ) )).toVar();
-		const roadData = (asphaltRead( roadSurface, roadA, roadB, roadBlend, roadDx, roadDy )).toVar();
+		const p = (vSurfaceWorld.xz).toVar(),read=finishSampler(p.div(3),true);
+		const roadData = read(roadSurface).rgb.toVar();
 
         // Keep the albedo, roughness and aggregate normal on one sample
         // chart. The previous offset repeated both packed texture reads and
         // shimmered on the grazing-angle view out of the windscreen.
         const reliefFade=sub(1,smoothstep(8,28,length(vViewPosition))).toVar();
-		const road = (asphaltRead( roadColor, roadA, roadB, roadBlend, roadDx, roadDy )).toVar();
+		const road = read(roadColor).rgb.toVar();
 		const across = (abs( select( vSurfaceRoad.y.greaterThan( 0. ), vSurfaceRoad.x, vMapUv.x.mul( 3.8 ) ) )).toVar();
 		const rw = (vSurfaceRoad.y).toVar();
 
@@ -51,7 +48,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 
 		const edgeAcross = (select( rw.greaterThan( 0. ), across.sub( rw ).add( 8.1 ), across )).toVar();
 		const worn = (select( rw.greaterThan( 0. ), max( smoothstep( 7.65, 8.36, edgeAcross.add( wetNoise( p.mul( 1.7 ) ).mul( .32 ) ) ).mul( add( .38, wetNoise( p.mul( 3.9 ) ).mul( .62 ) ) ), smoothstep( 8.03, 8.34, edgeAcross.add( wetNoise( p.mul( 2.7 ) ).mul( .07 ) ) ) ), 0. )).toVar();
-		const grit = (texture(uShoulder, p.mul( 2.7 ) ).rgb).toVar();
+		const grit = finishSampler(p.mul(2.7))(uShoulder).rgb.toVar();
 		const gritLuma = (dot( grit, vec3( .2126, .7152, .0722 ) )).toVar();
 		grit.assign( mix( grit, vec3( gritLuma ).mul( vec3( .94, .99, 1.03 ) ), .84 ).mul( add( 1.1, wetNoise( p.mul( .83 ).add( 17. ) ).mul( .12 ) ) ) );
 		const irregular = (wetNoise( p.mul( 1.7 ) )).toVar(), age = (wetNoise( p.mul( .045 ) )).toVar();
@@ -159,7 +156,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         if(finishMud)roughnessFactor.assign(mix(roughnessFactor,float(.87).sub(surfaceWetness.mul(.42)).add(wetNoise(p.mul(4.3)).mul(.08)),finishMud.mul(float(1).sub(slush))));
 		const unresolved = smoothstep(.025, .16, footprint(p));
 		roughnessFactor.assign(max(roughnessFactor, mix(.12, .36, unresolved).mul(sub(1., roadWater.mul(.30)))));
-		const stoneNormal = (asphaltRead( roadNormal, roadA, roadB, roadBlend, roadDx, roadDy ).mul( 2. ).sub( 1. )).toVar();
+		const stoneNormal = read(roadNormal,true).rgb.mul(2).sub(1).toVar();
 		stoneNormal.xy.mulAssign( normalScale.mul(.82).mul(sub(1.,film.mul(.46))).mul(mix(1.,.17,roadWater)).mul( sub( 1., slush.mul( .52 ) ) ) );
 		normal.assign( nativeRoadNormal( stoneNormal ) );
         const rippleHeight=spatter.mul(.0015).toVar();

@@ -1,5 +1,5 @@
 import {Fn, vec2, vec3, float, uint, ivec2, fract, floor, sin, dot, mix, smoothstep, abs, max, pow, normalize, texture, dFdx, dFdy, attribute} from 'three/tsl';
-import {noise2,detailFade,reliefNormal,projectedNormal} from './surface-nodes.js';
+import {detailFade,reliefNormal,projectedNormal} from './surface-nodes.js';
 export {reliefNormal,projectedNormal};
 
 export function geometryAttribute(name,type,fallback){
@@ -29,22 +29,39 @@ export function ecologyFields(seed){
     },
   };
 }
-export function terrainSample(map,coords){
-  const k=surfaceNoise(coords.mul(.071)).mul(8),i=floor(k),f=fract(k),dx=dFdx(coords),dy=dFdy(coords);
-  const a=sin(vec2(3,7).mul(i).add(vec2(1,2))).mul(13.7),b=sin(vec2(3,7).mul(i.add(1)).add(vec2(1,2))).mul(13.7);
-  const ca=texture(map,coords.add(a)).grad(dx,dy).rgb,cb=texture(map,coords.add(b)).grad(dx,dy).rgb;
-  const w=smoothstep(.16,.84,f.sub(dot(ca.sub(cb),vec3(1)).mul(.08)));
-  return mix(ca,cb,w);
+// Vary scale as well as origin before a whole scan repeats. Adjacent phases
+// share an endpoint. Keep derivatives independent of the discrete phase so
+// the mip level stays continuous as the camera moves over a patch boundary.
+export function terrainSampler(coords){
+  const field=surfaceNoise(coords.mul(.43).add(coords.yx.mul(vec2(.26,-.26))));
+  const phase=field.mul(7),i=floor(phase),blend=smoothstep(.10,.90,fract(phase));
+  const uv=coords.add(field.mul(vec2(.29,-.22))),dx=dFdx(uv),dy=dFdy(uv);
+  const patch=index=>{
+    const variant=fract(index.add(.5).mul(vec3(.75487767,.56984029,.61803399)));
+    const scale=variant.z.mul(.44).add(.78),p=uv.mul(scale).add(variant.xy);
+    const du=dx.mul(scale),dv=dy.mul(scale);
+    return map=>texture(map,p).grad(du,dv).rgb;
+  };
+  const a=patch(i),b=patch(i.add(1));
+  return map=>mix(a(map),b(map),blend);
 }
-export function asphaltCoordinates(p){
-  const uv=p.div(3),phase=noise2(uv.mul(.31)).mul(7),cell=floor(phase);
-  return {a:uv.add(sin(vec2(3,7).mul(cell).add(vec2(1,2))).mul(13.7)),b:uv.add(sin(vec2(3,7).mul(cell.add(1)).add(vec2(1,2))).mul(13.7)),blend:smoothstep(.18,.82,fract(phase))};
-}
-export function asphaltRead(map,a,b,blend,dx,dy){return mix(texture(map,a).grad(dx,dy).rgb,texture(map,b).grad(dx,dy).rgb,blend);}
+export function terrainSample(map,coords){return terrainSampler(coords)(map);}
+// Bend the scan independently at each scale. Each displacement uses both
+// other axes, so climbing a vertical face also changes the horizontal sample.
+// Smooth shifts keep the rock continuous across mesh and streaming boundaries.
+const rockDomain=Fn(([p])=>{
+  const q=p.mul(.57);
+  return p.add(vec3(
+    surfaceNoise(q.yz.add(q.x.mul(vec2(.39,-.23)))),
+    surfaceNoise(q.zx.add(q.y.mul(vec2(.27,.35))).add(19)),
+    surfaceNoise(q.xy.add(q.z.mul(vec2(-.31,.43))).add(47))
+  ).sub(.5).mul(.91));
+});
 // Pack and colour must follow the same projection on overhangs and ledges.
 export function rockProjector(map,n,albedo){
   const weights=pow(abs(n),vec3(4)),w=weights.div(max(dot(weights,vec3(1)),.0001));
-  return q=>{
+  return p=>{
+    const q=rockDomain(p);
     const u=q.yz,v=q.xz.add(vec2(7.3,2.1)),t=q.xy.add(vec2(3.7,11.4));
     const a=texture(map,u),b=texture(map,v),c=texture(map,t);
     const slope=vec3(0,a.rg.mul(2).sub(1)).mul(w.x)
@@ -59,15 +76,15 @@ export function wetStoneRoughness(dry,wet,raised,runoff){
   // Runnels retain a smoother skin of water. Protrusions drain first.
   return mix(dry,mix(.28,.55,raised).add(dry.sub(.8).mul(.36)),wet.mul(runoff.mul(.52).add(.48)));
 }
-export function weatheredRock(map,p,geometricNormal){
-  const n=normalize(geometricNormal),scan=rockProjector(map,n);
+export function weatheredRock(map,p,geometricNormal,albedo){
+  const n=normalize(geometricNormal),scan=rockProjector(map,n,albedo);
   // Two triplanar scales of one packed photogrammetry scan. Retain
   // coarse relief when the small normals disappear into the mip chain.
-  const warp=sin(p.zxy.mul(.013).add(sin(p.yzx.mul(.007))));
-  const fine=scan(p.mul(.114).add(warp.mul(.38)));
-  const crag=scan(p.mul(.013).add(warp.mul(.19)));
+  const fine=scan(p.mul(.114));
+  const crag=scan(p.mul(.013).add(vec3(11.7,34.2,6.5)));
   const perturb=crag.slope.mul(1.23).add(fine.slope.mul(.74));
   const rockNormal=normalize(n.add(perturb.sub(dot(perturb,n).mul(n)).mul(detailFade(p,6,32))));
-  const height=mix(crag.data.b,fine.data.b,.26);
-  return {normal:rockNormal,height,roughness:mix(fine.data.a,crag.data.a,.42)};
+  const height=mix(crag.data.b,fine.data.b,.33);
+  const color=albedo&&mix(fine.color,crag.color,.34);
+  return {normal:rockNormal,height,roughness:mix(fine.data.a,crag.data.a,.42),color};
 }

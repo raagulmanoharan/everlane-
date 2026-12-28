@@ -2,6 +2,8 @@
 
 ## Open road · After hours
 
+[The harbour at dusk](../art-direction/after-hours/tide/README.md) · Open Drive, following a09ac61. The coastal profile, wind waves, surface sampling and camera response are implemented. Site, material and light tests passed. The running browser supplied the road and cabin frames. Story triggers and saves are unchanged.
+
 [Weather and approaches](../art-direction/after-hours/weather/README.md) · Open Drive 318b8a6, based on ef8fba5. Packaged drive, map and resume passed. Restored relief at street scale, repaired approach clearances and refined the road materials, light and weather. Automated drives and browser captures are separate from human playtesting. No narrative or save changes.
 
 [Fieldbook](../art-direction/after-hours/Elsewhere-Fieldbook.pdf) · Documents 537c060. One plate and one approach page for each of the twelve destinations. First-person and chase stills, separate from the Jolt test runs.

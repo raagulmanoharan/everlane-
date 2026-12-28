@@ -1,12 +1,33 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createWaterMaterial,createWaterUniforms,bindWaterSky,updateWaterWeather,createBasinWaterGeometry,sampleWaterWaves,WATER_BUDGET,disposeWaterUniforms} from '../src/water-material.js';
+import {createWaterMaterial,createWaterUniforms,createWaterRippleNormals,bindWaterSky,updateWaterWeather,createBasinWaterGeometry,sampleWaterWaves,WATER_BUDGET,disposeWaterUniforms} from '../src/water-material.js';
 
 const uniforms=createWaterUniforms(),water=createWaterMaterial(uniforms,{persistent:true});
 assert.equal(water.metalness,0,'water must not inherit the metal response of the old landmark pool');
 assert.equal(water.ior,1.333);assert.equal(water.transparent,false);assert.equal(water.depthWrite,true);
+assert.equal(water.useClearcoat,false,'one water interface, no duplicate reflection lobe');
 assert.equal(WATER_BUDGET.additionalPasses,0);assert.equal(WATER_BUDGET.textures,1);assert(WATER_BUDGET.textureBytesWithMips<90000);
 assert.equal(WATER_BUDGET.waves,5);assert(WATER_BUDGET.maximumHeight<.23);
+// Mips must converge to flat water. Across the wrap as well as inside the
+// tile, slope and crest height must describe the same surface.
+const ripple=uniforms.waterRipple.value,copy=createWaterRippleNormals();
+const {data,width:size}=ripple.image;
+assert.deepEqual(copy.image.data,data,'rebuilding the scene preserves the wave field');copy.dispose();
+assert.equal(ripple.wrapS,THREE.RepeatWrapping);assert.equal(ripple.wrapT,THREE.RepeatWrapping);
+assert.equal(ripple.generateMipmaps,true);assert.equal(ripple.minFilter,THREE.LinearMipmapLinearFilter);
+const at=(x,z,c)=>data[4*(((z+size)%size)*size+(x+size)%size)+c]-127.5;
+for(let c=0;c<4;c++){
+ let sum=0,squared=0,dot=0,dSquared=0;
+ for(let z=0;z<size;z++)for(let x=0;x<size;x++){
+  const value=at(x,z,c);sum+=value;squared+=value*value;
+  if(c>1)continue;
+  const derivative=c===0?at(x+1,z,2)-at(x-1,z,2):at(x,z+1,2)-at(x,z-1,2);
+  dot+=value*derivative;dSquared+=derivative*derivative;
+ }
+ assert(Math.abs(sum/size**2)<.05,'every channel averages to neutral');
+ assert(Math.sqrt(squared)/size>15,'each packed channel carries contrast');
+ if(c<2)assert(dot/Math.sqrt(squared*dSquared)>.98,'slope follows the wrapped height derivative');
+}
 // Cache rotation and night weather must reach every water consumer through
 // the same objects, without allocating a separate reflection environment.
 const sky={previousCloud:{value:new THREE.Texture()},currentCloud:{value:new THREE.Texture()},cloudBlend:{value:.2},sun:{value:new THREE.Vector3(0,-1,0)},fogColor:{value:new THREE.Color(.02,.03,.04)},weather:{value:.4},mist:{value:.8},lightning:{value:0},lightningDirection:{value:new THREE.Vector3(0,1,0)}};

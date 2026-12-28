@@ -9,7 +9,7 @@ const luma=[.2126,.7152,.0722];
 export function createLensGlare(camera,sun) {
   const source=uniform(new Vector4()),optics=uniform(new Vector4());
   const view=new Vector3(),projected=new Vector3();
-  let fixtures=[],held=null;
+  let fixtures=[],held=null,beacon=null;
 
   function locate(weather={}) {
     const projection=camera.projectionMatrix;
@@ -53,6 +53,26 @@ export function createLensGlare(camera,sun) {
       select(power*(.62+.32*rain),camera.coordinateSystem===WebGLCoordinateSystem?ndc*.5+.5:ndc,1,
         clamp(.09*projection.elements[5]/distance,.002,.018));
     }
+    // Two opposing Fresnel lobes. A near-grazing view of the lantern
+    // can catch the sweep, but never through a mountain or a cabin pillar.
+    if(beacon?.strength>0){
+      view.copy(beacon.origin).sub(camera.position);
+      const range=view.length();
+      const facing=Math.abs(view.dot(beacon.direction))/Math.max(.01,range);
+      view.copy(beacon.origin).applyMatrix4(camera.matrixWorldInverse);
+      const distance=-view.z;
+      if(distance>6&&distance<480){
+        const gain=project()*(1-fade(range,190,480))*(.2+.98*fade(facing,.975,.9999))
+          *clamp(beacon.strength*2.3,0,1);
+        if(gain>best){
+          const z=Math.max(camera.near,distance-5);
+          const ndc=projection.elements[14]/z-projection.elements[10];
+          select(gain,camera.coordinateSystem===WebGLCoordinateSystem?ndc*.5+.5:ndc,1,
+            clamp(.54*projection.elements[5]/distance,.002,.026));
+          chosen=beacon;
+        }
+      }
+    }
     held=chosen;
     return strength;
   }
@@ -93,14 +113,22 @@ export function createLensGlare(camera,sun) {
         const coat=uv().sub(.5).mul(screen).add(axis.mul(.58));
         const ghost=float(1).sub(smoothstep(.019,.061,length(coat).div(optics.w)));
         const tint=mix(vec3(1,.84,.67),vec3(1,.66,.40),optics.y);
-        glare.assign(ring.mul(.038).add(scatter.mul(.108)).mul(tint)
-          .add(vec3(.0035,.007,.006).mul(ghost)).mul(pupil));
+        // Horizontal anamorphic glint and a faint green coating reflection.
+        // Both use the occlusion/radiance integral above, no new texture taps.
+        const spread=p.div(optics.w);
+        const across=spread.x.mul(spread.x),vertical=spread.y.mul(spread.y);
+        const line=float(1).div(across.mul(49).add(vertical.mul(42000)).add(1));
+        const rolloff=float(1).sub(smoothstep(.06,.50,across));
+        const glint=line.mul(rolloff).mul(vec3(.044,.057,.063));
+        const ghostStrength=smoothstep(.04,.29,length(axis)).mul(ghost);
+        glare.assign(ring.mul(.041).add(scatter.mul(.126)).mul(tint)
+          .add(glint).add(vec3(.005,.013,.011).mul(ghostStrength)).mul(pupil));
       });
       return glare;
     })();
   }
-  return {locate,node,setFixtures(lamps){fixtures=lamps;},get state(){
+  return {locate,node,setBeacon(a){beacon=a;},setFixtures(lamps){fixtures=lamps;},get state(){
     const s=source.value;
-    return {candidate:s.w>0?(optics.value.y?'lamp':'sun'):null,uv:[s.x,s.y],strength:s.w};
+    return {candidate:s.w>0?(optics.value.y?(beacon&&held===beacon?'beacon':'lamp'):'sun'):null,uv:[s.x,s.y],strength:s.w};
   }};
 }

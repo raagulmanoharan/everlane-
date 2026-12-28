@@ -1,6 +1,6 @@
 import {abs,uv,normalLocal,positionGeometry,modelViewMatrix,cameraProjectionMatrix,
-  vec4,vec2,vec3,float,texture,mix,smoothstep} from 'three/tsl';
-import {surfaceLayer,live} from './surface-nodes.js';
+  vec4,vec2,vec3,float,mix,smoothstep} from 'three/tsl';
+import {surfaceLayer,live,finishSampler} from './surface-nodes.js';
 
 // A minimum projected diameter and progressive index ranges follow the
 // approach in Strada's bridges.js (Leonxlnx, MIT, 49c6e86). The actual
@@ -18,9 +18,8 @@ export function dressCreekBridge(material,world){
   // concrete scan for pitting on stone and lighter speckle on the paint.
   const p=positionGeometry,n=abs(normalLocal);
   const plane=n.y.greaterThan(.65).select(p.xz,n.x.greaterThan(.6).select(p.zy,p.xy));
-  const grit=texture(world.architecture.surfaces.concrete.color,plane.div(2.1)).g;
-  const streak=texture(world.architecture.surfaces.metal.color,
-    vec2(p.x.add(p.z.mul(.619)),p.y).mul(vec2(.89,.134))).r;
+  const grit=finishSampler(plane.div(2.1))(world.architecture.surfaces.concrete.color).g;
+  const streak=finishSampler(vec2(p.x.add(p.z.mul(.619)),p.y).mul(vec2(.89,.134)))(world.architecture.surfaces.metal.color).r;
   const wet=live(world.surfaceUniforms.surfaceWetness);
   surfaceLayer(material,'creek-weather',24,s=>{
     const speckle=grit.sub(.24).mul(mix(.44,1.38,stone)).add(.996).clamp(.62,1.5);

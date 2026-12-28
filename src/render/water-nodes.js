@@ -1,6 +1,6 @@
 import {sourceNormal as materialNormal,sourceColor as materialColor} from './material-inputs.js';
 import {Fn,vec2,vec3,vec4,float,sin,cos,exp,dot,max,normalize,mix,smoothstep,texture,attribute,positionWorld,cameraViewMatrix,atan,asin,fwidth} from 'three/tsl';
-import {live,sampleLive} from './surface-nodes.js';
+import {live,sampleLive,footprint} from './surface-nodes.js';
 import {scenicSkyRadiance} from './sky-nodes.js';
 
 export function applyWaterSpectrum(material,uniforms,waves){
@@ -13,9 +13,32 @@ export function applyWaterSpectrum(material,uniforms,waves){
   const bathymetry=Fn(([],builder)=>{
     return builder.geometry.hasAttribute('waterDepth')?waterDepthAttribute:float(8);
   })();
-  const shallow=exp(max(bathymetry,0).mul(-.85));
-  material.colorNode=vec4(mix(materialColor.rgb,vec3(.024,.027,.022),shallow.mul(.32)),materialColor.a);
-  material.roughnessNode=wind.mul(.075).add(rain.mul(.045)).add(shallow.mul(.055)).add(.22).clamp(.22,.40);
+  // World-space wave groups travel at different speeds. Advect short crests
+  // across the longer ones and rotate their slopes back into world space.
+  const band=(q)=>texture(uniforms.waterRipple.value,q).mul(2).sub(1);
+  const turn=(q,c,s)=>vec2(q.x.mul(c).sub(q.y.mul(s)),q.y.mul(c).add(q.x.mul(s)));
+  const swell=band(p.mul(.0079).sub(time.mul(vec2(.013,.004))));
+  const chop=band(turn(p,.91,.415).mul(.044).sub(time.mul(vec2(.028,.013))).add(swell.ab.mul(.067)));
+  const ripple=band(turn(p,.84,-.543).mul(.19).sub(time.mul(vec2(.057,.017))).add(chop.ab.mul(.054)));
+  const gust=swell.a.mul(.71).add(chop.a.mul(.29));
+  const depth=max(bathymetry,0).mul(gust.mul(.7).add(1));
+  const shallow=exp(depth.mul(-.56));
+  const exposure=smoothstep(.1,3.5,depth).mul(.48).add(.52);
+  const energy=wind.mul(.74).add(.69).mul(gust.mul(.72).add(1)).mul(exposure);
+
+  // Dark troughs, grey-green light through a thinner water column, and a
+  // small amount of aeration on the strongest windward crests. Keep these
+  // in reflected light so they follow the same cycle as land and sky.
+  const crest=swell.b.mul(.47).add(chop.b.mul(.77)).add(ripple.b.mul(.32));
+  const body=mix(materialColor.rgb.mul(vec3(.49,.68,.78)),vec3(.043,.071,.059),shallow);
+  const scatter=crest.mul(.53).add(gust.mul(.36)).add(1);
+  const froth=smoothstep(.29,.69,crest).mul(wind.mul(.72).add(.28)).mul(shallow.mul(.58).add(.42));
+  material.colorNode=vec4(body.mul(scatter).add(vec3(.17,.21,.22).mul(froth)),materialColor.a);
+  // Transfer unresolved slope energy to the specular lobe as the mip
+  // filter removes ripples. This keeps glints broad and stable in motion.
+  const unresolved=smoothstep(.04,1.3,footprint(p));
+  material.roughnessNode=wind.mul(.063).add(rain.mul(.044)).add(shallow.mul(.035))
+    .add(gust.mul(.092)).add(unresolved.mul(.064)).add(.19).clamp(.18,.4);
   material.normalNode=Fn(()=>{
     const drift=sin(dot(p,vec2(.011,.007)).add(time.mul(.019))).mul(1.7).add(sin(dot(p,vec2(-.004,.013)).sub(time.mul(.011))).mul(.8));
     const gradient=vec2(0).toVar();
@@ -24,18 +47,36 @@ export function applyWaterSpectrum(material,uniforms,waves){
       const resolved=float(1).sub(smoothstep(.65,2.8,fwidth(phase)));
       gradient.addAssign(k.mul(cos(phase)).mul(w.amplitude).mul(resolved));
     }
-    gradient.mulAssign(wind.mul(.8).add(.55).mul(.30));
-    const rotate=q=>vec2(q.x.mul(.8).add(q.y.mul(.6)),q.y.mul(.8).sub(q.x.mul(.6)));
-    const a=texture(uniforms.waterRipple.value,p.mul(.039).add(vec2(time.mul(.009),time.mul(-.004)))).rg.mul(2).sub(1);
-    const b=texture(uniforms.waterRipple.value,rotate(p).mul(.071).add(vec2(time.mul(-.006),time.mul(.012)))).ba.mul(2).sub(1);
-    gradient.addAssign(a.add(rotate(b).mul(.72)).mul(wind.mul(.13).add(rain.mul(.035)).add(.27)));
-    gradient.mulAssign(smoothstep(0,1.4,max(bathymetry,0)).mul(.55).add(.45));
+    gradient.mulAssign(.34);
+    gradient.addAssign(swell.rg.mul(.16));
+    gradient.addAssign(turn(chop.rg,.91,-.415).mul(.235));
+    gradient.addAssign(turn(ripple.rg,.84,.543).mul(rain.mul(.067).add(.155)));
+    gradient.mulAssign(energy);
     const viewGradient=cameraViewMatrix.mul(vec4(gradient.x,0,gradient.y,0)).xyz;
     return normalize(materialNormal.sub(viewGradient));
   })();
 }
 
 const waterDepthAttribute=attribute('waterDepth','float');
+
+// Intersect the wave-reflected direction with the dominant vertical
+// silhouette. Glints share the same broken horizon as the sun and clouds.
+// No render-to-texture, extra camera, screen dependence or CPU raycasts.
+const landmark=attribute('waterLandmark','vec4');
+function shoreRadiance(sky,d){
+  const v=landmark.xy,ray=d.xz;
+  const depth=dot(ray,v).div(max(dot(ray,ray),.001));
+  const miss=v.sub(ray.mul(depth)),r=landmark.w;
+  const height=d.y.mul(depth);
+  const span=dot(miss,miss).div(r.mul(r));
+  const facing=smoothstep(0,4,depth).mul(smoothstep(-3,.4,height));
+  const cover=float(1).sub(smoothstep(.4,1.7,span)).mul(facing);
+  const silhouette=cover.mul(float(1).sub(smoothstep(-2,4,height.sub(landmark.z))));
+  const optic=float(1).sub(smoothstep(7,8,r)).mul(cover)
+    .mul(exp(height.sub(landmark.z).mul(height.sub(landmark.z)).mul(-.12))).mul(exp(span.mul(-1.4)));
+  return mix(sky,vec3(.027,.033,.039),silhouette.mul(.92))
+    .add(vec3(2.6,1.85,1.16).mul(optic));
+}
 
 export function applyWaterSky(material,u){
   // EnvironmentNode supplies the reflection direction for the specular lobe
@@ -44,7 +85,14 @@ export function applyWaterSky(material,u){
     const d=normalize(builder.context.getUV()),s=normalize(live(u.waterSkySun,'vec3'));
     const coords=vec2(atan(d.x,d.z.negate()).div(Math.PI*2).add(.5),asin(d.y.clamp(0,1)).div(Math.PI/2));
     const field=mix(sampleLive(u.waterSkyPrevious,coords),sampleLive(u.waterSkyCurrent,coords),live(u.waterSkyBlend));
-    return scenicSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),field,live(u.waterSkyWeather),live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'),u.panorama?texture(u.panorama,coords.add(vec2(.018,0))).level(2).rgb:field.rgb,u.panorama?1:0);
+    const sky=scenicSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),field,live(u.waterSkyWeather),live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'),u.panorama?texture(u.panorama,coords.add(vec2(.018,0))).level(2).rgb:field.rgb,u.panorama?1:0);
+    // A wave looking below the horizon sees another face of water. Restore
+    // sky fill attenuated by the land HDR probe gain, rolling off its solar
+    // core because the directional light already supplies the direct glint.
+    const visible=smoothstep(-.08,.095,d.y);
+    const luminance=dot(sky,vec3(.2126,.7152,.0722));
+    const radiance=sky.mul(visible.mul(2.18).add(.34)).div(luminance.mul(.47).add(1));
+    return builder.geometry.hasAttribute('waterLandmark')?shoreRadiance(radiance,d):radiance;
   })();
   material.needsUpdate=true;
 }
