@@ -1,0 +1,91 @@
+{
+  "status": "Fictional synthetic voices for take D only. Reference audio is dry and precedes age edits, individual phrase selection and mixing.",
+  "language": "English",
+  "rateHz": 24000,
+  "runtime": "https://github.com/ServeurpersoCom/qwentts.cpp/tree/f7e9ad57e01b2fb6a3f55785d683e09a19cc0153",
+  "source": "https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/tree/b7ee2e8c7459c3bea99da23e3d178125a7d1713c",
+  "license": "Apache-2.0",
+  "models": {
+    "qwen-talker-1.7b-voicedesign-Q4_K_M.gguf": "7605ed0cc5e72059f27468c27f70c070e05d1cc0c7b1c76bfb9cba717a59eee3",
+    "qwen-tokenizer-12hz-Q8_0.gguf": "1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94",
+    "qwen-talker-1.7b-base-Q4_K_M.gguf": "ea393ebaf2167ea23ce9fc18b093822851358a950d7075cd47ab4f6ce23e887d"
+  },
+  "voiceDesign": {
+    "seed": 817,
+    "prompt": "A frail, unmistakably elderly man aged eighty-five, a retired schoolteacher from Yorkshire. His accent is very distinctly British English. His voice is old and a little crackly, thin, quavering, catches slightly on the breath, tired. Halting ordinary speech. He is telling someone a memory he has nearly forgotten, sharing a confidence in a quiet room. Very, very natural. Dry sound.",
+    "words": "Oh, love... I don't know where to start. It was raining. There was a car. White. ... Do you know the coast road? ... Can we get ahead of that boat? ... My boy's on it. ... Because I'd have asked him to stay. ... He would've. ... Here. Stop here. ... Give him two flashes. ... I want him to know I can see him. ... Oh, yes. ... He took a photograph. ... Is that all right?"
+  },
+  "voices": {
+    "daniel": {
+      "file": "daniel.wav",
+      "source": "Younger variant of the synthetic Elias reference. Praat formant ratio 1.098, pitch median scaled by 1.205, pitch range factor 1.24, duration 0.914.",
+      "seconds": 12.001,
+      "sha256": "6667c299ee7808bbab9955fd90dc3358dd99b4a6158bbc35c7602611945ad1f7",
+      "refText": "Do you know the coast road? Uh, can we get ahead of that boat? My boy's on it. Because I'd have asked him to stay. He would've. Here. Stop here. Give him two flashes.",
+      "seeds": {
+        "ferry": [
+          731
+        ],
+        "return": [
+          731,
+          3476
+        ]
+      }
+    },
+    "elias": {
+      "file": "elias.wav",
+      "source": "VoiceDesign output 8.07 to 21.20 seconds. The earlier ferry reading is the direct design take. For the return, use this clip with Base. The finished elder mixes use additional formant, pitch, breath and pace edits.",
+      "seconds": 13.13,
+      "sha256": "e60fe2d2ee5699b37f144f87bb477b8e66ea1b0eb1b7dc394e8c991d8f88104a",
+      "refText": "Do you know the coast road? Uh, can we get ahead of that boat? My boy's on it. Because I'd have asked him to stay. He would've. Here. Stop here. Give him two flashes.",
+      "seeds": {
+        "ferry": [
+          817
+        ],
+        "return": [
+          817,
+          2716,
+          2647
+        ]
+      }
+    }
+  },
+  "inputs": [
+    {
+      "role": "daniel",
+      "scene": "ferry",
+      "seed": 731,
+      "text": "Yeah. ... Why? ... Doing what? ... Why didn't you go down and see him? ... And? ... Why did you come all this way? ... Did he see you? ... How do you know? ... I see."
+    },
+    {
+      "role": "daniel",
+      "scene": "return",
+      "seed": 731,
+      "text": "There's a floorboard outside his room. I'd like to stop listening for it. ... You were up there? ... Why didn't you come down to the ferry and see me off? ... And? ... Do you know what it's like back there? ... I could take you round again. ... Aye. ... He's bringing the car. ... How do you know?"
+    },
+    {
+      "role": "daniel",
+      "scene": "return",
+      "seed": 3476,
+      "text": "There's a floorboard outside his room. I'd like to stop listening for it. ... You were up there? ... Why didn't you come down to the ferry and see me off? ... And? ... Do you know what it's like back there? ... I could take you round again. ... Aye. ... He's bringing the car. ... How do you know?"
+    },
+    {
+      "role": "elias",
+      "scene": "return",
+      "seed": 817,
+      "text": "Have we done this bit yet? ... I could see your flash from the top road. ... Aye, you had one hand on that rail all the way out, Danny. ... Bits of it. ... I know. ... Take me home, Danny. ... Does my boy know I'm coming? ... Is he meeting me?"
+    },
+    {
+      "role": "elias",
+      "scene": "return",
+      "seed": 2716,
+      "text": "Have we done this bit yet? ... I could see your flash from the top road. ... Aye, you had one hand on that rail all the way out, Danny. ... Bits of it. ... I know. ... Take me home, Danny. ... Does my boy know I'm coming? ... Is he meeting me? ... It's all right, then."
+    },
+    {
+      "role": "elias",
+      "scene": "return",
+      "seed": 2647,
+      "text": "It was a Thursday. ... Because I'd have asked you to stay. ... You would've. ... I should have known you'd keep it."
+    }
+  ]
+}

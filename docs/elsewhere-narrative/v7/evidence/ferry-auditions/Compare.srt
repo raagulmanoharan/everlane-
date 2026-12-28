@@ -1,0 +1,63 @@
+1
+00:00:00,310 --> 00:00:02,650
+A · Daniel  Why didn’t you go down and see him?
+
+2
+00:00:03,280 --> 00:00:05,270
+A · Elias  Because I’d have asked him to stay.
+
+3
+00:00:05,710 --> 00:00:06,125
+A · Daniel  And?
+
+4
+00:00:07,255 --> 00:00:07,952
+A · Elias  He would’ve.
+
+5
+00:00:09,112 --> 00:00:11,022
+B · Daniel  Why didn’t you go down and see him?
+
+6
+00:00:11,902 --> 00:00:14,211
+B · Elias  Because I’d have asked him to stay.
+
+7
+00:00:14,771 --> 00:00:15,411
+B · Daniel  And?
+
+8
+00:00:16,941 --> 00:00:17,717
+B · Elias  He would’ve.
+
+9
+00:00:18,877 --> 00:00:21,047
+C · Daniel  Why didn’t you go down and see him?
+
+10
+00:00:21,327 --> 00:00:23,739
+C · Elias  Because I’d have asked him to stay.
+
+11
+00:00:24,059 --> 00:00:24,679
+C · Daniel  And?
+
+12
+00:00:25,219 --> 00:00:26,012
+C · Elias  He would’ve.
+
+13
+00:00:27,172 --> 00:00:28,772
+D · Daniel  Why didn’t you go down and see him?
+
+14
+00:00:29,582 --> 00:00:31,572
+D · Elias  Because I’d have asked him to stay.
+
+15
+00:00:32,032 --> 00:00:32,382
+D · Daniel  And?
+
+16
+00:00:33,752 --> 00:00:34,449
+D · Elias  He would’ve.
