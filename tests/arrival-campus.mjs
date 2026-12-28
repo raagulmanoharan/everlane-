@@ -1,5 +1,6 @@
 // Run from the repository root. One atlas, one car at a time. Pass site IDs
 // for a subset, --stops for straight-line checks or --parking for local drives.
+// --mainline checks both traffic lanes beside the three affected junctions.
 // --record writes full evidence. ARRIVAL_TRACES selects an optional pose folder.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -138,6 +139,21 @@ function outerHarbour(){
   return points;
 }
 
+// Through-campus routes can completely miss collisions that only affect
+// passing traffic. Probe each lane at the former rail, plinth and pole.
+const receivingRuns={keeper_pier:415,reservoir_steps:110,relay_garden:201};
+function mainlineItinerary(plan,direction){
+  const road=county.roads.get(plan.receivingRoad.id),p=county.points;
+  const middle=receivingRuns[plan.id],lane=Math.min(1.8,road.width*.25)*direction;
+  const points=[];
+  for(let k=middle-12;k<=middle+12;k++){
+    const i=8*(road.start+k);
+    points.push({x:p[i]+p[i+5]*lane,z:p[i+2]-p[i+4]*lane,y:p[i+1],
+      width:road.width-2*Math.abs(lane),targetSpeed:8,edge:road.id});
+  }
+  return points;
+}
+
 async function drive(plan,base,direction,expected){
   const points=stationPath(direction===1?base:[...base].reverse());
   const [first,next]=points, length=points.at(-1).s;
@@ -209,8 +225,10 @@ const stops=process.argv.includes('--stops');
 const parking=process.argv.includes('--parking');
 assert(!(stops&&parking),'Choose either --parking or --stops');
 const coast=process.argv.includes('--harbour-road');
+const mainline=process.argv.includes('--mainline');
+if(mainline)assert(process.argv.length===3,'Run --mainline separately');
 if(coast)assert(process.argv.length===3,'Run --harbour-road separately');
-const ids=coast?['keeper_pier']:process.argv.slice(2).filter(id=>!['--record','--stops','--parking'].includes(id));
+const ids=mainline?Object.keys(receivingRuns):coast?['keeper_pier']:process.argv.slice(2).filter(id=>!['--record','--stops','--parking'].includes(id));
 const record=process.argv.includes('--record');
 assert(!record||(!ids.length&&!stops),'Only a complete run updates the evidence');
 const plans=world.authored().all();
@@ -237,12 +255,13 @@ try{
     }
     const stop=p.id==='echo_underpass';
     if(stop)verifyReturn(world,p,fixed);
-    const base=coast?outerHarbour():stop||parking?null:itineraryPoints(p);
+    const base=coast?outerHarbour():stop||parking||mainline?null:itineraryPoints(p);
     const site={id:p.id,receiving:p.receivingRoad?.id||'trunk',routes:[]};
     summary.sites.push(site);
     for(const direction of [1,-1]){
       console.log('Starting',p.id,direction);
-      const result=parking?await driveParking(world,p,config,direction):
+      const result=mainline?await drive(p,mainlineItinerary(p,direction),direction,[p.receivingRoad.id]):
+        parking?await driveParking(world,p,config,direction):
         stop?await driveReturn(world,p,config,direction):await drive(p,base,direction,coast?['regional-1']:null);
       site.routes.push(result);
       console.log(p.id,JSON.stringify(result));

@@ -1,0 +1,470 @@
+{
+  "arrival-driving": [
+    {
+      "name": "greyhaven_field 1",
+      "metres": 264,
+      "maxError": 0.488,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "greyhaven_field -1",
+      "metres": 264.2,
+      "maxError": 0.55,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "sound 1",
+      "metres": 295.6,
+      "maxError": 0.597,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "sound -1",
+      "metres": 296.5,
+      "maxError": 0.408,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "high-pass 1",
+      "metres": 468.7,
+      "maxError": 0.481,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "high-pass -1",
+      "metres": 469.2,
+      "maxError": 0.398,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "crescent 1",
+      "metres": 357.1,
+      "maxError": 0.526,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "crescent -1",
+      "metres": 356.9,
+      "maxError": 0.349,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "west-reach 1",
+      "metres": 153.9,
+      "maxError": 0.424,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    },
+    {
+      "name": "west-reach -1",
+      "metres": 153.3,
+      "maxError": 0.603,
+      "heldSeconds": 3,
+      "recoveries": 0,
+      "emergencyBuilds": 0
+    }
+  ],
+  "campus": [
+    {
+      "name": "keeper_pier",
+      "direction": 1,
+      "length": 1809.273,
+      "passed": true,
+      "progress": 1806.28,
+      "maxError": 0.563,
+      "seconds": 325.75,
+      "maxSpeed": 5.957,
+      "edges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "keeper_pier",
+      "direction": -1,
+      "length": 1809.273,
+      "passed": true,
+      "progress": 1806.288,
+      "maxError": 0.578,
+      "seconds": 323.567,
+      "maxSpeed": 6.057,
+      "edges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "reservoir_steps",
+      "direction": 1,
+      "length": 1995.072,
+      "passed": true,
+      "progress": 1992.147,
+      "maxError": 1.418,
+      "seconds": 362.433,
+      "maxSpeed": 5.944,
+      "edges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1,
+      "insideHall": true
+    },
+    {
+      "name": "reservoir_steps",
+      "direction": -1,
+      "length": 1995.072,
+      "passed": true,
+      "progress": 1992.131,
+      "maxError": 1.249,
+      "seconds": 361.383,
+      "maxSpeed": 5.952,
+      "edges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1,
+      "insideHall": true
+    },
+    {
+      "name": "relay_garden",
+      "direction": 1,
+      "length": 2811.73,
+      "passed": true,
+      "progress": 2808.744,
+      "maxError": 1.783,
+      "seconds": 508.65,
+      "maxSpeed": 5.972,
+      "edges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1,
+      "insideHall": true
+    },
+    {
+      "name": "relay_garden",
+      "direction": -1,
+      "length": 2811.73,
+      "passed": true,
+      "progress": 2808.747,
+      "maxError": 0.57,
+      "seconds": 505.5,
+      "maxSpeed": 5.937,
+      "edges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1,
+      "insideHall": true
+    }
+  ],
+  "mainline": [
+    {
+      "name": "keeper_pier",
+      "direction": 1,
+      "length": 194.951,
+      "passed": true,
+      "progress": 191.991,
+      "maxError": 0.141,
+      "seconds": 25.35,
+      "maxSpeed": 7.985,
+      "edges": [
+        "belt--24-5"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "keeper_pier",
+      "direction": -1,
+      "length": 194.867,
+      "passed": true,
+      "progress": 191.955,
+      "maxError": 0.191,
+      "seconds": 25.05,
+      "maxSpeed": 8.375,
+      "edges": [
+        "belt--24-5"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "reservoir_steps",
+      "direction": 1,
+      "length": 193.657,
+      "passed": true,
+      "progress": 190.781,
+      "maxError": 0.134,
+      "seconds": 25.017,
+      "maxSpeed": 8.209,
+      "edges": [
+        "detour-4-1/part-4-1"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "reservoir_steps",
+      "direction": -1,
+      "length": 193.403,
+      "passed": true,
+      "progress": 190.453,
+      "maxError": 0.183,
+      "seconds": 25.05,
+      "maxSpeed": 8.178,
+      "edges": [
+        "detour-4-1/part-4-1"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "relay_garden",
+      "direction": 1,
+      "length": 192.997,
+      "passed": true,
+      "progress": 190.027,
+      "maxError": 0.061,
+      "seconds": 24.733,
+      "maxSpeed": 8.23,
+      "edges": [
+        "regional-168/part-2-1"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    },
+    {
+      "name": "relay_garden",
+      "direction": -1,
+      "length": 192.977,
+      "passed": true,
+      "progress": 190.067,
+      "maxError": 0.046,
+      "seconds": 24.7,
+      "maxSpeed": 8.267,
+      "edges": [
+        "regional-168/part-2-1"
+      ],
+      "impacts": 0,
+      "scrapes": 0,
+      "airborne": 0,
+      "recoveries": 0,
+      "emergencyBuilds": 1
+    }
+  ],
+  "tests": [
+    "loose-aggregate",
+    "persistent-wet-weather",
+    "webgpu-frame-timing",
+    "practical-lighting",
+    "snow-material",
+    "windward-trees",
+    "vegetation-upload-ranges",
+    "tyre-contact-surfaces",
+    "road-material-junctions",
+    "driving-surfaces",
+    "wet-reflections",
+    "material-relief",
+    "postprocessing",
+    "mood-weather",
+    "pre-rain-dust",
+    "road-grit-materials",
+    "road-end-treatments",
+    "local-lighting",
+    "authored-discovery-renderer",
+    "campus-access-details",
+    "campus-lighting-details",
+    "after-hours",
+    "junction-guardrails",
+    "forest-reserve",
+    "tyre-debris",
+    "tyre-spray",
+    "authored-road-integration",
+    "approach-clearance",
+    "authored-material-weathering"
+  ],
+  "map": [
+    "Desktop Drive and Continue, county map, all 19 places routed, selected and cleared via mouse",
+    "Phone Drive and Continue, county map, all 19 places routed, selected and cleared via touch",
+    "19 detailed views at three sizes, 24 road joins, 12 parking spurs, 7 unlisted yards, 5 lay-bys and reverse travel passed. Peak coarse terrain probes: 4679"
+  ],
+  "light": {
+    "backend": "GPU",
+    "stats": {
+      "contacts": {
+        "changed": 28126,
+        "brighter": 0,
+        "darker": 28126,
+        "peak": 31,
+        "mean": -1.6530422634548612,
+        "draws": 2
+      },
+      "plain": {
+        "changed": 0,
+        "brighter": 0,
+        "darker": 0,
+        "peak": 0,
+        "mean": 0,
+        "draws": 2
+      },
+      "backlit": [
+        {
+          "changed": 13568,
+          "brighter": 13568,
+          "darker": 0,
+          "peak": 25,
+          "mean": 8.41653103298611
+        },
+        {
+          "changed": 11236,
+          "brighter": 11236,
+          "darker": 0,
+          "peak": 20,
+          "mean": 3.8714192708333335
+        },
+        {
+          "changed": 13568,
+          "brighter": 13568,
+          "darker": 0,
+          "peak": 12,
+          "mean": 3.9656575520833335
+        },
+        {
+          "changed": 7420,
+          "brighter": 7420,
+          "darker": 0,
+          "peak": 21,
+          "mean": 2.185329861111111
+        }
+      ],
+      "frontlit": [
+        {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "peak": 0,
+          "mean": 0
+        },
+        {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "peak": 0,
+          "mean": 0
+        },
+        {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "peak": 0,
+          "mean": 0
+        },
+        {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "peak": 0,
+          "mean": 0
+        }
+      ]
+    },
+    "depthInfo": {
+      "enabled": true,
+      "resolution": [
+        256,
+        144
+      ],
+      "samples": 12,
+      "contactSamples": 8,
+      "worldSamples": 4,
+      "radius": 1.6,
+      "worldRadius": 4.8,
+      "strength": 0.55,
+      "maxAttenuation": 0.24,
+      "fade": [
+        65,
+        180
+      ],
+      "fogDensity": 0,
+      "scope": "all depth-writing scenery",
+      "draws": 2,
+      "geometryPasses": 0,
+      "targets": 2,
+      "bytes": 294912
+    },
+    "glerr": null,
+    "errors": []
+  },
+  "geometry": "{ stops: 19, mouths: 22, yards: 7, beams: 12207, boxes: 1673 }"
+}

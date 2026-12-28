@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Mere County in changing weather
+
+[Reference only](after-hours/weather/reference.png) · [In-game photographs, measurements and review](after-hours/weather/README.md). The study preceded the wet road, verge, light and material revisions. The road, loose stone, lens, plant shading and tyre wakes are rendered by the game. The study is excluded from distribution.
+
 ## Mere County after hours
 
 The supplied contour drawing and existing [hilltop study](site-design/discovery.md) guide the [approach maps](after-hours/README.md#the-last-turn). [Actual chart captures](after-hours/charts.jpg) are separate from the [on-road photographs](after-hours/approaches.jpg).

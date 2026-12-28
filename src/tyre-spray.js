@@ -1,6 +1,7 @@
 import {InstancedBufferAttribute,InstancedBufferGeometry,PlaneGeometry,MeshBasicNodeMaterial,Mesh,DoubleSide} from 'three/webgpu';
 import {attribute,cameraWorldMatrix,positionGeometry,uniform,varying,vec2,vec3,uv,mix,smoothstep,float} from 'three/tsl';
 import {noise2} from './render/surface-nodes.js';
+import {createTyreDebris} from './tyre-debris.js';
 
 // Two rear tyres at 30 contact samples/s. World-space wakes stay behind the
 // vehicle during a slide. No emitting off a crest or onto a dry surface.
@@ -48,8 +49,12 @@ export function createTyreSpray(scene){
   mesh.frustumCulled=false;
   mesh.visible=false;
   scene.add(mesh);
+  const debris=createTyreDebris(scene);
   let cursor=0,epoch,lastSample,expires=-1;
-  return {mesh,update(dt,contact,weather){
+  return {mesh,
+  get state(){const s=debris.state();return {...s,drawCalls:s.looseDraws+(mesh.visible?1:0)};},
+  update(dt,contact,weather){
+    debris.update(dt,contact,weather);
     time.value+=dt;
     light.value=weather.daylight;
     if(contact.epoch!==epoch||contact.suppressed){
@@ -75,5 +80,5 @@ export function createTyreSpray(scene){
       }
     }
     mesh.visible=expires>time.value;
-  },dispose(){mesh.removeFromParent();g.dispose();material.dispose();}};
+  },dispose(){debris.dispose();mesh.removeFromParent();g.dispose();material.dispose();}};
 }

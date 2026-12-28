@@ -1,3 +1,4 @@
+import {createLanternOptics} from './lantern-optics.js';
 import {PracticalSpotLight,PracticalPointLight} from './render/practical-lights.js';
 import {collectLightFixtures} from './light-fixtures.js';
 import {neonPower} from './neon-state.js';
@@ -64,6 +65,7 @@ export function createNightLighting(scene,world){
   const streets=Array.from({length:4},()=>spot(0xffc28b,32,1.02));
   const spill=Array.from({length:4},()=>{const l=new PracticalPointLight(0xffffff,0,24,2);scene.add(l);return l;});
   const beacons=Array.from({length:2},()=>spot(0xffe4b6,400,.095));
+  const lantern=createLanternOptics(scene,world.mobile);
   const dustSources=[...lights,...streets,...spill];
   let fixtures=null,fixtureRevision;
   const slots=streets.map(()=>({source:null,pending:null,level:0}));
@@ -158,6 +160,10 @@ export function createNightLighting(scene,world){
         }
         l.distance=24;
         if(!s){l.intensity=0;return;}l.position.set(s.x,s.y,s.z);l.color.setHex(s.color||0xffce8b);l.intensity=night*circuit(state,s.kind)*(s.power||180)*fade(l.position.distanceTo(position),110,160)*(s.seed===undefined?1:neonPower(s.seed,elapsed));});
+      // The optic itself remains visible in overcast daylight. The existing
+      // two spotlights stay on their photocell, with no extra shadow passes.
+      const supply=beacon&&this.enabled?circuit(state,'beacon')*
+        fade(Math.hypot(beacon.x-position.x,beacon.z-position.z),450,700):0;
       atmosphere.strength=0;
       beacons.forEach((l,i)=>{
         if(!beacon){l.intensity=0;return;}
@@ -165,11 +171,12 @@ export function createNightLighting(scene,world){
         // exactly the same origin, rotation and aperture as the fog integration.
         const angle=elapsed*Math.PI/6+(beacon.angle||0)+i*Math.PI;
         l.position.set(beacon.x,beacon.y,beacon.z);l.target.position.copy(l.position).add(point.set(Math.cos(angle),0,Math.sin(angle)).normalize().multiplyScalar(400));l.target.updateMatrixWorld();
-        const distance=Math.hypot(beacon.x-position.x,beacon.z-position.z);l.intensity=night*circuit(state,'beacon')*85000*fade(distance,450,700);
-        if(i===0){beaconOrigin.copy(l.position);beaconDirection.subVectors(l.target.position,l.position).normalize();atmosphere.strength=night*circuit(state,'beacon')*THREE.MathUtils.clamp(state.mist??0,0,1)*fade(distance,450,700);}
+        l.intensity=night*85000*supply;
+        if(i===0){beaconOrigin.copy(l.position);beaconDirection.subVectors(l.target.position,l.position).normalize();atmosphere.strength=night*supply*THREE.MathUtils.clamp(state.mist??0,0,1);}
       });
+      lantern.update(beacon,beaconDirection,supply*(.53+night*.62),atmosphere.strength);
     },
     get state(){return {enabled:this.enabled,sources:slots.flatMap((s,i)=>s.source?[{id:s.source.id,kind:s.source.kind,position:s.source.position,target:s.source.target,intensity:streets[i].intensity}]:[]),capacity:lights.length,active:lights.filter(l=>l.intensity>.001).length,frontageSources:targets.filter(Boolean).map((t,i)=>({role:t.role,id:t.id,intensity:lights[i].intensity,sourceId:t.sourceId,target:t.target,zoneId:t.zoneId,color:lights[i].color.getHex()})),areaFillActive:targets.filter((t,i)=>t?.role==='area-fill'&&lights[i].intensity>.001).length,streetCapacity:streets.length,streetActive:streets.filter(l=>l.intensity>1).length,streetTargets:streetTargets.filter(Boolean).map(l=>l.id),spillCapacity:spill.length,spillActive:spill.filter(l=>l.intensity>1).length,spillTargets:emitters.filter(Boolean).map(s=>s.id),beaconActive:beacons.filter(l=>l.intensity>1).length,beaconScatter:atmosphere.strength,totalCapacity:12,shadowMaps:0};},
-    dispose(){for(const l of [...lights,...streets,...spill,...beacons]){scene.remove(l);if(l.target)scene.remove(l.target);l.dispose();}},
+    dispose(){lantern.dispose();for(const l of [...lights,...streets,...spill,...beacons]){scene.remove(l);if(l.target)scene.remove(l.target);l.dispose();}},
   };
 }

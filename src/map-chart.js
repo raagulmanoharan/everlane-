@@ -1,8 +1,8 @@
 import {arrivalPaths} from './site-arrivals.js';
-import {paper,createMapTerrain} from './map-terrain.js';
+import {localRelief,createMapTerrain} from './map-terrain.js';
 import {createRoadInk,labelStops} from './map-road-ink.js';
 import {COUNTY} from './county-config.js';
-import {project,northing} from './map-projection.js';
+import {project,northing,centreNorth} from './map-projection.js';
 import {traceRoute} from './county-route-planner.js';
 import {createMemoryChart,createLocalMemory} from './map-memory.js';
 export {destinations} from './map-destinations.js';
@@ -66,7 +66,7 @@ function clouds(c,mist,width,height){
     [.54,1.08,.70,.74,-.25],[.97,.98,.62,.77,-.47]
   ]){
     const size=w*width;
-    c.save();c.globalAlpha=alpha*.48;c.translate(x*width,y*height);c.rotate(angle);
+    c.save();c.globalAlpha*=alpha*.48;c.translate(x*width,y*height);c.rotate(angle);
     c.drawImage(mist,-size/2,-size*.235,size,size*.47);
     c.restore();
   }
@@ -77,13 +77,13 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
   paths=paths.concat(arrivalPaths(world));
   const b=COUNTY.bounds;
   const memory=knowledge&&createMemoryChart(world,paths,knowledge);
-  const terrain=!memory&&createMapTerrain(world,redraw);
+  const terrain=memory?null:createMapTerrain(world,redraw);
   const roadInk=!memory&&createRoadInk(world,paths);
-  let strokes,trunk,routePath,routeSource,revision,previewX,previewZ,regional;
+  let surface,strokes,trunk,routePath,routeSource,revision,previewX,previewZ,regional;
   function pathFor(route,view,position){
-    if(regional!==view.regional||routeSource!==route||revision!==knowledge?.revision||
+    if(surface!==view.local||regional!==view.regional||routeSource!==route||revision!==knowledge?.revision||
       memory&&(previewX!==position.x||previewZ!==position.z)){
-      regional=view.regional;routeSource=route;
+      surface=view.local;regional=view.regional;routeSource=route;
       revision=knowledge?.revision;
       previewX=position.x;previewZ=position.z;
       routePath=new Path2D();
@@ -118,7 +118,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     c.setTransform(pw/width,0,0,ph/height,0,0);
     c.fillStyle='#14252a';c.fillRect(0,0,width,height);
     function transform(){
-      c.translate(width/2,height/2);c.scale(scale,scale*tilt);c.rotate(angle);c.translate(-x,z);
+      c.translate(width/2,height/2);c.scale(scale,scale*tilt);c.rotate(angle);c.translate(-x,centreNorth(view));
       c.lineCap='round';c.lineJoin='round';
     }
     // The oblique projection compresses east-west strokes below a pixel.
@@ -128,14 +128,17 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     }
     c.save();transform();
     // At local scale a single texel of the county plate can span an
-    // entire corner. Let the live contour survey carry the fine detail.
-    const detail=!memory&&paper(view);
+    // entire corner. Draw the surveyed terrain in relief instead.
+    const detail=!memory&&localRelief(view);
     if(!detail&&relief.naturalWidth){
       if(knowledge?.storyMap)c.globalAlpha=Math.max(.38,Math.min(1,.07/scale));
       c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
     }
-    if(!memory){
-      c.restore();c.save();terrain(c,view,places);c.restore();c.save();transform();
+    let buildings;
+    if(detail){
+      c.restore();c.save();
+      buildings=terrain(c,view,models);
+      c.restore();c.save();transform();
     }
     if(memory){
       c.restore();
@@ -170,7 +173,8 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     if(route&&detail){
       const line=pathFor(route,view,position);
       const width=Math.min(5,Math.max(2,scale*3.5));
-      stroke(line,'#fff2ce',width+1.6);stroke(line,'#ac4227',width);
+      stroke(line,'#2a1d10db',width+2.4);
+      stroke(line,'#e4a14b',width+.7);stroke(line,'#ffe2a0',width*.46);
     }else if(route){
       const line=pathFor(route,view,position);
       stroke(line,'#23190d99',weight+1.6);
@@ -180,6 +184,9 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     }
     c.restore();
     if(!detail)clouds(c,mist,width,height);
+    else if(scale<.45){
+      c.save();c.globalAlpha=.5;clouds(c,mist,width,height);c.restore();
+    }
 
     const hits=[];
     const [px,py]=project(view,position.x,position.z);
@@ -187,7 +194,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     let caption,showEnd=!!route;
     if(memory)memory.captions(c,view,position,places,hover||focus,hits);
     else if(detail){
-      hits.push(...labelStops(c,view,places,{hover,focus,route,position,paths}));
+      hits.push(...labelStops(c,view,places,{hover,focus,route,position,paths,buildings}));
       if(route&&places.some(p=>Math.hypot(p.x-route.x,p.z-route.z)<2))showEnd=false;
     }else for(const p of places){
       const [u,v]=project(view,p.x,p.z);
@@ -249,6 +256,8 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
   }
   // The survey and two plates decode independently. Paint the memory once,
   // instead of repeating the same compositing work for interim frames.
+  paint.release=()=>terrain?.release();
+  paint.dispose=()=>terrain?.dispose();
   paint.pending=()=>memory&&(!relief.complete||!mist.complete);
   return paint;
 }

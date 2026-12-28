@@ -20,7 +20,27 @@ export function mapElevation(bytes){
   };
 }
 
-export const northing=(view,x,z)=>view.regional&&view.rise?z+view.rise(x,z):z;
+// Regional mode uses the baked camera datum. On the local relief the
+// centre is a ground point. This keeps a selected point fixed as a survey
+// streams in and replaces the coarser datum.
+export function northing(view,x,z){
+  if(view.regional)return view.rise?z+view.rise(x,z):z;
+  return view.local?z+view.local(x,z):z;
+}
+
+export const centreNorth=view=>view.local&&!view.regional?view.z+view.local(view.x,view.z):view.z;
+
+export function groundZ(view,x,height){
+  if(view.regional?!view.rise:!view.local)return height;
+  // Both surveys keep their projected northing monotonic along each
+  // meridian, including steep road cuts. Invert the exact drawing model.
+  let a=height-(view.regional?5400:2048),b=height+(view.regional?0:2048);
+  for(let i=0;i<23;i++){
+    const mid=(a+b)*.5;
+    if(northing(view,x,mid)>height)b=mid;else a=mid;
+  }
+  return (a+b)*.5;
+}
 
 export function offset({angle,tilt},dx,dz){
   const c=Math.cos(angle),s=Math.sin(angle);
@@ -31,18 +51,11 @@ export function ground({angle,tilt},u,v){
   return {x:c*u+s*v/tilt,z:s*u-c*v/tilt};
 }
 export function project(view,x,z){
-  const [u,v]=offset(view,x-view.x,northing(view,x,z)-view.z);
+  const [u,v]=offset(view,x-view.x,northing(view,x,z)-centreNorth(view));
   return [view.width*.5+u*view.scale,view.height*.5+v*view.scale];
 }
 export function unproject(view,u,v){
   const d=ground(view,(u-view.width*.5)/view.scale,(v-view.height*.5)/view.scale);
-  const x=view.x+d.x,height=view.z+d.z;
-  if(!view.regional||!view.rise)return {x,z:height};
-  // The grade limit in the bake guarantees one solution even in hairpins.
-  let a=height-5400,b=height;
-  for(let i=0;i<20;i++){
-    const mid=(a+b)*.5;
-    if(northing(view,x,mid)>height)b=mid;else a=mid;
-  }
-  return {x,z:(a+b)*.5};
+  const x=view.x+d.x,height=centreNorth(view)+d.z;
+  return {x,z:groundZ(view,x,height)};
 }

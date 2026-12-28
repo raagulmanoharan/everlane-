@@ -1,0 +1,415 @@
+{
+  "stock": {
+    "summary": {
+      "samples": 28,
+      "ms": [
+        655.8,
+        1577.1,
+        1671.7
+      ],
+      "over100": 28,
+      "medianDraws": 173.5,
+      "medianTriangles": 400400.0,
+      "maxTextures": 240,
+      "maxGeometries": 457
+    },
+    "poses": [
+      {
+        "scene": "highway",
+        "textures": 107,
+        "geometries": 218,
+        "frames": [
+          {
+            "ms": 734.8,
+            "calls": 173,
+            "tris": 387762
+          },
+          {
+            "ms": 717.2,
+            "calls": 173,
+            "tris": 387762
+          },
+          {
+            "ms": 681.3,
+            "calls": 173,
+            "tris": 380937
+          },
+          {
+            "ms": 884,
+            "calls": 173,
+            "tris": 380937
+          }
+        ]
+      },
+      {
+        "scene": "beacon",
+        "textures": 110,
+        "geometries": 267,
+        "frames": [
+          {
+            "ms": 312.8,
+            "calls": 199,
+            "tris": 328921
+          },
+          {
+            "ms": 466.9,
+            "calls": 199,
+            "tris": 328921
+          },
+          {
+            "ms": 400.1,
+            "calls": 199,
+            "tris": 328921
+          },
+          {
+            "ms": 383,
+            "calls": 197,
+            "tris": 324269
+          }
+        ]
+      },
+      {
+        "scene": "dirt",
+        "textures": 159,
+        "geometries": 253,
+        "frames": [
+          {
+            "ms": 655.8,
+            "calls": 147,
+            "tris": 384617
+          },
+          {
+            "ms": 733.2,
+            "calls": 147,
+            "tris": 379718
+          },
+          {
+            "ms": 517,
+            "calls": 147,
+            "tris": 379718
+          },
+          {
+            "ms": 466,
+            "calls": 147,
+            "tris": 379718
+          }
+        ]
+      },
+      {
+        "scene": "sad_hill00",
+        "textures": 156,
+        "geometries": 266,
+        "frames": [
+          {
+            "ms": 1386.7,
+            "calls": 171,
+            "tris": 400400
+          },
+          {
+            "ms": 1577.1,
+            "calls": 171,
+            "tris": 400400
+          },
+          {
+            "ms": 1235.7,
+            "calls": 171,
+            "tris": 400400
+          },
+          {
+            "ms": 930.6,
+            "calls": 171,
+            "tris": 400400
+          }
+        ]
+      },
+      {
+        "scene": "hollow_grove00",
+        "textures": 240,
+        "geometries": 303,
+        "frames": [
+          {
+            "ms": 1231.3,
+            "calls": 174,
+            "tris": 474905
+          },
+          {
+            "ms": 1093.2,
+            "calls": 174,
+            "tris": 474905
+          },
+          {
+            "ms": 1445.2,
+            "calls": 174,
+            "tris": 474905
+          },
+          {
+            "ms": 1671.7,
+            "calls": 174,
+            "tris": 474905
+          }
+        ]
+      },
+      {
+        "scene": "platform7",
+        "textures": 113,
+        "geometries": 295,
+        "frames": [
+          {
+            "ms": 627.3,
+            "calls": 199,
+            "tris": 564469
+          },
+          {
+            "ms": 515.7,
+            "calls": 172,
+            "tris": 538737
+          },
+          {
+            "ms": 783.2,
+            "calls": 199,
+            "tris": 564469
+          },
+          {
+            "ms": 516.4,
+            "calls": 172,
+            "tris": 538737
+          }
+        ]
+      },
+      {
+        "scene": "admit",
+        "textures": 125,
+        "geometries": 457,
+        "frames": [
+          {
+            "ms": 342.6,
+            "calls": 266,
+            "tris": 576731
+          },
+          {
+            "ms": 447.7,
+            "calls": 285,
+            "tris": 622154
+          },
+          {
+            "ms": 366.5,
+            "calls": 266,
+            "tris": 576731
+          },
+          {
+            "ms": 350.3,
+            "calls": 285,
+            "tris": 622154
+          }
+        ]
+      }
+    ]
+  },
+  "tested": {
+    "summary": {
+      "samples": 28,
+      "ms": [
+        499.9,
+        1200.3,
+        1661.3
+      ],
+      "over100": 28,
+      "medianDraws": 174.0,
+      "medianTriangles": 403032.0,
+      "maxTextures": 246,
+      "maxGeometries": 459
+    },
+    "poses": [
+      {
+        "scene": "highway",
+        "textures": 107,
+        "geometries": 219,
+        "frames": [
+          {
+            "ms": 878.1,
+            "calls": 174,
+            "tris": 387768
+          },
+          {
+            "ms": 904.5,
+            "calls": 174,
+            "tris": 380943
+          },
+          {
+            "ms": 1661.3,
+            "calls": 174,
+            "tris": 380943
+          },
+          {
+            "ms": 733.5,
+            "calls": 174,
+            "tris": 380943
+          }
+        ]
+      },
+      {
+        "scene": "beacon",
+        "textures": 110,
+        "geometries": 268,
+        "frames": [
+          {
+            "ms": 366.5,
+            "calls": 200,
+            "tris": 328927
+          },
+          {
+            "ms": 283.5,
+            "calls": 200,
+            "tris": 328927
+          },
+          {
+            "ms": 434.8,
+            "calls": 200,
+            "tris": 328927
+          },
+          {
+            "ms": 348.5,
+            "calls": 198,
+            "tris": 324275
+          }
+        ]
+      },
+      {
+        "scene": "dirt",
+        "textures": 159,
+        "geometries": 254,
+        "frames": [
+          {
+            "ms": 598.6,
+            "calls": 147,
+            "tris": 385449
+          },
+          {
+            "ms": 463.9,
+            "calls": 147,
+            "tris": 385449
+          },
+          {
+            "ms": 416.7,
+            "calls": 147,
+            "tris": 385449
+          },
+          {
+            "ms": 399.9,
+            "calls": 147,
+            "tris": 380550
+          }
+        ]
+      },
+      {
+        "scene": "sad_hill00",
+        "textures": 153,
+        "geometries": 266,
+        "frames": [
+          {
+            "ms": 619,
+            "calls": 170,
+            "tris": 403032
+          },
+          {
+            "ms": 502.1,
+            "calls": 170,
+            "tris": 403032
+          },
+          {
+            "ms": 647.6,
+            "calls": 170,
+            "tris": 403032
+          },
+          {
+            "ms": 499.9,
+            "calls": 170,
+            "tris": 403032
+          }
+        ]
+      },
+      {
+        "scene": "hollow_grove00",
+        "textures": 246,
+        "geometries": 306,
+        "frames": [
+          {
+            "ms": 814.3,
+            "calls": 173,
+            "tris": 474905
+          },
+          {
+            "ms": 816.7,
+            "calls": 173,
+            "tris": 474905
+          },
+          {
+            "ms": 1200.3,
+            "calls": 173,
+            "tris": 474905
+          },
+          {
+            "ms": 835.8,
+            "calls": 173,
+            "tris": 474905
+          }
+        ]
+      },
+      {
+        "scene": "platform7",
+        "textures": 113,
+        "geometries": 297,
+        "frames": [
+          {
+            "ms": 467.3,
+            "calls": 201,
+            "tris": 565493
+          },
+          {
+            "ms": 434.7,
+            "calls": 174,
+            "tris": 539761
+          },
+          {
+            "ms": 432,
+            "calls": 201,
+            "tris": 565493
+          },
+          {
+            "ms": 635.4,
+            "calls": 174,
+            "tris": 539761
+          }
+        ]
+      },
+      {
+        "scene": "admit",
+        "textures": 125,
+        "geometries": 459,
+        "frames": [
+          {
+            "ms": 663,
+            "calls": 266,
+            "tris": 576731
+          },
+          {
+            "ms": 434.4,
+            "calls": 285,
+            "tris": 622154
+          },
+          {
+            "ms": 431.1,
+            "calls": 266,
+            "tris": 576731
+          },
+          {
+            "ms": 400.2,
+            "calls": 285,
+            "tris": 622154
+          }
+        ]
+      }
+    ]
+  },
+  "method": "Same seven 864x486 road poses on Linux CPU graphics in Chromium safe mode. Four warm render-plus-readback samples per pose. Times include readback and vary with streaming and shared host contention. Candidate predates the final local beam, rail shape and lettering cleanup. No MacBook measurements."
+}

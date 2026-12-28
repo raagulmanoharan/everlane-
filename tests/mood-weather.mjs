@@ -4,6 +4,9 @@ import {weatherWind} from '../src/climate.js';
 import {Environment} from '../src/environment.js';
 import {deriveFilmSettings} from '../src/film-settings.js';
 for(let t=0;t<120;t+=.1){assert(weatherWind(.2,.95,t)>weatherWind(.2,.1,t)+.4);assert(Math.abs(weatherWind(.2,.95,t+.1)-weatherWind(.2,.95,t))<.03);}
+const breeze=Array.from({length:1200},(_,i)=>weatherWind(.2,.1,.1*i));
+assert(Math.max(...breeze)-Math.min(...breeze)>.08,'dry grasses should move in passing gusts');
+assert(breeze.every((v,i)=>!i||Math.abs(v-breeze[i-1])<.015),'no dry wind steps');
 const scene=new THREE.Scene(),environment=new Environment(scene,'mood-test');
 environment.setState({weatherAmount:.05,wind:.1,mist:.8,elapsed:1800*7.5});const dry=environment.state;
 environment.setState({weatherAmount:.95,wind:.1,mist:.8,elapsed:1800*7.5});const rain=environment.state;

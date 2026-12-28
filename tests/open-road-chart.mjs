@@ -80,13 +80,14 @@ try{
       await page.waitForFunction(id=>performance.getEntriesByType('resource')
         .some(entry=>entry.name.endsWith('/local/'+id+'.bin.gz')),id);
       await settle();
+      assert(await page.evaluate(()=>typeof window.test.map.state.view.local==='function'));
     };
     const initial=(await state()).view;
     await activate('[data-map="arrival"]');
     await survey('blue_hour_lido');
     const detailed=await state();
     assert.ok(detailed.view.zoom>=5&&!detailed.view.regional);
-    assert.equal(detailed.view.tilt,1);
+    assert(detailed.view.tilt>.5&&detailed.view.tilt<.8);
     const compass=await page.locator('.chart-north').boundingBox();
     const scale=await page.locator('.chart-ruler').boundingBox();
     assert(compass&&scale&&(compass.x+compass.width<scale.x||compass.y+compass.height<scale.y));

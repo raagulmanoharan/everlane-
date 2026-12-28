@@ -65,6 +65,22 @@ export function botanicalTreeWind(local,frame,leaves,time,wind,p=local.toVar()){
 
 class BotanicalLightingModel extends PhysicalLightingModel{
   constructor(model){super();this.model=model;}
+  direct(input,builder){
+    super.direct(input,builder);
+    // Thin-sheet scattering for the sun only. Use the shadowed irradiance
+    // already provided by the physical lighting model. The broad lobe is
+    // strongest when looking through a backlit blade towards the source.
+    const m=this.model;
+    if(!m?.leafExposure||!input.lightNode.light?.isDirectionalLight)return;
+    const {lightDirection,lightColor,reflectedLight}=input;
+    const back=dot(normalView,lightDirection).negate().add(.23).mul(.81).clamp();
+    const alignment=dot(positionViewDirection,lightDirection).negate().clamp();
+    const phase=alignment.mul(alignment).mul(.72).add(.28);
+    const transmission=back.mul(phase).mul(m.leafExposure).mul(float(1).sub(m.snow))
+      .mul(m.evergreen?.060:.135);
+    const filtered=diffuseColor.rgb.mul(vec3(1.08,1.12,.63)).mul(transmission);
+    reflectedLight.directDiffuse.addAssign(lightColor.mul(filtered));
+  }
   indirect(builder){
     super.indirect(builder);const {reflectedLight,irradiance,iblIrradiance}=builder.context,m=this.model;if(!m)return;
     if(m.baseOcclusion)reflectedLight.indirectDiffuse.mulAssign(m.baseOcclusion);
@@ -190,6 +206,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:wood?max(.84,s.roughness):mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });
   material.botanicalLighting={canopy,snow:snowCover,evergreen,
+    leafExposure:leaves?(plant?smoothstep(.08,.74,local.y.div(plantHeight)):canopy):null,
     woodSky:wood?mix(mix(.14,.48,opening),1,snowCover):null,
     baseOcclusion:wood?mix(.58,1,smoothstep(.04,2.2,local.y)):plant?mix(.36,1,smoothstep(.03,.65,local.y.div(plantHeight))):null};
   material.userData.surfaceFamily=plant?'understory':'ez-tree';

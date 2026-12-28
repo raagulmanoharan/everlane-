@@ -2,6 +2,8 @@
 
 ## Open road · After hours
 
+[Weather and approaches](../art-direction/after-hours/weather/README.md) · Open Drive, based on ef8fba5. Restored relief at street scale, repaired approach clearances and refined the road materials, light and weather. Automated drives and browser captures are separate from human playtesting. No narrative or save changes.
+
 [Fieldbook](../art-direction/after-hours/Elsewhere-Fieldbook.pdf) · Documents 537c060. One plate and one approach page for each of the twelve destinations. First-person and chase stills, separate from the Jolt test runs.
 
 [The last turn](../art-direction/after-hours/README.md#the-last-turn) · Following 984b3d6. Twelve dressed approach roads, a dry road behind the beacon and nineteen stop surveys. Automated vehicle runs, desktop and touch map checks and game stills complete. Physical device and human review outstanding.

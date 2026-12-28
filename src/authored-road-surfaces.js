@@ -1,3 +1,4 @@
+import {roadIntersection,roadPolygon,roadHeightOn} from './road-paving.js';
 import {withArrival} from './site-arrivals.js';
 import {creekDeck} from './saw-creek.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
@@ -32,6 +33,28 @@ function exteriorRail(world,cell,side){
  return true;
 }
 
+// The actual mouth extends past the first sampled centre point. In particular
+// the lighthouse flare curls back along the receiving road by another 8 m.
+// Compare the complete beam, posts and end reflectors with that pavement.
+// This is computed once per receiving cell, for both mesh and collision.
+function crossesMouth(plan,cell,side,edge){
+ const a=cell.points[side],b=cell.points[side+2];
+ const dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz);
+ if(length<.01)return false;
+ const offset=(p,u,v)=>[p[0]+(u*dx+v*dz)/length,p[1],p[2]+(u*dz-v*dx)/length];
+ const envelope=[offset(a,-.25,-.35),offset(a,-.25,.35),offset(b,.25,.35),offset(b,.25,-.35)];
+ const index=indexed(plan).overlapping;
+ const x1=tile(Math.max(a[0],b[0])+1),z1=tile(Math.max(a[2],b[2])+1);
+ for(let x=tile(Math.min(a[0],b[0])-1);x<=x1;x++)for(let z=tile(Math.min(a[2],b[2])-1);z<=z1;z++){
+  for(const lane of index.get(key(x,z))||[]){
+   if(lane.edge!==edge||Math.abs(lane.center.x-cell.center.x)>24||Math.abs(lane.center.z-cell.center.z)>24)continue;
+   const overlap=roadIntersection(roadPolygon(lane),envelope);
+   if(overlap.some(q=>Math.abs(q[1]-(roadHeightOn(cell,q)??cell.center.y))<1.4))return true;
+  }
+ }
+ return false;
+}
+
 export function receivingCell(world,cell){
  if(!cell.county)return cell;
  const owner=world.narrativeBays??world;
@@ -62,20 +85,16 @@ export function receivingCell(world,cell){
  for(const plan of plans){
   if(plan.receivingRoad?.id!==cell.edge)continue;
   const road=siteReceivingRoad(world,plan);
-  // Break the solid shoulder line where the access drive starts. A
-  // continuous stripe through the turn reads as a non-driving shoulder.
+  // A broken edge line and open rail share one decision at both the
+  // entrance and the return. The outside shoulder remains protected.
   for(const j of plan.journey.junctions){
-   if(j.edge!=='main'||Math.abs(cell.center.z-j.z)>32)continue;
-   const ds=cell.station-road.receivingSample(j.z).s;
-   if(Math.abs(ds)>24)continue;
+   if(Math.abs(cell.center.z-j.z)>128)continue;
    const side=(cell.points[0][0]-cell.center.x)*j.side>0?0:1;
-   const a=cell.points[side],b=cell.points[side+2];
-   const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
-   if(Math.abs(ds)<6||roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(q=>q.edge==='main'&&q.distance<q.width/2+1))
-    branchSide=side;
+   if(crossesMouth(plan,cell,side,j.edge))branchSide=side;
   }
   const approach=coast&&plan.journey.junctions.some(j=>Math.abs(road.receivingSample(j.z).s-cell.station)<COAST_APPROACH);
   rails=rails.map((on,side)=>{
+   if(side===branchSide)return false;
    if(!on&&!(approach&&cell.edgePaint[side]))return false;
    const a=cell.points[side],b=cell.points[side+2];
    for(const t of [0,.25,.5,.75,1]){

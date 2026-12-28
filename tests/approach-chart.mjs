@@ -2,6 +2,9 @@
 // post-engineering survey. A spur is a road, never an extra item in Places.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {SURVEYS} from '../src/local-surveys.js';
+import {reliefField} from '../src/map-terrain.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
@@ -22,6 +25,11 @@ const sites=world.authored().all(),places=drivingStops(world,sites);
 const paths=mapRoads(county,sites),chart=paths.concat(arrivalPaths(world));
 const plan=createRoutePlanner(county,paths);
 const rise=mapElevation(readFileSync(new URL('../public/assets/relief/projection.bin',import.meta.url)));
+let probes=0,peak=0;
+const reliefWorld={forestAt:world.forestAt.bind(world),county:{
+  terrainAt:county.terrainAt.bind(county),
+  waterLevelAt(x,z){probes++;return county.waterLevelAt(x,z);}
+}};
 assert.equal(new Set(places.map(p=>p.id)).size,19);
 assert.equal(paths.filter(({r})=>r.join).length,24);
 assert.equal(paths.filter(({r})=>r.edge?.id==='yard').length,7);
@@ -57,14 +65,34 @@ function checkTrip(origin,goal,expected){
   return route;
 }
 for(const place of places){
+  const sheet=SURVEYS.find(t=>t.id===place.id);
+  const grid=gunzipSync(readFileSync(new URL('../public/assets/relief/local/'+place.id+'.bin.gz',import.meta.url)));
+  const survey={...sheet,grid:new Uint16Array(grid.buffer,grid.byteOffset,grid.length/2)};
   const local=chart.filter(({r})=>r.site?.id===place.id||r.id==='arrival:'+place.id);
   for(const [width,height] of [[1440,837],[844,298],[640,268]]){
     const view={width,height,angle:0,rise};
     frameCounty(view);
     const overview={...view};
     frameApproach(view,chart,place);
-    assert.equal(view.tilt,1);
+    assert(view.tilt>.5&&view.tilt<.8);
     assert(!view.regional);
+    probes=0;
+    const field=reliefField(reliefWorld,[survey],view,width+144,height+144);
+    peak=Math.max(peak,probes);
+    assert(probes<6000,'do not evaluate county erosion for every local vertex');
+    view.local=field.surface;
+    const {w,lift,step}=field;
+    for(let i=w;i<lift.length;i++){
+      assert(Math.abs(lift[i]-lift[i-w])<step*.74,'projected surface cannot fold back on itself');
+    }
+    const [a,b]=project(view,place.x,place.z);
+    const hit=unproject(view,a,b);
+    assert(Math.hypot(place.x-hit.x,place.z-hit.z)<.01,place.id+' parking pin');
+    if(place.id==='north_observatory'){
+      const start=local.find(({r})=>r.id==='north_observatory/main');
+      assert(view.local(place.x,place.z)-view.local(start.points[0],start.points[2])>140,
+        'a real 3D displacement of the observatory summit is required');
+    }
     for(const path of local){
       for(let i=0;i<path.r.count;i++){
         const {x,z}=station(path,i),[u,v]=project(view,x,z),p=unproject(view,u,v);
@@ -100,4 +128,4 @@ for(const place of places){
     assert.equal(back.caption,'355 m  ·  141 → 146 m');
   }
 }
-console.log('19 detailed views at three sizes, 24 road joins, 12 parking spurs, 7 unlisted yards, 5 lay-bys and reverse travel passed');
+console.log('19 detailed views at three sizes, 24 road joins, 12 parking spurs, 7 unlisted yards, 5 lay-bys and reverse travel passed. Peak coarse terrain probes:',peak);

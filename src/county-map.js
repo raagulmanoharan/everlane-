@@ -243,10 +243,13 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   function setPanel(panel){
     pending=null;
-    // Reuse the backing store through quick tab changes, then give the
-    // phone its pixels back. The much smaller paths and mask stay cached.
+    // Keep the backing stores through quick tab changes. The smaller
+    // survey grids and paths remain available after dropping the raster.
     if(panel==='map')clearTimeout(release);
-    else if(touch&&opened)release=setTimeout(()=>{canvas.width=canvas.height=1;},1000);
+    else if(opened)release=setTimeout(()=>{
+      paint?.release();
+      if(touch)canvas.width=canvas.height=1;
+    },1000);
     opened=panel==='map';pointers.clear();proposal=hover=null;showCue(null);
     if(frame)cancelAnimationFrame(frame);
     frame=0;
@@ -449,12 +452,17 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   if(!story)menu.addEventListener('click',choosePlace);
   return {setPanel,update,
     get turn(){return turn;},
-    get state(){const {rise,...camera}=view;return {opened,view:camera,surveyReady:!!rise,player:carPose(),
+    get state(){const {rise,local,...camera}=view;
+      // Expose the projection to in-page callers without copying the
+      // relief raster into a serialised route or menu snapshot.
+      if(local)Object.defineProperty(camera,'local',{value:local});
+      return {opened,view:camera,surveyReady:!!rise,player:carPose(),
       route:route&&{id:destination.id,name:route.name,...(!knowledge&&{metres:route.metres}),
         x:route.x,z:route.z,origin:route.origin},
       mode:knowledge?'memory':'county',focus:focus?.id||null,cue:turn?.side||null,
       models:knowledge?0:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
     dispose(){
+      paint?.dispose();
       if(placesTab)nextTab?.before(placesTab);
       pending=null;opened=false;observer.disconnect();cancelAnimationFrame(frame);clearTimeout(release);
       root.removeEventListener('keydown',mapKey);

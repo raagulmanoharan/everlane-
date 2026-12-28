@@ -76,7 +76,8 @@ export function createPreRainDust(scene,world){
       // Dry grit under awnings and on the verge can still lift while the road
       // holds a film of water. Saturation and falling rain wash it out.
       const wet=weather.wetness??1;
-      const dry=(1-.86*THREE.MathUtils.smoothstep(wet,.19,.62))*(1-THREE.MathUtils.smoothstep(wet,.78,.96));
+      // A damp road is not representative of the loose windward verge.
+      const dry=(1-.65*THREE.MathUtils.smoothstep(wet,.19,.69))*(1-THREE.MathUtils.smoothstep(wet,.81,.95));
       const wash=(1-(weather.snowBlend||0))*(1-THREE.MathUtils.smoothstep(weather.rainIntensity||0,.015,.13));
       // Leave the volume shader's fast path active for imperceptible gusts.
       const breeze=Math.max(0,THREE.MathUtils.smoothstep(wind,.22,.82)*dry*wash*(.48+.28*Math.sin(time*.84))-.005);

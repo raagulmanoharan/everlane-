@@ -13,8 +13,11 @@ export function aoStage(uniforms){
 
 	const positionAt = /*@__PURE__*/ Fn( ( [ uv ] ) => {
 
-		const d = (tDepth.sample( uv ).level(0).r).toVar();
-		const p = (inverseProjection.mul( nativeClip( uv, d ) )).toVar();
+		// Reconstruct through the centre of the actual depth texel. Using
+		// the unsnapped ray makes even a flat road appear corrugated.
+		const tap = floor( uv.mul(sourceSize) ).add(.5).div(sourceSize).toVar();
+		const d = (tDepth.sample( tap ).level(0).r).toVar();
+		const p = (inverseProjection.mul( nativeClip( tap, d ) )).toVar();
 
 		return p.xyz.div( p.w );
 
@@ -78,7 +81,7 @@ export function aoStage(uniforms){
 
 			const delta = (positionAt( uv ).sub( p )).toVar();
 			const d2 = (dot( delta, delta )).toVar();
-			const bias = (select( broad, .10, .035 ).add( max( 0., z.sub( 30. ) ).mul( .001 ) )).toVar();
+			const bias = (select( broad, .095, .023 ).add( max( 0., z.sub( 30. ) ).mul( .001 ) )).toVar();
 			const horizon = (max( dot( n, delta ).sub( bias ), 0. ).mul( inverseSqrt( max( d2, .0001 ) ) )).toVar();
 			const amount = (horizon.mul( sub( 1., smoothstep( span.mul( .25 ), span, sqrt( d2 ) ) ) )).toVar();
 
@@ -99,7 +102,7 @@ export function aoStage(uniforms){
 		// The whole scene participates, but fog conceals occlusion naturally.
 
 		fade.mulAssign( exp( fogDensity.negate().mul( fogDensity ).mul( z ).mul( z ) ) );
-		result.assign( vec4( clamp( contact.div( 8. ).mul( 2.1 ).add( shelter.div( 4. ) ), 0., 1. ).mul( fade ), z, 0., 1. ) );
+		result.assign( vec4( clamp( contact.div( 8. ).mul( 2.45 ).add( shelter.div( 4. ) ), 0., 1. ).mul( fade ), z, 0., 1. ) );
 
 		return result;
 

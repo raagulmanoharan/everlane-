@@ -182,21 +182,21 @@ export const pooledWater=Fn(([p,wetness,snow,grain,dist])=>{
   // Deform the waterline with the short-scale field instead of stamping
   // isolated bright spots on top of the larger basins.
   const close=float(1).sub(smoothstep(5.,14.,dist));
-  const rim=noise2(q.mul(3.7).add(7)).sub(.5).mul(.155).add(grain.mul(.185).mul(close));
+  const rim=noise2(q.mul(3.7).add(7)).sub(.5).mul(.085).add(grain.mul(.085).mul(close));
   const depression=noise2(q.mul(vec2(.21,.15))).mul(.61)
     .add(noise2(q.mul(.54).add(31)).mul(.39)).add(rim);
   const fill=smoothstep(.30,.95,wetness);
   const grid=WATER_GRID;
   const sample=p.sub(vec2(grid.x,grid.z)).div(vec2(grid.width,grid.height*.5));
   const retention=texture(drainageMap,sample).level(0).r.sub(128/255).mul(.56);
-  return smoothstep(float(.75).sub(fill.mul(.226)),float(.89).sub(fill.mul(.239)).sub(close.mul(.018)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
+  return smoothstep(float(.75).sub(fill.mul(.245)),float(.96).sub(fill.mul(.228)).sub(close.mul(.012)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));
   const f=fract(q).sub(.5).sub(vec2(noiseHash(cell.add(13)),noiseHash(cell.add(29))).mul(.20).sub(.10));
   const extent=vec2(seed.mul(.16).add(.13),noiseHash(cell.add(57)).mul(.20).add(.10)),d=abs(f).sub(extent);
   const edge=length(max(d,0)).add(min(max(d.x,d.y),0)),jagged=noise2(p.mul(5.3)).sub(.5).mul(.027);
-  return float(1).sub(smoothstep(-.018,.018,edge.add(jagged))).mul(select(seed.greaterThanEqual(.77),1,0));
+  return float(1).sub(smoothstep(-.018,.018,edge.add(jagged))).mul(select(seed.greaterThanEqual(.935),1,0));
 });
 export const rainRipple=Fn(([p,seconds])=>{
   const q=p.mul(3.85),cell=floor(q),seed=noiseHash(cell),age=fract(seconds.mul(seed.mul(.78).add(1.35)).add(seed.mul(17)));

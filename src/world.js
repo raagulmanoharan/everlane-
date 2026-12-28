@@ -739,7 +739,7 @@ export class World {
     const wind=THREE.MathUtils.clamp(state?.wind??.3,0,1),grassWind=this.grass.material.userData.grassUniforms;
     // Keep wave propagation independent of the changing weather amplitude.
     // Multiplying absolute elapsed time by wind speed caused rapid phase jumps.
-    if(grassWind)grassWind.windStrength.value=.28+wind*.52;
+    if(grassWind)grassWind.windStrength.value=.22+wind*.78;
     // Wetness now lives in the spatial material mask, not a uniform varnish.
     this.roadMaterial.roughness=.96;this.branchMaterial.roughness=.96;
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);

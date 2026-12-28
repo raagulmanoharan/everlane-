@@ -310,8 +310,12 @@ export function viewingLines(p){
 export function islandEdges(p){
   const {a,b}=p;
   if(Math.min(a.inner-a.apron,b.inner-b.apron)<1.25)return [];
-  const ends=[[a.edge,b.edge]];
-  if(Math.min(a.inner-a.apron,b.inner-b.apron)>3.8)ends.push([a.left,b.left]);
+  // Keep the full post and the 115 mm return face on the ground between
+  // the two pavements. Shared stations carry the same offset on both cells.
+  const inset=(q,p,d)=>[p[0]+q.nx*d,p[1],p[2]+q.nz*d];
+  const ends=[[inset(a,a.edge,.25),inset(b,b.edge,.25)]];
+  if(Math.min(a.inner-a.apron,b.inner-b.apron)>3.8)
+    ends.push([inset(a,a.left,-.25),inset(b,b.left,-.25)]);
   return ends;
 }
 

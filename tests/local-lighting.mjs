@@ -15,6 +15,10 @@ assert.equal(lighting.state.streetActive,1);
 assert.equal(lighting.state.spillActive,2);
 assert.equal(lighting.state.beaconActive,2);
 assert.equal(lighting.state.shadowMaps,0);
+const optic=scene.getObjectByName('Lantern Quay / Fresnel lens');
+assert(optic.visible&&optic.position.distanceTo(lighting.atmosphere.origin)<.25);
+assert(optic.material.depthTest&&!optic.material.depthWrite);
+assert.equal(optic.geometry.index.count,6,'desktop already integrates mist');
 const lights=scene.children.filter(o=>o.isLight),count=scene.children.length;
 assert.equal(lights.length,lighting.state.totalCapacity);
 assert(lights.every(l=>!l.castShadow));
@@ -36,10 +40,15 @@ assert.equal(lighting.atmosphere.strength,0,'clear air must not draw an opaque c
 assert.equal(lighting.state.beaconActive,2,'clear air still has surface illumination');
 lighting.update(0,position,{daylight:1,mist:0});
 assert(lights.every(l=>l.intensity===0),'all local light pools must switch off during daylight');
+assert(optic.visible,'photocell switches the surface lights without hiding the lens');
+lighting.update(0,position,{daylight:0,mist:.8,countyClosing:3297});
+assert(!optic.visible,'circuit cut must also extinguish the optic');
 lighting.enabled=false;lighting.update(0,position,{daylight:0,mist:1});
 assert(lights.every(l=>l.intensity===0));
+assert(!optic.visible);
 lighting.enabled=true;data.localLights=[];data.streetLamps=[];data.buildings=[];world.streamRevision++;
 lighting.update(.001,position,{daylight:0,mist:1});
+assert(!optic.visible);
 assert(lights.every(l=>l.intensity===0),'unloaded sources cannot leave ghost illumination');
 assert.equal(lighting.atmosphere.strength,0);
 assert.equal(scene.children.length,count,'streaming may not allocate lights');
@@ -68,4 +77,18 @@ lighting.update(0,position,rain,rotation,true,0,1);
 assert.equal(rear().length,0);
 assert.equal(scene.children.length,count,'wet daylight reuses the fixed pool');
 lighting.dispose();assert.equal(scene.children.length,0);
+const mobile=createNightLighting(scene,{...world,mobile:true});
+const lens=scene.getObjectByName('Lantern Quay / Fresnel lens');
+assert.equal(lens.geometry.index.count,18,'one lens and two mist lobes');
+// An overlapping triangle can brighten one half of a spotlight and
+// leave a wedge missing at the source even when the draw count is right.
+const {index,attributes:{uv}}=lens.geometry;
+for(let i=0;i<index.count;i+=3){
+  const [a,b,c]=index.array.subarray(i,i+3);
+  const ux=uv.getX(b)-uv.getX(a),uy=uv.getY(b)-uv.getY(a);
+  const vx=uv.getX(c)-uv.getX(a),vy=uv.getY(c)-uv.getY(a);
+  assert.equal(ux*vy-uy*vx,1,'both halves of the lens must wind the same way');
+}
+assert.equal(scene.children.length,count,'the compact beam adds no lights');
+mobile.dispose();assert.equal(scene.children.length,0);
 console.log('Local lighting passed: source alignment, street illumination, neon flicker, rotating fog beacon, daylight, streaming and disposal.');

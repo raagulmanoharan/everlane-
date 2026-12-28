@@ -90,7 +90,23 @@ export function* buildAuthoredSceneSteps(spec,t){
   for(let k=0;k<ribs;k++){const a=k*TAU/ribs;let prev=[x+Math.sin(a)*(r+.09),y,z+Math.cos(a)*(r+.09)];for(let j=1;j<=steps;j++){const u=j/steps*Math.PI/2,p=[x+Math.sin(a)*(r+.09)*Math.cos(u),y+(h+.09)*Math.sin(u),z+Math.cos(a)*(r+.09)*Math.cos(u)];beam(prev,p,.105,metal,small?4:6);prev=p;}}
   for(let j=1;j<bands;j++){const a=j/bands*Math.PI/2;ring(x,y+h*Math.sin(a),z,r*Math.cos(a)+.09,metal,.065,small?16:48);}
  }
- function vehicleStop(z,from=-30,to=30){for(let x=from;x<=to;x+=1.25){cylinder(x,.51,z,.13,.16,1.02,metal,8);if(Math.abs(x)<5)cylinder(x,.78,z,.135,.135,.12,ink,8);}solid((from+to)/2,.50,z,to-from+1.0,1,.35);}
+ function vehicleStop(z,from,to){
+  const mid=(from+to)/2,span=to-from;
+  if(span>12){
+   // Keep one quiet skyline across the reservoir instead of a picket fence.
+   // The continuous curb and handrail follow the same collision footprint.
+   box(mid,.21,z,span+1,.42,.35,concrete);
+   box(mid,.94,z,span+1,.1,.13,metal);
+   const bays=Math.ceil(span/4);
+   for(let i=0;i<=bays;i++)box(from+span*i/bays,.66,z,.115,.55,.115,metal);
+  }else{
+   for(let x=from;x<=to;x+=1.25){
+    cylinder(x,.51,z,.13,.16,1.02,metal,8);
+    cylinder(x,.78,z,.135,.135,.12,ink,8);
+   }
+  }
+  solid(mid,.50,z,span+1,1,.35);
+ }
  function truss(a,b,height=.9){beam(a,b,.13,metal);const n=Math.ceil(new THREE.Vector3(...a).distanceTo(new THREE.Vector3(...b))/4);for(let i=0;i<n;i++){const p=a.map((v,k)=>v+(b[k]-v)*i/n),q=a.map((v,k)=>v+(b[k]-v)*(i+1)/n),p2=[p[0],p[1]-height,p[2]],q2=[q[0],q[1]-height,q[2]];beam(p2,q2,.08,metal);beam(p,q2,.065,metal);beam(p2,q,.065,metal);}}
  function stairFlight(x,z,w,count,rise=.18,tread=.44){stairs(x,z,w,count,rise,tread);for(const s of [-1,1])beam([x+s*(w/2+.12),1,z],[x+s*(w/2+.12),count*rise+1,z+count*tread],.05,metal);}
 
@@ -254,7 +270,7 @@ export function* buildAuthoredSceneSteps(spec,t){
    const points=Array.from({length:9},(_,i)=>new THREE.Vector2(r*i/8,(i/8)**2*r*.28));
    const dish=new THREE.LatheGeometry(points,40);dish.rotateX(-Math.PI*.68);dish.translate(x,h,z);const back=dish.clone(),ix=back.index,n=back.attributes.normal;for(let i=0;i<ix.count;i+=3){const a=ix.getX(i);ix.setX(i,ix.getX(i+2));ix.setX(i+2,a);}for(let i=0;i<n.count;i++)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));add(dish,shell);add(back,shell);
    const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI*.68),transform=v=>new THREE.Vector3(...v).applyQuaternion(q).add(new THREE.Vector3(x,h,z)).toArray();
-   for(let k=0;k<16;k++){const a=k*TAU/16;let prev=transform([0,-.14,0]);for(let i=1;i<=8;i++){const rr=r*i/8,p=transform([Math.cos(a)*rr,(i/8)**2*r*.28-.14,Math.sin(a)*rr]);beam(prev,p,.07,ribs);prev=p;}}
+   for(let k=0;k<8;k++){const a=k*TAU/8;let prev=transform([0,-.14,0]);for(let i=1;i<=8;i++){const rr=r*i/8,p=transform([Math.cos(a)*rr,(i/8)**2*r*.28-.14,Math.sin(a)*rr]);beam(prev,p,.095,ribs);prev=p;}}
    for(const a of [0,TAU/3,TAU*2/3])beam(transform([Math.cos(a)*r, r*.28,Math.sin(a)*r]),transform([0,r*.75,0]),.075,ribs);cylinder(x,h,z,.42,.42,1.0,metal,10);
   }
   for(let i=0;i<5;i++){box(61,1.5,-20+i*6,4,3,2.5,blue,true);hatch(61,3.08,-20+i*6);}rail(-126,-32,-126,120);rail(126,-32,126,120);rail(-126,120,126,120);bed(-55,-36,12,24,18);bed(73,-36,12,24,18);break;
@@ -329,8 +345,10 @@ export function* buildAuthoredSceneSteps(spec,t){
   cylinder(0,40.2,24,4.5,5.7,1.8,metal,32);const cap=new THREE.ConeGeometry(5.0,3.0,32);cap.translate(0,42.5,24);add(cap,metal);
   for(const side of [-1,1]){
    const x=side*49;glazedEnclosure(x,6.2,27,50,12.4,31);gridRoof(x,12.6,27,52,33,glass);
-   for(let i=0;i<=20;i++){const xx=side*(24+i*2.5);beam([xx,.2,11.35],[xx,12.5,11.35],.065,metal);beam([xx,12.5,11.35],[xx,12.5,42.7],.065,metal);}
-   for(const y of [1.8,4.9,8,11.5])box(x,y,11.3,50,.08,.12,metal);
+   // A five-metre structural bay keeps the secondary wings legible
+   // behind the much finer, curved glazing over the central entrance.
+   for(let i=0;i<=10;i++){const xx=side*(24+i*5);beam([xx,.2,11.35],[xx,12.5,11.35],.092,metal);beam([xx,12.5,11.35],[xx,12.5,42.7],.092,metal);}
+   for(const y of [1.8,6.2,11.5])box(x,y,11.3,50,.08,.12,metal);
    for(const q of [-12,0,12]){box(x+q,2.3,27,4,4.2,5,glass);box(x+q,4.6,27,4.4,.25,5.4,metal);}
    for(const z of [-39,-17])bed(side*54,z,27,12,22);
   }

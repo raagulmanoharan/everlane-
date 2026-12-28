@@ -89,7 +89,12 @@ post.update(.1,{mood:1,mist:1,daylight:0});const after=post.state;
 assert(after.mood>0&&after.mood<.05);assert(after.bloomStrength>before.bloomStrength);
 assert(post.ao.strength<before.occlusionStrength&&post.ao.strength>night.occlusionStrength);
 post.update(0,{mood:1,mist:1});assert.equal(post.state.mood,after.mood,'paused render must not advance a transition');assert.equal(after.grainFrame,2);
-post.resize(1920,1080);assert.deepEqual(post.state.softOcclusion.resolution,[960,540]);assert.equal(post.state.softOcclusion.bytes,8294400);
+post.resize(1920,1080);assert.deepEqual(post.state.softOcclusion.resolution,[960,540]);assert.equal(post.state.softOcclusion.bytes,960*540*2*2*2);
+for(const target of [post.ao.raw,post.ao.filtered]){
+  assert.equal(target.texture.format,THREE.RGFormat);
+  assert.equal(target.texture.type,THREE.HalfFloatType);
+  assert.equal(target.depthBuffer,false);
+}
 assert.equal(post.state.softOcclusion.geometryPasses,0);assert.equal(post.state.softOcclusion.samples,12);
 assert.equal(post.state.softOcclusion.contactSamples+post.state.softOcclusion.worldSamples,12);
 assert.deepEqual(post.state.softOcclusion.fade,[65,180]);

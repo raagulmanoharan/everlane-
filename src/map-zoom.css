@@ -18,20 +18,15 @@
 }
 .county-map .chart-browser:has([data-map="arrival"]) { max-width:min(590px,calc(100% - 90px)); }
 .chart-area.zoomed canvas:active { cursor:grabbing; }
-.paper-chart .chart-north,.paper-chart .chart-ruler {
-  color:#44301d; text-shadow:0 0 4px #ffefcd,0 0 2px #ffefcd; border-color:currentColor;
-}
-.paper-chart .chart-north i,.paper-chart .chart-ruler::before,.paper-chart .chart-ruler::after { background:#44301d; }
-.paper-chart .chart-driver { background:#3b3026; color:#fff2d1; border-color:#fff2d1; }
 html[data-device="mobile"] .county-map > .chart-browser:has([data-map="arrival"]) { max-width:calc(100% - 20px); }
 html[data-device="mobile"] .chart-zoom button { min-width:44px; min-height:44px; }
 @media(max-height:530px),(orientation:portrait) {
-  .paper-chart:not(.near-scale) .chart-ruler { display:block; }
-  .paper-chart:not(.near-scale) .chart-north {
+  .relief-chart:not(.near-scale) .chart-ruler { display:block; }
+  .relief-chart:not(.near-scale) .chart-north {
     display:grid; right:calc(var(--inset) + 119px); bottom:var(--inset);
     width:17px; gap:1px; font-size:11px;
   }
-  .paper-chart .chart-north i { width:9px; height:13px; }
+  .relief-chart .chart-north i { width:9px; height:13px; }
   .chart-browser button[data-map="arrival"] { font-size:13px; padding-inline:9px; }
 }
 @container (max-width:700px) {

@@ -85,7 +85,10 @@ export function vergeWalls(world,cell){
       const h=.74+.28*Math.max(0,Math.min(1,rise/8))+.08*Math.sin(p[0]*.047+p[2]*.061)+.023*Math.sin(p[2]*.71+p[0]);
       // Set the actual wall, including its collider, back around the
       // nearside lay-by. Shared station endpoints keep each return closed.
-      const setback=cell.turnout?.side===side?3.95*cell.turnout.weights[index-cell.index]:
+      // Greyhaven's viewing apron extends 5.33 m past the ordinary edge.
+      // Allow the same 6 cm bedding margin as the joining upper lane, at
+      // both ends of every panel, including the seam with the lower bay.
+      const setback=cell.turnout?.side===side?(cell.turnout.parking?4.09:3.95)*cell.turnout.weights[index-cell.index]:
         cell.edge===REACH&&side===1?4.02*Math.max(0,Math.min(1,3-Math.abs(index-STOP))):0;
       const stop=cell.arrival?.side===side?(index===cell.index?cell.arrival.a:cell.arrival.b):null;
       const widened=stop&&stop.outer>stop.apron;

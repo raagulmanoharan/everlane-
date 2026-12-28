@@ -31,7 +31,11 @@ export function winterBlend(seasonPhase=0){
 export function weatherWind(base=0,rain=0,time=0){
   const wet=smoothRange(.35,.95,clamp01(rain));
   const gust=.5+.5*Math.sin(time*.24+Math.sin(time*.07)*1.7);
-  return clamp01(Math.max(base,.22+wet*.52)+wet*gust*.22);
+  // A dry squall rolls in and lets go even between rain cells. Two long
+  // periods break the cycle without introducing high-frequency jitter.
+  const swell=.5+.5*Math.sin(time*.56+1.8*Math.sin(time*.167));
+  const squall=swell*swell*(.07+.043*Math.sin(time*.197))*(1+.75*smoothRange(.25,.65,base));
+  return clamp01(Math.max(base,.22+wet*.52)+wet*gust*.22+(1-wet)*squall);
 }
 
 /** Smooth, random-access regional climate; bounded caching never affects values. */

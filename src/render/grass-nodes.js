@@ -63,6 +63,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
     color=mix(color,vec3(.74,.79,.80),snow.mul(crest).mul(smoothstep(.12,.74,detail?up.mul(faceDirection):up)).mul(detail?.55:.68));
     return {color,alpha:texel.a,roughness:mix(.94,.84,wet.mul(float(1).sub(snow))).mul(float(1).sub(height.mul(.04)))};
   });
-  material.botanicalLighting={baseOcclusion:mix(.36,1,smoothstep(.02,.70,height))};
+  material.botanicalLighting={baseOcclusion:mix(.32,1,smoothstep(.02,.70,height)),
+    leafExposure:smoothstep(.1,.94,height),snow};
   material.userData.surfaceFamily=detail?'grass-blades':'grass-standin';
 }

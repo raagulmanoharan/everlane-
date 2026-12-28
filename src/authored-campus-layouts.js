@@ -36,7 +36,8 @@ const layouts={
  reservoir_steps:{
   width:240,depth:280,through:[[-12,-52],[-90,-52],[-90,-100],[60,-100],[60,-6],[105,-6],[105,-100]],
   photo:{x:-75,z:-32,name:'Gauge inspection terrace'},outbound:[105,-100],
-  hall:{x:60,z:-38,width:36,depth:38,height:18,laneX:60,laneWidth:10,portalWidth:10,portalHeight:8,front:-57,back:-19},
+  // Allow for the turn at the north door without moving the hall footprint.
+  hall:{x:60,z:-38,width:36,depth:38,height:18,laneX:60,laneWidth:10,portalWidth:10.6,portalHeight:8,front:-57,back:-19},
   foundations:[{x:-36,z:-6,width:62,depth:31},{x:60,z:-38,width:40,depth:42},{x:-8,z:-21,width:130,depth:50},{x:116,z:-26,width:5,depth:36}],arrivalVolumes:[{x:-12,z:-52,width:100,depth:40},{x:60,z:-38,width:25,depth:32}],
  },
  orchard_screen:{

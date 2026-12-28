@@ -15,7 +15,7 @@ const suites = {
   quick: [
     'homecoming', 'homecoming-fit',
     'patrol-opening', 'patrol-archive', 'patrol-audio', 'caretaker-cabin', 'caretaker-coast', 'county-echoes', 'patrol-landmarks',
-    'highway-steering', 'crash-damage', 'tyre-spray', 'upland-passes', 'ridge-detail', 'collision-heights', 'county-route-planner', 'terrain-sectors', 'county-grass-patches',
+    'highway-steering', 'crash-damage', 'tyre-spray', 'tyre-debris', 'loose-aggregate', 'upland-passes', 'ridge-detail', 'collision-heights', 'county-route-planner', 'terrain-sectors', 'county-grass-patches',
     'drive-starts', 'crosstown-navigation', 'crosstown', 'crosstown-overgrowth', 'crosstown-canopies', 'snow-material', 'road-character', 'local-skin', 'live-texture-slots',
     'passing-showers', 'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'storm-budget', 'mobile-weather', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'occupant-posture', 'world-radio', 'stage-variants',
     'performance-policy', 'greywater-policy', 'greywater-driving', 'windward-trees', 'saw-creek', 'jolt-mesh-upload', 'tree-draw-edges', 'county-float-codec', 'adaptive-foliage', 'driving-handoff', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
@@ -63,7 +63,7 @@ const suites = {
   ],
   roads: [
     'road-junction-safety', 'destination-scene-roads', 'road-bend-driving',
-    'connected-destination-roads', 'connected-highway-access', 'campus-navigation', 'authored-road-integration', 'procedural-road-network', 'flyover-continuity',
+    'connected-destination-roads', 'connected-highway-access', 'campus-navigation', 'authored-road-integration', 'approach-clearance', 'procedural-road-network', 'flyover-continuity',
     'flyover-directions', 'all-destination-driving', 'discovery-highway', 'discovery-journeys',
   ],
 };

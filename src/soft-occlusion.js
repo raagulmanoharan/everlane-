@@ -5,7 +5,9 @@ import {aoBlurStage} from './render/aoBlur-stage.js';
 export class SoftOcclusionPass{
  constructor(camera,{depthTexture}){
   this.needsSwap=false;this.camera=camera;this.depthTexture=null;this.strength=.55;
-  const options={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false};
+  // Each tap reads just visibility and linear eye depth. Keeping these
+  // in RG16F halves both targets without reducing resolution or precision.
+  const options={type:THREE.HalfFloatType,format:THREE.RGFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false};
   this.raw=new THREE.RenderTarget(1,1,options);this.filtered=this.raw.clone();
   const material=(name,node,uniforms)=>{const m=Object.assign(new THREE.NodeMaterial(),{name,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending});m.uniforms=uniforms;m.fragmentNode=node(uniforms);return m;};
   const view={tDepth:{value:depthTexture},inverseProjection:{value:new THREE.Matrix4()}};
@@ -29,6 +31,6 @@ export class SoftOcclusionPass{
   this.quad.material=this.occlusion;renderer.setRenderTarget(this.raw);this.quad.render(renderer);
   this.quad.material=this.blur;renderer.setRenderTarget(this.filtered);this.quad.render(renderer);
  }
- get state(){return {enabled:this.enabled,resolution:[this.raw.width,this.raw.height],samples:12,contactSamples:8,worldSamples:4,radius:1.6,worldRadius:4.8,strength:this.strength,maxAttenuation:.24,fade:[65,180],fogDensity:this.occlusion.uniforms.fogDensity.value,scope:'all depth-writing scenery',draws:this.enabled?2:0,geometryPasses:0,targets:2,bytes:this.raw.width*this.raw.height*16};}
+ get state(){return {enabled:this.enabled,resolution:[this.raw.width,this.raw.height],samples:12,contactSamples:8,worldSamples:4,radius:1.6,worldRadius:4.8,strength:this.strength,maxAttenuation:.24,fade:[65,180],fogDensity:this.occlusion.uniforms.fogDensity.value,scope:'all depth-writing scenery',draws:this.enabled?2:0,geometryPasses:0,targets:2,bytes:this.raw.width*this.raw.height*8};}
  dispose(){this.raw.dispose();this.filtered.dispose();this.occlusion.dispose();this.blur.dispose();}
 }

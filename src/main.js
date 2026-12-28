@@ -749,6 +749,8 @@ try {
     story?.interrupt();
     cockpit.radio.suspend();
     film?.dispose();
+    tyreSpray.dispose();
+    nightLighting.dispose();
     unbindDrivingAudio?.();drivingAudio.dispose();
   };
   async function openPhoneController(){

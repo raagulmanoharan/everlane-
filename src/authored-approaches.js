@@ -1,3 +1,4 @@
+import {aggregateBed} from './loose-aggregate.js';
 import {islandEdges,timberFace,viewingLines} from './site-arrivals.js';
 import {creekDeck,creekApproach} from './saw-creek.js';
 import {retainingFace} from './meridian-cuttings.js';
@@ -183,6 +184,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   add(g,material);
  };
  const exteriorCuts=new Map();
+ const aggregate=new Map();
  const strip=(cell,offset,width,material,raise=.02,exterior=false,start=0,end=1)=>{
   const points=[],lane=cell.markingPoints||cell.points;
   // These markings already follow the clipped, graded road surface.
@@ -284,6 +286,13 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    add(wear,world.terminalRoadMaterial);
   }
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
+  if(unpaved&&!cell.finish){
+    const m=cell.surface==='gravel'?world.journeyGravel:world.journeyDirt;
+    if(m){
+      if(!aggregate.has(m))aggregate.set(m,aggregateBed(ox,oz));
+      aggregate.get(m).append(cell);
+    }
+  }
   for(const face of clipSadHillRoadVisual(world,cell,cell.pavement||[points])){
    if(face===cell.turnout?.apron)quad(face,world.terminalRoadMaterial,false,cell.turnout,null,cell);
    else quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null,cell);
@@ -370,9 +379,12 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    quad(shelf.bench,world.vergeMaterial||materials.gravel);
   }
   const valleyRail=cell.headland&&cell.structure==='ground';
-  if(unpaved&&cell.county&&cell.structure==='ground'&&!cell.finish){
+  // Give the final few bends the same post spacing and beam thickness as
+  // the county roads. Only the edges already marked for collision get rails.
+  const localRail=!cell.county&&cell.structure==='ground'&&cell.rails?.some(Boolean);
+  if(unpaved&&(cell.county||localRail)&&cell.structure==='ground'&&!cell.finish){
    railTrim(cell,false);
-  }else if((cell.county||valleyRail)&&cell.structure!=='deck'){
+  }else if((cell.county||valleyRail||localRail)&&cell.structure!=='deck'){
    // Formed steel catches real headlight highlights instead of a flat black
    // ribbon. Keep the collision-shared barrier plane and traffic clearance.
    const steel=world.guardrailMaterial||materials.metal;
@@ -423,7 +435,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       box(x+nx*.15,y+1.028,z+nz*.15,.085,.107,.058,world.roadsideReflector||materials.concrete,yaw);
      }
     }
-    if(!valleyRail)for(const dir of [-1,1]){
+    if(cell.county&&!valleyRail)for(const dir of [-1,1]){
      const next=world.county.roadCell?.(cell.edge,cell.index+dir);
      if(next&&receivingCell(world,next).rails[side])continue;
      const end=dir<0?p:q;
@@ -432,7 +444,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }else for(const rail of deckRailQuads(cell))quad(rail,!rail.steel&&cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
-  if(!cell.county&&!valleyRail&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
+  if(!cell.county&&!valleyRail&&!localRail&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.sharedMouth||cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=cell.crosstown?cell.role==='fork'||world.county.manifest.crosstown.centres.some(j=>Math.hypot(cell.center.x-j.x,cell.center.z-j.z)<(cell.laneLayout==='four-lane'?13:14)):junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
@@ -536,6 +548,11 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   for(const l of fixtures.lights){const q=sitePoint(p,l.x,l.z);if(!owns(q))continue;registerPracticalLights(group,{position:new THREE.Vector3(),rotation:{y:0},userData:{practicalLights:[{kind:'porch',position:[q.x,world.groundHeightAt(q.x,q.z)+l.y,q.z],target:[q.x,.06+world.groundHeightAt(q.x,q.z),q.z],power:1400,range:25,angle:1.1,color:0xffd3a2}]}},{id:p.id+':street',x:0,y:0,z:0,angle:0});}
   const u=p.journey.underpass;if(u&&owns(u)){for(const b of journeyFixtureColliders(world,p).filter(b=>b.id.includes(':abutment:')||b.id.endsWith(':roof')))box(b.x,b.y,b.z,...b.halfExtents.map(v=>v*2),materials.concrete);}
  }
+ // Merge with the parent road, including on mobile. No extra material
+ // slot, sampler, shadow draw or change to the dry asphalt path.
+ for(const [material,bed] of aggregate){
+   const chips=bed.mesh();if(chips)add(chips,material);
+ }
  for(const [material,batch] of plain){
   yield;
   const g=new THREE.BufferGeometry();
@@ -571,8 +588,14 @@ export function createAuthoredWayfinding(world){
    const left=content.arrow==='←',x=left?184:23;
    c.fillStyle='#dbd6bd';c.fillRect(0,0,w,h);
    c.fillStyle=c.strokeStyle='#253630';c.lineWidth=6;c.strokeRect(7,7,w-14,h-14);
-   c.font='bold 59px Arial';c.fillText(content.title,x,102,305);
-   c.font='38px Arial';c.fillText(content.footer,x,168,305);
+   if(plan.id==='keeper_pier'){
+    c.font='bold 58px Arial';c.fillText('MERE LANTERN',x,70,305);
+    c.font='bold 66px Arial';c.fillText('LIGHTHOUSE',x,134,305);
+    c.font='bold 38px Arial';c.fillText(content.footer,x,189,305);
+   }else{
+    c.font='bold 59px Arial';c.fillText(content.title,x,102,305);
+    c.font='38px Arial';c.fillText(content.footer,x,168,305);
+   }
    drawWayfindingArrow(c,content.arrow,left?97:415,112,146);
    weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }else if(content&&plan.signSpec?.cinema){

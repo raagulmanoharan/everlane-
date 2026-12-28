@@ -22,6 +22,8 @@ export function journeyFixtures(p){
  }
  // Highway/approach guardrails have one owner in road-guardrails.js. The old
  // harbour and cliff decorative rails produced a second parallel barrier.
+ // At Stillwater the extra 12 m beams also crossed the receiving lane,
+ // lookout and court.
  if(p.headland==='meridian'){
   let previous;
   for(let s=555;s<main.length-585;s+=49){
@@ -30,9 +32,10 @@ export function journeyFixtures(p){
    previous=q;
   }
  }else if(p.id==='north_observatory')for(let s=60;s<main.length-80;s+=88){const q=at(s,5.5);laneBox(q,0,.46,.35,.92,.35);laneBox(q,0,.81,.38,.08,.38,'metal',false);}
- if(p.id==='reservoir_steps')for(let s=55;s<main.length-90;s+=12){const q=at(s,6);laneBox(q,0,1.0,.45,.45,11.8,'metal',false);laneBox(q,0,.5,.8,1,.6);}
  if(p.id==='relay_garden'){
-  let previous;for(let s=45;s<main.length-60;s+=65){const q=at(s,8);pole(q);if(previous)wires.push({a:previous,b:q});previous=q;}
+  // First run after the split. At 45 m the pole was still in the other
+  // carriageway. Start at the next pole with its crossarm and conductors.
+  let previous;for(let s=110;s<main.length-60;s+=65){const q=at(s,8);pole(q);if(previous)wires.push({a:previous,b:q});previous=q;}
  }
  if(p.id==='winter_conservatory')for(let s=35;s<main.length*.69;s+=6){const q=at(s,6.8);laneBox(q,0,1.65,.65,3.3,5.9,'brick');if(Math.floor(s/6)%4===0)laneBox(q,0,1.8,1,3.6,1);}
  if(p.id==='blue_hour_lido'){
@@ -57,7 +60,17 @@ export function journeyFixtures(p){
  for(const stop of p.journey.stops){
   if(stop.name==='Arrival viewpoint'||p.id==='sad_hill')continue;
   box(stop.x,stop.z,.025,18,.04,13,'gravel',false);
-  box(stop.x+6,stop.z+3,.47,2.1,.14,.6,'wood',false);for(const dx of [5.25,6.75])box(stop.x+dx,stop.z+3,.23,.12,.46,.5,'metal');
+  // Place the assembly as one piece. Filtering just its solid feet can
+  // leave the bench or the instrument vanes suspended over a parking spur.
+  const room=(z,r)=>{
+   const lane=nearestJourney(p,stop.x+6,stop.z+z);
+   return !lane||lane.distance>lane.width/2+1+r;
+  };
+  if(room(3,1.1)){
+   box(stop.x+6,stop.z+3,.47,2.1,.14,.6,'wood',false);
+   for(const dx of [5.25,6.75])box(stop.x+dx,stop.z+3,.23,.12,.46,.5,'metal');
+  }
+  if(!room(-3,1.81))continue;
   if(p.id==='relay_garden'||p.id==='reservoir_steps'){box(stop.x+6,stop.z-3,1.4,3,2.8,2,'metal');for(let k=0;k<7;k++)box(stop.x+6,stop.z-4.05,1+k*.18,2,.06,.08,'dark',false);}
   if(p.id==='north_observatory'){
    box(stop.x+6,stop.z-3,1.7,.13,3.4,.13,'metal');

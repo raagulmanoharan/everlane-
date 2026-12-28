@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded aoBlur pass. WebGPU depth is 0..1.
-import {vec4,Fn,vec2,float,int,select,abs,add,exp,Loop,max} from 'three/tsl';
+import {If,Continue,vec4,Fn,vec2,float,int,select,abs,add,exp,Loop,max} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function aoBlurStage(uniforms){
  const {vUv,tAO,texel}=stageBindings(uniforms,{"tAO":"sampler2D","texel":"vec2"});
@@ -10,12 +10,14 @@ export function aoBlurStage(uniforms){
 
 		const result = (vec4( 0. )).toVar();
 		const center = (tAO.sample( frameUV ).level(0).rg).toVar();
-		const total = (float( 0. )).toVar(), sum = (float( 0. )).toVar();
+		const total = (float( 4. )).toVar(), sum = (center.r.mul(4)).toVar();
 
 		Loop( { start: int( - 1 ), end: 1, name: 'y', condition: '<=' }, ( { y } ) => {
 
 			Loop( { start: int( - 1 ), end: 1, name: 'x', condition: '<=' }, ( { x } ) => {
 
+				// Reuse the middle tap already read for its linear depth.
+				If(x.equal(0).and(y.equal(0)),()=>{ Continue(); });
 				const q = (tAO.sample( frameUV.add( vec2( float( x ), float( y ) ).mul( texel ).mul( 1.5 ) ) ).level(0).rg).toVar();
 				const spatial = (select( x.equal( 0 ), 2., 1. ).mul( select( y.equal( 0 ), 2., 1. ) )).toVar();
 				const w = (spatial.mul( exp( abs( q.g.sub( center.g ) ).negate().div( add( .06, center.g.mul( .006 ) ) ) ) )).toVar();

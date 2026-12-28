@@ -1,26 +1,29 @@
 import {COUNTY} from './county-config.js';
-import {project,unproject,northing} from './map-projection.js';
-import {paper} from './map-terrain.js';
+import {project,unproject,northing,groundZ} from './map-projection.js';
+import {localRelief} from './map-terrain.js';
 
 const b=COUNTY.bounds,spanX=b.maxX-b.minX,spanZ=b.maxZ-b.minZ;
 const centre={x:(b.minX+b.maxX)/2,z:(b.minZ+b.maxZ)/2};
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 
-// The overview shares the projection of the Blender relief. At street scale
-// use surveyed metres in both axes, with the same ground point under the
-// cursor or pinch centre even when the projection changes.
+// Tilt towards the county model as we pull back. Keep the selected
+// ground point under the cursor or pinch centre across both cameras.
+const inclination=.65;
 export function frameCounty(view,zoom=1,point=centre,u=view.width/2,v=view.height/2){
   const base=Math.min(view.width/spanX,view.height/(spanZ*.34));
   view.zoom=clamp(zoom,1,Math.max(120,2/base));
-  view.regional=!paper(view);
+  view.regional=!localRelief(view);
   view.scale=base*view.zoom;
-  view.tilt=view.regional?Math.min(1,view.height/(spanZ*base)):1;
+  view.tilt=view.regional?Math.min(1,view.height/(spanZ*base)):inclination;
+  if(view.regional)delete view.local;
   if(view.zoom===1){
     view.x=centre.x;view.z=centre.z;
   }else{
     const w=view.width/(2*view.scale),h=view.height/(2*view.scale*view.tilt);
-    view.x=clamp(point.x+(view.width/2-u)/view.scale,b.minX+w,b.maxX-w);
-    view.z=clamp(northing(view,point.x,point.z)+(v-view.height/2)/(view.scale*view.tilt),b.minZ+h,b.maxZ-h);
+    const x=clamp(point.x+(view.width/2-u)/view.scale,b.minX+w,b.maxX-w);
+    const z=northing(view,point.x,point.z)+(v-view.height/2)/(view.scale*view.tilt);
+    view.z=clamp(view.regional?z:groundZ(view,x,z),b.minZ+h,b.maxZ-h);
+    view.x=x;
   }
 }
 
@@ -33,8 +36,9 @@ export function frameApproach(view,paths,place){
   // Leave space for a little receiving road at each portal and for the
   // selector on short displays. No hidden sights are added to the catalogue.
   const scale=Math.min((view.width-130)/Math.max(x1-x0+130,630),
-    (view.height-85)/Math.max(z1-z0+130,480));
+    (view.height-85)/Math.max((z1-z0+210)*.80,370));
   const zoom=Math.max(5,scale/view.scale*view.zoom);
+  delete view.local;
   frameCounty(view,zoom,{x:(x0+x1)/2,z:(z0+z1)/2});
 }
 
@@ -60,7 +64,7 @@ export function createChartZoom({area,browser,view,canvas,changed,target,positio
   arrival.title='Show approach roads and parking (F)';
   browser.append(arrival);
   function refresh(){
-    area.classList.toggle('paper-chart',paper(view));
+    area.classList.toggle('relief-chart',localRelief(view));
     area.classList.toggle('zoomed',view.zoom>1);
     bar.querySelector('[data-map="out"]').disabled=view.zoom===1;
     bar.querySelector('[data-map="in"]').disabled=view.zoom>=120&&view.scale>=2;
