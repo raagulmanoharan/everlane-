@@ -58,7 +58,7 @@ function buildGuide(route){
       const prior=previous?.arc.section;
       // A site's entrance, exit and campus drive share a parent but can
       // branch at distinct intersections inside the grounds.
-      const insideSite=route.knowledge&&prior?.approach&&arc.section.approach&&prior.id!==arc.section.id;
+      const insideSite=prior?.approach&&arc.section.approach&&prior.id!==arc.section.id;
       if(previous?.choice&&(prior.parent!==arc.section.parent||insideSite)){
         const a=previous.arc.exit,b=previous.shoulder||arc.enter;
         const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
@@ -107,14 +107,18 @@ export function routeGuide(route){
     for(let i=Math.max(1,cursor-20);i<Math.min(points.length,cursor+48);i++){
       const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
       const t=Math.max(0,Math.min(1,((pos.x-a.x)*dx+(pos.z-a.z)*dz)/(dx*dx+dz*dz)));
-      const dy=route.knowledge&&Number.isFinite(pos.y)?pos.y-a.y-t*(b.y-a.y):0;
+      const dy=Number.isFinite(pos.y)?pos.y-a.y-t*(b.y-a.y):0;
       if(Math.abs(dy)>=6)continue; // The deck overhead isn't this turn.
       const gap=Math.hypot(pos.x-a.x-t*dx,pos.z-a.z-t*dz,dy);
       if(gap<best){best=gap;next=i;progress=a.s+t*(b.s-a.s);}
     }
     cursor=next;
-    if(Math.hypot(pos.x-route.x,pos.z-route.z)<14&&distance-progress<25&&
-      (!route.knowledge||!Number.isFinite(pos.y)||Math.abs(pos.y-points.at(-1).y)<6))return {arrived:true};
+    // The shortest parking branch is only ten metres. Do not clear its
+    // route or the final turn while the car is still on the through road.
+    const stop=route.legs.at(-1)?.arc.section;
+    const parking=!route.knowledge&&(stop?.approach||stop?.visitor);
+    if(Math.hypot(pos.x-route.x,pos.z-route.z)<(parking?5:14)&&distance-progress<(parking?8:25)&&
+      (!Number.isFinite(pos.y)||Math.abs(pos.y-points.at(-1).y)<6))return {arrived:true};
     if(best>30)return {lost:true};
     const turn=turns.find(t=>t.s>progress-7)||turns.at(-1);
     const metres=Math.max(0,turn.s-progress);

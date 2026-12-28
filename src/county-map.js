@@ -1,16 +1,18 @@
-import {visitorStops} from './site-arrivals.js';
-import {COUNTY} from './county-config.js';
+import {visitorStops,arrivalPaths} from './site-arrivals.js';
 import {mapRoads} from './map-roads.js';
+import {drivingStops} from './map-destinations.js';
+import {frameCounty,createChartZoom} from './map-zoom.js';
 import {createMapChart,createDrivingMap,destinations} from './map-chart.js';
 import {project,unproject,mapElevation} from './map-projection.js';
 import {createRoutePlanner} from './county-route-planner.js';
 import {mapPin,distanceLabel,routeGuide,turnNudge} from './route-guidance.js';
 import './county-map.css';
+import './map-zoom.css';
 
 const metres=n=>n>=1000?(n/1000)+' km':n+' m';
 
 export function createCountyMap({world,menu,hud,showMap,position,discovered,heading,facing,knowledge}){
-  const atlas=world.county,b=COUNTY.bounds;
+  const atlas=world.county;
   const root=menu.querySelector('[data-menu-panel="map"]');
   root.className='county-map';
   root.innerHTML=`<div class="chart-area">
@@ -61,6 +63,9 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   let missed=0,lastQuery=-Infinity,focus=null,pending=null;
   const visit=$('[data-map="visit"]'),clear=$('[data-map="clear"]');
   const story=knowledge?.storyMap;
+  const zoom=knowledge?null:createChartZoom({area,browser,view,canvas,position,
+    changed(){hover=proposal=null;hits=[];schedule();},
+    roads:()=>paths.concat(arrivalPaths(world)),target:()=>focus||destination});
   if(story)local.classList.add('story-map');
   const placesTab=story&&menu.querySelector('[data-menu-action="field-guide"]');
   const nextTab=placesTab?.nextElementSibling;
@@ -77,8 +82,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   function prepareRoads(){
     if(paths)return;
     const sites=world.authored().all();
-    catalogue=visitorStops(world,destinations(atlas,sites));
-    if(!knowledge&&world.pictureField)catalogue.push({...world.pictureField,site:true});
+    catalogue=knowledge?visitorStops(world,destinations(atlas,sites)):drivingStops(world,sites);
+    // The archived field journal still indexes this landmark as the wharf.
+    const lighthouse=!knowledge&&!discovered&&catalogue.find(p=>p.id==='keeper_pier');
+    if(lighthouse)lighthouse.name='Mere Lantern Lighthouse';
     // Narrative views read just their known station ranges from the atlas.
     // Only the locally engineered approaches need a second set of points.
     paths=mapRoads(atlas,sites,!!knowledge);
@@ -112,9 +119,12 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     // Don't show a temporary flat-map position before the relief is ready.
     if(!opened||surveyPending||paint.pending()||!view.width||!view.height)return;
     parked=carPose();
+    zoom?.refresh();
     hits=paint(canvas,view,{position:parked,heading:parked.heading,route,proposal,places:catalogue,hover,focus:focus?.id});
     const [x,y]=project(view,parked.x,parked.z);
+    const inFrame=x>=0&&x<=view.width&&y>=0&&y<=view.height;
     driver.hidden=false;
+    driver.style.visibility=inFrame?'':'hidden';
     driver.style.left=x+'px';driver.style.top=y+'px';
     // Keep the marker anchored. When it is behind the place selector,
     // lift only that control, independent of the selected name's width.
@@ -122,25 +132,21 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     driver.classList.toggle('below',y<view.height*.34||low&&y<view.height-45);
     driver.classList.toggle('left-edge',x<70);
     driver.classList.toggle('beside',y>=view.height-45);
-    browser.style.bottom=low&&x<480?'calc(100% - '+y+'px + 19px)':'';
-    area.classList.toggle('near-scale',low&&x>view.width-175);
+    browser.style.bottom=inFrame&&low&&x<580?'calc(100% - '+y+'px + 19px)':'';
+    area.classList.toggle('near-scale',inFrame&&low&&x>view.width-175);
     const span=110/view.scale,base=10**Math.floor(Math.log10(span));
     const length=(span>=5*base?5:span>=2*base?2:1)*base;
     ruler.style.width=(view.scale*length)+'px';ruler.textContent=metres(length);
   }
-  // North remains fixed. The narrative projection fits the known extent on
-  // opening the map. Browsing, gestures and routing never move the camera.
+  // Recompute the scale on rotation without losing the selected bend.
   function resize(){
     if(!opened)return;
     const width=area.clientWidth,height=area.clientHeight;
     if(view.width===width&&view.height===height)return;
+    const centre=zoom&&view.width?unproject(view,view.width/2,view.height/2):undefined;
     view.width=width;view.height=height;
     if(!view.width||!view.height)return;
-    if(!knowledge){
-      view.x=(b.minX+b.maxX)/2;view.z=(b.minZ+b.maxZ)/2;
-      view.scale=Math.min(view.width/(b.maxX-b.minX),view.height/((b.maxZ-b.minZ)*.34));
-      view.tilt=Math.min(1,view.height/((b.maxZ-b.minZ)*view.scale));
-    }
+    if(zoom)frameCounty(view,view.zoom,centre);
     schedule();
   }
   const observer=new ResizeObserver(resize);observer.observe(area);
@@ -149,10 +155,9 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     const active=route&&!focus;
     browser.hidden=!places.length&&!route&&!pending;
     $('[data-map="prev"]').hidden=$('[data-map="next"]').hidden=places.length<2;
-    const label=!knowledge&&(active?destination:focus)?.id==='keeper_pier'?'Mere Lantern Lighthouse':
-      active?route.name:focus?.name||'Browse places';
+    const label=active?route.name:focus?.name||'Browse places';
     $('.place-name').textContent=pending?'Finding route…':label;
-    $('.place-distance').textContent=active&&!knowledge?distanceLabel(route.metres):'';
+    $('.place-distance').textContent=active&&!knowledge?'Route '+distanceLabel(route.metres):'';
     visit.disabled=!!pending;
     visit.title=pending?'Finding route':active?'Refresh route from your car':focus?'Set route to '+label:'Browse places';
     visit.setAttribute('aria-label',visit.title);
@@ -174,6 +179,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     const id=focus?.id||destination?.id;
     const index=places.findIndex(p=>p.id===id);
     focus=index===-1?closest():places[(index+delta+places.length)%places.length];
+    if(view.zoom>1)zoom.locate(focus);
     hover=proposal=null;status.textContent='';
     describe();schedule();
   }
@@ -229,7 +235,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       if(target===destination)install(null,null);
       proposal=null;status.textContent='No continuous route from here. Choose another road.';schedule();return;
     }
-    if(result.metres<10){
+    if(result.metres<(zoom&&hit.section.approach?5:10)){
       install(null,null);status.textContent='You are here.';return;
     }
     if(target.name&&(!knowledge||target.id))result.name=target.name;
@@ -358,9 +364,15 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     pin(place||unproject(view,...point));
   }
   canvas.addEventListener('pointerleave',()=>{if(hover){hover=null;canvas.style.cursor='';schedule();}});
-  // A drag or a multi-touch gesture cancels the tap. Neither can reframe
-  // the county or set a waypoint on release.
-  area.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+  // Keep archived memory charts fixed. A pan or pinch must never set a
+  // waypoint when one finger or the mouse button is released.
+  area.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(zoom&&opened&&!surveyPending){
+      const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.height:1);
+      zoom.move(Math.exp(Math.max(-.78,Math.min(.78,-d*.002))),coords(e));
+    }
+  },{passive:false});
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
     if(story){
@@ -381,6 +393,15 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     }
     const start=pointers.get(e.pointerId),to=coords(e);
     if(Math.hypot(to[0]-start[0],to[1]-start[1])>=4)dragged=true;
+    if(!zoom||!dragged||surveyPending)return;
+    pointers.set(e.pointerId,to);
+    if(pointers.size===1)zoom.move(1,start,to);
+    else if(pointers.size===2){
+      const other=[...pointers.values()].find(p=>p!==to);
+      const mid=p=>[(p[0]+other[0])/2,(p[1]+other[1])/2];
+      const distance=p=>Math.max(8,Math.hypot(p[0]-other[0],p[1]-other[1]));
+      zoom.move(distance(to)/distance(start),mid(start),mid(to));
+    }
   });
   canvas.addEventListener('pointerup',e=>{
     if(pointers.delete(e.pointerId)&&!dragged)select(coords(e));
@@ -389,6 +410,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();install(null,null);});
   function mapKey(e){
     if(!opened||e.ctrlKey||e.metaKey||e.altKey)return;
+    const key={'+':'in','=':'in','-':'out','0':'county',f:'arrival',F:'arrival'}[e.key];
+    if(key&&zoom&&!surveyPending){
+      e.preventDefault();zoom.action(key);return;
+    }
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       if(!e.repeat)browse(e.key==='ArrowLeft'?-1:1);
@@ -407,6 +432,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     if(action==='clear')install(null,null);
     if(action==='next'||action==='prev')browse(action==='next'?1:-1);
     if(action==='visit')choose();
+    if(zoom&&!surveyPending)zoom.action(action);
     canvas.focus({preventScroll:true});
   }
   if(!story)root.addEventListener('click',chooseAction);
@@ -415,7 +441,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     if(!id||knowledge&&!knowledge.visited(id))return;
     showMap();
     const place=places.find(p=>p.id===id);
-    if(place)pin(place);
+    if(place){
+      pin(place);
+      if(view.zoom>1)zoom.locate(place);
+    }
   }
   if(!story)menu.addEventListener('click',choosePlace);
   return {setPanel,update,

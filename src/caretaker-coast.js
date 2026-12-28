@@ -41,14 +41,19 @@ export function caretakerStart(world){
 // Pull away from the east pontoon, pass east of the lighthouse island,
 // then round the channel. Lose sight of the ship before the far bank.
 // The first view in the film is already clear of the landing.
-const fairwayX=z=>72+40*smoothstep(z,32,145)-60*smoothstep(z,171,385);
 export function ferryCourse(seconds){
   const t=Math.max(0,seconds);
-  // Six seconds to cast off and build up to 10 knots.
-  const z=28+5.15*(t<6?t*t/12:t-3);
-  const x=fairwayX(z);
-  return {x,z,yaw:Math.atan((fairwayX(z+1)-fairwayX(z-1))*.5),
-    visibility:1-smoothstep(z,265,383),speed:Math.min(1,t/6)};
+  // Six seconds to cast off and build up to 10 knots. Round the island
+  // within the sheltered channel, then run tangent to the back of the spit.
+  // Parameterise by arc length so the ferry never accelerates in the turn.
+  const s=5.15*(t<6?t*t/12:t-3);
+  const radius=105,start=-.43,end=Math.PI/2,turn=radius*(end-start);
+  const a=Math.min(end,start+s/radius);
+  return {
+    x:72+radius*(Math.cos(a)-Math.cos(start))-Math.max(0,s-turn),
+    z:28+radius*(Math.sin(a)-Math.sin(start)),
+    yaw:-a,visibility:1-smoothstep(s,237,355),speed:Math.min(1,t/6)
+  };
 }
 
 export function createCaretakerCoast({scene,world}){

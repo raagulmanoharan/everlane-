@@ -2,6 +2,8 @@
 
 ## Mere County after hours
 
+The supplied contour drawing and existing [hilltop study](site-design/discovery.md) guide the [approach maps](after-hours/README.md#the-last-turn). [Actual chart captures](after-hours/charts.jpg) are separate from the [on-road photographs](after-hours/approaches.jpg).
+
 [ImageGen study](after-hours/reference.png) · [Brief](after-hours/reference.txt) · [Field observations, plan and measured assets](after-hours/README.md). The design sheet preceded the Blender models. Only the physical meshes and material data ship with the game.
 
 ## Two people in the passenger seat

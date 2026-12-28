@@ -1,4 +1,6 @@
 import {arrivalPaths} from './site-arrivals.js';
+import {paper,createMapTerrain} from './map-terrain.js';
+import {createRoadInk,labelStops} from './map-road-ink.js';
 import {COUNTY} from './county-config.js';
 import {project,northing} from './map-projection.js';
 import {traceRoute} from './county-route-planner.js';
@@ -17,12 +19,15 @@ function roadLayer(paths,view){
     const dirt=r.surface&&r.surface!=='asphalt';
     const arterial=r.kind==='avenue'||r.kind==='arterial'||r.kind==='coast'||r.width>=9;
     const path=strokes[local?0:r.kind==='highway'?4:arterial?3:dirt?1:2];
-    for(let i=0;;i=Math.min(i+4,r.count-1)){
+    const first=r.join&&r.edge.id==='main';
+    if(first)path.moveTo(r.join.x,-northing(view,r.join.x,r.join.z));
+    for(let i=0;;i=Math.min(i+(r.kind==='approach'?1:4),r.count-1)){
       const k=(r.start+i)*8;
       const y=-northing(view,p[k],p[k+2]);
-      if(!i)path.moveTo(p[k],y);else path.lineTo(p[k],y);
+      if(!i&&!first)path.moveTo(p[k],y);else path.lineTo(p[k],y);
       if(i===r.count-1)break;
     }
+    if(r.join&&!first)path.lineTo(r.join.x,-northing(view,r.join.x,r.join.z));
   }
   return strokes;
 }
@@ -72,11 +77,13 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
   paths=paths.concat(arrivalPaths(world));
   const b=COUNTY.bounds;
   const memory=knowledge&&createMemoryChart(world,paths,knowledge);
-  let strokes,trunk,routePath,routeSource,revision,previewX,previewZ;
+  const terrain=!memory&&createMapTerrain(world,redraw);
+  const roadInk=!memory&&createRoadInk(world,paths);
+  let strokes,trunk,routePath,routeSource,revision,previewX,previewZ,regional;
   function pathFor(route,view,position){
-    if(routeSource!==route||revision!==knowledge?.revision||
+    if(regional!==view.regional||routeSource!==route||revision!==knowledge?.revision||
       memory&&(previewX!==position.x||previewZ!==position.z)){
-      routeSource=route;
+      regional=view.regional;routeSource=route;
       revision=knowledge?.revision;
       previewX=position.x;previewZ=position.z;
       routePath=new Path2D();
@@ -122,14 +129,20 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     c.save();transform();
     // At local scale a single texel of the county plate can span an
     // entire corner. Let the live contour survey carry the fine detail.
-    if(relief.naturalWidth){
+    const detail=!memory&&paper(view);
+    if(!detail&&relief.naturalWidth){
       if(knowledge?.storyMap)c.globalAlpha=Math.max(.38,Math.min(1,.07/scale));
       c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
+    }
+    if(!memory){
+      c.restore();c.save();terrain(c,view,places);c.restore();c.save();transform();
     }
     if(memory){
       c.restore();
       memory.draw(c,view,transform,route,lineScale);
       c.save();transform();
+    }else if(detail){
+      roadInk(c,view);
     }else{
       if(!strokes){
         strokes=roadLayer(paths,view);
@@ -150,11 +163,15 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       }
       stroke(trunk,colors[4],widths[4]);
       c.restore();
-      if(models.naturalWidth)c.drawImage(models,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
+      if(models.naturalWidth&&!(view.zoom>1.75))c.drawImage(models,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
     }
     const fit=Math.min(1.1,Math.max(.86,Math.sqrt(Math.min(width/1440,height/790))));
     const weight=fit*(1.97+1.04*Math.sqrt(scale));
-    if(route){
+    if(route&&detail){
+      const line=pathFor(route,view,position);
+      const width=Math.min(5,Math.max(2,scale*3.5));
+      stroke(line,'#fff2ce',width+1.6);stroke(line,'#ac4227',width);
+    }else if(route){
       const line=pathFor(route,view,position);
       stroke(line,'#23190d99',weight+1.6);
       c.shadowColor='#efae4eb0';c.shadowBlur=weight*2.25;
@@ -162,14 +179,17 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       c.shadowBlur=0;stroke(line,'#ffe6ad',weight*.34);
     }
     c.restore();
-    clouds(c,mist,width,height);
+    if(!detail)clouds(c,mist,width,height);
 
     const hits=[];
     const [px,py]=project(view,position.x,position.z);
     const small=width<990||height<440;
     let caption,showEnd=!!route;
     if(memory)memory.captions(c,view,position,places,hover||focus,hits);
-    else for(const p of places){
+    else if(detail){
+      hits.push(...labelStops(c,view,places,{hover,focus,route,position,paths}));
+      if(route&&places.some(p=>Math.hypot(p.x-route.x,p.z-route.z)<2))showEnd=false;
+    }else for(const p of places){
       const [u,v]=project(view,p.x,p.z);
       if(u<0||u>width||v<0||v>height)continue;
       const active=route&&Math.hypot(p.x-route.x,p.z-route.z)<10;
@@ -178,8 +198,8 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
       const hot=close||(hover||focus)===p.id;
       // Put the tiny locator below the model. The road end remains
       // selectable even when the model is offset to clear the driver's car.
-      const head=p.id==='keeper_pier'||p.id==='north_observatory';
-      const r=Math.max(17,scale*1130);
+      const head=!(view.zoom>1.75)&&(p.id==='keeper_pier'||p.id==='north_observatory');
+      const r=Math.min(28,Math.max(17,scale*1130));
       const fx=u+(head?scale*1880:0);
       const fy=v+(close&&!head?28:Math.min(r*.57,21));
       hits.push({x:u,y:v,a:r,d:r,place:p});
@@ -276,7 +296,9 @@ export function createDrivingMap(canvas,world,paths,knowledge){
     for(const {r,points:p,bounds:[x0,z0,x1,z1]} of paths){
       if(x0>x+reach||x1<x-reach||z0>z+reach||z1<z-reach)continue;
       const road=stroke();
+      if(r.join&&r.edge.id==='main')road.point(r.join.x,r.join.z,r.join.y);
       for(let i=r.start*8,end=i+r.count*8;i<end;i+=8)road.point(p[i],p[i+2],p[i+1]);
+      if(r.join&&r.edge.id==='exit')road.point(r.join.x,r.join.z,r.join.y);
       road.end();
     }
     const lo=Math.max(COUNTY.trunk.minZ,Math.floor((z-reach)/4)*4);

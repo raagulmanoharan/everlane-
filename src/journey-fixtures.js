@@ -1,3 +1,4 @@
+import {inlandApproach} from './inland-approaches.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {sitePoint} from './authored-sites.js';
@@ -67,6 +68,10 @@ export function journeyFixtures(p){
  }
  const clearBoxes=boxes.filter(b=>{if(!b.solid)return true;const q=nearestJourney(p,b.x,b.z);if(!q)return true;const nx=q.tz,nz=-q.tx,c=Math.cos(b.angle),s=Math.sin(b.angle),reach=(Math.abs(nx*c-nz*s)*b.w+Math.abs(nx*s+nz*c)*b.d)/2;return q.distance>q.width/2+reach+1.0;});
  const buildings=clearBoxes.filter(b=>b.solid&&b.w>8&&b.d>8).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));
+ // Append after the physical layout, preserving every collider ID and the
+ // old orchard's tree indices. The approach uses no new collision bodies.
+ const foreground=inlandApproach(p,clearBoxes);
+ if(foreground){clearBoxes.push(...foreground.boxes);trees.push(...foreground.trees);}
  const result={boxes:clearBoxes,buildings,trees,lights,wires};Object.defineProperty(p.journey,'fixtures',{value:result});return result;
 }
 export function journeyFixtureColliders(world,p){

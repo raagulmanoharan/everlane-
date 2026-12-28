@@ -55,6 +55,7 @@ try{
     await activate('[data-menu-action="field-guide"]');
     await plate('directory');
     const places=await page.locator('[data-map-place]').evaluateAll(list=>list.map(p=>p.dataset.mapPlace));
+    assert.match(await page.locator('[data-map-place="keeper_pier"]').textContent(),/Mere Lantern Lighthouse/);
     assert.equal(new Set(places).size,total);
     assert.equal(places.length,total);
     const results=await page.evaluate(ids=>{
@@ -71,7 +72,92 @@ try{
     await activate('[data-menu-action="field-guide"]');
     await activate('[data-map-place="blue_hour_lido"]');
     await page.waitForFunction(()=>window.test.map.state.route?.id==='blue_hour_lido'&&!document.querySelector('.chart-driver').hidden);
+    assert.match(await page.locator('.place-distance').textContent(),/^Route \d/);
     await plate('route');
+    const state=()=>page.evaluate(()=>window.test.map.state);
+    const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const survey=async id=>{
+      await page.waitForFunction(id=>performance.getEntriesByType('resource')
+        .some(entry=>entry.name.endsWith('/local/'+id+'.bin.gz')),id);
+      await settle();
+    };
+    const initial=(await state()).view;
+    await activate('[data-map="arrival"]');
+    await survey('blue_hour_lido');
+    const detailed=await state();
+    assert.ok(detailed.view.zoom>=5&&!detailed.view.regional);
+    assert.equal(detailed.view.tilt,1);
+    const compass=await page.locator('.chart-north').boundingBox();
+    const scale=await page.locator('.chart-ruler').boundingBox();
+    assert(compass&&scale&&(compass.x+compass.width<scale.x||compass.y+compass.height<scale.y));
+    await plate('baths-approach');
+    await page.evaluate(()=>window.test.ui.resume());
+    await page.evaluate(()=>window.test.ui.open('pause'));
+    await settle();
+    assert.deepEqual((await state()).view,detailed.view);
+    assert.equal((await state()).route.id,'blue_hour_lido');
+    await activate('[data-map="in"]');
+    await settle();
+    assert.ok((await state()).view.zoom>detailed.view.zoom);
+    await plate('baths-parking');
+    await activate('[data-map="car"]');
+    await settle();
+    const here=await state();
+    assert.ok(Math.hypot(here.player.x-here.view.x,here.player.z-here.view.z)<.1);
+    await activate('[data-map="county"]');
+    await settle();
+    assert.deepEqual((await state()).view,initial);
+    if(mobile){
+      const client=await page.context().newCDPSession(page);
+      const pinch=(type,radius)=>client.send('Input.dispatchTouchEvent',{type,
+        touchPoints:radius?[{x:420-radius,y:184,id:1},{x:420+radius,y:184,id:2}]:[]});
+      await pinch('touchStart',42);
+      await pinch('touchMove',80);
+      await pinch('touchMove',110);
+      await pinch('touchEnd');
+      await client.detach();
+    }else{
+      await page.mouse.move(720,470);
+      await page.mouse.wheel(0,-430);
+      await page.waitForFunction(()=>window.test.map.state.view.zoom>1);
+      const before=(await state()).view;
+      await page.mouse.down();
+      await page.mouse.move(800,500,{steps:4});
+      await page.mouse.up();
+      assert.ok((await state()).view.x<before.x);
+    }
+    assert.ok((await state()).view.zoom>1);
+    assert.equal((await state()).route.id,'blue_hour_lido');
+    for(const [id,file] of [['north_observatory','meridian'],['keeper_pier','lighthouse'],
+      ['greyhaven_field','cinema'],['crosstown','crosstown']]){
+      await activate('[data-menu-action="field-guide"]');
+      await activate('[data-map-place="'+id+'"]');
+      await activate('[data-map="arrival"]');
+      await survey(id);
+      assert.equal((await state()).route.id,id);
+      await plate(file+'-approach');
+      if(id==='keeper_pier'){
+        await activate('[data-map="in"]');
+        await activate('[data-map="in"]');
+        await settle();
+        const target=await page.evaluate(async()=>{
+          const [{mapRoads},{project}]=await Promise.all(
+            ['map-roads','map-projection'].map(s=>import('/src/'+s+'.js')));
+          const {world,county}=window.mapWorld;
+          const {points:p}=mapRoads(county,world.authored().all(),true).find(q=>q.r.id==='keeper_pier/yard');
+          const x=p.at(-24),z=p.at(-22),[u,v]=project(window.test.map.state.view,x,z);
+          return {x,z,position:{x:u,y:v}};
+        });
+        const canvas=page.locator('.chart-area canvas');
+        if(mobile)await canvas.tap({position:target.position});
+        else await canvas.click({position:target.position});
+        const pin=(await state()).route;
+        assert(!pin.id);
+        assert(Math.hypot(pin.x-target.x,pin.z-target.z)<2,'the service lane accepts a road pin');
+      }
+    }
+    await activate('[data-map="county"]');
+    await settle();
     await activate('[data-map="clear"]');
     assert.equal(await page.evaluate(()=>window.test.map.state.route),null);
     if(mobile){
@@ -79,9 +165,9 @@ try{
       await page.setViewportSize({width:640,height:360});
       await page.waitForFunction(()=>window.test.map.state.view.width===640);
       const marker=await page.evaluate(async()=>{
-        const [{project,mapElevation},{destinations}]=await Promise.all(
+        const [{project,mapElevation},{drivingStops}]=await Promise.all(
           ['map-projection','map-destinations'].map(s=>import('/src/'+s+'.js')));
-        const place=destinations(window.mapWorld.county,[]).find(p=>p.id==='west-reach');
+        const place=drivingStops(window.mapWorld.world,[]).find(p=>p.id==='west-reach');
         const data=await fetch('/assets/relief/projection.bin').then(r=>r.arrayBuffer());
         const view={...window.test.map.state.view,rise:mapElevation(new Uint8Array(data))};
         const [x,y]=project(view,place.x,place.z);

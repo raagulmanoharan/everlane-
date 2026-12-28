@@ -21,7 +21,25 @@ export function mapRoads(atlas,sites=[],approachesOnly=false){
       const w=worldRoadPoint(site,v.x,v.z);
       points.set([w.x,v.y,w.z,v.s],i*8);
     }
+    // The measured approach ends at the shoulder. Link it to the same
+    // surveyed centreline as the planner so no white gaps open on zoom.
+    let join;
+    if(!approachesOnly&&(edge.id==='main'||edge.id==='exit')){
+      const k=edge.id==='main'?0:points.length-8;
+      const x=points[k],y=points[k+1],z=points[k+2];
+      const road=atlas.roads.get(site.receivingRoad?.id);
+      if(road)join=projection({points:atlas.points,start:road.start*8,end:(road.start+road.count-1)*8},x,y,z);
+      else if(!site.receivingRoad&&atlas.trunkAt){
+        const p=new Float64Array(9*8);
+        for(let i=0;i<9;i++){
+          const station=Math.round(z/4)*4+(i-4)*4,t=atlas.trunkAt(station);
+          p.set([t.x,t.y,station],i*8);
+        }
+        join=projection({points:p,start:0,end:p.length-8},x,y,z);
+      }
+    }
     add({id:site.id+'/'+edge.id,parent:site.id,name:site.name,kind:'approach',
+      surface:edge.surface,join:join?.d<=12?join:null,
       width:edge.width,count:edge.points.length,start:0,edge,site},points);
   }
   return paths;

@@ -115,14 +115,37 @@ function nearestStation(points,position,progress){
 }
 
 
-async function drive(plan,base,direction){
+// The adjacent regional road is below the water datum of the elevated
+// inlet. Probe both shoulders as well as the centre at every metre, then
+// take the same Jolt sedan through the entire cut in each direction.
+function outerHarbour(){
+  const road=county.roads.get('regional-1'),p=county.points;
+  const points=[];
+  for(let k=5;k<=88;k++){
+    const i=(road.start+k)*8;
+    const q={x:p[i],z:p[i+2],y:p[i+1],targetSpeed:8,width:road.width,edge:road.id};
+    const a=points.at(-1);
+    if(a){
+      const dx=q.x-a.x,dz=q.z-a.z,len=Math.hypot(dx,dz);
+      for(let u=0;u<=Math.ceil(len);u++)for(const v of [-1,0,1]){
+        const x=a.x+dx*u/Math.ceil(len)+dz/len*(q.width/2+1)*v;
+        const z=a.z+dz*u/Math.ceil(len)-dx/len*(q.width/2+1)*v;
+        assert.equal(world.waterLevelAt(x,z),null,'Inundated regional road at '+k);
+      }
+    }
+    points.push(q);
+  }
+  return points;
+}
+
+async function drive(plan,base,direction,expected){
   const points=stationPath(direction===1?base:[...base].reverse());
   const [first,next]=points, length=points.at(-1).s;
   const yaw=Math.atan2(-(next.x-first.x),-(next.z-first.z));
-  const trace=traceDrive(plan.id,direction);
+  const trace=expected?null:traceDrive(plan.id,direction);
   const car=await createPhysics(world,first.x,first.z,config,{deferRecovery:true});
   const result={direction,length:round(length),passed:false};
-  const visited=new Set(),hall=CAMPUS_LAYOUTS[plan.id].hall;
+  const visited=new Set(),hall=expected?null:CAMPUS_LAYOUTS[plan.id].hall;
   const wheelbase=Math.abs(config.wheels[0].z-config.wheels[2].z);
   let progress=0,farthest=0,lastAdvance=0,maxError=0,insideHall=false;
   let impacts=0,scrapes=0,airborne=0,steps=0,maxSpeed=0;
@@ -165,7 +188,7 @@ async function drive(plan,base,direction){
     }
     assert(progress>length-3,'incomplete');
     if(hall)assert(insideHall,'missed drive-through hall');
-    for(const id of ['highway',...plan.journey.primaryItinerary.map(q=>q.edge)])assert(visited.has(id),'skipped '+id);
+    for(const id of expected??['highway',...plan.journey.primaryItinerary.map(q=>q.edge)])assert(visited.has(id),'skipped '+id);
     assert(!impacts&&!scrapes,'collision');
     result.passed=true;
     trace?.write();
@@ -185,7 +208,9 @@ async function drive(plan,base,direction){
 const stops=process.argv.includes('--stops');
 const parking=process.argv.includes('--parking');
 assert(!(stops&&parking),'Choose either --parking or --stops');
-const ids=process.argv.slice(2).filter(id=>!['--record','--stops','--parking'].includes(id));
+const coast=process.argv.includes('--harbour-road');
+if(coast)assert(process.argv.length===3,'Run --harbour-road separately');
+const ids=coast?['keeper_pier']:process.argv.slice(2).filter(id=>!['--record','--stops','--parking'].includes(id));
 const record=process.argv.includes('--record');
 assert(!record||(!ids.length&&!stops),'Only a complete run updates the evidence');
 const plans=world.authored().all();
@@ -212,13 +237,13 @@ try{
     }
     const stop=p.id==='echo_underpass';
     if(stop)verifyReturn(world,p,fixed);
-    const base=stop||parking?null:itineraryPoints(p);
+    const base=coast?outerHarbour():stop||parking?null:itineraryPoints(p);
     const site={id:p.id,receiving:p.receivingRoad?.id||'trunk',routes:[]};
     summary.sites.push(site);
     for(const direction of [1,-1]){
       console.log('Starting',p.id,direction);
       const result=parking?await driveParking(world,p,config,direction):
-        stop?await driveReturn(world,p,config,direction):await drive(p,base,direction);
+        stop?await driveReturn(world,p,config,direction):await drive(p,base,direction,coast?['regional-1']:null);
       site.routes.push(result);
       console.log(p.id,JSON.stringify(result));
       if(!result.passed)process.exitCode=1;

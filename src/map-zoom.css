@@ -1,0 +1,43 @@
+.chart-zoom {
+  position:absolute; right:var(--inset); top:var(--inset); display:flex;
+  flex-direction:column; overflow:hidden; border-radius:4px; color:#f6eacf;
+  background:#111917ec; border:1px solid #d6b98569; box-shadow:0 2px 7px #0003;
+}
+.chart-zoom button {
+  display:grid; place-items:center; width:42px; height:42px;
+  border:0; color:inherit; background:transparent;
+}
+.chart-zoom button + button { border-top:1px solid #d6b98538; }
+.chart-zoom button:disabled { opacity:.38; cursor:default; }
+.chart-zoom button:enabled:is(:hover,:focus-visible) { background:#f1dfb325; }
+.chart-zoom svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+.chart-zoom button:focus-visible { outline-offset:-4px; }
+.chart-browser button[data-map="arrival"] {
+  font:500 14px/1 var(--font-ui); color:var(--chart-gold);
+  border-left:1px solid #e6dcbc30; padding-inline:16px;
+}
+.county-map .chart-browser:has([data-map="arrival"]) { max-width:min(590px,calc(100% - 90px)); }
+.chart-area.zoomed canvas:active { cursor:grabbing; }
+.paper-chart .chart-north,.paper-chart .chart-ruler {
+  color:#44301d; text-shadow:0 0 4px #ffefcd,0 0 2px #ffefcd; border-color:currentColor;
+}
+.paper-chart .chart-north i,.paper-chart .chart-ruler::before,.paper-chart .chart-ruler::after { background:#44301d; }
+.paper-chart .chart-driver { background:#3b3026; color:#fff2d1; border-color:#fff2d1; }
+html[data-device="mobile"] .county-map > .chart-browser:has([data-map="arrival"]) { max-width:calc(100% - 20px); }
+html[data-device="mobile"] .chart-zoom button { min-width:44px; min-height:44px; }
+@media(max-height:530px),(orientation:portrait) {
+  .paper-chart:not(.near-scale) .chart-ruler { display:block; }
+  .paper-chart:not(.near-scale) .chart-north {
+    display:grid; right:calc(var(--inset) + 119px); bottom:var(--inset);
+    width:17px; gap:1px; font-size:11px;
+  }
+  .paper-chart .chart-north i { width:9px; height:13px; }
+  .chart-browser button[data-map="arrival"] { font-size:13px; padding-inline:9px; }
+}
+@container (max-width:700px) {
+  .county-map .chart-browser:has([data-map="arrival"]) { gap:0; }
+  .chart-browser .place-distance { display:none; }
+}
+@media (orientation:landscape) and (max-height:310px),(orientation:portrait) and (max-width:310px) {
+  .chart-zoom { flex-direction:row; }
+}

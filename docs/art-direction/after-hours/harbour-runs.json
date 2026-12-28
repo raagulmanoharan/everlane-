@@ -1,0 +1,136 @@
+[
+  {
+    "direction": 1,
+    "length": 667.745,
+    "passed": true,
+    "progress": 664.821,
+    "maxError": 0.187,
+    "seconds": 83.167,
+    "maxSpeed": 8.253,
+    "edges": [
+      "regional-1"
+    ],
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  },
+  {
+    "direction": -1,
+    "length": 667.745,
+    "passed": true,
+    "progress": 664.761,
+    "maxError": 0.161,
+    "seconds": 86.85,
+    "maxSpeed": 7.976,
+    "edges": [
+      "regional-1"
+    ],
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  },
+  {
+    "direction": 1,
+    "length": 1809.273,
+    "passed": true,
+    "progress": 1806.296,
+    "maxError": 0.561,
+    "seconds": 325.733,
+    "maxSpeed": 5.958,
+    "edges": [
+      "highway",
+      "main",
+      "campus",
+      "exit"
+    ],
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  },
+  {
+    "direction": -1,
+    "length": 1809.273,
+    "passed": true,
+    "progress": 1806.357,
+    "maxError": 0.578,
+    "seconds": 323.567,
+    "maxSpeed": 6.056,
+    "edges": [
+      "highway",
+      "exit",
+      "campus",
+      "main"
+    ],
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  },
+  {
+    "direction": 1,
+    "length": 111.837,
+    "passed": true,
+    "parked": {
+      "x": 24.277,
+      "z": -55.768,
+      "offset": 0.277,
+      "short": 1.768,
+      "bearingError": 9.624,
+      "margin": 2.984,
+      "grounded": 4,
+      "speed": 0,
+      "registered": true
+    },
+    "rejoined": 26.773,
+    "departed": 72.23,
+    "progress": 109.526,
+    "reverseMetres": 21.743,
+    "maxError": 1.072,
+    "seconds": 57.533,
+    "tyreMargin": 1.166,
+    "endMargin": 0.082,
+    "maxSpeed": 2.409,
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  },
+  {
+    "direction": -1,
+    "length": 111.837,
+    "passed": true,
+    "parked": {
+      "x": 23.723,
+      "z": -55.768,
+      "offset": 0.277,
+      "short": 1.768,
+      "bearingError": 9.637,
+      "margin": 2.983,
+      "grounded": 4,
+      "speed": 0,
+      "registered": true
+    },
+    "rejoined": 55.227,
+    "departed": 9.773,
+    "progress": 109.522,
+    "reverseMetres": 21.754,
+    "maxError": 1.083,
+    "seconds": 57.417,
+    "tyreMargin": 1.17,
+    "endMargin": 0.078,
+    "maxSpeed": 2.408,
+    "impacts": 0,
+    "scrapes": 0,
+    "airborne": 0,
+    "recoveries": 0,
+    "emergencyBuilds": 1
+  }
+]

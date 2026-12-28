@@ -127,7 +127,10 @@ function keeper(p){
   for(const q of main.points)if(q.s>start&&q.s<end)
     q.y=p.y+3.7*Math.sin(Math.PI*(q.s-start)/(end-start))**2;
   p.landscapeRadius=595;
-  p.waterLayout.basin={x:3,z:178,rx:288,rz:270};
+  // Regional 1 descends behind the spit, below harbour datum. Leave
+  // a dry ridge between the lower carriageway and the harbour. This same
+  // ellipse controls the visible water, bed, foliage and recovery query.
+  p.waterLayout.basin={x:-19,z:77,rx:292,rz:153};
   p.headland='keeper';
   p.journey.instructions='Pass the upper harbour outlook and follow the exposed headland road around the inlet to Lantern Quay.';
 }

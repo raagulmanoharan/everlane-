@@ -1,4 +1,5 @@
 import {greywaterBed,greywaterFerns,shadeGreywaterSoil} from './greywater.js';
+import {shoreApproaches} from './shore-approaches.js';
 import {coastalVerge} from './coastal-verge.js';
 import {createBankDetails,buildBankDetails} from './bank-details.js';
 import {smallStone,puddleEdge} from './render/detail-nodes.js';
@@ -85,7 +86,8 @@ export function createSurfaceDetails(world){
    shadeGreywaterSoil(terrain,shade,ox,oz);
  }
  const crowns=bank?yield* coastalVerge(terrain,ox,oz,ferns,rocks):ferns;
- banks.populate(group,outcrops,crowns,cx,cz,!!bank);
+ const shore=yield* shoreApproaches(world,group,terrain,cx,cz,outcrops,crowns);
+ banks.populate(group,outcrops,shore||crowns,cx,cz,!!bank||!!shore);
  if(bank&&ferns.length&&world.undergrowth?.buildHeath)yield* world.undergrowth.buildHeath(group,ferns);
  if(rocks.length){
    // A tile containing only loose shale can use the base icosahedron.
