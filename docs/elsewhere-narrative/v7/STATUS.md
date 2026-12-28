@@ -188,3 +188,7 @@ Task 07 · Separate story proposal for Mere County under [The long way home](../
 ### Play The long way home in its own save
 
 Task 07 · [Mere County rehearsal](../still/PRODUCTION.md), based on structure checkpoint f8b75d2. The integration lead, camera and voice specialists fitted five acts to a separate active hour, with 163 lines and 2,214,884 bytes of audio. All 34 narrative checks passed. Chrome decoded 163 new and 200 original cues. A packaged drive and a checkout save returned to the correct camera and lane. The first menu took 83.25 s on a busy software renderer. Native WebGPU was unavailable. Cold-read, audio edit and held-shot agent feedback is recorded with changes to the script, timing and staging. Human pacing, physical devices, the unseen child, the partly implied door action and final acting remain open. No production approval.
+
+### Review the revised ending in context
+
+Task 07 · [Recorded scene, five acts and listening edit](../still/PRODUCTION.md#review-media) for game checkpoint 85bbdd9. At 15 controlled frames per second, the 93-second scene is 1,395 browser frames with a separate audio edit. Agent checks disagreed about the isolated gesture. The earlier listener read the decision correctly in context. The door handle remains outside the camera. Human testing, native hardware and performance approval remain open. No game changes in this evidence checkpoint.

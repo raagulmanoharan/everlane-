@@ -1,6 +1,6 @@
 # Elsewhere · The long way home
 
-[Read the five acts first](STRUCTURE.md)
+[Read the five acts first](STRUCTURE.md) · [Five-page PDF](treatment.pdf) · [Listen to the nine-minute edit](listening-cut.mp3) · [Watch the last 93 seconds](last-repetition.mp4)
 
 **Clara asks a stranger to take her home. When he finds the house, she asks him to drive past it.**
 

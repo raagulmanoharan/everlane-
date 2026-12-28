@@ -2,6 +2,8 @@
 
 ## V7 production
 
+- [V7 07 · Review the revised ending in context](../v7/STATUS.md#task-07) · provisional, historical results retained.
+
 - [V7 07 · Play The long way home in its own save](../v7/STATUS.md#task-07) · provisional, historical results retained.
 
 - [V7 07 · The long way home structure](../v7/STATUS.md#task-07) · provisional, historical results retained.

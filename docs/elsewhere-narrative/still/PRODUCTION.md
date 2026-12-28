@@ -51,3 +51,11 @@ The excerpt tests and clock simulations do not establish the emotional pacing of
 A separate clean browser context was given a test save at 3,500 s with the driver in third person. The final packaged build entered the cabin, requested all six remaining recordings, reached [the gesture](frames/move.jpg), [Clara’s turn](frames/turn.jpg) and [black](frames/black.jpg) at 3,600 s, then restored [third person on the same lane](frames/continued.jpg). No browser errors were reported. This was a targeted save test in headless Chromium.
 
 The packaged entry has SHA-256 `6626f9d19b84acde6c9ee67b6d96fd028e9d537c1d08b96435f85d7371bd7f4f`. The personal preview uses a second HTML entry, `/still.html?story=still&mode=elsewhere&graphics=safe`. The original preview and the default story are unchanged.
+
+### Review media
+
+The game checkpoint is [85bbdd9](https://github.com/raagulmanoharan/everlane-/commit/85bbdd9d565df50531ddd6ff96669e320ced4586). The [PDF](treatment.pdf) presents one act per page. The [listening edit](listening-cut.mp3) contains selected provisional dialogue, effects, game ambience and the original radio cue. The pauses are much shorter than on the road.
+
+The [93-second scene](last-repetition.mp4) shows 1,395 consecutive in-engine frames starting at 58:27. The browser capture advances the game at 15 frames per second with captions. It plays at story speed. The matching audio was mixed separately with the same takes and cue times. It is unsuitable for timing the renderer or assessing the actual spatial mix.
+
+A fresh agent given five revised game captures and the accompanying sound saw Clara turn away, a sleeve enter and Clara look back. They wondered whether a window had opened and could not read the decision from that fragment. The listener who had heard the longer story then looked at the same sequence and read Daniel as staying beside Clara. Neither could see the object of the reach. The cut is more legible in context. A human player should check the preceding door sounds against the final silence before sign-off.
