@@ -6,6 +6,8 @@ Internal review. Includes spoilers. The rehearsals use the branch starting at `c
 
 ## Mere County after hours
 
+[The signal](../art-direction/after-hours/tide/film/README.md) · In-engine films of 720 and 1,248 frames at 24 fps. The Blender game edit rendered through 720 frames at reduced resolution. Cycles spot checks include the mast, ignition cut, wipers, board, crossing, reservoir, coast, beacon and title. Corrected the road height, removed duplicate wheels and restored emissive lettering. The native audio mix matched both masters over their entire running times. Full-resolution Cycles animation and Mac performance remain open.
+
 [Harbour and lens review](../art-direction/after-hours/tide/README.md) · [Checks](../art-direction/after-hours/tide/checks.json). Game bundle game-CWJbHXOB.js. The overhead view caught a circular rim extending over the highway. Trimming the mesh to the physical coast removed it. The ferry clearance test identified a separate pinch point. After correction the hull, quay drive and all 36 site and seed cases passed. Pixel tests checked sun, lamp and beacon glare on both renderers. Linux CPU capture costs include readback. Hardware pacing remains open.
 
 [Weather and approaches](../art-direction/after-hours/weather/README.md) · [Game footage](../art-direction/after-hours/weather/drive.mp4) · 318b8a6, game-Drkgjhn4.js. Packaged drive and resume passed. 19 stops on desktop and touch, 22 scripted Jolt drives, 17.47 km. The WebGPU fixture held a flat road at zero false shadow pixels and left front-lit foliage unchanged. [Timing samples](../art-direction/after-hours/weather/probe.json) include readback on Linux software graphics. No MacBook measurements.

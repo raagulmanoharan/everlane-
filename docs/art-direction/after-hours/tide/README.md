@@ -11,6 +11,8 @@ The study came first. The targets were a broken shore below the bend, a wet rock
 | ![Before, in game. Round edge of the bay](tide-then.jpg) | ![After, in game. Irregular bank below the road](tide-now.jpg) |
 | ![Before, in game. Lantern Wharf in the mist](tide-bank-then.jpg) | ![After, in game. The tower breaks across the surface](tide-bank-now.jpg) |
 
+[The signal · Teasers and editable Blender scenes](film/README.md)
+
 ## At water level
 
 The first correction changed the bed but left a circular piece of water over the descending highway. An elevated camera exposed it. The harbour and reservoir meshes now end on the same radial survey used by the terrain and recovery queries. A second check found the western bank too close to the ferry at the end of its turn. The revised profile leaves a channel behind the lantern. The full hull route passed again. The rock shelf shares the existing instanced quay batch.

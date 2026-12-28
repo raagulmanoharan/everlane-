@@ -1,0 +1,1492 @@
+{
+  "game": "dc95cdaaf3068c7a0dc7479686779d8dea5f305c",
+  "editRate": 24,
+  "renderer": "WebGL2 + finishing grade",
+  "shots": [
+    {
+      "id": 0,
+      "shot": "Aerial • Moor",
+      "rendererSize": {
+        "x": 1440,
+        "y": 608
+      },
+      "rate": 24,
+      "frames": 92,
+      "camera": {
+        "travel": "regional-1",
+        "index": 31,
+        "name": "mprelude",
+        "at": [
+          26,
+          80,
+          12
+        ],
+        "aim": [
+          1,
+          2,
+          -9
+        ],
+        "fov": 34,
+        "to": [
+          6,
+          38,
+          12
+        ],
+        "end": [
+          0.1,
+          1,
+          -2
+        ],
+        "n": 92,
+        "roll": [
+          -4,
+          3
+        ],
+        "ease": 0.26,
+        "hold": 1,
+        "clock": 13495,
+        "weather": {
+          "weatherAmount": 0.02,
+          "wetness": 0.78,
+          "mist": 0.33,
+          "wind": 0.48,
+          "cloudCover": 0.74
+        }
+      }
+    },
+    {
+      "id": 1,
+      "shot": "Number plate",
+      "rendererSize": {
+        "x": 1440,
+        "y": 608
+      },
+      "rate": 24,
+      "frames": 34,
+      "camera": {
+        "travel": "regional-1",
+        "index": 31,
+        "name": "mplate",
+        "at": [
+          1.72,
+          0.74,
+          4.12
+        ],
+        "aim": [
+          0.27,
+          0.79,
+          2.18
+        ],
+        "fov": 17,
+        "to": [
+          1.06,
+          0.79,
+          3.75
+        ],
+        "end": [
+          0.2,
+          0.81,
+          2.21
+        ],
+        "n": 34,
+        "clock": 13810,
+        "weather": {
+          "weatherAmount": 0.96,
+          "rainIntensity": 0.89,
+          "wetness": 0.995,
+          "wind": 0.4,
+          "mist": 0.61,
+          "cloudCover": 0.92
+        },
+        "focus": [
+          2.34,
+          1.76
+        ],
+        "lens": 77,
+        "aperture": 2.8,
+        "ease": 0.28
+      }
+    },
+    {
+      "id": 2,
+      "shot": "Cold start",
+      "rendererSize": {
+        "x": 1440,
+        "y": 608
+      },
+      "rate": 24,
+      "frames": 36,
+      "camera": {
+        "travel": "regional-1",
+        "index": 31,
+        "name": "mnose",
+        "at": [
+          1.53,
+          0.54,
+          -4.23
+        ],
+        "aim": [
+          0.24,
+          0.45,
+          -2.15
+        ],
+        "fov": 21,
+        "to": [
+          2.08,
+          0.61,
+          -3.63
+        ],
+        "end": [
+          0.58,
+          0.46,
+          -2.04
+        ],
+        "focus": [
+          2.45,
+          2.18
+        ],
+        "lens": 58,
+        "aperture": 2.3,
+        "clock": 13810,
+        "weather": {
+          "weatherAmount": 0.96,
+          "rainIntensity": 0.89,
+          "wetness": 0.995,
+          "wind": 0.4,
+          "mist": 0.61,
+          "cloudCover": 0.92
+        },
+        "n": 36,
+        "speed": 4,
+        "hold": 3,
+        "space": "car"
+      }
+    },
+    {
+      "id": 3,
+      "shot": "Moorland track",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 70,
+      "camera": {
+        "travel": "detour-3--1/part-0-2",
+        "index": 221,
+        "name": "mclay",
+        "at": [
+          0.92,
+          1.49,
+          6.5
+        ],
+        "aim": [
+          0,
+          1.1,
+          -0.8
+        ],
+        "fov": 32,
+        "to": [
+          -2.35,
+          6.28,
+          12.9
+        ],
+        "end": [
+          0,
+          0.62,
+          -3.22
+        ],
+        "n": 70,
+        "clock": 13158,
+        "speed": 10.3,
+        "weather": {
+          "weatherAmount": 0.25,
+          "wetness": 0.96,
+          "mist": 0.33,
+          "wind": 0.48,
+          "cloudCover": 0.74
+        },
+        "hold": 3,
+        "ease": 0.12
+      }
+    },
+    {
+      "id": 4,
+      "shot": "Low wipe",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 55,
+      "camera": {
+        "travel": "regional-1",
+        "index": 31,
+        "name": "mblade",
+        "at": null,
+        "aim": null,
+        "fov": [
+          48,
+          46
+        ],
+        "view": "cockpit",
+        "pitch": [
+          -0.186,
+          -0.112
+        ],
+        "look": [
+          0.207,
+          0.03
+        ],
+        "weather": {
+          "weatherAmount": 0.96,
+          "rainIntensity": 0.89,
+          "wetness": 0.995,
+          "wind": 0.4,
+          "mist": 0.61,
+          "cloudCover": 0.92
+        },
+        "clock": 13762,
+        "hold": 4,
+        "wipe": "Low",
+        "n": 55,
+        "speed": 14.4
+      }
+    },
+    {
+      "id": 5,
+      "shot": "Standing water",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 47,
+      "camera": {
+        "travel": "regional-1",
+        "index": 31,
+        "name": "mwet",
+        "at": [
+          2.23,
+          0.56,
+          4.55
+        ],
+        "aim": [
+          0,
+          0.81,
+          1.38
+        ],
+        "fov": 27,
+        "to": [
+          1.01,
+          0.85,
+          5.9
+        ],
+        "end": [
+          0,
+          0.89,
+          -0.8
+        ],
+        "space": "car",
+        "n": 47,
+        "weather": {
+          "weatherAmount": 0.96,
+          "rainIntensity": 0.89,
+          "wetness": 0.995,
+          "wind": 0.4,
+          "mist": 0.61,
+          "cloudCover": 0.92
+        },
+        "clock": 13903,
+        "speed": 12,
+        "hold": 2
+      }
+    },
+    {
+      "id": 6,
+      "shot": "Return",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 59,
+      "camera": {
+        "site": "echo_underpass",
+        "x": 0,
+        "z": -45,
+        "u": 0,
+        "w": 45,
+        "clock": 13856,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mcross",
+        "at": [
+          -0.94,
+          1.9,
+          -53.6
+        ],
+        "aim": [
+          -0.64,
+          2.01,
+          -20
+        ],
+        "fov": 31,
+        "space": "site",
+        "to": [
+          1.3,
+          3.55,
+          13.5
+        ],
+        "end": [
+          0.1,
+          3.14,
+          47.5
+        ],
+        "speed": 12.4,
+        "hold": 0,
+        "roll": [
+          0.6,
+          -0.45
+        ],
+        "keys": [],
+        "n": 59,
+        "ease": 0.17
+      }
+    },
+    {
+      "id": 7,
+      "shot": "Orchard screen",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 62,
+      "camera": {
+        "site": "orchard_screen",
+        "x": 0,
+        "z": -74,
+        "u": 0,
+        "w": -47,
+        "view": "third-person",
+        "clock": 13905,
+        "pitch": 0.03,
+        "name": "morch",
+        "at": [
+          -5.3,
+          1.98,
+          5
+        ],
+        "aim": [
+          -0.4,
+          5.8,
+          -35.8
+        ],
+        "fov": 32,
+        "to": [
+          -2.37,
+          2.48,
+          8.42
+        ],
+        "end": [
+          0,
+          4.17,
+          -29
+        ],
+        "speed": 2.34,
+        "hold": 1,
+        "keys": [],
+        "ease": 0.2,
+        "n": 62
+      }
+    },
+    {
+      "id": 8,
+      "shot": "Departure court",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 57,
+      "camera": {
+        "site": "departure_court",
+        "x": 3,
+        "z": 8,
+        "u": 1,
+        "w": 30,
+        "view": "third-person",
+        "clock": 13923,
+        "pitch": 0.15,
+        "name": "mbay",
+        "at": [
+          4.67,
+          2.62,
+          -15.3
+        ],
+        "aim": [
+          3.3,
+          4.1,
+          35
+        ],
+        "fov": 22,
+        "space": "site",
+        "to": [
+          2.4,
+          3.4,
+          7.55
+        ],
+        "end": [
+          1.56,
+          5,
+          31
+        ],
+        "n": 57
+      }
+    },
+    {
+      "id": 9,
+      "shot": "Blue Hour",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 62,
+      "camera": {
+        "site": "blue_hour_lido",
+        "x": 16,
+        "z": -31,
+        "u": 16,
+        "w": 4,
+        "view": "third-person",
+        "clock": 13924,
+        "pitch": 0.03,
+        "name": "mbath",
+        "at": [
+          21.2,
+          4.35,
+          -21.25
+        ],
+        "aim": [
+          12,
+          2,
+          11
+        ],
+        "fov": 30,
+        "space": "site",
+        "to": [
+          27.5,
+          4.9,
+          -23
+        ],
+        "end": [
+          11.21,
+          2,
+          12.5
+        ],
+        "ease": 0.4,
+        "n": 62
+      }
+    },
+    {
+      "id": 10,
+      "shot": "Conservatory",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 52,
+      "camera": {
+        "site": "winter_conservatory",
+        "x": 0,
+        "z": -43,
+        "u": 0,
+        "w": -12,
+        "clock": 13855,
+        "pitch": 0.14,
+        "view": "third-person",
+        "name": "mglass",
+        "at": [
+          -2,
+          2.45,
+          -40
+        ],
+        "aim": [
+          0.21,
+          3.6,
+          5
+        ],
+        "fov": 32,
+        "space": "site",
+        "to": [
+          1,
+          1.68,
+          -22
+        ],
+        "end": [
+          -0.24,
+          2.6,
+          12
+        ],
+        "n": 52
+      }
+    },
+    {
+      "id": 11,
+      "shot": "Sad Hill",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 36,
+      "camera": {
+        "site": "sad_hill",
+        "x": 0,
+        "z": -173,
+        "u": 8,
+        "w": -154,
+        "clock": 13770,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mhill",
+        "at": [
+          9.25,
+          2.5,
+          -185
+        ],
+        "aim": [
+          6,
+          3.5,
+          -149
+        ],
+        "fov": 30,
+        "space": "site",
+        "to": [
+          5.06,
+          3.26,
+          -177
+        ],
+        "end": [
+          4.4,
+          3,
+          -148
+        ],
+        "n": 36
+      }
+    },
+    {
+      "id": 12,
+      "shot": "Fire lookout",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 47,
+      "camera": {
+        "site": "hollow_grove",
+        "x": 35,
+        "z": 59,
+        "u": 33,
+        "w": 46,
+        "clock": 13400,
+        "pitch": 0.29,
+        "view": "third-person",
+        "name": "mgrove",
+        "at": [
+          52,
+          3.98,
+          64
+        ],
+        "aim": [
+          33,
+          5.7,
+          47
+        ],
+        "fov": 32,
+        "space": "site",
+        "to": [
+          41.35,
+          6.3,
+          70.5
+        ],
+        "end": [
+          32.3,
+          6.1,
+          46.5
+        ],
+        "ease": 0.19,
+        "n": 47
+      }
+    },
+    {
+      "id": 13,
+      "shot": "Relay garden",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 40,
+      "camera": {
+        "site": "relay_garden",
+        "x": 0,
+        "z": -60,
+        "u": 0,
+        "w": 10,
+        "clock": 13440,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mrelay",
+        "at": [
+          -22,
+          12,
+          -79
+        ],
+        "aim": [
+          5,
+          20,
+          14
+        ],
+        "fov": 33,
+        "space": "site",
+        "to": [
+          -5,
+          20,
+          -67
+        ],
+        "end": [
+          3,
+          21,
+          25
+        ],
+        "n": 40
+      }
+    },
+    {
+      "id": 14,
+      "shot": "Observatory",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 56,
+      "camera": {
+        "site": "north_observatory",
+        "x": 0,
+        "z": -72,
+        "u": 0,
+        "w": 20,
+        "clock": 13513,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mdome",
+        "at": [
+          -34,
+          6,
+          -89
+        ],
+        "aim": [
+          1,
+          22,
+          15
+        ],
+        "fov": 35,
+        "space": "site",
+        "to": [
+          -10,
+          15,
+          -75
+        ],
+        "end": [
+          0.5,
+          25.2,
+          6
+        ],
+        "ease": 0.16,
+        "n": 56
+      }
+    },
+    {
+      "id": 15,
+      "shot": "Reservoir",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 53,
+      "camera": {
+        "site": "reservoir_steps",
+        "x": 62,
+        "z": -13,
+        "u": 62,
+        "w": 36,
+        "view": "third-person",
+        "clock": 13491,
+        "pitch": 0.03,
+        "name": "mdrown",
+        "at": [
+          33,
+          21,
+          -12
+        ],
+        "aim": [
+          55,
+          0.16,
+          46
+        ],
+        "fov": 29,
+        "space": "site",
+        "to": [
+          46,
+          11,
+          -3
+        ],
+        "end": [
+          56,
+          0,
+          41
+        ],
+        "n": 53
+      }
+    },
+    {
+      "id": 16,
+      "shot": "Last mile",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 40,
+      "camera": {
+        "site": "last_mile_overlook",
+        "x": 53,
+        "z": 55,
+        "u": 36,
+        "w": 79,
+        "clock": 13611,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mmile",
+        "at": [
+          27,
+          17,
+          -22
+        ],
+        "aim": [
+          36,
+          19,
+          35
+        ],
+        "fov": 32,
+        "space": "site",
+        "to": [
+          36,
+          12,
+          29
+        ],
+        "end": [
+          37,
+          9,
+          86
+        ],
+        "n": 40
+      }
+    },
+    {
+      "id": 17,
+      "shot": "Storm window",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 48,
+      "camera": {
+        "site": "keeper_pier",
+        "station": 818,
+        "clock": 13941,
+        "name": "mdrizzle",
+        "at": null,
+        "aim": null,
+        "fov": [
+          49,
+          46
+        ],
+        "weather": {
+          "weatherAmount": 0.96,
+          "rainIntensity": 0.89,
+          "wetness": 0.995,
+          "wind": 0.4,
+          "mist": 0.61,
+          "cloudCover": 0.92
+        },
+        "view": "cockpit",
+        "pitch": [
+          -0.16,
+          -0.087
+        ],
+        "look": [
+          0.05,
+          -0.035
+        ],
+        "offset": -1.13,
+        "hold": 4,
+        "wipe": "High",
+        "speed": 6,
+        "keys": [],
+        "n": 48
+      }
+    },
+    {
+      "id": 18,
+      "shot": "West Reach",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 48,
+      "camera": {
+        "site": "keeper_pier",
+        "station": 818,
+        "clock": 13766,
+        "name": "mbend",
+        "at": [
+          0.78,
+          1.72,
+          7.5
+        ],
+        "aim": [
+          1.9,
+          1.55,
+          -16.2
+        ],
+        "fov": 35.5,
+        "to": [
+          2.05,
+          3.05,
+          12.2
+        ],
+        "end": [
+          6,
+          2.45,
+          -22.55
+        ],
+        "speed": 6,
+        "offset": -1.03,
+        "keys": [],
+        "hold": 2,
+        "n": 48
+      }
+    },
+    {
+      "id": 19,
+      "shot": "Flight",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 59,
+      "camera": {
+        "site": "keeper_pier",
+        "station": 818,
+        "clock": 13718,
+        "name": "mcoast",
+        "at": [
+          -1.22,
+          6.4,
+          19.05
+        ],
+        "aim": [
+          2,
+          0.6,
+          -16.4
+        ],
+        "fov": 36.5,
+        "to": [
+          -8,
+          21.4,
+          39.4
+        ],
+        "end": [
+          13,
+          1.6,
+          -25.2
+        ],
+        "speed": 6.8,
+        "offset": -1.03,
+        "keys": [],
+        "hold": 2,
+        "n": 59
+      }
+    },
+    {
+      "id": 20,
+      "shot": "Lantern Wharf",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 59,
+      "camera": {
+        "site": "keeper_pier",
+        "x": -23,
+        "z": -45,
+        "u": -9,
+        "w": -2,
+        "clock": 13953.59087703313,
+        "name": "mbeam",
+        "at": [
+          49,
+          62,
+          145
+        ],
+        "aim": [
+          14,
+          44,
+          76
+        ],
+        "fov": 31,
+        "space": "site",
+        "to": [
+          13,
+          59.4,
+          100
+        ],
+        "end": [
+          14,
+          59.08,
+          79
+        ],
+        "ease": 0.12,
+        "n": 59,
+        "hold": 1,
+        "sweep": true
+      }
+    },
+    {
+      "id": 21,
+      "shot": "End title",
+      "rendererSize": null,
+      "rate": 24,
+      "frames": 136,
+      "camera": {}
+    },
+    {
+      "id": 22,
+      "shot": "The signal",
+      "rendererSize": {
+        "x": 1280,
+        "y": 540
+      },
+      "rate": 24,
+      "frames": 96,
+      "camera": {
+        "site": "relay_garden",
+        "x": 0,
+        "z": -60,
+        "u": 0,
+        "w": 10,
+        "clock": 13947,
+        "pitch": 0.03,
+        "view": "third-person",
+        "name": "mdial",
+        "at": [
+          -29,
+          14,
+          -63
+        ],
+        "aim": [
+          -2,
+          26,
+          12
+        ],
+        "fov": 21,
+        "space": "site",
+        "to": [
+          -20,
+          15.7,
+          -65
+        ],
+        "end": [
+          1,
+          24.5,
+          8
+        ],
+        "hold": 1,
+        "n": 96
+      }
+    },
+    {
+      "id": 23,
+      "shot": "Starter",
+      "rendererSize": null,
+      "rate": 24,
+      "frames": 30,
+      "camera": {}
+    }
+  ],
+  "blender": {
+    "version": "4.3.2",
+    "sets": 15,
+    "numberedScenes": 23,
+    "edits": [
+      "C",
+      "D"
+    ],
+    "packedAudio": 8,
+    "nativeFrameChecks": {
+      "C": [
+        53,
+        130,
+        137,
+        625
+      ],
+      "D": [
+        236,
+        247,
+        460,
+        820,
+        966,
+        1030,
+        1075,
+        1108
+      ]
+    },
+    "verifiedStudioGameEditFrames": 720
+  },
+  "cuts": [
+    {
+      "timeline": "C",
+      "duration": 30.0,
+      "frames": 720,
+      "edit": [
+        {
+          "shot": "The signal",
+          "id": 22,
+          "firstFrame": 1,
+          "lastFrame": 94,
+          "sourceFirst": 1,
+          "sourceLast": 94
+        },
+        {
+          "shot": "Starter",
+          "id": 23,
+          "firstFrame": 95,
+          "lastFrame": 119,
+          "sourceFirst": 1,
+          "sourceLast": 25
+        },
+        {
+          "shot": "Cold start",
+          "id": 2,
+          "firstFrame": 120,
+          "lastFrame": 148,
+          "sourceFirst": 3,
+          "sourceLast": 31
+        },
+        {
+          "shot": "Moorland track",
+          "id": 3,
+          "firstFrame": 149,
+          "lastFrame": 192,
+          "sourceFirst": 9,
+          "sourceLast": 52
+        },
+        {
+          "shot": "Low wipe",
+          "id": 4,
+          "firstFrame": 193,
+          "lastFrame": 227,
+          "sourceFirst": 3,
+          "sourceLast": 37
+        },
+        {
+          "shot": "Standing water",
+          "id": 5,
+          "firstFrame": 228,
+          "lastFrame": 259,
+          "sourceFirst": 12,
+          "sourceLast": 43
+        },
+        {
+          "shot": "Return",
+          "id": 6,
+          "firstFrame": 260,
+          "lastFrame": 293,
+          "sourceFirst": 19,
+          "sourceLast": 52
+        },
+        {
+          "shot": "Orchard screen",
+          "id": 7,
+          "firstFrame": 294,
+          "lastFrame": 331,
+          "sourceFirst": 22,
+          "sourceLast": 59
+        },
+        {
+          "shot": "Departure court",
+          "id": 8,
+          "firstFrame": 332,
+          "lastFrame": 368,
+          "sourceFirst": 18,
+          "sourceLast": 54
+        },
+        {
+          "shot": "Blue Hour",
+          "id": 9,
+          "firstFrame": 369,
+          "lastFrame": 403,
+          "sourceFirst": 9,
+          "sourceLast": 43
+        },
+        {
+          "shot": "Relay garden",
+          "id": 13,
+          "firstFrame": 404,
+          "lastFrame": 431,
+          "sourceFirst": 7,
+          "sourceLast": 34
+        },
+        {
+          "shot": "Observatory",
+          "id": 14,
+          "firstFrame": 432,
+          "lastFrame": 465,
+          "sourceFirst": 14,
+          "sourceLast": 47
+        },
+        {
+          "shot": "Reservoir",
+          "id": 15,
+          "firstFrame": 466,
+          "lastFrame": 497,
+          "sourceFirst": 12,
+          "sourceLast": 43
+        },
+        {
+          "shot": "Flight",
+          "id": 19,
+          "firstFrame": 498,
+          "lastFrame": 539,
+          "sourceFirst": 12,
+          "sourceLast": 53
+        },
+        {
+          "shot": "Lantern Wharf",
+          "id": 20,
+          "firstFrame": 540,
+          "lastFrame": 584,
+          "sourceFirst": 15,
+          "sourceLast": 59
+        },
+        {
+          "shot": "End title",
+          "id": 21,
+          "firstFrame": 585,
+          "lastFrame": 720,
+          "sourceFirst": 1,
+          "sourceLast": 136
+        }
+      ],
+      "samplesChecked": 1440000,
+      "peakSampleError": 0
+    },
+    {
+      "timeline": "D",
+      "duration": 52.0,
+      "frames": 1248,
+      "edit": [
+        {
+          "shot": "The signal",
+          "id": 22,
+          "firstFrame": 1,
+          "lastFrame": 96,
+          "sourceFirst": 1,
+          "sourceLast": 96
+        },
+        {
+          "shot": "Starter",
+          "id": 23,
+          "firstFrame": 97,
+          "lastFrame": 126,
+          "sourceFirst": 1,
+          "sourceLast": 30
+        },
+        {
+          "shot": "Cold start",
+          "id": 2,
+          "firstFrame": 127,
+          "lastFrame": 162,
+          "sourceFirst": 1,
+          "sourceLast": 36
+        },
+        {
+          "shot": "Moorland track",
+          "id": 3,
+          "firstFrame": 163,
+          "lastFrame": 232,
+          "sourceFirst": 1,
+          "sourceLast": 70
+        },
+        {
+          "shot": "Low wipe",
+          "id": 4,
+          "firstFrame": 233,
+          "lastFrame": 287,
+          "sourceFirst": 1,
+          "sourceLast": 55
+        },
+        {
+          "shot": "Standing water",
+          "id": 5,
+          "firstFrame": 288,
+          "lastFrame": 334,
+          "sourceFirst": 1,
+          "sourceLast": 47
+        },
+        {
+          "shot": "Return",
+          "id": 6,
+          "firstFrame": 335,
+          "lastFrame": 393,
+          "sourceFirst": 1,
+          "sourceLast": 59
+        },
+        {
+          "shot": "Orchard screen",
+          "id": 7,
+          "firstFrame": 394,
+          "lastFrame": 455,
+          "sourceFirst": 1,
+          "sourceLast": 62
+        },
+        {
+          "shot": "Departure court",
+          "id": 8,
+          "firstFrame": 456,
+          "lastFrame": 512,
+          "sourceFirst": 1,
+          "sourceLast": 57
+        },
+        {
+          "shot": "Blue Hour",
+          "id": 9,
+          "firstFrame": 513,
+          "lastFrame": 574,
+          "sourceFirst": 1,
+          "sourceLast": 62
+        },
+        {
+          "shot": "Conservatory",
+          "id": 10,
+          "firstFrame": 575,
+          "lastFrame": 626,
+          "sourceFirst": 1,
+          "sourceLast": 52
+        },
+        {
+          "shot": "Sad Hill",
+          "id": 11,
+          "firstFrame": 627,
+          "lastFrame": 662,
+          "sourceFirst": 1,
+          "sourceLast": 36
+        },
+        {
+          "shot": "Fire lookout",
+          "id": 12,
+          "firstFrame": 663,
+          "lastFrame": 709,
+          "sourceFirst": 1,
+          "sourceLast": 47
+        },
+        {
+          "shot": "Relay garden",
+          "id": 13,
+          "firstFrame": 710,
+          "lastFrame": 749,
+          "sourceFirst": 1,
+          "sourceLast": 40
+        },
+        {
+          "shot": "Observatory",
+          "id": 14,
+          "firstFrame": 750,
+          "lastFrame": 805,
+          "sourceFirst": 1,
+          "sourceLast": 56
+        },
+        {
+          "shot": "Reservoir",
+          "id": 15,
+          "firstFrame": 806,
+          "lastFrame": 858,
+          "sourceFirst": 1,
+          "sourceLast": 53
+        },
+        {
+          "shot": "Last mile",
+          "id": 16,
+          "firstFrame": 859,
+          "lastFrame": 898,
+          "sourceFirst": 1,
+          "sourceLast": 40
+        },
+        {
+          "shot": "Storm window",
+          "id": 17,
+          "firstFrame": 899,
+          "lastFrame": 946,
+          "sourceFirst": 1,
+          "sourceLast": 48
+        },
+        {
+          "shot": "West Reach",
+          "id": 18,
+          "firstFrame": 947,
+          "lastFrame": 994,
+          "sourceFirst": 1,
+          "sourceLast": 48
+        },
+        {
+          "shot": "Flight",
+          "id": 19,
+          "firstFrame": 995,
+          "lastFrame": 1053,
+          "sourceFirst": 1,
+          "sourceLast": 59
+        },
+        {
+          "shot": "Lantern Wharf",
+          "id": 20,
+          "firstFrame": 1054,
+          "lastFrame": 1112,
+          "sourceFirst": 1,
+          "sourceLast": 59
+        },
+        {
+          "shot": "End title",
+          "id": 21,
+          "firstFrame": 1113,
+          "lastFrame": 1248,
+          "sourceFirst": 1,
+          "sourceLast": 136
+        }
+      ],
+      "samplesChecked": 2496000,
+      "peakSampleError": 0
+    }
+  ],
+  "files": [
+    {
+      "file": "Elsewhere-30.mp4",
+      "bytes": 59050043,
+      "sha256": "1c1057e7d9813e34e20bc72765745c401b9e72d61bbf243952d6dbbe35c4aaac",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 810,
+          "avg_frame_rate": "24/1",
+          "duration": "30.000000",
+          "nb_frames": "720"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0",
+          "duration": "30.000000",
+          "nb_frames": "1408"
+        }
+      ]
+    },
+    {
+      "file": "Elsewhere-Teaser.mp4",
+      "bytes": 113879918,
+      "sha256": "ac40390280000373a5898559cc3f9224bea1bc0e0acb2271cc759a3f098860eb",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 810,
+          "avg_frame_rate": "24/1",
+          "duration": "52.000000",
+          "nb_frames": "1248"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0",
+          "duration": "52.000000",
+          "nb_frames": "2439"
+        }
+      ]
+    },
+    {
+      "file": "Mere-County.mp4",
+      "bytes": 10520037,
+      "sha256": "145f92b20d2edab319d6659f7452c18c47540479b98de3c524cec491a0a7e262",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 540,
+          "avg_frame_rate": "24/1",
+          "duration": "30.000000",
+          "nb_frames": "720"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0",
+          "duration": "30.000000",
+          "nb_frames": "1408"
+        }
+      ]
+    },
+    {
+      "file": "Extended.mp4",
+      "bytes": 21662283,
+      "sha256": "3f2e517e775848c8837f9fbabf3e0bf4aca46e581d02c9e2035ff04e5c119b7f",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 540,
+          "avg_frame_rate": "24/1",
+          "duration": "52.000000",
+          "nb_frames": "1248"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0",
+          "duration": "52.000000",
+          "nb_frames": "2439"
+        }
+      ]
+    },
+    {
+      "file": "Elsewhere-Cycles.blend",
+      "bytes": 85460610,
+      "sha256": "19d3365b75ab6946bb8d47074a4763aff6ed0f2d44551088267bc9801b98c95a"
+    },
+    {
+      "file": "Elsewhere-Studio.zip",
+      "bytes": 277080449,
+      "sha256": "3c095e901db0eafe8b64335abd3f3b0449be51d0f2cc9c71af790dc3581b4aa1"
+    }
+  ]
+}
