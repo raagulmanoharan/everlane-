@@ -16,7 +16,9 @@ export function deriveFilmSettings(weather = {}) {
     // Display-pixel separation at the corners. The central pupil is clean.
     halation:.032+night*.021, chromatic:.48+wet*.09+night*.07,
     dust:.063+night*.052+mist*.014,
-    saturation: .96 - mood * (.022 + night*.038),
+    saturation: .96 - mood * night * .06,
+    // Pivot the daylight curve above middle grey to retain wet-road blacks.
+    contrastPivot: .18 + (1-night)*.19,
     exposure: 1, // Exposure is calibrated once by the renderer's AgX output.
     bloomStrength: .145 + mist*.027 + night*.057,
     bloomRadius: .31 + mist*.09 + night*.055,

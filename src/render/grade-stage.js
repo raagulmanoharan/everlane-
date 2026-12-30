@@ -2,7 +2,7 @@
 import {sub, vec4, Fn, vec3, max, dot, mix, smoothstep, pow, clamp} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function gradeStage(uniforms,inputColor=null){
- const {vUv,tDiffuse,saturation,exposure,mood,warmth,contrast}=stageBindings(uniforms,{...(inputColor?{}:{tDiffuse:"sampler2D"}),"saturation":"float","exposure":"float","mood":"float","warmth":"float","contrast":"float"});
+ const {vUv,tDiffuse,saturation,exposure,mood,warmth,contrast,contrastPivot}=stageBindings(uniforms,{...(inputColor?{}:{tDiffuse:"sampler2D"}),"saturation":"float","exposure":"float","mood":"float","warmth":"float","contrast":"float","contrastPivot":"float"});
 
 	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
@@ -24,7 +24,7 @@ export function gradeStage(uniforms,inputColor=null){
 
 		const curveLuma = (dot( color, vec3( .2126, .7152, .0722 ) )).toVar();
 		const curveWeight = (smoothstep( .003, .035, curveLuma ).mul( sub( 1., smoothstep( 1.5, 8., curveLuma ) ) )).toVar();
-		const curveGain = (pow( max( curveLuma, .00001 ).div( .18 ), contrast.sub( 1. ).mul( curveWeight ) )).toVar();
+		const curveGain = (pow( max( curveLuma, .00001 ).div( contrastPivot ), contrast.sub( 1. ).mul( curveWeight ) )).toVar();
 		color.mulAssign( clamp( curveGain, .72, 1.22 ) );
 		color.mulAssign( mix( vec3( 1. ), vec3( 1.035, 1.01, .975 ), highlights.mul( warmth ).mul( .25 ) ) );
 		result.assign( vec4( max( color.mul( exposure ), vec3( 0. ) ), sampleColor.a ) );

@@ -2,6 +2,8 @@
 
 ## Open road · After hours
 
+[Rain and low mist](../art-direction/after-hours/mist/README.md) · Open Drive · Wet roads keep their blacks, with stronger drifting fog in the middle distance. Eighteen renderer, terrain and water checks passed. See the matched WebGL2 views and limitations. Story acceptance is unchanged.
+
 [The signal](../art-direction/after-hours/tide/film/README.md) · Two promotional edits of Open Drive at dc95cda. Twenty-two camera scenes, fifteen local sets, an editable title and two timed Cycles cuts. This checkpoint leaves the driving build unchanged.
 
 [The harbour at dusk](../art-direction/after-hours/tide/README.md) · Open Drive, following a09ac61. The coastal profile, wind waves, surface sampling and camera response are implemented. Site, material and light tests passed. The running browser supplied the road and cabin frames. Story triggers and saves are unchanged.

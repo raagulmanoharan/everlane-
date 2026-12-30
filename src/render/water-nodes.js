@@ -33,12 +33,32 @@ export function applyWaterSpectrum(material,uniforms,waves){
   const body=mix(materialColor.rgb.mul(vec3(.49,.68,.78)),vec3(.043,.071,.059),shallow);
   const scatter=crest.mul(.53).add(gust.mul(.36)).add(1);
   const froth=smoothstep(.29,.69,crest).mul(wind.mul(.72).add(.28)).mul(shallow.mul(.58).add(.42));
-  material.colorNode=vec4(body.mul(scatter).add(vec3(.17,.21,.22).mul(froth)),materialColor.a);
+  // Follow the surveyed bed with broken, moving shoal crests. Deep
+  // water and decorative pools with no survey never get a foam border.
+  // Keeper Pier's narrow ledge falls between the broad 10-ring basin
+  // samples. Resolve the surf zone relative to the existing tower probe.
+  // The wider reservoir probe describes a pier in deep water.
+  const reef=Fn(([],builder)=>{
+    if(!builder.geometry.hasAttribute('waterLandmark'))return float(0);
+    const radius=landmark.xy.length().add(gust.mul(3)).add(chop.b.mul(1.2));
+    const front=sin(radius.mul(2.1).add(time.mul(1.32)).add(swell.a.mul(5.7)));
+    const comb=smoothstep(-.16,.73,front.mul(.57).add(chop.a.mul(1.31)).add(ripple.a.mul(.74)));
+    return float(1).sub(smoothstep(7,9,landmark.w))
+      .mul(smoothstep(21,26,radius)).mul(float(1).sub(smoothstep(31,37,radius))).mul(comb);
+  })();
+  const shoal=max(reef,float(1).sub(smoothstep(.3,3.15,depth)));
+  const surge=depth.mul(4.2).sub(time.mul(1.38)).add(gust.mul(6)).add(chop.a.mul(2));
+  const lace=smoothstep(.42,1.14,sin(surge).mul(.59).add(crest.mul(1.38)).add(ripple.a.mul(.61)));
+  const bubbles=lace.add(smoothstep(.26,.68,crest.add(gust.mul(.36))).mul(.58));
+  const wash=max(reef.mul(.82),shoal.mul(bubbles)).mul(wind.mul(.46).add(.59)).clamp();
+  const shingle=mix(vec3(.044,.051,.042),vec3(.139,.133,.094),smoothstep(-.24,.29,gust.add(ripple.b)));
+  const colour=mix(body.mul(scatter),shingle,shallow.mul(.57));
+  material.colorNode=vec4(colour.add(vec3(.17,.21,.22).mul(froth)).add(vec3(.52,.57,.55).mul(wash)),materialColor.a);
   // Transfer unresolved slope energy to the specular lobe as the mip
   // filter removes ripples. This keeps glints broad and stable in motion.
   const unresolved=smoothstep(.04,1.3,footprint(p));
   material.roughnessNode=wind.mul(.063).add(rain.mul(.044)).add(shallow.mul(.035))
-    .add(gust.mul(.092)).add(unresolved.mul(.064)).add(.19).clamp(.18,.4);
+    .add(gust.mul(.092)).add(unresolved.mul(.064)).add(wash.mul(.33)).add(.19).clamp(.18,.52);
   material.normalNode=Fn(()=>{
     const drift=sin(dot(p,vec2(.011,.007)).add(time.mul(.019))).mul(1.7).add(sin(dot(p,vec2(-.004,.013)).sub(time.mul(.011))).mul(.8));
     const gradient=vec2(0).toVar();
@@ -51,7 +71,7 @@ export function applyWaterSpectrum(material,uniforms,waves){
     gradient.addAssign(swell.rg.mul(.16));
     gradient.addAssign(turn(chop.rg,.91,-.415).mul(.235));
     gradient.addAssign(turn(ripple.rg,.84,.543).mul(rain.mul(.067).add(.155)));
-    gradient.mulAssign(energy);
+    gradient.mulAssign(energy.mul(shoal.mul(.53).add(1)));
     const viewGradient=cameraViewMatrix.mul(vec4(gradient.x,0,gradient.y,0)).xyz;
     return normalize(materialNormal.sub(viewGradient));
   })();

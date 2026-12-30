@@ -54,7 +54,9 @@ assert(night.contrast<=1.12,'night curve remains below the daytime setting; shad
 assert.equal(night.occlusionStrength,.55,'do not deepen night contact shadows');
 const day=deriveFilmSettings({daylight:1,mood:1,mist:1});
 const dusk=deriveFilmSettings({daylight:.5,mood:1,mist:1});
-for(const key of ['contrast','occlusionStrength']){
+assert.equal(night.contrastPivot,.18,'keep night detail anchored to middle grey');
+assert(day.contrastPivot>.3 && day.contrastPivot<.4,'keep wet surfaces below the daylight pivot');
+for(const key of ['contrast','contrastPivot','saturation','occlusionStrength']){
   assert(dusk[key]>night[key]&&dusk[key]<day[key],'dusk continuously eases the daytime refinement');
   assert(Math.abs(dusk[key]-(day[key]+night[key])/2)<1e-12);
 }

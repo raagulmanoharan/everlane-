@@ -114,13 +114,20 @@ export function volumeStage(uniforms){
 		const valley = exp( max( h, 0. ).mul( -1 / 33 ) ).toVar();
 		const ribbon = exp( abs( h.sub( inversion ) ).mul( -1 / 6.5 ) ).mul( surfaceMist.x );
 		const broken = smoothstep( .68, 1.33, bank );
+		// Low suspended water picks up diffuse skylight. Weight by the local
+		// advected layer, leaving the nearby road and upper slopes clear.
 		const density = valley.mul( broken.mul( .33 ).add( .17 ) )
-			.add( ribbon.mul( broken.mul( .38 ).add( .078 ) ) )
+			.add( ribbon.mul( broken.mul( .62 ).add( .11 ) ) )
 			.add( smoothstep( 0., 32., h.negate() ).mul( .36 ) );
 		// Keep the first few car lengths clear. The distant valley still
 		// carries the weather, while dust and headlight scatter stay local.
-		const air = smoothstep( 8., 115., distance ).mul( .68 ).add( .29 );
-		const extinction = fogDensity.mul( density ).mul( air ).mul( exp( distance.mul( -1 / FOG_FALLOFF ) ) ).toVar();
+		const air = smoothstep( 8., 115., distance ).mul( .91 ).add( .135 );
+		// Taper the local bank beyond the road. The continuous county haze
+		// still integrates all the way to the far terrain and sky.
+		const highRay = smoothstep( .014, .128, p.y.sub( eye.y ).div( max( 1., distance ) ) );
+		const reach = mix( 1., .19, smoothstep( 78., 350., distance ) )
+			.mul( sub( 1., highRay.mul( .69 ) ) );
+		const extinction = fogDensity.mul( density ).mul( air ).mul( reach ).mul( exp( distance.mul( -1 / FOG_FALLOFF ) ) ).toVar();
 		// Integrate the cloud only along the portion of the ray inside it.
 		// Reuse the advected 3D grain and the existing depth and lighting taps.
 		If( hillCloud.z.greaterThan( 0. ), () => {
@@ -161,7 +168,8 @@ export function volumeStage(uniforms){
 
 		const visibility = (sunVisibility( p )).toVar();
 		const skyAccess = (smoothstep( 2., 65., p.y.sub( surfaceMist.z ) )).toVar();
-		const result = (fogColor.mul( mix( vec3( 1. ), vec3( .79, .92, 1.10 ), daylight ) ).mul( mix( mix( .68, .46, daylight ), .80, skyAccess ).mul( add( .72, mul( .28, visibility ) ) ).add( flash.mul( .24 ) ) )).toVar();
+		const lowLight = daylight.mul( surfaceMist.x ).mul( sub( 1., smoothstep( 4., 22., abs( p.y.sub( surfaceMist.z ) ) ) ) );
+		const result = (fogColor.mul( mix( vec3( 1. ), vec3( .99, .96, .92 ), daylight ) ).mul( mix( mix( .68, .46, daylight ), .80, skyAccess ).add( lowLight.mul( .46 ) ).mul( add( .72, mul( .28, visibility ) ) ).add( flash.mul( .24 ) ) )).toVar();
 		result.addAssign( sunColor.mul( visibility ).mul( volumePhase( dot( ray, sunDirection ), .43 ) ).mul( .026 ) );
 
 		Loop( { start: 0, end: 6, name: 'j' }, ( { j } ) => {

@@ -101,7 +101,10 @@ export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,
 		const d = (h1.sub( h0 )).toVar(), integral = (select( abs( d ).lessThan( .001 ), exp( h0.add(h1).mul(-.5) ), exp( h0.negate() ).sub( exp( h1.negate() ) ).div( abs(d).max(.001).mul(d.lessThan(0).select(-1,1)) ) )).toVar();
 		// Integrate the same near-air ramp as the volume at two points.
 		// The old fallback was much denser than the march on a thin branch.
-		const ramp = smoothstep( 8., 115., span.mul( .25 ) ).add( smoothstep( 8., 115., span.mul( .75 ) ) ).mul( .34 ).add( .29 );
+		const nearRamp = d => smoothstep( 8., 115., d ).mul( .91 ).add( .135 )
+			.mul( mix( 1., .19, smoothstep( 78., 350., d ) ) );
+		const ramp = nearRamp( span.mul( .25 ) ).add( nearRamp( span.mul( .75 ) ) ).mul( .5 )
+			.mul( sub( 1., smoothstep( .014, .128, delta.y.div( max( distance, 1. ) ) ).mul( .69 ) ) );
 		const trans = (exp( span.negate().mul( volumeDensity ).mul( .49 ).mul( ramp ).mul( integral ) )).toVar();
 		const skyAccess = (smoothstep( 2., 65., volumeEye.y.add( delta.y.mul( span ).div( max( distance, .001 ) ).mul( .5 ) ).sub( volumeGround ) )).toVar();
 		const cosine = (dot( normalize( delta ), volumeSunDirection )).toVar();

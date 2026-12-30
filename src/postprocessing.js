@@ -99,7 +99,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     // reveal it in daylight even when airborne particles are culled.
     film.uniforms.dirtAmount.value=dustEnabled&&!mobile?current.dust:0;
     bloom.strength.value=current.bloomStrength;bloom.radius.value=current.bloomRadius;bloom.threshold.value=current.bloomThreshold;
-    for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];
+    for(const key of ['saturation','exposure','mood','warmth','contrast','contrastPivot'])grade.uniforms[key].value=current[key];
     for(const key of ['halation','chromatic','grain','vignette'])film.uniforms[key].value=current[key];film.uniforms.grainFrame.value=Math.floor(time*24)%65536;
   }
   function resize(w,h,{nativePixels=false}={}){
