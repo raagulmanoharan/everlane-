@@ -1,3 +1,4 @@
+import {channels as groundChannels} from './opening-survey.js';
 import {arrivalSurface,arrivalGrade} from './site-arrivals.js';
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
 import {reachSolids} from './west-reach.js';
@@ -907,6 +908,23 @@ export class World {
   terrainGeometry(ox,oz,size,segments,far=false) {return finishBuild(this.buildTerrainGeometry(ox,oz,size,segments,far));}
   *buildTerrainGeometry(ox,oz,size,segments,far=false) {
     const g=new THREE.PlaneGeometry(size,size,segments,segments);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+    // This short-lived cache exists only while assembling the first
+    // reserve. No rendered resources or collision meshes are serialised.
+    const ground=!far&&size===64&&segments===16&&this.openingGround?.get(ox/64+','+oz/64);
+    if(ground){
+      for(let i=0;i<p.count;i++){
+        g.attributes.uv.setXY(i,(ox+p.getX(i))/9,(oz+p.getZ(i))/9);
+        p.setY(i,ground[i]);
+      }
+      let at=p.count;
+      for(const [key,stride] of Object.entries(groundChannels)){
+        const end=at+stride*p.count;
+        g.setAttribute(key,new THREE.BufferAttribute(ground.slice(at,end),stride));
+        at=end;
+      }
+      g.computeVertexNormals();
+      return g;
+    }
     // Fixed-size attributes avoid growing JS arrays and copying them again at
     // publication. Keep colour intermediates in double precision until the
     // cavity pass, preserving the original final Float32 values exactly.

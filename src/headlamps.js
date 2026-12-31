@@ -1,4 +1,5 @@
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {groupedDirect} from './render/practical-lights.js';
 import {SpotLight,SpotLightNode} from 'three/webgpu';
 import {renderGroup,uniform,texture,materialReference,uv} from 'three/tsl';
 import * as THREE from 'three';
@@ -21,7 +22,7 @@ class FittedLowBeamNode extends SpotLightNode {
  }
 }
 class FittedLowBeam extends SpotLight {}
-export function installHeadlampPhotometry(){FittedLowBeam.registerNode(FittedLowBeamNode);}
+export function installHeadlampPhotometry(){FittedLowBeam.registerNode(groupedDirect(FittedLowBeamNode));}
 // The outer sealed-beam lenses of the uploaded sedan. Faces are measured in
 // its baked model geometry; cropping retains the original lens UV artwork.
 const fittings=[{id:'left',side:-1,faces:[3771,3774,3775,3776]},{id:'right',side:1,faces:[3305,3306,3307,3308]}];

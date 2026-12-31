@@ -1,5 +1,5 @@
 import {createLanternOptics} from './lantern-optics.js';
-import {PracticalSpotLight,PracticalPointLight} from './render/practical-lights.js';
+import {PracticalSpotLight,PracticalPointLight,groupPracticalLights} from './render/practical-lights.js';
 import {collectLightFixtures} from './light-fixtures.js';
 import {neonPower} from './neon-state.js';
 import {transformRedFillZone,redFillReceivers,redFillWeight} from './campus-red-fill.js';
@@ -59,12 +59,13 @@ const nightAmount=daylight=>1-THREE.MathUtils.smoothstep(daylight??1,.08,.48);
 const fade=(distance,near,far)=>1-THREE.MathUtils.smoothstep(distance,near,far);
 
 /** Fixed source pools: streaming never adds lights or recompiles material light counts. */
-export function createNightLighting(scene,world){
+export function createNightLighting(scene,world,vehicleLights=[]){
   function spot(color,range,angle){const l=new PracticalSpotLight(color,0,range,angle,.75,2);l.castShadow=false;scene.add(l,l.target);return l;}
   const lights=Array.from({length:2},()=>spot(0xffce8b,24,1.22));
   const streets=Array.from({length:4},()=>spot(0xffc28b,32,1.02));
   const spill=Array.from({length:4},()=>{const l=new PracticalPointLight(0xffffff,0,24,2);scene.add(l);return l;});
   const beacons=Array.from({length:2},()=>spot(0xffe4b6,400,.095));
+  groupPracticalLights([...lights,...streets,...spill,...beacons,...vehicleLights]);
   const lantern=createLanternOptics(scene,world.mobile);
   const dustSources=[...lights,...streets,...spill];
   let fixtures=null,fixtureRevision;

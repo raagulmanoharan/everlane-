@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {indexCountyView} from '../src/render/county-view.js';
+
+const root=new T.Group(),g=new T.BufferGeometry(),mesh=new T.Mesh(g),pieces=[];
+root.add(mesh);root.position.set(-8256,0,-21376);root.updateMatrixWorld();
+const positions=[];
+for(let z=-8;z<=8;z++)for(let x=-8;x<=8;x++){
+ const start=positions.length;
+ for(let i=0;i<32;i++)positions.push(x*230-50,i,z*230-64,x*230+67,i,z*230+21,x*230,i+1,z*230);
+ pieces.push({x:x*230,z:z*230,data:{positions:positions.slice(start),min:[-50,0,-64],max:[67,32,21]}});
+}
+g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+assert.equal(indexCountyView(mesh,pieces,1500,1),positions.length/3*2);
+const cam=new T.PerspectiveCamera(57,1.84,.05,48000),clip=new T.Matrix4(),frustum=new T.Frustum(),eye=new T.Vector3();
+let n=0,drawn=0;
+for(const backend of [T.WebGPUCoordinateSystem,T.WebGLCoordinateSystem]){
+ cam.coordinateSystem=backend;cam.updateProjectionMatrix();
+ for(let i=0;i<144;i++){
+  cam.rotation.set(-.09,i*Math.PI/72,0,'YXZ');
+  eye.set(Math.sin(i)*92,9,Math.cos(i)*90);
+  cam.position.copy(root.position).add(eye);cam.updateMatrixWorld();
+  mesh.onBeforeRender(null,null,cam);
+  const version=g.index.version;
+  mesh.onBeforeRender(null,null,cam);
+  assert.equal(g.index.version,version,'stable view should never re-upload indices');
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(root.matrixWorld),backend);
+  const slots=g.index.array.subarray(0,g.drawRange.count);
+  const keep=new Set();
+  for(let j=0;j<slots.length;j+=96){
+   keep.add(slots[j]/96);
+   for(let k=1;k<96;k++)assert.equal(slots[j+k],slots[j]+k);
+   if(j)assert(slots[j]>slots[j-1]);
+  }
+  for(let j=0;j<pieces.length;j++){
+   if(keep.has(j))continue;
+   const {x,z}=pieces[j],box=new T.Box3(new T.Vector3(x-51,-1,z-65),new T.Vector3(x+68,33,z+22));
+   assert(box.distanceToPoint(eye)>1500||!frustum.intersectsBox(box));
+  }
+  drawn+=slots.length/3;n+=positions.length/9;
+ }
+}
+mesh.onBeforeRender(null,null,new T.ArrayCamera());
+assert.equal(g.drawRange.count,positions.length/3);
+console.log({views:288,fixtureTriangles:n,submitted:drawn});

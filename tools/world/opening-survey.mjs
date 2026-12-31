@@ -4,6 +4,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {channels} from '../../src/opening-survey.js';
+import {chunkWindow} from '../../src/streaming.js';
 import {readAtlas} from './read-atlas.mjs';
 import {createCountyRoute} from '../../src/county-route.js';
 import {World} from '../../src/world.js';
@@ -45,10 +47,19 @@ scene.traverse(mesh=>{
 });
 console.log('Backdrop ms',Math.round(performance.now()-t));
 assert.equal(rings.length,3);
-const header=Buffer.from(JSON.stringify({release:COUNTY.assetRoot,seed,origin:forest.state.origin,tiles,
+const ground=[],samples=[],expectedGround=[];
+const plan=chunkWindow(position,{maxDistance:220});
+for(const {x,z,key} of plan.wanted){
+ const g=world.terrainGeometry(x*64,z*64,64,16);
+ ground.push(key);
+ expectedGround.push(g);
+ const y=Float32Array.from({length:289},(_,i)=>g.attributes.position.getY(i));
+ for(const a of [y,...Object.keys(channels).map(k=>g.attributes[k].array)])samples.push(Buffer.from(a.buffer));
+}
+const header=Buffer.from(JSON.stringify({release:COUNTY.assetRoot,seed,ground,origin:forest.state.origin,tiles,
  far:[...world.farGroveCache],layers:rings.map(([x,z,h])=>[x,z,h.length])}));
 const n=Buffer.alloc(4);n.writeUInt32LE(header.length);
-const data=Buffer.concat([n,header,Buffer.alloc((-header.length)&3),...rings.map(r=>Buffer.from(r[2].buffer))]);
+const data=Buffer.concat([n,header,Buffer.alloc((-header.length)&3),...rings.map(r=>Buffer.from(r[2].buffer)),...samples]);
 const url=new URL('../../assets/alder-opening.bin.gz',import.meta.url);
 if(process.argv.includes('--write'))writeFileSync(url,gzipSync(data,{level:9}));
 const packed=readFileSync(url);
@@ -79,3 +90,10 @@ for(const [i,m] of expected.entries()){
  }
 }
 console.log('Verified live and cached forest traits, mountain vertices, normals and concavity.');
+
+assert.equal(replay.openingGround.size,ground.length);
+for(const [i,{x,z}] of plan.wanted.entries()){
+ const g=replay.terrainGeometry(x*64,z*64,64,16);
+ for(const [k,attr] of Object.entries(expectedGround[i].attributes))assert.deepEqual(g.attributes[k].array,attr.array,k);
+}
+console.log('Identical opening terrain, including UVs and normals:',ground.length);

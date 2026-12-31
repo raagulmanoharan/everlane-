@@ -11,14 +11,18 @@ export const CLOUD_FIELD={width:1024,height:512,strips:64,steps:64};
 // visible bands. Three complete buffers occupy 12 MiB.
 // Triple buffering hides unfinished strips and blends
 // complete panoramas. Mirrors and photos reuse the same finished cloud field.
-export async function createCloudField(renderer,seed,mobile=false){
- const config=mobile?{width:512,height:256,strips:32,steps:32}:CLOUD_FIELD;
- const {data,size}=await new Promise((resolve,reject)=>{
+export function prepareCloudDensity(seed){
+ return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL('./cloud-noise.worker.js',import.meta.url),{type:'module'});
   worker.onmessage=e=>{worker.terminate();resolve(e.data);};
   worker.onerror=e=>{worker.terminate();reject(new Error(`Cloud density worker: ${e.message}`));};
   worker.postMessage({seed});
  });
+}
+
+export async function createCloudField(renderer,seed,mobile=false,density=prepareCloudDensity(seed)){
+ const config=mobile?{width:512,height:256,strips:32,steps:32}:CLOUD_FIELD;
+ const {data,size}=await density;
  const noise=new THREE.Data3DTexture(data,size,size,size);
  noise.format=THREE.RGFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;

@@ -35,6 +35,10 @@ export function createWorldBackdrop(world){
  }
  const materials=levels.map((_,i)=>material(i));
  const sectors=new WeakMap();
+ // A sea mesh can span 100 km. Its bounding sphere can put the water
+ // ahead of the dashboard in the default depth sort. Fill the opaque
+ // foreground first, then the land rings near to far, water and finally
+ // the sky. Keep all groups at order zero so the sky stays last.
  const ownsWaterUniforms=!world.waterUniforms,waterUniforms=world.waterUniforms||createWaterUniforms();
  const waterMaterial=createWaterMaterial(waterUniforms,{persistent:true});
  function syncWater(z){
@@ -49,7 +53,7 @@ export function createWorldBackdrop(world){
      if(i)for(let k=0;k<columns-1;k++){const a=(i-1)*columns+k,b=a+columns;indices.push(a,a+1,b,a+1,b+1,b);}
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();setWaterDepth(g,depth);
-    const mesh=new THREE.Mesh(g,waterMaterial);mesh.name=id;root.add(mesh);waterMeshes.set(id,mesh);
+    const mesh=new THREE.Mesh(g,waterMaterial);mesh.name=id;mesh.renderOrder=3000;root.add(mesh);waterMeshes.set(id,mesh);
    }
   }
   for(const river of world.county?.manifest.rivers||[]){
@@ -67,12 +71,12 @@ export function createWorldBackdrop(world){
     if(i)for(let k=0;k<columns.length-1;k++){const a=(i-1)*columns.length+k,b=a+columns.length;indices.push(a,b,a+1,a+1,b,b+1);}
    }
    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();setWaterDepth(geometry,depth);
-   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.name=river.id;root.add(mesh);waterMeshes.set(river.id,mesh);
+   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.name=river.id;mesh.renderOrder=3000;root.add(mesh);waterMeshes.set(river.id,mesh);
   }
   for(const p of world.boundary().lakesNear(z,34000)){
    wanted.add(p.id);if(waterMeshes.has(p.id))continue;
    const geometry=world.county?createBasinWaterGeometry(p.rx,p.rz):new THREE.PlaneGeometry(35400,p.radius*2);if(!world.county)geometry.rotateX(-Math.PI/2);
-   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.position.set(world.county?p.x:p.side*18300,p.level,p.z);mesh.name=p.id;root.add(mesh);waterMeshes.set(p.id,mesh);
+   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.position.set(world.county?p.x:p.side*18300,p.level,p.z);mesh.name=p.id;mesh.renderOrder=3000;root.add(mesh);waterMeshes.set(p.id,mesh);
   }
   for(const [id,mesh]of waterMeshes)if(!wanted.has(id)){root.remove(mesh);mesh.geometry.dispose();waterMeshes.delete(id);}
  }
@@ -120,7 +124,9 @@ export function createWorldBackdrop(world){
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
   if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index],cutouts[index]));
   const sector=sectors.get(g);yield* sector.updateBounds();
-  const mesh=sector.group;mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
+  const mesh=sector.group;
+  for(const surface of mesh.children)surface.renderOrder=2000+index;
+  mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }
  function syncFarTerrain(){
   const f=world.farTerrain?.position;if(f)cutouts[0].set(f.x-1008,f.z-1008,f.x+1008,f.z+1008);

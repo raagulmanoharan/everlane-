@@ -1,3 +1,4 @@
+import {primeAtlas} from './atlas-prefetch.js';
 import './entry.css';
 import {isMobileDevice,tryPhoneWebGL,driveGuard} from './entry-device.js';
 import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
@@ -51,6 +52,7 @@ if (mobile && !navigator.gpu && !useGL) {
 } else {
   document.getElementById('mobile-entry').remove();
   try {
+    primeAtlas(mobile||driveGuard.safe);
     await Promise.all([import('../style.css'), mobile && import('./phone-layout.css')]);
     if (mobile) {
       document.getElementById('game').setAttribute('aria-label', 'Slide up the left control to set power. Lift to keep it or slide back to idle. Hold Brake to slow down. Release to resume power. Slide below idle to reverse. Follow the right arc to steer and lift to centre. Drag the scenery to look around. Open Settings for the camera and car controls.');

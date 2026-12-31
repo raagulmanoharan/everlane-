@@ -1,3 +1,4 @@
+import {takeAtlas} from './atlas-prefetch.js';
 import {westReach} from './west-reach.js';
 import {installReach} from './west-reach-drive.js';
 import {destinationStart} from './site-receiving-road.js';
@@ -57,6 +58,7 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import { World } from './world.js';
 import {prepareWhileGpuBusy} from './world-streaming.js';
 import { Environment } from './environment.js';
+import {prepareCloudDensity} from './cloud-field.js';
 import { createScenicSky } from './sky.js';
 import { bindWaterSky } from './water-material.js';
 import { createPostProcessing } from './postprocessing.js';
@@ -101,7 +103,10 @@ try {
   let graphicsLost=false, stopDrive;
   // The atlas and the light probe are independent of GPU initialization.
   // Start both before waiting for the adapter or decoding the cabin.
-  const countyReady=loadCountyAtlas(fetch,undefined,{mobile});
+  // Generate the shared volume while the county and cabin are in flight.
+  const density=prepareCloudDensity(COUNTY.seed);
+  void density.catch(()=>{});
+  const countyReady=loadCountyAtlas(takeAtlas,undefined,{mobile});
   void countyReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
@@ -163,7 +168,7 @@ try {
       ?phoneTextures.createPhoneTextureDelivery(undefined,safe,!reduced,!touchDevice)
       :createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
     await ui.progress('Gathering the clouds…',20);
-    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,mobile,textureLoader:mobile?textureDelivery:undefined});
+    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,mobile,density,textureLoader:mobile?textureDelivery:undefined});
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
@@ -229,7 +234,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
+  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world,[...headlamps.lights,cockpit.cabinFill,environment.lightning.light]);
   cockpit.glazing.onWipe=drivingAudio.wipe;
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   post.lens.setFixtures(nightLighting.streetLights);
@@ -406,7 +411,7 @@ try {
   await openingSurvey;
   world.vegetation.opening=true;
   await world.preloadAsync(position,{initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
-  world.openingHeights=null;
+  world.openingGround=null;world.openingHeights=null;
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settleOpening(yieldOpening);
   world.vegetation.opening=false;

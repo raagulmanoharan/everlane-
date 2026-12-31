@@ -28,6 +28,8 @@ for(let i=0;i<12;i++){
  backdrop.update(p,{},true);
  const meshes=scene.children[0].children.filter(m=>Number.isInteger(m.userData.mountainLOD));
  assert.equal(meshes.length,3);for(const m of meshes){used.add(m.geometry.uuid);assert(Number.isFinite(m.geometry.attributes.position.getY(100)));}
+ for(const m of meshes)assert(m.children.every(s=>s.renderOrder===2000+m.userData.mountainLOD));
+ for(const m of scene.children[0].children)if(m.isMesh)assert.equal(m.renderOrder,3000);
  checkJoins(meshes);
  assert.equal(backdrop.state.vertices,169347);assert(!backdrop.state.pending);maxWater=Math.max(maxWater,backdrop.state.waterMeshes);
 }

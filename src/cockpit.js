@@ -1,3 +1,4 @@
+import {PracticalPointLight} from './render/practical-lights.js';
 import {createMountTransform} from './engine-mounts.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {MeshBasicNodeMaterial} from 'three/webgpu';
@@ -169,7 +170,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   }
   const {running:rearLampMaterial,reverse:reverseLampMaterial}=tailLenses(cabin);
   let brakeLamps=false;
-  const fill=new THREE.PointLight(0xfff0da,.48,1.52,1);fill.position.set(.15,1.36,-.33);cabin.add(fill);
+  const fill=new PracticalPointLight(0xfff0da,.48,1.52,1);fill.position.set(.15,1.36,-.33);cabin.add(fill);
   const charcoal=new MeshStandardNodeMaterial({color:0x242925,roughness:.8});
   let displayGear='D1',engineRpm=850,shiftPulse=0;
 
@@ -212,7 +213,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
   let grip=0;
-  return {coachwork,reachKey(amount){grip=amount;},cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
+  return {coachwork,cabinFill:fill,reachKey(amount){grip=amount;},cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       if(viewMode!=='cockpit'&&caretaker.logOpen)caretaker.stowLog();
