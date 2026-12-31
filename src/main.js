@@ -962,6 +962,23 @@ try {
     }).finally(()=>{loadingRoads=false;});
   }
   extendRoads();
+  // Slow swap chains may deliver no RAFs during GPU work. Borrow small
+  // browser idle slices, ending at one fully staged tile. Only the normal
+  // frame may publish it, update coverage or advance the vehicle.
+  let idlePending=false;
+  function prepareNextTile(){
+    if(idlePending||!globalThis.requestIdleCallback||world.chunkJob?.ready||
+       (!world.chunkJob&&world.streamCursor>=world.pendingChunks.length))return;
+    idlePending=true;
+    requestIdleCallback(deadline=>{
+      idlePending=false;
+      if(paused||graphicsLost||document.hidden||world.disposed||world.preloading||
+         recoveryTransition.active||physics.recovery.pending||photography.active||film?.active)return;
+      const slice=Math.min(4,deadline.timeRemaining()-2);
+      if(slice>=1)prepareWhileGpuBusy(world,{desktop:true,slice});
+      if(slice>=1&&world.targetKeys.has(world.chunkJob?.key))prepareNextTile();
+    });
+  }
   const driveFrame=now=>{
     if(roadStream&&!roadStream.ready){
       extendRoads();
@@ -1018,6 +1035,7 @@ try {
     accumulator-=physicsSteps/60;
     render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60,false,elapsed);
     renderer.userData.runtime.frameQueue.submitted();
+    if(budgetActive)prepareNextTile();
     if(budgetActive)touch?.meters(Math.abs(lastVelocity),physicsSteps);
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;

@@ -226,13 +226,24 @@ function nearestEdgeSq(tile,position,size){
  const dx=Math.max(0,Math.abs(tile.x*size-position.x)-size/2),dz=Math.max(0,Math.abs(tile.z*size-position.z)-size/2);
  return dx*dx+dz*dz;
 }
-export function prioritizeGroundedTiles(tiles,position,size=64,resident){
+export function prioritizeGroundedTiles(tiles,position,size=64,resident,heading){
+ // Use the swept lane rather than a single future point. A diagonal
+ // crossing must not jump over the intermediate tile.
+ const half=size*.5;
  const urgency=tile=>{
   const d=nearestEdgeSq(tile,position,size);
   if(d>=9*size*size)return Infinity;
   // An occupied tile can wait for its upgraded facades while an approaching
   // section of road has no detailed surface at all.
-  return resident?.has(tile.key)?d+9*size*size:d;
+  if(resident?.has(tile.key))return d+9*size*size;
+  // Protect the occupied tile first. Then let the next lane tile compete
+  // with nearby side streets before the car crosses another boundary.
+  if(!heading||d===0)return d;
+  const dx=tile.x*size-position.x,dz=tile.z*size-position.z;
+  const t=Math.min(size*2.25,Math.max(0,dx*heading.x+dz*heading.z));
+  const sideX=Math.max(0,Math.abs(dx-t*heading.x)-half);
+  const sideZ=Math.max(0,Math.abs(dz-t*heading.z)-half);
+  return Math.min(d,sideX*sideX+sideZ*sideZ+d*.03);
  };
  return tiles.sort((a,b)=>{
   const aa=urgency(a),bb=urgency(b);
@@ -261,7 +272,7 @@ function beginTile(world,position,trace){
     const queue=world.pendingChunks;
     if(world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z){
       const pending=queue.slice(world.streamCursor);
-      prioritizeGroundedTiles(pending,position,world.size,world.chunks);
+      prioritizeGroundedTiles(pending,position,world.size,world.chunks,world.travelPriority);
       queue.splice(world.streamCursor,pending.length,...pending);
       world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
     }
@@ -278,9 +289,9 @@ function stepTile(job,trace){
 // A device may wait several display callbacks for its previous GL fence.
 // Advance only the existing off-scene generator, never upload, publish,
 // step physics or queue a second tile. A long wait can finish at most one.
-export function prepareWhileGpuBusy(world,{desktop=false}={}){
+export function prepareWhileGpuBusy(world,{desktop=false,slice=2}={}){
   if((!world.mobile&&!desktop)||world.disposed||world.preloading||world.chunkJob?.ready)return;
-  const end=performance.now()+2,trace=world.streamDiagnostics;
+  const end=performance.now()+slice,trace=world.streamDiagnostics;
   const job=world.chunkJob||beginTile(world,world.lastPosition,trace);
   if(!job||!world.targetKeys.has(job.key))return;
   while(performance.now()<end){
@@ -334,6 +345,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   world.streamVelocityX=(world.streamVelocityX||0)*.8+dx*.2;world.streamVelocityZ=(world.streamVelocityZ||0)*.8+dz*.2;
   const speed=Math.hypot(world.streamVelocityX,world.streamVelocityZ);
   if(speed>.035)world.streamHeading={x:world.streamVelocityX/speed,z:world.streamVelocityZ/speed};
+  world.travelPriority=Math.hypot(dx,dz)>.035?world.streamHeading:null;
   const direction=Math.abs(world.streamVelocityZ)>.035?Math.sign(world.streamVelocityZ):(world.streamDirection||-1);
   const heading=world.streamHeading,priorityHeading=world.streamPriorityHeading;
   const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
@@ -422,7 +434,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const authoredDeadline=immediate?Infinity:Math.min(deadline,performance.now()+1);
   if(trace)trace.measure('authored',cell,()=>advanceAuthoredSites(world,position,authoredDeadline));
   else advanceAuthoredSites(world,position,authoredDeadline);
-  while(performance.now()<deadline){
+  while(world.chunkJob?.ready||performance.now()<deadline){
     const job=world.chunkJob||beginTile(world,position,trace);
     if(!job)break;
     const result=job.ready||stepTile(job,trace);

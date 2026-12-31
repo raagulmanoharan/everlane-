@@ -95,3 +95,17 @@ try{
  assert(parked.chunks.has('-1,0')&&!parked.chunks.has('2,0'),'a replacement queue cannot reuse the previous ranking');
  console.log('PASS: one complete chunk publication per driving frame, unchanged preload, mandatory work inside the common deadline.');
 }finally{performance.now=originalNow;}
+
+const row=[{x:0,z:1,distance:0},{x:2,z:0,distance:4},{x:1,z:0,distance:1},{x:0,z:0,distance:7}];
+const ranked=prioritizeGroundedTiles(row,new THREE.Vector3(),64,new Map(),{x:1,z:0});
+assert.deepEqual(ranked.map(t=>[t.x,t.z]),[[0,0],[1,0],[2,0],[0,1]]);
+const ready=fixture().w;
+prepareWhileGpuBusy(ready,{desktop:true,slice:1});
+assert(ready.chunkJob.ready);
+ready.scannedProps={update(){clock+=8;}};
+const savedNow=performance.now;
+try{
+ performance.now=()=>clock;
+ updateWorld(ready,new THREE.Vector3());
+ assert.equal(ready.chunks.size,2,'one completed tile can publish even if other work used the generator budget');
+}finally{performance.now=savedNow;}
