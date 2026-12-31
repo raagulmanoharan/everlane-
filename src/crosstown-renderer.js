@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {STREETS} from './crosstown.js';
-import {crosstownStreet,nearHill} from './crosstown-street.js';
+import {crosstownStreet,nearHill,alderApron} from './crosstown-street.js';
 import {dressFront,coloniseTree,bankGutter,weatherStreetMaterial} from './crosstown-overgrowth.js';
-import {labelHeight,drawHistoricNames,civicName,hasMasonryFront,civicFront,neighbourhood} from './crosstown-history.js';
+import {labelHeight,drawHistoricNames,dressEntrance,civicName,hasMasonryFront,civicFront,neighbourhood} from './crosstown-history.js';
 import pole from './line-pole.json' with {type:'json'};
 
 const path='/assets/crosstown/';
@@ -147,11 +147,12 @@ class Batch {
     group.userData.ownedGeometries.push(g);group.add(mesh);
   }
 }
-function* facade(batch,lot){
+function* facade(batch,lot,world){
   const name=civicName(lot),shuttered=!hasMasonryFront(name);
   const {width:w,depth:d,height:h,index:n,floors}=lot;
   const shop=batch('shop'),brick=batch('brick'),trim=batch('steel');
   const front=-d/2,store=4.05,rows=floors-1,cols=Math.round(w/3.1),bays=5;
+  const apron=alderApron(lot);
   const tone=swatches[n%6],lintel=n%2?stone:zinc;
   const facia=n%3===0?iron:oxide;
   // Full-height returns use the same coursing but have a dark damp plinth.
@@ -160,13 +161,20 @@ function* facade(batch,lot){
     // Align the five end bays with the pilasters. The deeper ground
     // storey and the upper windows follow the same datum as the shop.
     const phase=((n+side+4)%4)/4;
-    brick.quad([x,0,a],[x,0,-a],[x,store,-a],[x,store,a],tone,phase,0,1.25,.25,.40);
+    const entrance=apron?.side===side;
+    if(entrance){
+      for(const j of [0,4]){
+        const left=a*(1-j*.4),right=a*(1-(j+1)*.4);
+        brick.quad([x,0,left],[x,0,right],[x,store,right],[x,store,left],tone,phase+j*.25,0,.25,.25,.40);
+      }
+      dressEntrance(batch,world,lot,name,apron);
+    }else brick.quad([x,0,a],[x,0,-a],[x,store,-a],[x,store,a],tone,phase,0,1.25,.25,.40);
     brick.quad([x,store,a],[x,store,-a],[x,h,-a],[x,h,a],tone,phase,.25,1.25,rows/4,.92);
-    trim.box(x, .12,0,.15,.93,d,iron);
+    if(!entrance)trim.box(x,.12,0,.15,.93,d,iron);
     trim.box(x,h-.1,0,.19,.24,d+.37,lintel);
     trim.box(x,store,0,.13,.24,d+.13,facia);
     trim.box(x*.99,h/2,front-.09,.13,h,.185,iron);
-    for(let j=1;j<5;j++)trim.box(x,2.1,side*(j/5-.5)*d,.33,4.21,.23,oxide);
+    for(let j=1;!entrance&&j<5;j++)trim.box(x,2.1,side*(j/5-.5)*d,.33,4.21,.23,oxide);
     trim.box(x*.66,h+.72,1+side*2,.76,1.44,.92,oxide);
     trim.box(x*.66,h+1.47,1+side*2,1,.14,1.05,stone);
   }
@@ -250,7 +258,7 @@ export function* buildHill(world,group,ox,oz,lots){
   const batches={};
   let pose;
   const batch=id=>(batches[id]??=new Batch(kit,ox,oz)).frame(pose);
-  for(const lot of lots){pose=lot;yield* facade(batch,lot);}
+  for(const lot of lots){pose=lot;yield* facade(batch,lot,world);}
   for(const p of kit.plan.at(ox,oz)){
     pose=p.kind==='neighbourhood'?{...p,y:world.groundHeightAt(p.x,p.z)+.025}:p;
     const b=batch('steel');

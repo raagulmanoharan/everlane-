@@ -234,9 +234,12 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       // cross the HDR bloom threshold. Braking is independent of the low beams.
       brakeLamps=!!braking;
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
-      // Retain the actual brake exposure against the darker dusk drive.
+      // The phone resolves the two small running bulbs into a single
+      // highlight. Keep the red housing distinct until the pedal is down.
+      const daylight=THREE.MathUtils.smoothstep(weather.daylight??1,.14,.82);
+      const running=(1.32+3.1*headlamps.level)*(mobile?1-.72*daylight:1);
       rearLampMaterial.emissiveIntensity=brakeLamps?15:headlamps.parking?3.2:
-        vehicleState.storyDusk ? 1.03+.76*headlamps.level : 1.32+3.1*headlamps.level;
+        vehicleState.storyDusk ? 1.03+.76*headlamps.level : running;
       if(displayGear!==previousGear)paintDisplays();
       // Cool diffuse bounce through the roofline. Keep the same physical
       // light in both views, fading with available daylight.

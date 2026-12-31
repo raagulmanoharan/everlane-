@@ -78,18 +78,22 @@ export function configureForestCards(material,u){
     // Ease into the nearest view to keep fine forks legible. The
     // blend and cut stay continuous when the azimuth wraps.
     const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=smoothstep(.08,.92,fract(viewAngle)),alpha=mix(a.a,b.a,viewBlend);
-    // Adjacent view blends used to fill gaps wherever either view covered
-    // a pixel. Keep the edge close to half coverage as two crowns overlap.
-    // Use a continuous threshold, anchored to the tree, not a screen dither.
+    // Keep empty sky cheap. At a half-view turn even opaque forks in
+    // just one view have at most .5 coverage, less after mip filtering.
+    const woodCut=.13;
+    If(alpha.lessThan(woodCut),()=>Discard());
+    const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
+    // Green marks leaves, alpha marks all covered samples. Compare the
+    // two in the same atlas (phone colour can use a different mip size).
+    const leaf=mix(traitA.g,traitB.g,viewBlend),covered=mix(traitA.a,traitB.a,viewBlend);
+    const wood=leaf.lessThan(covered.mul(.80));
     const overlap=viewBlend.mul(float(1).sub(viewBlend));
-    // At the near handoff, a 50/50 view mix used to accept almost the
-    // entire union of two crowns. Open the sky between overlapping limbs
-    // while keeping the distant forest and its haze silhouette unchanged.
+    // The near crown cut alone keeps gaps open between sprays. Stacking
+    // the distant overlap penalty on top severed the ends of branches.
     const detail=smoothstep(.16,.38,h).mul(float(1).sub(smoothstep(140,390,dist)));
     const fringe=smoothstep(.42,.84,h).mul(float(1).sub(smoothstep(190,440,dist)));
-    const coverageCut=float(.35).add(overlap.mul(.42)).add(detail.mul(.17)).add(fringe.mul(.052));
-    If(alpha.lessThan(coverageCut),()=>Discard());
-    const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
+    const coverageCut=float(.35).add(mix(overlap.mul(.42),.17,detail)).add(fringe.mul(.052));
+    If(wood.not().and(alpha.lessThan(coverageCut)),()=>Discard());
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
     const exposure=smoothstep(.12,.94,uv().y).mul(.63).add(traits.b.mul(.37)).clamp();

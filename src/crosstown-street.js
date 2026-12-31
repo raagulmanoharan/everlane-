@@ -9,6 +9,30 @@ export function nearHill(x,z,margin=0){
   return x>=CT_LIMITS.west-margin&&x<=CT_LIMITS.east+margin&&z>=CT_LIMITS.north-margin&&z<=CT_LIMITS.south+margin;
 }
 
+// The delivery apron and the post office forecourt belong to different
+// survey blocks. Share their actual end-wall axes with the plant planner.
+const forecourts=new WeakMap();
+export function alderApron(lot){
+ const store=lot.id==='mere-city:lot:10248';
+ if(!store&&lot.id!=='mere-city:lot:10247')return null;
+ const side=store?1:-1;
+ return {...civicWorld(lot,side*lot.width*.5,0),side,y:lot.y,angle:lot.angle-side*Math.PI*.5,
+   lo:store?-6.7:-5.8,hi:store?5.8:11.3,back:-6.25,front:.25};
+}
+export function onAlderApron(county,x,z,margin=0){
+ if(!county?.manifest?.crosstown||Math.abs(x-(WEST+27))>14+margin||Math.abs(z+21380)>33+margin)return false;
+ let surfaces=forecourts.get(county);
+ if(!surfaces){
+  surfaces=(county.manifest.districtLots||[]).filter(l=>l.crosstown==='shops').map(alderApron).filter(Boolean);
+  forecourts.set(county,surfaces);
+ }
+ for(const p of surfaces){
+  const q=civicLocal(p,x,z);
+  if(q.x>=p.lo-margin&&q.x<=p.hi+margin&&q.z>=p.back-margin&&q.z<=p.front+margin)return true;
+ }
+ return false;
+}
+
 // The yard is open at the centre, with a narrower dropped kerb at the road.
 // Use one footprint for the terrain cut, weed suppression and tyre contacts.
 export function worksSurface(county,x,z,margin=0){

@@ -2,6 +2,7 @@
    All positions are relative to the playable area after notch insets. */
 html[data-device="mobile"] #app {
   --dock: calc(var(--safe-bottom, 0px) + 24px);
+  --brake-x: clamp(122px, 37.44vmin, 165px);
   --edge: clamp(40px, 12.31vmin, 60px);
   --floor: calc(var(--safe-bottom, 0px) + clamp(84px, 24.35vmin, 120px));
   --travel: min(54vmin, 260px, 100% - var(--floor) - 84px - var(--safe-top, 0px));
@@ -87,8 +88,8 @@ body:not([data-ui-state="playing"]) .touch-drive,
 .touch-drive button[aria-pressed=true] { color: #fff8d7; }
 .touch-actions [data-touch-action=map] { left: var(--edge); width: 64px; }
 .touch-drive [data-touch-key=handbrake] {
-  left: 50%;
-  width: clamp(68px, 18vmax, 138px);
+  left: var(--brake-x);
+  width: 74px;
   font-size: 10px;
   letter-spacing: .10em;
 }
@@ -96,6 +97,11 @@ body:not([data-ui-state="playing"]) .touch-drive,
   font-size: 9px;
   text-transform: uppercase;
   text-shadow: 0 1px 3px #06101a;
+}
+.touch-drive [data-touch-key=handbrake][aria-pressed=true] {
+  color: #ffd08a;
+  border-radius: 24px;
+  background: radial-gradient(ellipse, #220f05a6, transparent 70%);
 }
 /* Keep the warning symbol for the moment the brake actually engages. */
 .touch-drive [data-touch-key=handbrake][aria-pressed=false] svg,
@@ -110,7 +116,7 @@ body:not([data-ui-state="playing"]) .touch-drive,
 .touch-drive .controls [data-touch-key=brake] {
   transform: translate(-50%,50%);
   bottom: calc(var(--floor) + 15px);
-  left: clamp(122px, 37.44vmin, 165px);
+  left: var(--brake-x);
   width: clamp(62px, 19vmin, 80px);
   height: clamp(62px, 19vmin, 80px);
 }
@@ -235,3 +241,12 @@ body:not([data-ui-state="playing"]) .touch-drive,
 }
 .touch-drive [data-engaged] .touch-track::after { border-color: var(--ink); }
 .touch-drive [data-braking] .touch-track { opacity: .5; }
+
+/* Leave the thumb rings legible while clearing sightlines either side. */
+.touch-drive [data-touch-rail] .touch-scale::before,
+.touch-drive .steering .touch-track::before {
+  opacity: .32;
+  transition: opacity .24s ease;
+}
+.touch-drive [data-engaged] .touch-scale::before,
+.touch-drive .steering[data-engaged] .touch-track::before { opacity: 1; }

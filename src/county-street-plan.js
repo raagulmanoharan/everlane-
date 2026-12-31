@@ -1,5 +1,5 @@
 import {createCooperativePlanCache} from './cooperative-plan-cache.js';
-import {worksSurface} from './crosstown-street.js';
+import {worksSurface,onAlderApron} from './crosstown-street.js';
 import {civicSurface,civicAt,civicLanePolygons} from './civic-spaces.js';
 import {countyBuildingMassing} from './county-building-massing.js';
 import {roadPolygon,polygonArea,subtractRoadPolygon} from './road-paving.js';
@@ -151,13 +151,13 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */
 export function countyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
   if(!world.county)return false;
-  if(worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
+  if(onAlderApron(world.county,x,z,margin)||worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
   if(margin>=0&&knownPavementDistance>margin)return false;
   return streetPlanExcludes(countyStreetPlan(world,Math.floor((x+32)/64)*64,Math.floor((z+32)/64)*64),x,z,margin);
 }
 export function* buildCountyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
   if(!world.county)return false;
-  if(worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
+  if(onAlderApron(world.county,x,z,margin)||worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
   // Only a matching immutable plan/point can prove the walk/path scan false.
   if(margin>=0&&knownPavementDistance>margin)return false;
   const ox=Math.floor((x+32)/64)*64,oz=Math.floor((z+32)/64)*64,plan=yield* buildCountyStreetPlan(world,ox,oz);

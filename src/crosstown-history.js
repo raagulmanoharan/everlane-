@@ -34,9 +34,70 @@ export function drawHistoricNames(ctx){
   ctx.restore();
  }
 }
-function plaque(batch,title,x,y,z,w,h){
+function plaque(sign,title,x,y,z,w,h){
  const v=1-(firstRow+streetNames.indexOf(title)*72+70)/labelHeight;
- batch('sign').face(x,y,z,w,h,0xffffff,.005,v,.99,68/labelHeight);
+ sign.face(x,y,z,w,h,0xffffff,.005,v,.99,68/labelHeight);
+}
+
+// Extend the two corner businesses onto the narrow ends facing the
+// approach. Reuse the frontage lettering and shutter scan at metre scale.
+export function dressEntrance(batch,world,lot,name,end){
+ const store=name==='ALDER STORES';
+ const trim=batch('steel'),panels=batch('shop'),sign=batch('sign'),slabs=batch('concrete');
+ const parts=[trim,panels,sign,slabs];
+ for(const piece of parts)piece.frame(end);
+ const width=lot.depth*.6,half=width*.5;
+ // The masonry has an actual opening three bays wide. The delivery door
+ // and the pair of postal windows sit back from the pilasters.
+ trim.box(0,1.94,.54,width,4.15,.14,iron);
+ const bays=store?1:2;
+ for(let i=0;i<bays;i++){
+  const span=width/bays,x=span*(i-(bays-1)/2);
+  if(store){
+   // Sliding steel shutters either side of a removable centre post.
+   for(const d of [-1,1]){
+    panels.face(d*width*.24,.1,.32,width*.48,3.25,0xadcfca,.006,.008,.354,.25,.48);
+    trim.box(d*.21,1.12,.238,.28,.09,.15,brass);
+   }
+   trim.box(0,1.71,.29,.135,3.43,.16,iron);
+   for(let k=0;k<12;k++)trim.face(0,.26+k*.25,.297,width-.28,.024,0x363d3c);
+  }else{
+   panels.face(x,.12,.25,span-.15,3.05,0xf6edd7,.005,.674,.49,.255,.5);
+   trim.box(x,.14,.01,span,.21,.66,zinc);
+   trim.box(x,3.13,.01,span,.22,.65,cream);
+  }
+ }
+ for(const d of [-1,1]){
+  trim.box(d*(half-.09),1.96,.08,.34,4.04,.82,store?zinc:cream);
+  trim.box(d*(half-.1),.33,-.06,.42,.69,.79,iron);
+ }
+ trim.box(0,3.69,.06,width+.36,.8,.94,store?iron:oxide);
+ trim.box(0,4.03,-.4,width+.48,.09,.26,zinc);
+ plaque(sign,name,0,3.35,-.42,store?5.9:5.7,.72);
+ if(!store){
+  // Shallow folded canopy, projecting clear of the loading path.
+  trim.quad([half,2.71,-1.23],[-half,2.71,-1.23],[-half,3.34,-.29],[half,3.34,-.29],oxide);
+  trim.box(0,2.63,-1.23,width,.18,.08,oxide);
+  for(let i=-2;i<=2;i++)trim.box(i*width/4,2.65,-.51,.062,.081,1.42,iron);
+  trim.box(0,1.55,.04,.17,3.12,.76,cream);
+  trim.box(2.7,1.24,-.017,1.16,.94,.58,oxide);
+  trim.box(2.7,1.38,-.327,.82,.083,.062,iron);
+ }else{
+  trim.box(0,3.28,-.32,width+.3,.12,.78,zinc);
+  for(const d of [-1,1]){
+   trim.box(d*3.93,3.08,-.18,.47,.21,.46,iron);
+   trim.face(d*3.93,3.02,-.416,.35,.104,cream);
+  }
+ }
+ // Paving follows the sampled verge. Stop at the existing footway, leaving
+ // the planted strip and the traffic surface on the far side untouched.
+ const sample=(u,v)=>[u,world.groundHeightAt(end.x+u*slabs.r+v*slabs.s,end.z-u*slabs.s+v*slabs.r)-end.y+.069,v];
+ const {lo,hi,back,front}=end;
+ for(let u=lo;u<hi;u+=2.4)for(let z=back;z<front;z+=2.2){
+  const a=Math.min(u+2.38,hi),b=Math.min(z+2.18,front);
+  slabs.quad(sample(u,z),sample(u,b),sample(a,b),sample(a,z),0xffffff,z/3,u/3,(b-z)/3,(a-u)/3);
+ }
+ for(const piece of parts)piece.frame(lot);
 }
 
 // Retain the original footprint, recesses and upper residential floors.
@@ -72,7 +133,7 @@ export function civicFront(batch,name,w,front){
  if(name==='flats')return;
  const width=name.length>14?12.15:8.8;
  b.box(0,3.58,front-.4,width+.18,.85,.2,iron);
- plaque(batch,name,0,3.21,front-.51,width,.74);
+ plaque(batch('sign'),name,0,3.21,front-.51,width,.74);
  if(name==='POST OFFICE'){
   b.box(3.76,1.17,front-.31,1.12,.78,.32,oxide);
   b.box(3.76,1.36,front-.49,.64,.072,.1,iron);
@@ -129,7 +190,7 @@ function serviceStation(batch,b){
  b.box(0,-.15,0,5.3,.72,1.74,0x746958);
  b.box(0,4.19,0,8.1,.45,5,iron);
  b.box(0,3.98,0,8.12,.095,5.03,zinc);
- plaque(batch,'MERE MOTOR SPIRIT',0,4.01,-2.52,6.12,.37);
+ plaque(batch('sign'),'MERE MOTOR SPIRIT',0,4.01,-2.52,6.12,.37);
  for(const x of [-1.94,1.94]){
   b.box(x,2,0,.29,4,.31,rust);
   b.box(x,.83,-.46,.82,1.31,.63,oxide);
@@ -196,7 +257,7 @@ export function neighbourhood(batch,world,p){
    b.box(0,1.09,0,.91,2.29,.91,glass);
    b.box(0,2.33,0,1.07,.26,1.07,oxide);
    b.box(0,2.51,0,.95,.13,.95,rust);
-   plaque(batch,'TELEPHONE',0,2.233,-.54,.98,.192);
+   plaque(batch('sign'),'TELEPHONE',0,2.233,-.54,.98,.192);
    for(const dx of [-.45,.45])for(const dz of [-.45,.45])b.box(dx,1.05,dz,.091,2.4,.091,oxide);
    for(let i=0;i<=6;i++)for(const s of [-1,1]){
     b.box(0,.33+i*.301,s*.46,.93,.052,.075,rust);

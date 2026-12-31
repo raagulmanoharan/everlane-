@@ -5,17 +5,24 @@ import {live} from './render/surface-nodes.js';
 
 /** One soft contact draw fitted to actual tyre contacts, including bridge decks. */
 export function createContactShadow(scene,world){
-  const geometry=new THREE.PlaneGeometry(2.4,5.2,4,8);geometry.rotateX(-Math.PI/2);
+  // The mobile renderer omits the sun shadow map. Carry the soft footprint
+  // under the full rear overhang (the lenses sit at z=2.40 m), with enough
+  // room for the falloff to reach zero before the edge of the plane.
+  const mobile=world.mobile,width=mobile?2.8:2.4,depth=mobile?5.8:5.2;
+  const geometry=new THREE.PlaneGeometry(width,depth,4,8);geometry.rotateX(-Math.PI/2);
   const original=geometry.attributes.position.array.slice();
   const uniforms={strength:{value:.61},tyres:{value:Array.from({length:4},()=>new THREE.Vector3(0,0,0))}};
   const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   material.uniforms=uniforms;
   material.colorNode=Fn(()=>{
-    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.80,2.19));
+    const local=uv().sub(.5).mul(vec2(width,-depth));
+    const edge=abs(local).sub(mobile?vec2(.86,2.34):vec2(.80,2.19));
     const bodyDistance=length(max(edge,0)).add(min(max(edge.x,edge.y),0));
-    const alpha=float(1).sub(smoothstep(-.09,.36,bodyDistance)).mul(live(uniforms.strength)).mul(1.27).toVar();
+    const alpha=float(1).sub(smoothstep(-.09,mobile ? .50 : .36,bodyDistance))
+      .mul(live(uniforms.strength)).mul(mobile?1.46:1.27).toVar();
+    const patch=mobile?vec2(.225,.38):vec2(.264,.46);
     for(let i=0;i<4;i++){
-      const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.264,.46));
+      const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(patch);
       alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.76).mul(tyre.z));
     }
     return vec4(0,0,0,min(.94,alpha));

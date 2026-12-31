@@ -30,6 +30,8 @@ function clipBoom(a,b,box,end){
 /** First-person eye and stable, terrain-aware third-person chase camera. */
 export function createDrivingCameras(camera,world,cockpit){
   let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
+  // Desktop compatibility mode can share the phone's render budget.
+  const phone=world.mobile&&globalThis.document?.documentElement?.dataset.device!=='desktop';
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
   const clipBore=createBoreClip(world.county);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
@@ -162,16 +164,18 @@ export function createDrivingCameras(camera,world,cockpit){
       }
       followHeading.set(-Math.sin(tracking.yaw),0,-Math.cos(tracking.yaw));
       const direction=tracking.yaw+tracking.orbit;
-      // Keep more verge motion in the foreground as road speed rises.
-      const distance=6.6-.14*pace;
-      const height=clamp(2.18-pitch*4-.13*pace,1.7,5.4);
+      // Clear the roof on small screens. Ease back slightly to preserve
+      // the sedan's size, and release the lift on a deliberate orbit.
+      const lift=phone ? 1-smoothstep(Math.abs(tracking.orbit),.08,.9) : 0;
+      const distance=6.6-.14*pace+.15*lift;
+      const height=clamp(2.18-pitch*4-.13*pace+.26*lift,1.7,5.4);
       // Follow the road's vertical attitude, not suspension chatter. The
       // bounded, damped chassis pitch also works on elevated roads and jumps;
       // no expensive terrain probes or route-specific camera overrides.
       const slope=Math.tan(followGrade)*Math.cos(tracking.orbit);
       offset.set(Math.sin(direction)*distance,height-slope*distance,Math.cos(direction)*distance);
       desired.copy(position).add(offset);
-      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.44+Math.tan(followGrade)*1.5;
+      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.44+.32*lift+Math.tan(followGrade)*1.5;
       // Preview the turn at speed and respect a deliberate orbit.
       const look=lead*(1-smoothstep(Math.abs(yaw),.08,.9));
       target.x+=followHeading.z*look;target.z-=followHeading.x*look;

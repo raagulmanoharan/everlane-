@@ -79,10 +79,13 @@ export function bankGutter(b,p,terrainY){
     const x=(k-1)*1.14+r()*.44;
     mat(b,r,x,.23+r()*.22,1.33+r()*.98,.51+r()*.53,(u,v)=>surface(u,v)+k*.003);
   }
-  const count=3+Math.floor(saturation*6);
+  // Let scoured sections stay clear and keep the tallest growth in
+  // damp pockets. Cluster the rest around a single pavement fracture.
+  if(saturation<.33||p.seed%7===0)return;
+  const count=2+Math.floor(saturation*6),centre=(r()-.5)*1.55;
   for(let k=0;k<count;k++){
-    const x=(r()-.5)*3.7,z=.28+r()*1.29;
-    const h=(.42+1.02*saturation)*(.55+.83*r());
+    const x=centre+(r()-.5)*2.15,z=.28+r()*1.29;
+    const h=(.36+.94*saturation)*(.46+.86*r());
     b.plant(x,floor+grade*sign*x,z,h,k%3===1?'shrub':'grass');
   }
 }
