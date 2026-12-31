@@ -51,10 +51,16 @@ class GlassLighting extends PhysicalLightingModel {
       const shoulder=smoothstep(.35,.74,across);
       const bow=vec4(pane.x.mul(.32).add(shoulder.mul(pane.x).mul(.102)),
         pane.y.sub(1.21).mul(.31).sub(.087),.027,0).mul(rear);
-      const {light,weight,edge}=this.coachwork.sample(normalize(s.get('normal').add(modelViewMatrix.mul(bow).xyz)));
+      const {light,weight,edge,sky,standby}=this.coachwork.sample(normalize(s.get('normal').add(modelViewMatrix.mul(bow).xyz)));
       // At the rolled edge the glass sees more of the frame. Taper the
       // distant sky capture as the local ceramic surround takes over.
-      const f=weight.mul(mix(rear.mul(.098).add(.235),.78,edge))
+      // Keep a diffuse reflection across the bow while the first five
+      // sky faces load. The live probe takes over at full strength.
+      const fill=rear.mul(standby).mul(.78);
+      const skyLight=sky.mul(smoothstep(.99,1.42,pane.y).mul(.48).add(.25));
+      const response=weight.add(fill);
+      const reflected=skyLight.mul(fill).add(light.mul(weight)).div(response.max(.001));
+      const f=response.mul(mix(rear.mul(.098).add(.235),.78,edge))
         .mul(float(1).sub(rear.mul(shoulder).mul(.28)));
       // The dark ceramic mask and the exterior grid treatment
       // stay on the outside of the backlight. No overlay in cockpit view.
@@ -65,7 +71,7 @@ class GlassLighting extends PhysicalLightingModel {
       // preserve normal alpha blending and avoid a framebuffer copy.
       const alpha=diffuseColor.a;
       const next=alpha.mul(float(1).sub(f)).add(f);
-      builder.context.outgoingLight.assign(mix(builder.context.outgoingLight,light,f.div(next.max(.001))).mul(screen));
+      builder.context.outgoingLight.assign(mix(builder.context.outgoingLight,reflected,f.div(next.max(.001))).mul(screen));
       alpha.assign(next);
     });
     // Dissolve only a pane inside the lens's near-focus distance. Applied

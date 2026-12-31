@@ -117,10 +117,10 @@ class Batch {
   face(x,y,z,w,h,tone,...uv){
     this.quad([x+w/2,y,z],[x-w/2,y,z],[x-w/2,y+h,z],[x+w/2,y+h,z],tone,...uv);
   }
-  box(x,y,z,w,h,d,tone){
+  box(x,y,z,w,h,d,tone,flush=false){
     const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,k=y+h/2,t=y-h/2;
     this.face(x,t,l,w,h,tone);
-    this.face(x,t,r,-w,h,tone);
+    if(!flush)this.face(x,t,r,-w,h,tone);
     this.quad([a,t,l],[a,t,r],[a,k,r],[a,k,l],tone);
     this.quad([b,t,r],[b,t,l],[b,k,l],[b,k,r],tone);
     this.quad([a,k,l],[a,k,r],[b,k,r],[b,k,l],tone);
@@ -150,19 +150,23 @@ class Batch {
 function* facade(batch,lot){
   const name=civicName(lot),shuttered=!hasMasonryFront(name);
   const {width:w,depth:d,height:h,index:n,floors}=lot;
-  const shop=batch('shop'),brick=batch('brick'),trim=batch('steel'),glass=batch('glass');
+  const shop=batch('shop'),brick=batch('brick'),trim=batch('steel');
   const front=-d/2,store=4.05,rows=floors-1,cols=Math.round(w/3.1),bays=5;
   const tone=swatches[n%6],lintel=n%2?stone:zinc;
   const facia=n%3===0?iron:oxide;
   // Full-height returns use the same coursing but have a dark damp plinth.
   for(const side of [-1,1]){
     const x=side*w/2,a=side*d/2;
-    brick.quad([x,0,a],[x,0,-a],[x,h,-a],[x,h,a],tone,0,0,1.25,floors/4,.42);
+    // Align the five end bays with the pilasters. The deeper ground
+    // storey and the upper windows follow the same datum as the shop.
+    const phase=((n+side+4)%4)/4;
+    brick.quad([x,0,a],[x,0,-a],[x,store,-a],[x,store,a],tone,phase,0,1.25,.25,.40);
+    brick.quad([x,store,a],[x,store,-a],[x,h,-a],[x,h,a],tone,phase,.25,1.25,rows/4,.92);
     trim.box(x, .12,0,.15,.93,d,iron);
     trim.box(x,h-.1,0,.19,.24,d+.37,lintel);
     trim.box(x,store,0,.13,.24,d+.13,facia);
     trim.box(x*.99,h/2,front-.09,.13,h,.185,iron);
-    for(let j=0;j<5;j++)trim.box(x,2.1,side*(j-2)*d/5,.33,4.21,.23,oxide);
+    for(let j=1;j<5;j++)trim.box(x,2.1,side*(j/5-.5)*d,.33,4.21,.23,oxide);
     trim.box(x*.66,h+.72,1+side*2,.76,1.44,.92,oxide);
     trim.box(x*.66,h+1.47,1+side*2,1,.14,1.05,stone);
   }
@@ -192,14 +196,14 @@ function* facade(batch,lot){
     }
     yield;
   }
+  // Sashes live in the masonry. Keep only the exposed five faces of
+  // each projecting sill and stop its return at the brick plane.
   for(let i=0;i<cols;i++){
     const x=w*((i+.5)/cols-.5);
     for(let j=0;j<rows;j++){
       const y=store+(j+.11)*2.95;
-      trim.box(x,y,front-.044,1.81,.155,.28,lintel);
+      trim.box(x,y,front-.092,1.81,.155,.184,lintel,true);
       if((i*13+n+j*7)%9===0)trim.asset('Cooler',x,y+.24,front);
-      // Intermittent reflective upper lights between the original painted mullions.
-      if((i+j+n)%4===0)glass.face(x,y+1.15,front-.018,1.32,.81,0x373d3c);
     }
     yield;
   }

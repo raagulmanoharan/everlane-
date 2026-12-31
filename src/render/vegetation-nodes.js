@@ -192,10 +192,14 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       // Seed lives in the vertex stream, independent of the screen or wind.
       const hue=mix(vec3(.78,.94,.87),vec3(1.36,1.05,.71),seed);
       const light=plant?smoothstep(.04,.85,local.y.div(plantHeight)):canopy;
-      if(plant)color=color.mul(mix(vec3(.59,.63,.40),vec3(1.02,.76,.47),seed));
+      // Wet streets and sheltered verges share fewer ochre tips than
+      // the exposed dry grass. Preserve dry straw and the snow blend.
+      if(plant)color=color.mul(mix(vec3(.59,.63,.40),vec3(1.02,.76,.47),seed))
+        .mul(mix(vec3(1),vec3(.73,.93,.96),wet));
       const cluster=sin(local.x.mul(1.78).add(seed.mul(13))).mul(sin(local.z.mul(2.31).add(local.y.mul(1.6))));
       color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.29,1.24,.81),light))
         .mul(cluster.mul(.12).add(.98));
+      if(!plant)color=color.mul(mix(vec3(.77,.83,.91),vec3(1.05,1.03,.98),light));
       // Dried clusters follow a limb in local space, including in the wind.
       if(!evergreen){
         const dry=smoothstep(.36,.92,cluster.add(seed.mul(.36))).mul(light).mul(.65);

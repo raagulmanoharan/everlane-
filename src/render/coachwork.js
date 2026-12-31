@@ -15,8 +15,10 @@ export function createCoachworkProbe(renderer){
   for(const camera of rig.children)camera.userData.foliageProxy=true;
   const eye=new Vector3(),center={value:eye},strength={value:0};
   const contributors=[];
+  let horizon;
   let faces=0,age=0,since=0,submitted=0;
   function bind(sky,trees){
+    horizon=sky.material.uniforms?.fogColor;
     for(const source of [sky,...trees]){
       const proxy=new Mesh(source.geometry,source.material);
       proxy.frustumCulled=false;
@@ -43,9 +45,14 @@ export function createCoachworkProbe(renderer){
     // Keep the captured radiance in scene space. Boosting the bright
     // half of the sky made pale paint converge on the window highlight.
     const light=capture;
-    const weight=live(strength).mul(smoothstep(-.035,.225,r.y));
+    const above=smoothstep(-.035,.225,r.y);
+    const weight=live(strength).mul(above);
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);
-    return {light,weight,edge};
+    // A broad sky estimate during the initial sweep, gated by the same
+    // reflected elevation as the live cube. Never lift the ground.
+    const standby=above.sub(weight);
+    const sky=horizon&&!softPaint?live(horizon,'color'):vec3(0);
+    return {light,weight,edge,sky,standby};
   }
   function update(dt,position,exterior,reduced){
     if(!exterior){strength.value=0;age=3;return;}

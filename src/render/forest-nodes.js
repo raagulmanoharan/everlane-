@@ -86,7 +86,8 @@ export function configureForestCards(material,u){
     // entire union of two crowns. Open the sky between overlapping limbs
     // while keeping the distant forest and its haze silhouette unchanged.
     const detail=smoothstep(.16,.38,h).mul(float(1).sub(smoothstep(140,390,dist)));
-    const coverageCut=float(.35).add(overlap.mul(.42)).add(detail.mul(.17));
+    const fringe=smoothstep(.42,.84,h).mul(float(1).sub(smoothstep(190,440,dist)));
+    const coverageCut=float(.35).add(overlap.mul(.42)).add(detail.mul(.17)).add(fringe.mul(.052));
     If(alpha.lessThan(coverageCut),()=>Discard());
     const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
@@ -96,7 +97,15 @@ export function configureForestCards(material,u){
     // the card's horizontal axis once per vertex, including mirror views.
     const side=varying(dot(vec2(facing.y,facing.x.negate()),live(atmosphereUniforms.sunDirection,'vec3').xz));
     const key=exposure.add(uv().x.sub(.5).mul(side).mul(1.42)).clamp();
-    const leafColor=foliageReflectance(color).mul(mix(vec3(.98,1.17,1.22),vec3(3.2,3.0,2.1),key)).mul(mix(1,1.25,detail));
+    // The diffuse atlas already encodes twig groups. Preserve holes in
+    // the canopy and give the sheltered side a different sky exposure
+    // from tips facing the light, without a second normal texture.
+    const sheltered=smoothstep(.18,.86,traits.b);
+    const lit=key.mul(.66).add(sheltered.mul(.34));
+    const habit=varying(fract(shape.w.mul(2.73)));
+    const dye=mix(vec3(.82,.95,1.06),vec3(1.11,1.04,.88),habit);
+    const leafColor=foliageReflectance(color).mul(mix(vec3(.59,.78,.90),vec3(3.7,3.54,2.68),lit))
+      .mul(mix(1,1.18,detail)).mul(dye);
     color.assign(mix(color.mul(vec3(.81,.72,.61)),leafColor,traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));

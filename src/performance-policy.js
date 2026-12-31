@@ -10,9 +10,12 @@ export const SCENE_TIERS=Object.freeze([
 
 // Keep the same road graph and physics. iOS starts with the smaller
 // native ring. The shared scene budget can promote it after stable frames.
+// The phone has a single native tree level. Keep its silhouette solid
+// for longer instead of leaving a wide band of overlapping stippled
+// crowns. A 10 m handover still spans 12 frames at 90 km/h and 30 Hz.
 export const PHONE_TIERS=Object.freeze([
- Object.freeze({trees:Object.freeze([18,30,50,78]),mirrorHz:10}),
- Object.freeze({trees:Object.freeze([12,22,40,60]),mirrorHz:7}),
+ Object.freeze({trees:Object.freeze([18,30,64,74]),mirrorHz:10}),
+ Object.freeze({trees:Object.freeze([12,22,50,60]),mirrorHz:7}),
 ]);
 export const PHONE_PIXELS=1080*504, RECOVERY_PIXELS=720*360;
 export function renderPixelLimits(width,height,dpr=1,mobile=false,reduced=false){
