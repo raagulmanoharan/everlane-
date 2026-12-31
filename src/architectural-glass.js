@@ -1,5 +1,5 @@
 import {DoubleSide,FrontSide,PhysicalLightingModel} from 'three/webgpu';
-import {vec2,float,uv,positionLocal,positionView,normalViewGeometry,dFdx,dFdy,cross,normalize,length,min,max,abs,dot,smoothstep,diffuseColor} from 'three/tsl';
+import {vec2,vec3,float,floor,mix,uv,positionLocal,positionView,normalViewGeometry,dFdx,dFdy,cross,normalize,length,min,max,abs,dot,smoothstep,diffuseColor} from 'three/tsl';
 import {MeshPhysicalNodeMaterial} from './render/materials.js';
 import {surfaceLayer,projectedUV,reliefNormal,noise2,live,detailFade} from './render/surface-nodes.js';
 
@@ -36,7 +36,11 @@ export function createArchitecturalGlass({backed=false,wetness={value:.85}}={}){
   defines:{MATERIAL_RELIEF:1},
  });
  m.userData.glazing={backed,ior:1.5};m.userData.preserveUv=true;
- const p=positionLocal,n=normalize(cross(dFdx(p),dFdy(p))),coords=projectedUV(p,n),pane=uv();
+ const p=positionLocal,n=normalize(cross(dFdx(p),dFdy(p))),coords=projectedUV(p,n);
+ // Town panes carry a constant, even UV offset per opening. Recover
+ // the original [0,1] seal coordinates, including both exact endpoints.
+ const code=backed?floor(uv().x.mul(.5)):float(0);
+ const pane=uv().sub(vec2(code.mul(2),0));
  // Pane UVs locate seals. Convert their edge width approximately to metres so
  // a large shelter pane does not acquire metre-wide opaque borders.
  const span=length(dFdx(p)).add(length(dFdy(p))).div(max(length(dFdx(pane)).add(length(dFdy(pane))),1e-6));
@@ -47,10 +51,12 @@ export function createArchitecturalGlass({backed=false,wetness={value:.85}}={}){
  const wet=live(wetness),resolved=detailFade(coords,.012,.08);
  const height=streak.sub(.5).mul(.000018).mul(resolved).mul(wet.mul(.7).add(.3));
  const glassNormal=reliefNormal(normalViewGeometry,height);
+ const roll=code.mul(.10);
+ const shade=smoothstep(.975,1.025,pane.y.add(roll)).mul(code.min(1));
  const coating=dirt.mul(.8).add(.012),fresnel=float(1).sub(abs(dot(glassNormal,normalize(positionView.negate())))).pow(5).mul(.96).add(.04);
  if(!backed)m.glassCoating=coating;
  surfaceLayer(m,'architectural-glazing',35,s=>backed?{
-  color:s.color.mul(wear.mul(.22).add(.86)),roughness:float(.85),
+  color:mix(s.color,vec3(.136,.128,.103),shade.mul(.82)).mul(wear.mul(.22).add(.86)),roughness:float(.85),
   clearcoat:float(1).sub(dirt.mul(.42)),clearcoatRoughness:dirt.mul(.65).add(.045),clearcoatNormal:glassNormal,
  }:{
   normal:glassNormal,roughness:dirt.mul(.7).add(.045),

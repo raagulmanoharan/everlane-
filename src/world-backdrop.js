@@ -110,7 +110,7 @@ export function createWorldBackdrop(world){
   }
   g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5000,0),Math.hypot(settings.size*.72,15000));
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
-  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index]));
+  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index],cutouts[index]));
   const sector=sectors.get(g);yield* sector.updateBounds();
   const mesh=sector.group;mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }

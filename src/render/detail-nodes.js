@@ -72,3 +72,19 @@ export function silhouetteFade(m,start,end){
  const d=length(positionWorld.sub(cameraPosition));m.maskNode=(m.maskNode||float(1).greaterThan(0)).and(d.lessThan(end));
  surfaceLayer(m,'silhouette-range',120,s=>({alpha:s.alpha.mul(float(1).sub(smoothstep(start,end,d)))}));
 }
+
+// Resolve the rhythm of the near elevations without drawing individual
+// panes at skyline range. Integrate towards the average glazing fraction
+// below one pixel per floor, so distant rows do not shimmer on the move.
+export function skylineWindows(m){
+ const bay=uv(),width=footprint(bay),cell=fract(bay).sub(vec2(.5,.55)).abs();
+ const edge=max(cell.x.sub(.217),cell.y.sub(.275)),aa=width.mul(.48).max(.035);
+ const pane=float(1).sub(smoothstep(aa.negate(),aa,edge));
+ const glass=mix(pane,.24,smoothstep(.32,.93,width));
+ const base=smoothstep(0,1.25,bay.y).mul(.15).add(.85);
+ const upright=float(1).sub(smoothstep(.05,.3,normalWorldGeometry.y.abs()));
+ surfaceLayer(m,'skyline-bays',75,s=>({
+   color:mix(s.color,s.color.mul(base).mul(mix(vec3(1),vec3(.26,.34,.42),glass)),upright),
+   roughness:mix(s.roughness,.37,glass.mul(upright))
+ }));
+}

@@ -5,6 +5,32 @@ import {markDirtySpan} from './render/upload-ranges.js';
 
 export const UNDERSTORY_POOL_CAPACITY=2048;
 
+// Dense plants also cast shadows. Never repartition the matrix buffer
+// between the sun and the driver's camera. Trim a hidden suffix using
+// each view independently, including when looking behind the vehicle.
+function trimShrubs(pool){
+ const {mesh,slots}=pool,frustum=new THREE.Frustum(),clip=new THREE.Matrix4();
+ const root=new THREE.Vector3(),guard=new THREE.Sphere();
+ let count=0;
+ mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+  count=mesh.count;
+  if(camera.isArrayCamera||pool.dynamic)return;
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
+  // These pools are direct children of the scene, with world-space
+  // roots. Compression can bring any leaf down to the root plane.
+  for(let i=count-1;i>=0;i--){
+   const bound=slots[i];
+   if(!bound)break;
+   root.fromArray(mesh.instanceMatrix.array,i*16+12);
+   guard.center.copy(root);
+   guard.radius=(bound.radius+root.distanceTo(bound.center))*1.5+.25;
+   if(frustum.intersectsSphere(guard))break;
+   mesh.count=i;
+  }
+ };
+ mesh.onAfterRender=()=>{mesh.count=count;};
+}
+
 /** One shared instanced draw per botanical form/LOD across all terrain tiles.
  * Staged chunks never render early; releasing a chunk retires its roots on the
  * same world update. Buffers are allocated once and never grow while driving. */
@@ -31,7 +57,9 @@ export function createUnderstoryBatches(scene){
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
      const restore=stage.high?null:installPlantVisibility(mesh,{partial:true});
-     pool={mesh,restore,count:0,high:stage.high,slots:[]};pools.set(key,pool);
+     pool={mesh,restore,count:0,high:stage.high,slots:[]};
+     if(stage.high&&prototype.kind==='shrub')trimShrubs(pool);
+     pools.set(key,pool);
     }
     stagePools.push(pool);
    }

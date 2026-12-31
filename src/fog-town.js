@@ -29,11 +29,27 @@ export function* buildFogTownBuilding(kit,lot){
     for(const i of g.index?.array||Array.from({length:p.count},(_,i)=>i))out.indices.push(start+i);
   };
   const box=(x,y,z,w,h,d,m)=>{if(w<.001||h<.001||d<.001)return;append(unitBox,m,true,{x,y,z,w,h,d});};
+  const shades=Alea(lot.id,'blinds');
   const plane=(x,y,z,w,h,m,angle=Math.PI)=>{
     if(!m)return;if(!parts.has(m))parts.set(m,{positions:[],normals:[],uvs:[],indices:[]});
     const out=parts.get(m),start=out.positions.length/3,c=Math.cos(angle),s=Math.sin(angle);
-    for(const [u,v] of [[-1,1],[1,1],[-1,-1],[1,-1]]){out.positions.push(x+c*u*w/2,y+v*h/2,z-s*u*w/2);out.normals.push(s,0,c);out.uvs.push((u+1)/2,(v+1)/2);}
+    // Vary upper windows without new material batches or using the
+    // generator that determines shop closures, signage and reclamation.
+    const blind=m===kit.townGlass&&y>2.7&&shades()<.42?2*(2+Math.floor(shades()*7)):0;
+    for(const [u,v] of [[-1,1],[1,1],[-1,-1],[1,-1]]){out.positions.push(x+c*u*w/2,y+v*h/2,z-s*u*w/2);out.normals.push(s,0,c);out.uvs.push(blind+(u+1)/2,(v+1)/2);}
     out.indices.push(start,start+2,start+1,start+2,start+3,start+1);
+  };
+  // One measured head and transom per window assembly. Keep heavy
+  // physical frames on the lower floors. Upper bars subtend just a few
+  // pixels and can share the glazing plane, including warehouse divisions.
+  const sash=(o,y,face,height,treatment)=>{
+    const bar=(x,base,w,h,finish)=>{
+      if(o.row>=2)plane(x,base,face-.008,w,h,finish);
+      else box(x,base,face+.025,w,h,.065,finish);
+    };
+    if(treatment!=='civic')bar(o.x,y,.06,height-.08,kit.trim);
+    if(plan.family!=='loft'||o.row<2)bar(o.x,y+.12,o.w-.1,.06,kit.trim);
+    if(treatment==='warehouse')for(const side of [-1,1])bar(o.x+side*o.w/3,y,.045,height-.08,kit.metal);
   };
   // Foundation below graded ground; no floating concrete pad.
   box(0,-.06,0,lot.width+.12,.36,lot.depth+.12,kit.brick);
@@ -73,7 +89,7 @@ export function* buildFogTownBuilding(kit,lot){
       const height=o.t-o.b,y=(o.b+o.t)/2,face=front+(o.door?0:treatment==='bay-front'?.04:inset);
       plane(o.x,y,face+.27,o.w,height,o.door?kit.wood:kit.dark);
       if(!o.door&&!o.boarded)plane(o.x,y,face+.06,o.w-.12,height-.12,glass);
-      if(elevation&&o.row>=3){
+      if(o.row>=3){
         // At upper storeys the real shell recess and large piers/bay cheeks
         // provide depth; thin trim strips do not need six hidden box faces.
         for(const side of [-1,1])plane(o.x+side*o.w/2,y,face-.145,.085,height+.10,kit.townTrim);
@@ -92,11 +108,7 @@ export function* buildFogTownBuilding(kit,lot){
         box(o.x,o.b+.06,face-.02,o.w-.06,.09,.09,kit.metal);
       }
       else if(o.boarded){for(const y of [o.b+.30,o.b+.75,o.b+1.20])box(o.x,y,face-.08,o.w+.04,.22,.055,kit.wood);}
-      else{
-        if(treatment!=='civic')box(o.x,y,face+.025,.06,height-.08,.065,kit.trim);
-        if(plan.family!=='loft'||o.row<2)box(o.x,y+.12,face+.025,o.w-.1,.06,.065,kit.trim);
-        if(treatment==='warehouse')for(const side of [-1,1])box(o.x+side*o.w/3,y,face+.025,.045,height-.08,.065,kit.metal);
-      }
+      else sash(o,y,face,height,treatment);
       if(!o.door&&treatment==='bay-front'){
         for(const side of [-1,1])box(o.x+side*(o.w/2+.13),y,front+.24,.18,height+.28,.46,wall);
         box(o.x,o.b-.34,front+.24,o.w+.44,.51,.46,wall);box(o.x,o.t+.11,front+.18,o.w+.56,.16,.48,kit.townTrim);

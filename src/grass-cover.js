@@ -1,3 +1,4 @@
+import {installGrassRows} from './render/grass-rows.js';
 import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
@@ -49,6 +50,10 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const mesh=world.acquireGrass(capacity);
     mesh.userData.detailVariants ||= new Uint8Array(capacity);
     mesh.count=0;
+    if(split&&world.grassViewer){
+      const rows=mesh.userData.grassRows??=installGrassRows(mesh,grid/2,world.grassViewer,tuftProfile(world).fade?.[1]??GRASS_FADE[1]);
+      rows.reset();
+    }
     return {mesh,minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity};
   };
   const patches=[acquirePatch()];
@@ -122,6 +127,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     patchData.minX=Math.min(x,patchData.minX);patchData.maxX=Math.max(x,patchData.maxX);
     patchData.minY=Math.min(surface.y,patchData.minY);patchData.maxY=Math.max(surface.y,patchData.maxY);
     patchData.minZ=Math.min(z,patchData.minZ);patchData.maxZ=Math.max(z,patchData.maxZ);
+    grass.userData.grassRows?.include(iz%(grid/2),used,x,surface.y,z);
     grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used,tint);
   }
   const batch=split?new THREE.Group():patches[0].mesh;

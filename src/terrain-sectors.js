@@ -3,31 +3,40 @@ import * as THREE from 'three';
 // One vertex grid and one index buffer per LOD, reused for the lifetime of
 // the terrain pool. Reorder whole rows of cells once. Disjoint draw ranges
 // let Three test each sector separately for the player and each mirror.
-// One adaptive patch is two rows high. Trim at that granularity even
-// on a grazing mirror view, without splitting the draw or the index buffer.
+// Use two-row strips on regular grids and compact diagonal groups
+// on adaptive grids, without splitting the draw or index buffer.
 const divisions=4,stripRows=2;
 
 // A large sector can just touch the edge of a mirror or wrap behind
 // the car. Trim only whole index strips outside this camera's frustum.
 // Keep one draw, with its original winding, holes and LOD transitions.
-function installStripCull(mesh,strips){
+function installStripCull(mesh,strips,cutout){
   const view=mesh.geometry,clip=new THREE.Matrix4(),frustum=new THREE.Frustum();
   let start,count;
+  const hidden=({box})=>{
+    if(!frustum.intersectsBox(box))return true;
+    // The three axis-aligned rings translate independently on publication.
+    // Read the current finer rectangle, including the shader's seam margin.
+    if(!cutout)return false;
+    const m=mesh.matrixWorld.elements;
+    return box.min.x+m[12]>cutout.x&&box.max.x+m[12]<cutout.z&&
+      box.min.z+m[14]>cutout.y&&box.max.z+m[14]<cutout.w;
+  };
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
     start=view.drawRange.start;count=view.drawRange.count;
     if(camera.isArrayCamera)return;
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
     frustum.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
     let first=0,last=strips.length-1;
-    while(first<=last&&!frustum.intersectsBox(strips[first].box))first++;
+    while(first<=last&&hidden(strips[first]))first++;
     if(first>last){view.setDrawRange(start,0);return;}
-    while(last>first&&!frustum.intersectsBox(strips[last].box))last--;
+    while(last>first&&hidden(strips[last]))last--;
     const begin=strips[first].start;
     view.setDrawRange(begin,strips[last].end-begin);
   };
   mesh.onAfterRender=()=>view.setDrawRange(start,count);
 }
-export function terrainSectors(grid, material, reduction=null) {
+export function terrainSectors(grid, material, reduction=null, cutout=null) {
   const {widthSegments:n}=grid.parameters;
   if (n%divisions) throw Error('Terrain grid must divide evenly into sectors');
   const cells=n/divisions, src=grid.index.array, ordered=reduction?null:new src.constructor(src.length);
@@ -48,10 +57,10 @@ export function terrainSectors(grid, material, reduction=null) {
     view.boundingSphere=new THREE.Sphere();
     const mesh=new THREE.Mesh(view,material);
     group.add(mesh);
-    const strips=Array.from({length:Math.ceil(cells/stripRows)},(_,i)=>({
+    const strips=reduction?mountainBlocks(x,z,cells,n):Array.from({length:Math.ceil(cells/stripRows)},(_,i)=>({
       box:new THREE.Box3(),start:start+i*stripRows*cells*6,end:start+Math.min((i+1)*stripRows,cells)*6*cells
     }));
-    installStripCull(mesh,strips);
+    installStripCull(mesh,strips,cutout);
     sectors.push({x,z,view,strips});
   }
   if(ordered)src.set(ordered);
@@ -63,6 +72,13 @@ export function terrainSectors(grid, material, reduction=null) {
     const p=grid.attributes.position;
     for(const {x,z,view,strips} of sectors){
       let low=Infinity,high=-Infinity;
+      if(rebuild){
+        // Bounds were accumulated during index emission.
+        const bounds=new THREE.Box3();
+        for(const block of strips)bounds.union(block.box);
+        bounds.getBoundingSphere(view.boundingSphere);
+        continue;
+      }
       let stripLow=Infinity,stripHigh=-Infinity;
       for(let row=z;row<=z+cells;row++){
         if(row%16===0)yield;
@@ -90,6 +106,18 @@ export function terrainSectors(grid, material, reduction=null) {
     }
   }
   return {group, updateBounds};
+}
+
+// The common clipped areas are the inner corner (a finer ring) and
+// either side of the view. Walk diagonally across the viewing cone,
+// preserving locality in both axes, with one draw per sector as before.
+function mountainBlocks(x,z,cells,n){
+  const size=cells%8===0?8:2,blocks=[];
+  for(let j=0;j<cells;j+=size)for(let i=0;i<cells;i+=size){
+    const a=x<n/2?cells-i-size:i,b=z<n/2?cells-j-size:j;
+    blocks.push({x:x+i,z:z+j,size,order:a-b,box:new THREE.Box3()});
+  }
+  return blocks.sort((a,b)=>a.order-b.order);
 }
 
 // Thin only the distant display mesh, using the original elevations, normals
@@ -123,13 +151,24 @@ function adaptiveIndices(grid,sectors,cells,{error,seam}){
       }
     }
     cursor=0;
-    for(const {x,z,view,strips} of sectors){
+    for(const {view,strips} of sectors){
       const start=cursor;
-      for(let j=z;j<z+cells;j+=2){
-        if(j%8===0)yield;
-        const strip=strips[Math.floor((j-z)/stripRows)];
-        if((j-z)%stripRows===0)strip.start=cursor;
-        for(let i=x;i<x+cells;i+=2){
+      let blockIndex=0;
+      for(const strip of strips){
+        const {x,z,size,box}=strip;
+        if(blockIndex++%6===0)yield;
+        strip.start=cursor;
+        let low=Infinity,high=-Infinity;
+        for(let j=z;j<=z+size;j++)for(let i=x;i<=x+size;i++){
+          const y=p.getY(j*row+i);
+          if(y<low)low=y;
+          if(y>high)high=y;
+        }
+        const first=z*row+x,last=(z+size)*row+x+size;
+        box.min.set(p.getX(first),low,p.getZ(first));
+        box.max.set(p.getX(last),high,p.getZ(last));
+        box.expandByScalar(1);
+        for(let j=z;j<z+size;j+=2)for(let i=x;i<x+size;i+=2){
           const a=j*row+i,b=a+row*2,c=b+2,d=a+2,k=j/2*blocks+i/2;
           if(detail[k]){
             cell(a);cell(a+1);cell(a+row);cell(a+row+1);

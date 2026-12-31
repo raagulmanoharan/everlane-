@@ -143,7 +143,7 @@ export function volumeStage(uniforms){
 
 	const sunVisibility = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
-		If( shadowEnabled.lessThan( .5 ), () => {
+		If( shadowEnabled.lessThanEqual( 0. ), () => {
 
 			return 1.;
 
@@ -160,7 +160,9 @@ export function volumeStage(uniforms){
 
 		const stored = (sunShadow.sample( q.xy ).level(0).r).toVar();
 
-		return smoothstep( q.z.sub( .002 ), q.z.add( .0005 ), stored );
+		// Fade the solar occlusion of mist through twilight. Below the
+		// horizon the previous map cannot describe the moving fog.
+		return mix( 1., smoothstep( q.z.sub( .002 ), q.z.add( .0005 ), stored ), shadowEnabled );
 
 	}, { p: 'vec3', return: 'float' } );
 

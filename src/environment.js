@@ -289,7 +289,14 @@ export class Environment {
     this.sun.position.set(this._anchor.x+east*(151+172*light),this._anchor.y+elevation*(86+40*light),this._anchor.z-295+221*light);
     atmosphereUniforms.sunDirection.value.subVectors(this.sun.position,this._anchor).normalize();
     this.sun.target.position.copy(this._anchor);
-    if(this.sun.castShadow)this.stabilizeSun(this.sun);
+    if(this.sun.castShadow){
+      this.stabilizeSun(this.sun);
+      // Establish the native depth binding even on a night launch. Once
+      // the sun is down there is no directional contribution to redraw.
+      // Keep the light and its pipelines resident for the first dawn frame.
+      const shadow=this.sun.shadow;
+      shadow.autoUpdate=!shadow.map||this.sun.intensity>0;
+    }
     this.sun.target.updateMatrixWorld();
 
     this._stormState=this.storm.update(dt,{elapsed:this.elapsed,weatherAmount:this._weather,rainIntensity:this._rainIntensity,cloudCover:this._cloudCover,seasonIndex},this._anchor);

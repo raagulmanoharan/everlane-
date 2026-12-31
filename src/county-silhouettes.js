@@ -2,9 +2,9 @@ import {frontageWall} from './county-frontages.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {attribute,float,texture} from 'three/tsl';
 import {live} from './render/surface-nodes.js';
-import {silhouetteFade} from './render/detail-nodes.js';
+import {silhouetteFade,skylineWindows} from './render/detail-nodes.js';
 import * as THREE from 'three';
-import {countyBuildingMassing,countyRoofTriangles} from './county-building-massing.js';
+import {countyBuildingMassing,countyRoofTriangles,countyElevationColumns} from './county-building-massing.js';
 import {deckRailQuads} from './authored-road-surfaces.js';
 import {riverRoadRecognition} from './river-road-recognition.js';
 import {roadSurfaceCoordinates} from './surfaces.js';
@@ -66,8 +66,13 @@ export function createCountySilhouettes(world){
   const stats={builds:0,cancelled:0,maxSliceMs:0,buildCpuMs:0,buildSlices:0,buildMaxSliceMs:0,batches:0,triangles:0,bytes:0,roads:0,groundRoads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};
   if(!county)return{update(){},dispose(){},get state(){return{enabled:false,...stats,pending:false};}};
   const groundRoadId=county.manifest?.riverOfHills?.roadId||null;
+  const walls=new Set();
   const getMaterial=source=>{
-    if(!materials.has(source))materials.set(source,proxyMaterial(source,world));
+    if(!materials.has(source)){
+      const proxy=proxyMaterial(source,world);
+      if(walls.has(source))skylineWindows(proxy);
+      materials.set(source,proxy);
+    }
     return materials.get(source);
   };
 
@@ -82,17 +87,19 @@ export function createCountySilhouettes(world){
       ...([world.paintMaterial,world.centerPaintMaterial].includes(source)?[['stripeSpan','stripeSpan',2],['stripeAcross','stripeAcross',3]]:[])
     ];
     const bucket=source=>{let out=local.groups.get(source);if(!out){out={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};for(const [,field]of attributes(source))out[field]=[];local.groups.set(source,out);}return out;};
-    const triangle=(a,b,c,material,owner,uvScale=3.8,cell=null,frame=null)=>{
+    const triangle=(a,b,c,material,owner,uvScale=3.8,cell=null,frame=null,bays=null)=>{
       if(!material)return;
       const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
       let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
       const length=Math.hypot(nx,ny,nz);if(length<1e-8)return;nx/=length;ny/=length;nz/=length;
       const out=bucket(material);
+      let corner=0;
       for(const p of [a,b,c]){
         const localPoint=[p[0]-tile.x,p[1],p[2]-tile.z];
         out.positions.push(...localPoint);out.normals.push(nx,ny,nz);
         for(let k=0;k<3;k++){out.min[k]=Math.min(out.min[k],localPoint[k]);out.max[k]=Math.max(out.max[k],localPoint[k]);}
-        out.uv.push((Math.abs(ny)>.65?p[0]:Math.abs(nx)>.5?p[2]:p[0])/uvScale,(Math.abs(ny)>.65?p[2]:p[1])/uvScale);
+        if(bays)out.uv.push(...bays[corner++]);
+        else out.uv.push((Math.abs(ny)>.65?p[0]:Math.abs(nx)>.5?p[2]:p[0])/uvScale,(Math.abs(ny)>.65?p[2]:p[1])/uvScale);
         out.owners.push(...owner);
         if(out.surfaceRoad)out.surfaceRoad.push(...(cell?roadSurfaceCoordinates(cell,p[0],p[2]):[0,0]));
         if(out.trackDistance)out.trackDistance.push(...(cell?roadSurfaceCoordinates(cell,p[0],p[2]):[0,1000]));
@@ -115,9 +122,22 @@ export function createCountySilhouettes(world){
         triangle(points[a],points[reverse?c:b],points[reverse?b:c],material,owner,3.8,cell,frame);
       }
     };
-    const box=(x,y,z,w,h,d,angle,material,owner)=>{
+    const box=(x,y,z,w,h,d,angle,material,owner,plan=null)=>{
       const co=Math.cos(angle),si=Math.sin(angle),transform=p=>[x+co*p[0]*w+si*p[2]*d,y+p[1]*h,z-si*p[0]*w+co*p[2]*d];
-      for(const points of boxTriangles)triangle(...points.map(transform),material,owner,3);
+      // Architectural PBR uses metre projection. Reuse the otherwise
+      // idle UV pair to carry whole bays and storeys, including setbacks.
+      const floors=plan?Math.max(1,Math.round(h/plan.storey)):0;
+      const count=(span,side)=>countyElevationColumns(span,plan.elevation,side).columns.length;
+      const front=plan?count(w,false):0,side=plan?count(d,true):0;
+      for(const points of boxTriangles){
+        let bays=null;
+        if(plan){
+          const axis=points.every(p=>p[0]===points[0][0])?2:0;
+          const flat=points.every(p=>p[1]===points[0][1]);
+          bays=points.map(p=>flat?[0,0]:[(p[axis]+.5)*(axis===2?side:front),(p[1]+.5)*floors]);
+        }
+        triangle(...points.map(transform),material,owner,3,null,null,bays);
+      }
     };
     try{
       for(tile of request.tiles){
@@ -190,7 +210,8 @@ export function createCountySilhouettes(world){
           const stone=lot.variant!==1||lot.type==='barn';
           const wall=lot.fogTown?frontageWall(kit,lot):lot.type==='hall'||!stone?kit.limewash:kit.houseColors[(lot.facadeTone||0)%kit.houseColors.length];
           const co=Math.cos(lot.angle),si=Math.sin(lot.angle),transform=p=>[lot.x+co*p[0]+si*p[2],lot.y+p[1],lot.z-si*p[0]+co*p[2]];
-          for(const m of massing.masses){const p=transform([m.x,m.y,m.z]);box(...p,m.w,m.h,m.d,lot.angle,m.role==='roof'?kit.roof:wall,owner);}
+          walls.add(wall);
+          for(const m of massing.masses){const p=transform([m.x,m.y,m.z]);box(...p,m.w,m.h,m.d,lot.angle,m.role==='roof'?kit.roof:wall,owner,m.role==='wall'?massing:null);}
           for(const roof of massing.roofs){const points=countyRoofTriangles(roof);for(let i=0;i<points.length;i+=3)triangle(...points.slice(i,i+3).map(transform),kit.roof,owner,3);}
           local.buildings++;yield;
         }
