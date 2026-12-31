@@ -1,3 +1,5 @@
+import {crossStreetTerrace} from './county-building-massing.js';
+
 // Reuse the building kit. The entire block shares a construction period and
 // level of vacancy, including stretches split into several junction arcs.
 // Near shells and the distant skyline must agree on the dominant wall.
@@ -58,6 +60,10 @@ export function frontage(lot){
 
 export function frontageWall(kit,lot,period=frontage(lot)){
   const finish=kit.storyWall?.(lot);if(finish)return finish;
+  if(crossStreetTerrace(lot)){
+    if(lot.facadeTone===1&&kit.townWalls[2])return kit.townWalls[2];
+    if(lot.facadeTone===3&&kit.townWalls[1])return kit.townWalls[1];
+  }
   // Small repairs on individual parcels interrupt long runs of one finish.
   const tone=period.wall===null||lot.facadeTone===4?(lot.facadeTone||0):period.wall;
   return period.wall===3&&tone===3&&kit.brick?kit.brick:kit.townWalls[tone%kit.townWalls.length];

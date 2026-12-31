@@ -13,10 +13,22 @@ const elevations={
   civic:{name:'civic',bayWidth:5.4,windowWidth:1.10,windowHeight:1.88,wallInset:.34,paired:true},
 };
 
+// The long paired terraces on the cross street include converted mill
+// premises. Use the surveyed finish code for the frontage and its proxy.
+// No change to party walls, roof volumes, parcels or collision.
+export function crossStreetTerrace(lot){
+  return lot.countyRoad==='cross-2-4'&&lot.fogTown&&lot.architectureFamily==='terrace'
+    &&!lot.crosstown&&!lot.pilotRole&&!lot.pilotCentre;
+}
+
 /** Block-level material/massing stays coherent, while neighbouring premises
  * have distinct real construction systems. Stable lot order avoids the unlucky
  * all-identical random draw that flattened entire visible streets. */
 export function countyBuildingElevation(lot){
+  if(crossStreetTerrace(lot)){
+    if(lot.facadeTone===1)return elevations['bay-front'];
+    if(lot.facadeTone===2)return elevations.warehouse;
+  }
   if(countyBuildingFamily(lot)!=='masonry')return null;
   const numeric=Number(String(lot.id).split(':').at(-1));
   const ordinal=Number.isFinite(numeric)?numeric:Math.floor(hash(lot.id)*65536);
