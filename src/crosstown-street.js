@@ -17,7 +17,7 @@ export function alderApron(lot){
  if(!store&&lot.id!=='mere-city:lot:10247')return null;
  const side=store?1:-1;
  return {...civicWorld(lot,side*lot.width*.5,0),side,y:lot.y,angle:lot.angle-side*Math.PI*.5,
-   lo:store?-6.7:-5.8,hi:store?5.8:11.3,back:-6.25,front:.25};
+   lo:store?-11.35:-5.8,hi:store?6.3:11.35,back:store?-10.1:-8.1,front:.25};
 }
 export function onAlderApron(county,x,z,margin=0){
  if(!county?.manifest?.crosstown||Math.abs(x-(WEST+27))>14+margin||Math.abs(z+21380)>33+margin)return false;

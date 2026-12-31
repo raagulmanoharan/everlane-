@@ -91,11 +91,27 @@ export function dressEntrance(batch,world,lot,name,end){
  }
  // Paving follows the sampled verge. Stop at the existing footway, leaving
  // the planted strip and the traffic surface on the far side untouched.
- const sample=(u,v)=>[u,world.groundHeightAt(end.x+u*slabs.r+v*slabs.s,end.z-u*slabs.s+v*slabs.r)-end.y+.069,v];
+ const sample=(u,v)=>{
+  const grade=world.groundHeightAt(end.x+u*slabs.r+v*slabs.s,end.z-u*slabs.s+v*slabs.r)-end.y;
+  // Drain down from the raised threshold to the forecourt, tying into
+  // the existing walk on the street side.
+  const fall=Math.min(1,Math.max(0,-v/4.5));
+  return [u,.015+(grade+.112-.015)*fall,v];
+ };
  const {lo,hi,back,front}=end;
- for(let u=lo;u<hi;u+=2.4)for(let z=back;z<front;z+=2.2){
+ for(let u=lo;u<hi-.02;u+=2.4)for(let z=back;z<front-.02;z+=2.2){
   const a=Math.min(u+2.38,hi),b=Math.min(z+2.18,front);
   slabs.quad(sample(u,z),sample(u,b),sample(a,b),sample(a,z),0xffffff,z/3,u/3,(b-z)/3,(a-u)/3);
+ }
+ // Fold the outside lip back to the field instead of exposing a
+ // paper-thin edge where the grade drops away from the doors.
+ for(const u of [lo,hi]){
+  for(let z=back;z<front-.02;z+=2.2){
+   const a=sample(u,z),b=sample(u,Math.min(z+2.2,front));
+   const foot=q=>[q[0],q[1]-.45,q[2]];
+   if(u===lo)trim.quad(foot(a),foot(b),b,a,zinc,0,0,1,1,.32);
+   else trim.quad(foot(b),foot(a),a,b,zinc,0,0,1,1,.32);
+  }
  }
  for(const piece of parts)piece.frame(lot);
 }
