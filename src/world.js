@@ -6,6 +6,7 @@ import {roadWoods} from './road-woods.js';
 import {createIslandDetails} from './site-details.js';
 import {createHeadlandModels} from './headland-models.js';
 import {headlandTrees} from './headland-woods.js';
+import {terrainSectors} from './terrain-sectors.js';
 import {refineRidges} from './ridge-detail.js';
 import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
@@ -135,8 +136,8 @@ export class World {
     this.textureLoader=textureLoader;
     this.greywaterPilot=greywater;
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;
-    // A phone keeps the same complete near tiles through launch and play.
-    // The extra ring is a swap reserve, never a new, stationary build queue.
+    // The smaller departure window expands into this driving reserve.
+    // The extra ring holds recently visited tiles for turns and reversals.
     this.radius=mobile?3:4;this.retentionRadius=this.radius+1;this.gridSize=2*this.retentionRadius+1;
     this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=mobile?(2*this.radius+1)**2:this.gridSize**2;
     prepareDrainage(county);
@@ -1120,7 +1121,14 @@ export class World {
     // visible behind Keeper Pier. Keep the wider county backdrop independent.
     const g=yield* this.buildTerrainGeometry(ox,oz,2048,128,true),samples=new Float32Array(this.roadSamples.length);
     for(let i=0;i<=512;i++){if(i%16===0)yield;const z=oz-1024+i*4,p=this.regionAt(z);samples[i*4]=this.roadCenter(z);samples[i*4+1]=p.weights.mountain;samples[i*4+2]=p.weights.village;samples[i*4+3]=this.roadHalfWidth(z);}
-    const group=new THREE.Group();group.userData.ownedGeometries=[g];group.add(new THREE.Mesh(g,this.farMaterial));group.position.set(ox,0,oz);
+    const group=new THREE.Group();group.userData.ownedGeometries=[g];group.position.set(ox,0,oz);
+    // Split the regular grid into conservative, view-specific draw ranges.
+    // The adaptive pass inserts extra summits and has its own index layout.
+    if(g.attributes.position.count===129*129&&g.index.count===128*128*6){
+      const sectors=terrainSectors(g,this.farMaterial);
+      yield* sectors.updateBounds();
+      group.add(sectors.group);
+    }else group.add(new THREE.Mesh(g,this.farMaterial));
     yield* this.buildHighwayProfile(ox,oz,group,{length:2048,step:4,lower:.035});
     for(const side of [-1,1])yield* this.buildRibbon(oz,ox,z=>side*(this.roadHalfWidth(z)-.25)-.055,z=>side*(this.roadHalfWidth(z)-.25)+.055,this.paintMaterial,group,.035,undefined,2048,4,false,true);
     return{group,samples,oz,key};

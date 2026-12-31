@@ -2,7 +2,7 @@ import {nearHill} from './crosstown-street.js';
 import {updateGrass} from 'three.terrain.js';
 import {tuftProfile} from './groundcover-profile.js';
 import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
-import {chunkWindow} from './streaming.js';
+import {chunkWindow,openingWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
@@ -105,14 +105,16 @@ export function preloadWorld(world,position,options={}) {
 }
 
 const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
-// Same opening coverage as the synchronous recovery/QA path, but construction
+// By default match synchronous recovery/QA coverage. A departure heading
+// selects the smaller initial driving reserve. Construction
 // uses longer bounded slices before driving starts. Workers, input and the loading UI
 // can progress between slices; no playable frame sees a partial opening.
-export async function preloadWorldAsync(world,position,{initialDistance=220,onProgress=()=>{},yieldTask=yieldToBrowser,...options}={}){
+export async function preloadWorldAsync(world,position,{initialDistance=220,departureYaw,onProgress=()=>{},yieldTask=yieldToBrowser,...options}={}){
   if(world.boundary().outside(position.x,position.z))return world.state;
   if(!(initialDistance>0))throw Error('Invalid initial streaming distance');
   if(world.preloading)throw Error('World preload is already active');
   if(world.ensureHill)await world.ensureHill(position);
+  world.departure=departureYaw===undefined?null:openingWindow(position,{size:world.size,radius:world.radius,yaw:departureYaw});
   world.preloadDistance=initialDistance;world.lastCell='';
   world.preloading=true;world.cooperativePreload=true;
   let completed=-1,wasBuilding=false;
@@ -130,7 +132,7 @@ export async function preloadWorldAsync(world,position,{initialDistance=220,onPr
       await yieldTask();
     }while(wasBuilding||pending());
   }finally{
-    world.preloading=false;world.cooperativePreload=false;world.preloadDistance=Infinity;world.lastCell='';
+    world.preloading=false;world.cooperativePreload=false;world.departure=null;world.preloadDistance=Infinity;world.lastCell='';
   }
   return world.state;
 }
@@ -273,11 +275,11 @@ function stepTile(job,trace){
   return trace?trace.measure('chunk-step',job.key,()=>job.task.next()):job.task.next();
 }
 
-// A phone may wait several display callbacks for its previous GL fence.
+// A device may wait several display callbacks for its previous GL fence.
 // Advance only the existing off-scene generator, never upload, publish,
 // step physics or queue a second tile. A long wait can finish at most one.
-export function prepareWhileGpuBusy(world){
-  if(!world.mobile||world.disposed||world.preloading||world.chunkJob?.ready)return;
+export function prepareWhileGpuBusy(world,{desktop=false}={}){
+  if((!world.mobile&&!desktop)||world.disposed||world.preloading||world.chunkJob?.ready)return;
   const end=performance.now()+2,trace=world.streamDiagnostics;
   const job=world.chunkJob||beginTile(world,world.lastPosition,trace);
   if(!job||!world.targetKeys.has(job.key))return;
@@ -337,7 +339,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
   const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection||turned;world.streamDirection=direction;
   if(reversed&&cell===world.lastCell&&world.streamCursor<world.pendingChunks.length){
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
+    const plan=world.departure??chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>needsTile(world,c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
   world.ensureHill?.(position);
@@ -351,7 +353,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   }
   if(cell!==world.lastCell){
     world.lastCell=cell;world.updateDistant(cx,cz);
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,maxDistance:world.preloading?world.preloadDistance:Infinity});
+    const plan=world.departure??chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.targetKeys=new Set(plan.wanted.map(c=>c.key));
     // A one-tile retention band keeps old offscreen detail alive while its
     // replacement reserve is built. Teleports drop only remote obsolete tiles.
@@ -448,6 +450,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
       }
     }
   }
+  // Release survey samples when the normal reserve is complete, also
+  // after a relocation that drains a different set of keys.
+  if(world.openingGround&&!world.preloading&&!world.chunkJob&&world.streamCursor===world.pendingChunks.length)world.openingGround=null;
   if(coverageDirty)updateCoverage(world,cx,cz);
   if(world.mobile&&!world.preloading&&!recovery&&!world.chunks.has(cell))world.lateGroundUpdates=(world.lateGroundUpdates||0)+1;
   if(!waiting)world.discoverySilhouettes?.update(position);

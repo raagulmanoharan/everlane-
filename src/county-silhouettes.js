@@ -250,7 +250,7 @@ export function createCountySilhouettes(world){
         const bounds=new THREE.Box3();
         for(const p of pieces){bounds.expandByPoint(new THREE.Vector3(p.data.min[0]+p.x,p.data.min[1],p.data.min[2]+p.z));bounds.expandByPoint(new THREE.Vector3(p.data.max[0]+p.x,p.data.max[1],p.data.max[2]+p.z));}
         geometry.boundingBox=bounds;geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());if(geometry.hasAttribute('stripeSpan'))geometry.boundingSphere.radius+=MAX_MARKING_RASTER_PAD;triangles+=vertices/3;yield;
-        bytes+=indexCountyView(mesh,pieces,COUNTY_SILHOUETTES.fadeEnd,geometry.hasAttribute("stripeSpan")?MAX_MARKING_RASTER_PAD:0);
+        bytes+=indexCountyView(mesh,pieces,COUNTY_SILHOUETTES.fadeEnd,geometry.hasAttribute("stripeSpan")?MAX_MARKING_RASTER_PAD:0,world);
       }
       published=true;return{group:root,stats:{...counts,triangles,bytes,batches:root.children.length},request};
     }finally{if(!published)disposeGroup(root);}

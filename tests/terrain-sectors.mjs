@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {terrainSectors} from '../src/terrain-sectors.js';
 import {finishBuild} from '../src/cooperative.js';
 
-for(const n of [192,256]){
+for(const n of [128,192,256]){
  const grid=new THREE.PlaneGeometry(8192,8192,n,n);
  grid.rotateX(-Math.PI/2);
  const source=grid.index.array.slice(),p=grid.attributes.position;
@@ -83,3 +83,84 @@ for(const seam of [8,16]){
  grid.dispose();
 }
 console.log('Phone terrain retains ridges, area, winding, seams and buffer identity on rebuild');
+
+// Test the actual submitted ranges against a reference per-face frustum
+// check. Reuse the same buffers after each rebuild and each mirror turn.
+for(const mode of [null,{error:.35,seam:8},{error:4,seam:16}]){
+ const n=64,grid=new THREE.PlaneGeometry(2048,2048,n,n);
+ grid.rotateX(-Math.PI/2);
+ const {group,updateBounds}=terrainSectors(grid,new THREE.MeshBasicMaterial(),mode);
+ group.position.set(-24425,0,-58547);group.updateMatrixWorld();
+ const camera=new THREE.PerspectiveCamera(61,16/9,.045,48000);
+ const clip=new THREE.Matrix4(),frustum=new THREE.Frustum(),bounds=new THREE.Box3(),point=new THREE.Vector3();
+ const p=grid.attributes.position;
+ let tested=0;
+ for(let i=0;i<16;i++){
+  if(!(i%4)){
+   for(let j=0;j<p.count;j++)p.setY(j,Math.sin(j*.046+i)*15+Math.sin(j*.002)*67);
+   finishBuild(updateBounds());
+  }
+  camera.coordinateSystem=i%2?THREE.WebGPUCoordinateSystem:THREE.WebGLCoordinateSystem;
+  camera.position.copy(group.position).add(new THREE.Vector3(i*53-410,50,145));
+  camera.rotation.set(-.11,i*.43,.04,'YXZ');
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem);
+  for(const mesh of group.children){
+   const g=mesh.geometry,range={...g.drawRange};
+   mesh.onBeforeRender(null,null,camera);
+   const {start,count}=g.drawRange;
+   assert(start>=range.start&&start+count<=range.start+range.count);
+   for(let j=range.start;j<range.start+range.count;j+=3){
+    if(j>=start&&j<start+count)continue;
+    bounds.makeEmpty();
+    for(let k=0;k<3;k++)bounds.expandByPoint(point.fromBufferAttribute(p,g.index.getX(j+k)).applyMatrix4(mesh.matrixWorld));
+    assert(!frustum.intersectsBox(bounds),'trimmed a potentially visible face');
+    tested++;
+   }
+   mesh.onAfterRender();
+   assert.deepEqual(g.drawRange,range);
+  }
+ }
+ assert(tested>10000);
+ grid.dispose();
+}
+console.log('Per-camera clipping preserves all potentially visible faces after terrain reuse');
+
+// The detailed ring publishes separately. Every omitted triangle must
+// lie wholly inside its new hole or outside the actual camera frustum.
+{
+ const grid=new THREE.PlaneGeometry(8192,8192,128,128);
+ grid.rotateX(-Math.PI/2);
+ const hole=new THREE.Vector4();
+ const {group,updateBounds}=terrainSectors(grid,new THREE.MeshBasicMaterial(),{error:1,seam:8},hole);
+ group.position.set(-24400,0,-58700);group.updateMatrixWorld();
+ finishBuild(updateBounds());
+ const camera=new THREE.PerspectiveCamera(58,16/9,.1,40000);
+ const p=grid.attributes.position,point=new THREE.Vector3(),bounds=new THREE.Box3();
+ let interior=0;
+ for(let i=0;i<24;i++){
+   const x=group.position.x+Math.sin(i*.5)*370,z=group.position.z+Math.cos(i*.5)*420;
+   hole.set(x-1536,z-1536,x+1536,z+1536);
+   camera.position.set(x,90,z);camera.rotation.set(-.16,i*.29,0,'YXZ');
+   camera.coordinateSystem=i%2?THREE.WebGLCoordinateSystem:THREE.WebGPUCoordinateSystem;
+   camera.updateProjectionMatrix();camera.updateMatrixWorld();
+   const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem);
+   for(const mesh of group.children){
+     const {geometry:g}=mesh,full={...g.drawRange};
+     mesh.onBeforeRender(null,null,camera);
+     const {start,count}=g.drawRange;
+     for(let j=full.start;j<full.start+full.count;j+=3){
+       if(j>=start&&j<start+count)continue;
+       bounds.makeEmpty();
+       for(let k=0;k<3;k++)bounds.expandByPoint(point.fromBufferAttribute(p,g.index.getX(j+k)).applyMatrix4(mesh.matrixWorld));
+       if(!frustum.intersectsBox(bounds))continue;
+       assert(bounds.min.x>hole.x&&bounds.min.z>hole.y&&bounds.max.x<hole.z&&bounds.max.z<hole.w);
+       interior++;
+     }
+     mesh.onAfterRender();assert.deepEqual(g.drawRange,full);
+   }
+ }
+ assert(interior>0);
+ grid.dispose();
+ console.log({coveredFaces:interior});
+}

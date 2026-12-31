@@ -43,3 +43,22 @@ for(const backend of [T.WebGPUCoordinateSystem,T.WebGLCoordinateSystem]){
 mesh.onBeforeRender(null,null,new T.ArrayCamera());
 assert.equal(g.drawRange.count,positions.length/3);
 console.log({views:288,fixtureTriangles:n,submitted:drawn});
+
+// A detailed tile replaces only its own proxy triangles. Removal restores
+// those indices without camera movement or rebuilding material batches.
+{
+ const owners=new Float32Array(g.attributes.position.count*2);
+ for(let i=0;i<owners.length;i+=12)owners[i]=owners[i+2]=owners[i+4]=1;
+ g.setAttribute('proxyOwner',new T.BufferAttribute(owners,2));
+ const world={nearCoverageOrigin:new T.Vector2(),nearCoverageData:new Uint8Array(16),gridSize:2,nearCoverage:{version:0}};
+ indexCountyView(mesh,pieces,1500,1,world);
+ mesh.onBeforeRender(null,null,cam);
+ const original=g.index.array.slice(0,g.drawRange.count);
+ assert(original.length>0);
+ world.nearCoverageData[4]=255;world.nearCoverage.version++;
+ mesh.onBeforeRender(null,null,cam);
+ assert.deepEqual(g.index.array.slice(0,g.drawRange.count),original.filter(i=>i%6>=3));
+ world.nearCoverageData[4]=0;world.nearCoverage.version++;
+ mesh.onBeforeRender(null,null,cam);
+ assert.deepEqual(g.index.array.slice(0,g.drawRange.count),original);
+}

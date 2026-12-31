@@ -39,7 +39,35 @@ const transferPaths = typeof __COUNTY_DELIVERY__ === 'undefined' ? null : __COUN
 const phoneManifestURL = typeof __PHONE_MANIFEST__ === 'undefined' ? null : __PHONE_MANIFEST__;
 const phonePavementURL = typeof __PHONE_PAVEMENT__ === 'undefined' ? null : __PHONE_PAVEMENT__;
 
-// Only built mobile clients use compressed paging. Source checkouts and
+import {departure} from './atlas-prefetch.js';
+
+// Download the outlying roads after the first frame. Retrying a failed
+// request never publishes partial pages or duplicates concurrent transfers.
+async function fetchDeparture(fetcher){
+  const [response,{openDeparture}]=await Promise.all([
+    fetcher(departure.start),import('./phone-pavement.js'),
+  ]);
+  if(!response.ok)throw Error('Opening roads unavailable');
+  const packet=await response.arrayBuffer();
+  return length=>{
+    const reader=openDeparture(packet,length);
+    let pending;
+    reader.stream={
+      x:departure.x,z:departure.z,
+      get ready(){return !reader.complete;},
+      load(){
+        if(!reader.complete)return Promise.resolve();
+        return pending??=fetcher(departure.tail,{priority:'low'}).then(async response=>{
+          if(!response.ok)throw Error('County roads unavailable');
+          reader.complete(await response.arrayBuffer());
+        }).finally(()=>{pending=null;});
+      },
+    };
+    return reader;
+  };
+}
+
+// Built mobile clients use compressed paging. Source checkouts and
 // callers supplying alternate releases retain the original file reader.
 async function readPhoneManifest(fetcher) {
   const [response, {openPhoneManifest}] = await Promise.all([
@@ -107,7 +135,9 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     read("trunk.bin", true),
     read("sites.json"),
     read("regions.json"),
-    mobile && phonePavementURL && delivery === transferPaths && fetchPhonePavement(fetcher),
+    departure && delivery === transferPaths
+      ? fetchDeparture(fetcher).catch(()=>fetchPhonePavement(fetcher))
+      : mobile && phonePavementURL && delivery === transferPaths && fetchPhonePavement(fetcher),
   ]);
   const [points, pavement, measuredTerrain, terrain] = await Promise.all([
     readCountyParts(manifest.buffers.roads, manifest.pointFloats, read, mobile),
@@ -117,7 +147,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
     read(manifest.buffers.terrain||'terrain.bin',true),
   ]);
-  return createCountyAtlas({
+  const atlas=createCountyAtlas({
     manifest, parcelAt, roadGrid,
     points,
     trunk,
@@ -127,6 +157,8 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     pavement,
     measuredTerrain,
   });
+  atlas.roadStream=pavement.stream;
+  return atlas;
 }
 
 /** Immutable compact geography; mutable caches hold only nearby render cells.

@@ -8,7 +8,8 @@ export function primeAtlas(mobile,request=fetch){
  const manifest=typeof __PHONE_MANIFEST__==='undefined'?null:__PHONE_MANIFEST__;
  const pavement=typeof __PHONE_PAVEMENT__==='undefined'?null:__PHONE_PAVEMENT__;
  const urls=mobile&&manifest?[manifest]:[COUNTY_ASSET_ROOT+'/manifest.json.gz'];
- if(mobile&&pavement)urls.push(pavement);
+ if(departure)urls.push(departure.start);
+ else if(mobile&&pavement)urls.push(pavement);
  for(const url of urls){
   if(pending.has(url))continue;
   const response=request(url);
@@ -16,9 +17,30 @@ export function primeAtlas(mobile,request=fetch){
   pending.set(url,response);
  }
 }
-export function takeAtlas(url){
+export function takeAtlas(url,options){
  const response=pending.get(url);
- if(!response)return fetch(url);
+ if(!response)return fetch(url,options);
  pending.delete(url);
  return response;
 }
+
+// Shared links, custom routes and saved poses can start anywhere. They must
+// have the full survey before the first location lookup.
+export function departureFor(search,storage,plan){
+ if(!plan)return null;
+ for(const key of new URLSearchParams(search).keys()){
+  if(!['view','stats','time','weather','_vercel_share'].includes(key))return null;
+ }
+ for(const key of ['everwild.crosstown.v1','everwild.drive-starts.v1','elsewhere.free.position.v1','elsewhere.position.v1']){
+  if(storage.getItem(key))return null;
+ }
+ return plan;
+}
+function selectDeparture(){
+ try{
+  if(typeof __ALDER_PAVEMENT__!=='undefined')
+   return departureFor(location.search,localStorage,__ALDER_PAVEMENT__);
+ }catch{/* storage unavailable */}
+ return null;
+}
+export const departure=selectDeparture();

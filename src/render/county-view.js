@@ -5,11 +5,16 @@ import {markDirtyPrefix} from './upload-ranges.js';
 // skyline tiles are behind the camera. Change only the index prefix when
 // the set of potentially visible tiles changes. A turn in place, a mirror
 // or a photo view can all select different tiles without a world rebuild.
-export function indexCountyView(mesh,pieces,fadeEnd,pad){
+export function indexCountyView(mesh,pieces,fadeEnd,pad,world){
  const geometry=mesh.geometry,n=geometry.attributes.position.count;
  if(n<4096||pieces.length<3)return 0;
  const index=new BufferAttribute(n<65535?new Uint16Array(n):new Uint32Array(n),1);
  const clip=new Matrix4(),frustum=new Frustum(),eye=new Vector3();
+ // All three corners carry the same tile address. Skip proxies already
+ // rejected by the coverage texture, retaining the fragment mask as well.
+ const owners=geometry.attributes.proxyOwner?.array;
+ const coverage=owners&&world?.nearCoverage;
+ let version=-1;
  let offset=0;
  const origin=new Vector3();
  const tiles=pieces.map(({data,x,z})=>{
@@ -27,7 +32,8 @@ export function indexCountyView(mesh,pieces,fadeEnd,pad){
   // County roots translate without rotation or scale. The material already
   // discards every fragment at and beyond fadeEnd in world space.
   eye.setFromMatrixPosition(camera.matrixWorld).sub(origin.setFromMatrixPosition(mesh.matrixWorld));
-  let dirty=false;
+  let dirty=coverage&&version!==coverage.version;
+  if(coverage)version=coverage.version;
   for(const tile of tiles){
    const visible=camera.isArrayCamera||frustum.intersectsBox(tile.box)&&tile.box.distanceToPoint(eye)<=fadeEnd+1;
    if(visible!==tile.visible){tile.visible=visible;dirty=true;}
@@ -35,7 +41,16 @@ export function indexCountyView(mesh,pieces,fadeEnd,pad){
   if(!dirty)return;
   let count=0;
   for(const tile of tiles)if(tile.visible){
-   for(let i=tile.first;i<tile.end;i++)index.array[count++]=i;
+   if(!coverage){
+    for(let i=tile.first;i<tile.end;i++)index.array[count++]=i;
+    continue;
+   }
+   const {nearCoverageOrigin:base,nearCoverageData:mask,gridSize:size}=world;
+   for(let i=tile.first;i<tile.end;i+=3){
+    const x=owners[i*2]-base.x,z=owners[i*2+1]-base.y;
+    if(x>=0&&z>=0&&x<size&&z<size&&mask[(z*size+x)*4]>127)continue;
+    index.array[count++]=i;index.array[count++]=i+1;index.array[count++]=i+2;
+   }
   }
   markDirtyPrefix(index,count);
   geometry.setDrawRange(0,count);

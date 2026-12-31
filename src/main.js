@@ -155,20 +155,30 @@ try {
   const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,storyLens:flags.v6||flags.v7,passenger:params.get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
 
-    const worldSeed=COUNTY.seed;
-    await ui.progress('Reading the map…',16);
-    // Overlap the small phone-only chunks with the county download. No
-    // network round trip for touch controls at the end of scene setup.
-    const [county,phoneTextures,touchControls]=await Promise.all([
-      countyReady,
-      mobile && import('./render/phone-textures.js'),
-      touchDevice && import('./touch-drive.js'),
-    ]);
-    const textureDelivery=mobile
-      ?phoneTextures.createPhoneTextureDelivery(undefined,safe,!reduced,!touchDevice)
-      :createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
-    await ui.progress('Gathering the clouds…',20);
-    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,mobile,density,textureLoader:mobile?textureDelivery:undefined});
+  const worldSeed=COUNTY.seed;
+  // Start the panorama and overcast reflection probe while the atlas is
+  // decoding. Neither needs a district, a car or any terrain meshes.
+  const pmrem=new PMREMGenerator(renderer),environmentSize=mobile?128:256;
+  const probeReady=overcastReady.then(hdr=>{
+    try{return pmrem.fromEquirectangular(hdr);}
+    finally{hdr.dispose();}
+  });
+  void probeReady.catch(()=>{});
+  await ui.progress('Reading the map…',16);
+  const [phoneTextures,touchControls]=await Promise.all([
+    mobile && import('./render/phone-textures.js'),
+    touchDevice && import('./touch-drive.js'),
+  ]);
+  const textureDelivery=mobile
+    ?phoneTextures.createPhoneTextureDelivery(undefined,safe,!reduced,!touchDevice)
+    :createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
+  const skyReady=createScenicSky(scene,{renderer,seed:worldSeed,mobile,density,textureLoader:mobile?textureDelivery:undefined});
+  void skyReady.catch(()=>{});
+  const county=await countyReady;
+  await ui.progress('Gathering the clouds…',20);
+  const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,greywater,mobile});
+  const environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'});
+  const sky=await skyReady;
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
@@ -181,11 +191,10 @@ try {
     if(state.storm?.event){const e=state.storm.event;u.lightningDirection.value.set(e.x,e.y,e.z);if(origin)u.lightningDirection.value.sub(origin);}
   }
   syncSky(environment.state);
-  const pmrem=new PMREMGenerator(renderer),environmentSize=mobile?128:256;
   // Real overcast radiance gives wet surfaces broad, structured highlights.
   // The procedural sky remains visible; this probe is convolved only once.
   let envTarget,environmentSource='overcast-hdr';
-  try{const hdr=await overcastReady;envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
+  try{envTarget=await probeReady;}
   catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);sky.material.uniforms.sun.value.set(180,250,80);sky.material.uniforms.fogColor.value.set(0x9ea9a7);sky.userData.updateClouds(true);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
@@ -273,6 +282,9 @@ try {
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
+  const roadStream=county.roadStream;
+  const insideDeparture=p=>Math.abs(p.x-roadStream.x)<550&&Math.abs(p.z-roadStream.z)<550;
+  if(roadStream&&(!onCrosstown||!insideDeparture(destinationPose)))await roadStream.load();
   const openingSurvey=onCrosstown&&destinationPose.direction===1&&journey.free&&!fieldReview
     ?primeOpening(world,destinationPose):null;
   if(flags.v7||launch.play||westStart||lab||(!qa&&flags.v6)){
@@ -404,14 +416,15 @@ try {
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
-  // Preload the initial ring so the first view has a complete landscape.
+  // Start in the actual car, with the local driving surface fully resident.
   await ui.progress('Loading nearby terrain…',72);
-  // The phone loads the complete 7x7 reserve up front. Desktop defers the
-  // corners beyond 220 m. The broad terrain and tree cards stay in both.
-  await openingSurvey;
+  // Keep the complete reserve for directed sequences and survey tools.
+  // Ordinary driving fills the surrounding terrain after the opening.
+  const progressive=!!(await openingSurvey)||!!(journey.free&&!flags.narrative&&!fieldReview&&!qa&&
+    !westStart&&!params.has('encounter')&&Number.isFinite(destinationPose?.yaw));
   world.vegetation.opening=true;
-  await world.preloadAsync(position,{initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
-  world.openingGround=null;world.openingHeights=null;
+  await world.preloadAsync(position,{departureYaw:progressive?initialYaw:undefined,initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
+  world.openingHeights=null;
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settleOpening(yieldOpening);
   world.vegetation.opening=false;
@@ -937,7 +950,27 @@ try {
   }finally{renderer.setRenderTarget(previousTarget);}
   await ui.progress('Checking the view…',99);
   render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
+  // Keep more than 2.8 km of surveyed reserve even if connectivity
+  // disappears. Hold at the edge and automatically retry with backoff.
+  let retryAt=0,retryDelay=1000,loadingRoads=false,nextRoadNotice=0;
+  function extendRoads(){
+    if(!roadStream||roadStream.ready||loadingRoads||performance.now()<retryAt)return;
+    loadingRoads=true;
+    roadStream.load().catch(()=>{
+      retryAt=performance.now()+retryDelay;
+      retryDelay=Math.min(15000,retryDelay*2);
+    }).finally(()=>{loadingRoads=false;});
+  }
+  extendRoads();
   const driveFrame=now=>{
+    if(roadStream&&!roadStream.ready){
+      extendRoads();
+      if(!insideDeparture(position)){
+        previous=now;
+        if(now>=nextRoadNotice){notice('Waiting for county roads…');nextRoadNotice=now+1800;}
+        return;
+      }
+    }
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
     touch?.refresh();
@@ -959,7 +992,7 @@ try {
     }
     const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(!renderer.userData.runtime.frameQueue.available(now)){
-      if(mobile&&budgetActive&&!graphicsLost)prepareWhileGpuBusy(world);
+      if(budgetActive&&!graphicsLost)prepareWhileGpuBusy(world,{desktop:true});
       return;
     }
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();

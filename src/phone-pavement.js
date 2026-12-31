@@ -7,7 +7,7 @@ export const PAGE_BYTES = 32768;
 export const PAGE_LIMIT = 128;
 export const PAGE_MAGIC = 0x31505745; // EWP1, little endian
 
-export function openPhonePavement(bytes, length) {
+export function openPhonePavement(bytes, length, available) {
   const pages = Math.ceil(length * 4 / PAGE_BYTES);
   const headerSize = (pages + 3) * 4;
   if (!Number.isSafeInteger(length) || length<=0 || bytes.byteLength<headerSize)
@@ -21,6 +21,7 @@ export function openPhonePavement(bytes, length) {
   const cache = new Map();
   let last = -1, hot;
   function load(page) {
+    if(available&&!available[page])throw Error("Pavement page not resident: "+page);
     let block = cache.get(page);
     if (block) cache.delete(page);
     else {
@@ -48,4 +49,42 @@ export function openPhonePavement(bytes, length) {
     },
     get residentBytes() { return bytes.byteLength+cache.size*PAGE_BYTES; },
   };
+}
+
+// Keep the original offsets and LRU. Validate each complete packet before
+// making its pages available. Never substitute blank geometry.
+export function openDeparture(packet,length){
+  const pages=Math.ceil(length*4/PAGE_BYTES),size=(pages+3)*4;
+  if(packet.byteLength<size+4)throw Error('Incomplete departure directory');
+  const dir=new DataView(packet),offset=i=>dir.getUint32((2+i)*4,true);
+  const total=offset(pages),n=dir.getUint32(size,true);
+  if(n>=pages||!n||total>length*5+size||packet.byteLength<size+4+n*4)
+    throw Error('Invalid departure directory');
+  const bytes=new Uint8Array(total),available=new Uint8Array(pages);
+  bytes.set(new Uint8Array(packet,0,size));
+  const reader=openPhonePavement(bytes.buffer,length,available);
+  let cursor=size+4+n*4,prior=-1;
+  for(let j=0;j<n;j++){
+    const i=dir.getUint32(size+4+j*4,true);
+    if(i<=prior||i>=pages)throw Error('Invalid departure page');
+    const len=offset(i+1)-offset(i);
+    if(cursor+len>packet.byteLength)throw Error('Incomplete departure page');
+    bytes.set(new Uint8Array(packet,cursor,len),offset(i));
+    available[i]=1;cursor+=len;prior=i;
+  }
+  if(cursor!==packet.byteLength)throw Error('Invalid departure size');
+  const remaining=total-size-(cursor-size-4-n*4);
+  reader.complete=tail=>{
+    const data=tail instanceof ArrayBuffer?new Uint8Array(tail):tail;
+    if(data.byteLength!==remaining)throw Error('Incomplete county roads');
+    let pos=0;
+    for(let i=0;i<pages;i++)if(!available[i]){
+      const len=offset(i+1)-offset(i);
+      bytes.set(data.subarray(pos,pos+len),offset(i));
+      pos+=len;
+    }
+    available.fill(1);
+    delete reader.complete;
+  };
+  return reader;
 }
