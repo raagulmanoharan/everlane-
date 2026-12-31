@@ -140,8 +140,8 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
         const mineralTint=mix(diffuseColor.rgb,vec3(.78,.80,.83),rockCoverage.mul(.84));
         const exposedGround = (mineralTint.mul( ground )).toVar();
         const hillside=smoothstep(130.,420.,length(vViewPosition));
-        const spur=smoothstep(.26,.74,broad.mul(.46).add(mottling.mul(.54)).add(dot(vSurfaceNormal.xz,vec2(-.35,.41))));
-        exposedGround.addAssign(mix(vec3(.009,.015,.008),vec3(.174,.154,.109),spur).mul(hillside).mul(sub(1.,duff.mul(.70))));
+        const spur=smoothstep(-.56,.56,dot(vSurfaceNormal.xz,vec2(-.76,.61)));
+        exposedGround.addAssign(mix(vec3(.009,.015,.008),vec3(.110,.103,.078),spur).mul(hillside).mul(sub(1.,duff.mul(.70))));
 		ground.assign( mix( ground, vec3( .85, .88, .87 ).mul( add( .96, mul( .04, fine ) ) ), snowMask ) );
 		diffuseColor.rgb.assign( exposedGround );
 

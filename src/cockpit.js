@@ -198,7 +198,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   const anchor=new THREE.Mesh(new THREE.BoxGeometry(.055,.015,.055),charcoal);anchor.position.copy(mirrorAnchor);anchor.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3().fromArray(metadata.windshield.normalOut));cabin.add(anchor);
   const stemStart=mirrorAnchor.clone(),stemEnd=new THREE.Vector3().fromArray(surfaces.rearMirror.center).add(new THREE.Vector3(0,.02,-.015));
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.008,.009,stemStart.distanceTo(stemEnd),8),charcoal);stem.position.copy(stemStart).add(stemEnd).multiplyScalar(.5);stem.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),stemEnd.sub(stemStart).normalize());cabin.add(stem);
-  const radio=createWorldRadio();
+  const radio=createWorldRadio({nightDesk:!storyLens});
   let odometer=0,lastSpeed=0,frames=0,saveTime=0;
   try{odometer=Math.max(0,Number(localStorage.getItem('everwild.distance'))||0);}catch{}
   function power(){return radio.power();}

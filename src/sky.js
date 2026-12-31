@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import {texture,vec2,vec4,normalize,positionWorld,cameraPosition,atan,asin,mix} from 'three/tsl';
+import {modelViewProjection,texture,vec2,vec4,normalize,positionWorld,cameraPosition,atan,asin,mix} from 'three/tsl';
 import {live,sampleLive} from './render/surface-nodes.js';
 import {createCloudField} from './cloud-field.js';
 import {scenicSkyRadiance} from './render/sky-nodes.js';
@@ -25,11 +25,15 @@ export async function createScenicSky(scene,{renderer,seed='evergreen',mobile=fa
  material.uniforms=uniforms; // One weather/cache owner, also shared with water.
  const d=normalize(positionWorld.sub(cameraPosition)),s=normalize(live(uniforms.sun,'vec3'));
  const skyUv=vec2(atan(d.x,d.z.negate()).div(Math.PI*2).add(.5),asin(d.y.clamp(0,1)).div(Math.PI/2));
- const structure=panorama?texture(panorama,skyUv.add(vec2(.018,0))).level(0).rgb:null;
+ const structure=panorama?texture(panorama,skyUv.add(vec2(.018,0))).level(1).rgb:null;
  const fieldNode=mix(sampleLive(uniforms.previousCloud,skyUv),sampleLive(uniforms.currentCloud,skyUv),live(uniforms.cloudBlend));
  material.colorNode=vec4(scenicSkyRadiance(d,s,live(uniforms.fogColor,'color'),fieldNode,live(uniforms.weather),live(uniforms.mist),live(uniforms.lightning),live(uniforms.lightningDirection,'vec3'),structure??fieldNode.rgb,panorama?1:0),1);
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1400,32,16),material);
- mesh.frustumCulled=false;mesh.renderOrder=-10;scene.add(mesh);
+ // The physical sphere is closer than the mountains. Project it onto
+ // the far plane so opaque terrain, foliage and the cabin reject hidden
+ // cloud fragments before shading. Rain and glass still render afterwards.
+ material.vertexNode=vec4(modelViewProjection.xy,modelViewProjection.w,modelViewProjection.w);
+ mesh.frustumCulled=false;mesh.renderOrder=10000;scene.add(mesh);
  mesh.userData.clouds=field.state;
  mesh.userData.densityMap=field.densityMap;
  mesh.userData.updateClouds=(force=false)=>field.update(material.uniforms,mesh.position,force);

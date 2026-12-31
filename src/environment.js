@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate,weatherWind,winterBlend,countySnowPotential,WET_CLIMATE } from './climate.js';
 import { districtAt } from './county-districts.js';
-import { updateHeightFog,setAtmosphereDaylight,setRainVeil } from './atmosphere.js';
+import { atmosphereUniforms,updateHeightFog,setAtmosphereDaylight,setRainVeil } from './atmosphere.js';
 
 // Project travel onto the light's image plane. Move by whole shadow texels
 // there so road, leaf and railing shadows do not crawl with the suspension.
@@ -281,12 +281,13 @@ export class Environment {
     const deck=denseRain*THREE.MathUtils.smoothstep(this._weather,.28,.84)*this._cloudCover;
     this._skyBounce=deck*daylight*(1-.72*this._snowBlend)*(1-.62*light)*(1-.52*this._townFog);
     this.ambient.intensity+=light*.29+this._rainIntensity*.18*daylight+.74*this._skyBounce;
-    this.scene.fog.color.multiplyScalar(1+.49*this._skyBounce);
+    this.scene.fog.color.multiplyScalar(1+.32*this._skyBounce);
     // Keep a weak directional component where the low sun is visible
     // through the overcast. Do not multiply the direct sun in clear air.
-    this.sun.intensity*=(1+.53*opening)*(1-(.89-.14*this._skyBounce)*this._rainIntensity);
+    this.sun.intensity*=(1+.53*opening)*(1-(.89-.31*this._skyBounce)*this._rainIntensity);
     const east=Math.cos(angle);
     this.sun.position.set(this._anchor.x+east*(151+172*light),this._anchor.y+elevation*(86+40*light),this._anchor.z-295+221*light);
+    atmosphereUniforms.sunDirection.value.subVectors(this.sun.position,this._anchor).normalize();
     this.sun.target.position.copy(this._anchor);
     if(this.sun.castShadow)this.stabilizeSun(this.sun);
     this.sun.target.updateMatrixWorld();

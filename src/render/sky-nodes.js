@@ -16,9 +16,12 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   const breakLight=clear.mul(smoothstep(-.05,.16,s.y));
   const facing=max(0,dot(d,s)),glow=pow(facing,14);
   const detail=dot(plate,vec3(.2126,.7152,.0722));
-  const density=opacity.mul(.48).add(.5);
-  const stratus=vec3(.28,.49,.71).mul(detail.mul(detail).mul(3.1).add(.025));
-  col.assign(mix(col,stratus.mul(density).add(col.mul(.18)),daylight.mul(hasPlate).mul(clear.mul(.42).add(.42))));
+  // The photographed deck carries the continuous cloud shapes. Modulate
+  // it with integrated light, without carving dark holes in its underside.
+  const illumination=field.g.mul(.33).add(field.r.mul(.18)).add(.85);
+  const deck=vec3(.67,.77,.86).mul(detail.mul(.84).add(.19)).mul(illumination);
+  const plateWeight=daylight.mul(hasPlate).mul(mix(.91,.68,clear));
+  col.assign(mix(col,deck,plateWeight));
   const opening=smoothstep(.17,.48,detail).mul(hasPlate).add(.105);
   col.addAssign(vec3(1,.395,.105).mul(glow.mul(1.6).add(pow(facing,180).mul(7)).add(pow(facing,2800).mul(18))).mul(breakLight).mul(opening));
   // Match the long path through suspended water where the rain curtain
@@ -31,7 +34,7 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   // Forward scatter through thinner folds of the rain cloud. The same
   // moving cloud field lights the horizon, its reflection and the car.
   const gap=mix(field.r,detail,hasPlate).mul(field.g.mul(.75).add(.93));
-  const spread=smoothstep(.12,.51,gap).mul(3.85).add(.38);
+  const spread=smoothstep(.10,.72,gap).mul(.27).add(.10);
   const silver=squall.mul(daylight).mul(halo).mul(spread);
   col.addAssign(vec3(1.38,1.23,1.07).mul(silver).mul(visibility.mul(.86).add(.14)));
   const flashSpread=pow(max(dot(d,normalize(lightningDirection)),0),5);
@@ -53,7 +56,7 @@ export function volumeGrain(densityMap,clock){
 /** Stable midpoint integral into the bounded, amortized cloud panorama. */
 export function cloudPanorama(uniforms,steps=64){
   const clock=live(uniforms.clock),origin=live(uniforms.origin,'vec3'),sun=live(uniforms.sun,'vec3'),cover=live(uniforms.cloudCover),weather=live(uniforms.weather);
-  const noise=uniforms.densityMap.value,grain=volumeGrain(noise,clock),radius=float(600000);
+  const noise=uniforms.densityMap.value,radius=float(600000);
   const wind=vec3(clock.mul(5.7),0,clock.mul(2.3));
   const shellHeight=Fn(([p])=>{
     const offset=p.xz.sub(origin.xz),horizontal=dot(offset,offset),radial=radius.add(p.y);
@@ -67,10 +70,13 @@ export function cloudPanorama(uniforms,steps=64){
     const base=max(950,origin.y.add(320)),h=shellHeight(p).sub(base).div(1450);
     const profile=smoothstep(0,.10,h).mul(float(1).sub(smoothstep(.65,1,h))),drift=p.add(wind);
     const q=vec3(drift.x.mul(.88).add(drift.z.mul(.48)),drift.y,drift.z.mul(.88).sub(drift.x.mul(.48))).mul(vec3(.00020,.00055,.00031));
-    const shape=grain(drift,vec3(.00038,.00065,.00052)).mul(.90).sub(.40),erosion=texture3D(noise,q.mul(2.31)).level(0).g;
-    const threshold=mix(.54,.30,cover).add(float(1).sub(profile).mul(.12));
-    const body=smoothstep(threshold,threshold.add(.26),shape.sub(erosion.mul(.18)));
-    const stratus=smoothstep(.70,.98,cover).mul(.62),layered=mix(body.mul(.80).add(.08),body.mul(.80).add(.16),smoothstep(.12,.48,h));
+    // Stretch the lower cloud along the prevailing wind. A continuous
+    // lower layer closes the gaps as cover increases.
+    const shape=texture3D(noise,q.mul(vec3(.48,1,.74))).level(0).r;
+    const wisps=texture3D(noise,q.mul(1.36)).level(0).g;
+    const threshold=mix(.53,.27,cover).add(float(1).sub(profile).mul(.09));
+    const body=smoothstep(threshold,threshold.add(.38),mix(shape,wisps,.14));
+    const stratus=smoothstep(.57,.98,cover),layered=body.mul(.41).add(mix(.18,.33,smoothstep(.12,.48,h)));
     return mix(body,layered,stratus).mul(profile);
   });
   return Fn(()=>{

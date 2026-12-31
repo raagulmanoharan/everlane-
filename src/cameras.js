@@ -162,8 +162,9 @@ export function createDrivingCameras(camera,world,cockpit){
       }
       followHeading.set(-Math.sin(tracking.yaw),0,-Math.cos(tracking.yaw));
       const direction=tracking.yaw+tracking.orbit;
-      const distance=6.6+.22*pace;
-      const height=clamp(2.18-pitch*4+.08*pace,1.7,5.4);
+      // Keep more verge motion in the foreground as road speed rises.
+      const distance=6.6-.14*pace;
+      const height=clamp(2.18-pitch*4-.13*pace,1.7,5.4);
       // Follow the road's vertical attitude, not suspension chatter. The
       // bounded, damped chassis pitch also works on elevated roads and jumps;
       // no expensive terrain probes or route-specific camera overrides.

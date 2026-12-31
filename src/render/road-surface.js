@@ -146,7 +146,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         // Marbling persists after the fine aggregate mips out. Large patches
         // that drain faster scatter the sky across a much wider lobe.
         const drained=smoothstep(.31,.69,drift.mul(.56).add(irregular.mul(.21)).add(age.mul(.23))).toVar();
-        const dampRoughness=roadData.g.mul(.17).add(.223).add(drained.mul(.079)).sub(polish.mul(.049));
+        const dampRoughness=roadData.g.mul(.17).add(.255).add(drained.mul(.079)).sub(polish.mul(.049));
         roughnessFactor.assign(mix(roughnessFactor,dampRoughness,wet));
         roughnessFactor.mulAssign(sub(1.,repair.mul(.085)));
         roughnessFactor.assign(mix(roughnessFactor,roadData.g.mul(.098).add(.179).add(drained.mul(.075)),roadWater));
@@ -175,8 +175,8 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
 		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul(.45).add(film.mul(.16)).add(polish.mul(.08)) ) ) );
-		material.get('clearcoat').assign( mix(film.mul(.18),wet.mul(.46),roadWater).mul(sub(1.,debris.mul(.64))) );
-		material.get('clearcoatRoughness').assign( mix(roadData.g.mul(.11).add(.20),roadData.g.mul(.074).add(.079),roadWater).add(drained.mul(.105)).sub(polish.mul(.024)).clamp(.085,.50) );
+		material.get('clearcoat').assign( mix(film.mul(.14),wet.mul(.39),roadWater).mul(sub(1.,debris.mul(.64))) );
+		material.get('clearcoatRoughness').assign( mix(roadData.g.mul(.11).add(.20),roadData.g.mul(.074).add(.115),roadWater).add(drained.mul(.105)).sub(polish.mul(.024)).clamp(.085,.50) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 

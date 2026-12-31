@@ -1,3 +1,6 @@
+import {normalFlat,cameraViewMatrix,dot,float,mix,vec3} from 'three/tsl';
+import {live,surfaceLayer} from './render/surface-nodes.js';
+import {atmosphereUniforms} from './atmosphere.js';
 import {silhouetteFade} from './render/detail-nodes.js';
 import {MeshBasicNodeMaterial} from 'three/webgpu';
 import * as THREE from 'three';
@@ -46,6 +49,17 @@ export function createDiscoverySilhouettes(world){
  const material=new MeshBasicNodeMaterial({color:0x20272d,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:true});
  material.forceSinglePass=true;
  material.defines={PERSISTENT_SCENERY:1};
+ // These shells have positions only. Derive a face normal from screen
+ // derivatives and light it in world space so the bright face stays put
+ // through a turn. Use the game's sky and daylight at the handoff.
+ const n=normalFlat.transformNormalByInverseViewMatrix(cameraViewMatrix);
+ const key=dot(n,live(atmosphereUniforms.sunDirection,'vec3')).max(0);
+ const daylight=live(atmosphereUniforms.daylight);
+ const fill=n.y.max(0).mul(.045).add(.035);
+ surfaceLayer(material,'distant-masonry',0,()=>({
+   color:mix(vec3(.005,.008,.012),vec3(.86,.99,1.06).mul(fill).add(vec3(.11,.097,.077).mul(key)),daylight),
+   alpha:float(1),
+ }));
  silhouetteFade(material,800,1100);
  const entries=[];let disposed=false;
  return{

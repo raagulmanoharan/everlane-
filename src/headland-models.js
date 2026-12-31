@@ -19,8 +19,11 @@ function dressHeadland(material){
     .add(scan(p.zy.div(vec2(8.7,-14.9))).mul(w.x));
   const weather=walls.add(scan(p.xz.div(9.8)).mul(w.y));
   const exposure=noise2(p.xz.add(p.y.mul(vec2(.51,.27))).mul(.119));
+  // Retain the Blender vertex shading. Lime and zinc catch more diffuse
+  // sky on the drum and upper shell than the tarred window recesses.
+  const reflectance=material.metalness>.35?w.y.mul(.92).add(1.65):float(1.94);
   surfaceLayer(material,'headland-runoff',0,()=>({
-    color:weather.mul(sourceReference('color','color')).mul(exposure.mul(.24).add(.88)),
+    color:weather.mul(sourceReference('color','color')).mul(exposure.mul(.24).add(.88)).mul(reflectance),
     alpha:float(1),
   }));
 }

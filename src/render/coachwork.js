@@ -59,7 +59,11 @@ export function createCoachworkProbe(renderer){
       if(since<(reduced ? .105 : .036))return;
       if(faces%6===0&&eye.distanceToSquared(rig.position)<.6&&age<3)return;
     }
+    // The probe contributes only above y=-.035. Even the widest paint
+    // tap stays well clear of the -Y cube face (y <= -1/sqrt(3)). Leave
+    // its time slot empty to save a forest and sky pass every six slots.
     const face=faces%6;
+    if(face===3){faces++;since=0;return;}
     if(face===0){
       rig.position.copy(eye);rig.updateMatrixWorld(true);age=0;
     }

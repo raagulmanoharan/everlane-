@@ -30,8 +30,8 @@ export function createUnderstoryBatches(scene){
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
-     if(!stage.high)installPlantVisibility(mesh);
-     pool={mesh,count:0,high:stage.high,slots:[]};pools.set(key,pool);
+     const restore=stage.high?null:installPlantVisibility(mesh,{partial:true});
+     pool={mesh,restore,count:0,high:stage.high,slots:[]};pools.set(key,pool);
     }
     stagePools.push(pool);
    }
@@ -91,6 +91,7 @@ export function createUnderstoryBatches(scene){
       if(bound&&pool.slots[slot]===bound)continue;
       if(!bound)pool.dynamic=true;
       pool.slots[slot]=bound;
+      if(!pool.end)pool.restore?.();
       pool.mesh.setMatrixAt(slot,r.matrices[i]);
       if(!pool.end)pool.first=slot;
       pool.end=slot+1;
@@ -101,6 +102,7 @@ export function createUnderstoryBatches(scene){
   for(const p of pools.values()){
    const m=p.mesh;
    if(!p.end&&m.count===p.count)continue;
+   if(!p.end)p.restore?.();
    p.slots.length=p.count; // release retired bounds even on a pure tail shrink
    m.count=p.count;m.visible=!!p.count;m.castShadow=p.high===true&&!!p.count;
    if(p.end)markDirtySpan(m.instanceMatrix,p.first*16,(p.end-p.first)*16);

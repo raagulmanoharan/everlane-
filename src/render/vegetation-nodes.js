@@ -88,7 +88,7 @@ class BotanicalLightingModel extends PhysicalLightingModel{
     // The environment lobe is independent of the sampled bark albedo.
     if(m.woodSky)reflectedLight.indirectSpecular.mulAssign(m.woodSky);
     if(m.canopy){
-      reflectedLight.indirectDiffuse.mulAssign(mix(.24,1.36,pow(m.canopy,1.26)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
+      reflectedLight.indirectDiffuse.mulAssign(mix(.34,1.62,pow(m.canopy,1.26)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
       reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(m.evergreen?.027:.075).mul(float(1).sub(m.snow)));
     }

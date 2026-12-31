@@ -1,3 +1,4 @@
+import {glassRegion} from './render/glass-region.js';
 import {WeatherGlassMaterial,configureGlass} from './render/glass-nodes.js';
 import {blades,createWiperDrive} from './wiper-drive.js';
 import {paneDepth,fitBlade} from './wiper-fit.js';
@@ -13,7 +14,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
   const swept=new THREE.DataTexture(drive.track,256,1,THREE.RedFormat,THREE.UnsignedByteType);
   swept.minFilter=swept.magFilter=THREE.LinearFilter;swept.needsUpdate=true;
   const uniforms={
-    glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
+    glassScene:{value:null},glassRegion:{value:new THREE.Vector4(0,0,1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
     glassExterior:{value:0},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
@@ -22,7 +23,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
   const bounds=new THREE.Box3(), boundMeshes=new Map();
   let lastRain=0, wetness=0,wiperAngle=0,sceneCopy=null,copyCount=0,rememberedRain=0;
   let copiedRender=null,copiedTarget=null,copyBytes=0,disposed=false;
-  const bufferSize=new THREE.Vector2();
+  const bufferSize=new THREE.Vector2(),region=glassRegion();
   const wiperRotation=new THREE.Quaternion();
   const wipers=[];
   const material=new WeatherGlassMaterial({
@@ -102,7 +103,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
         n.fromBufferAttribute(norm,i).applyMatrix3(normalMatrix).normalize();n.toArray(nn,i*3);
       }
       const attributes={glassPosition:new THREE.BufferAttribute(pp,3),glassSurfaceNormal:new THREE.BufferAttribute(nn,3)};
-      const binding={geometry:mesh.geometry,previousRender:mesh.onBeforeRender,renderOrder:mesh.renderOrder,
+      const binding={box:new THREE.Box3().setFromBufferAttribute(pos),geometry:mesh.geometry,previousRender:mesh.onBeforeRender,renderOrder:mesh.renderOrder,
         attributes,previousAttributes:{glassPosition:mesh.geometry.getAttribute('glassPosition'),glassSurfaceNormal:mesh.geometry.getAttribute('glassSurfaceNormal')}};
       for(const [name,attribute] of Object.entries(attributes))mesh.geometry.setAttribute(name,attribute);
       uniforms.glassMin.value.copy(bounds.min);uniforms.glassMax.value.copy(bounds.max);
@@ -118,22 +119,24 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
         const type=target?.texture.type??THREE.UnsignedByteType;
         const format=target?.texture.format??THREE.RGBAFormat;
         const colorSpace=target?.texture.colorSpace??THREE.NoColorSpace;
-        if(!sceneCopy||sceneCopy.image.width!==bufferSize.x||sceneCopy.image.height!==bufferSize.y||sceneCopy.type!==type||sceneCopy.format!==format||sceneCopy.colorSpace!==colorSpace){
-          sceneCopy?.dispose();sceneCopy=new THREE.FramebufferTexture(bufferSize.x,bufferSize.y);
-          sceneCopy.name='Cabin pre-glass scene';sceneCopy.type=type;sceneCopy.format=format;sceneCopy.colorSpace=colorSpace;
-          sceneCopy.minFilter=sceneCopy.magFilter=THREE.LinearFilter;
-          copiedRender=null;copiedTarget=null;
-        }
         // Three's public cumulative render serial also changes for photo renders
         // and auxiliary views within one RAF. Capture before the first pane;
         // later panes must not copy/refract the already composited cabin glass.
         const serial=r.info?.render?.calls,knownSerial=Number.isFinite(serial);
-        if(!knownSerial||copiedRender!==serial||copiedTarget!==target){
-          r.copyFramebufferToTexture(sceneCopy);copyCount++;
-          copyBytes+=bufferSize.x*bufferSize.y*(type===THREE.HalfFloatType?8:type===THREE.FloatType?16:4);
+        if(!knownSerial||copiedRender!==serial||copiedTarget!==target||!sceneCopy||
+          sceneCopy.type!==type||sceneCopy.format!==format||sceneCopy.colorSpace!==colorSpace){
+          const area=region(uniforms.glassExterior.value,boundMeshes,view,target,bufferSize.x,bufferSize.y);
+          if(!sceneCopy||sceneCopy.image.width!==area.z||sceneCopy.image.height!==area.w||sceneCopy.type!==type||sceneCopy.format!==format||sceneCopy.colorSpace!==colorSpace){
+            sceneCopy?.dispose();sceneCopy=new THREE.FramebufferTexture(area.z,area.w);
+            sceneCopy.name='Cabin pre-glass scene';sceneCopy.type=type;sceneCopy.format=format;sceneCopy.colorSpace=colorSpace;
+            sceneCopy.minFilter=sceneCopy.magFilter=THREE.LinearFilter;
+          }
+          r.copyFramebufferToTexture(sceneCopy,area);copyCount++;
+          uniforms.glassRegion.value.copy(area);
+          copyBytes+=area.z*area.w*(type===THREE.HalfFloatType?8:type===THREE.FloatType?16:4);
           copiedRender=knownSerial?serial:null;copiedTarget=target;
         }
-        uniforms.glassScene.value=sceneCopy;uniforms.glassResolution.value.copy(bufferSize);uniforms.glassRefraction.value=1;
+        uniforms.glassScene.value=sceneCopy;uniforms.glassRefraction.value=1;
       };
       mesh.onBeforeRender=binding.render;boundMeshes.set(mesh,binding);
     },

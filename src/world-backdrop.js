@@ -17,7 +17,11 @@ export function createWorldBackdrop(world){
  const levels=[{size:8192,segments:256,snap:1024,drop:2},{size:24576,segments:192,snap:4096,drop:6},{size:65536,segments:256,snap:4096,drop:12}];
  // Projected height error is roughly a pixel or less at normal driving
  // distances. Preserve every vertex along the finer layer's snap lines.
- const reduction=world.mobile?[{error:1.2,seam:8},{error:4,seam:8},{error:14,seam:16}]:[];
+ // On desktop a lower tolerance keeps small changes of slope as well as
+ // ridges. Only the index order changes, never the sampled height field.
+ const reduction=world.mobile
+  ?[{error:1.2,seam:8},{error:4,seam:8},{error:14,seam:16}]
+  :[{error:.35,seam:8},{error:1.35,seam:8},{error:4,seam:16}];
  // Visible and staging geometry are allocated once. More resolution is kept
  // on the first ridgeline (32 m cells), matching the finer county atlas and
  // connected erosion relief. The far range uses 256 m rather than 341 m

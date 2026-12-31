@@ -87,7 +87,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:touring?TOURING_REAR:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
  }
  const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
- cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
+ cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=touring ? .19 : .24;cs.mTransmission.mClutchReleaseTime=touring ? .16 : .20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
  cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=tune.progressiveSteering?1.9:1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
  for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?tune.frontAntiRoll:tune.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
@@ -101,6 +101,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   coupling=1;shiftHold=unload=0
   transmission.mShiftUpRPM=upshift;transmission.mShiftDownRPM=downshift
   engine.mAngularDamping=damping
+  if(touring)engine.mMaxTorque=tune.torquePer1100kg
  }
  const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
  const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase,tune),force=vec();
@@ -230,11 +231,17 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   // engine winds out. Leave enough headroom after each ratio change to
   // avoid downshifting again when easing into the throttle.
   const demand=Math.min(1,Math.abs(input.throttle))
-  const shiftUp=2300+1640*demand*demand
-  const shiftDown=1100+400*demand*demand
+  // Reserve kickdown and extra torque for deliberate forward acceleration.
+  // At full pedal even the widest ratio change lands above the downshift RPM.
+  const kick=Math.max(0,(input.throttle-.6)/.4)
+  const shiftUp=2300+1640*demand*demand+660*kick
+  let gear=transmission.GetCurrentGear()
+  // Ease into passing kickdown from 58 to 68 km/h. At lower speeds a
+  // second downshift under load can break rear grip leaving a wet hairpin.
+  const passing=kick*Math.max(0,Math.min(1,(horizontalSpeed-16)/3))
+  const shiftDown=1100+400*demand*demand+(gear>=4?1500:850)*passing
   transmission.mShiftUpRPM=shiftHold>0?5799:shiftUp
   transmission.mShiftDownRPM=shiftHold>0&&horizontalSpeed>1?650:shiftDown
-  let gear=transmission.GetCurrentGear()
   // Choose a lower gear while unloaded, without overriding a shift in progress.
   if(shiftHold>0&&coupling<.2&&gear>1&&speed>=0&&!transmission.IsSwitchingGear()){
    let lower=gear
@@ -252,9 +259,9 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
     handling.groundedWheels===4&&Math.abs(handling.slipAngle)<.075&&
     revs>shiftUp&&roadRPM>shiftUp*.95&&!transmission.IsSwitchingGear()
   unload+=((lifting?1:0)-unload)*(1-Math.exp(-dt*(lifting?30:14)))
-  // Leave tarmac response unchanged. The extra engine torque needs more
-  // intervention with the driven wheels spinning in mud.
+  // Avoid the extra torque while the driven wheels are digging into mud.
   const mud=surfaces[2].material==='mud'&&surfaces[3].material==='mud';
+  engine.mMaxTorque=tune.torquePer1100kg*(1+(mud?0:.065*kick*coupling))
   const pedal=input.throttle*(1-assisted.tractionCut*(mud?1.6:1))*(1-.79*unload)
   const matching=releasing&&speed>1&&!input.brake&&pedal>=0&&gear>0
     ?Math.min(.74,Math.max(0,(roadRPM-revs-90)/900))*(1-coupling):0

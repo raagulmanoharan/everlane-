@@ -39,6 +39,16 @@ export function botanicalPlan(t,worldSeed){
      options.leaves.size*=.96;
    }
  }
+ if(String(p.id).startsWith('hollow_grove:forest:')){
+   // Keep the grove's surveyed root, clearances and height. Let trees
+   // competing for light fork at different heights and carry lighter tips.
+   const {branch,leaves}=options;
+   branch.radius[0]*=.71+(p.seed%19)*.011;
+   branch.start[1]=Math.min(.72,branch.start[1]+.02+(p.seed%23)*.0035);
+   branch.angle[1]+=(p.seed%17)-8;
+   branch.length[1]*=.88+(p.seed%13)*.015;
+   leaves.size*=.82+(p.seed%11)*.015;
+ }
  if(t.vergeTree){
   // Preserve overhead canopy without growing the first bough at cabin level.
   const {branch}=options;

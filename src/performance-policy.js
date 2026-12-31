@@ -48,7 +48,7 @@ export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false,b
  let tier=initialTier,clock=0,warm=0,slow=0,fast=0,settleUntil=0,retryUntil=0,probe=null;
  // Greywater pilot. Try one pixel step before sacrificing the silhouette.
  // CPU-bound, already capped and extremely slow frames retain the old path.
- let trial=false,holdUntil=0;
+ let trial=false,holdUntil=0,gpuWait=0;
  const samples=[],sorted=[],state={tier,name:SCENE_TIERS[tier].name,changes:0,reason:'initial',medianMs:targetMs,atFloor:tier===SCENE_TIERS.length-1};
  function change(next,reason,delay=3000){tier=next;state.tier=tier;state.name=SCENE_TIERS[tier].name;state.reason=reason;state.changes++;state.atFloor=tier===SCENE_TIERS.length-1;slow=fast=0;settleUntil=clock+delay;}
  return {update(ms,{cpuMs=0,gpuBackpressure=false,ratio=1,baseRatio=1,minRatio=baseRatio}={}){
@@ -59,7 +59,13 @@ export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false,b
   // A cold GPU can sit below 20 Hz while the original controller waits
   // over ten seconds to unlock resolution changes. Only shorten the dwell
   // after a full window of severe pressure. A lone upload cannot trigger it.
-  const severe=!probe&&clock>=retryUntil&&samples.length===9&&state.medianMs>targetMs*2.45;
+  // A 30 Hz drive can be missing every other refresh for seconds before
+  // the ordinary dwell reacts. Require repeated missed GPU submissions,
+  // with enough idle CPU time to distinguish them from asset decoding.
+  const blocked=gpuBackpressure&&Number.isFinite(cpuMs)&&ms>1.5*cpuMs;
+  gpuWait=Math.max(0,Math.min(900,gpuWait+(blocked?elapsed:-elapsed)));
+  const underLoad=state.medianMs>targetMs*2.45||gpuWait>=550&&state.medianMs>targetMs*1.5;
+  const severe=!probe&&clock>=retryUntil&&samples.length===9&&underLoad;
   const canTry=pixelsFirst&&!severe&&!probe&&tier===Math.max(1,bestTier)&&minRatio<baseRatio&&Number.isFinite(cpuMs)&&cpuMs<targetMs;
   if(canTry&&trial&&ratio<baseRatio*.97)holdUntil=clock+1700;
   trial=canTry&&ratio>=baseRatio*.97;
@@ -76,6 +82,6 @@ export function createSceneBudget({initialTier=1,targetMs=18,pixelsFirst=false,b
    const next=probe?probe.tier:tier+1,failed=!!probe;probe=null;if(failed)retryUntil=clock+60000;
    change(next,failed?'failed-detail-probe':'sustained-frame-cost',severe?1170:3000);
   }else if(fast>=15000&&tier>bestTier&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
- },reset(){trial=false;holdUntil=0;samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
+ },reset(){trial=false;holdUntil=gpuWait=0;samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
  get pixelReductionReady(){return trial||state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};
 }

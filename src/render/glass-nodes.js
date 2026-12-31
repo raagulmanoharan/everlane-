@@ -1,5 +1,5 @@
 import {MeshPhysicalNodeMaterial,PhysicalLightingModel,DataTexture,RGBAFormat,UnsignedByteType} from 'three/webgpu';
-import {vec2,vec3,vec4,float,attribute,positionView,modelViewMatrix,normalize,diffuseColor,screenUV,dFdx,dFdy,sin,abs,smoothstep,mix,If} from 'three/tsl';
+import {vec2,vec3,vec4,float,attribute,positionView,modelViewMatrix,normalize,diffuseColor,screenCoordinate,fwidth,dFdx,dFdy,sin,abs,smoothstep,mix,If} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 import {sourceColor,sourceNormal,sourceRoughness,sourceReference} from './material-inputs.js';
 import {glassSurfaceGraph} from './glass-surface.js';
@@ -8,19 +8,24 @@ class GlassLighting extends PhysicalLightingModel {
   finish(builder){
     super.finish(builder);const s=this.surface,u=this.uniforms;
     const height=s.get('height'),coating=s.get('coating'),fresnel=s.get('fresnel');
+    // One heater grid in glass-local metres, shared by wet and dry views.
+    // Resolve fine wires to their mean transmission at grazing angles.
+    const pane=attribute('glassPosition','vec3');
+    const phase=pane.y.mul(151);
+    const tracks=mix(smoothstep(.81,1,sin(phase)),.138,smoothstep(.6,2.8,fwidth(phase)));
     If(live(u.glassRefraction).greaterThan(.5),()=>{
       // The dry pane samples the original pixel once. Only water can shift
       // that sample, by at most three pixels per axis at any render scale.
       const slope=vec2(dFdx(height),dFdy(height)).toVar();
       const offset=slope.mul(15500).clamp(-3,3)
-        .mul(smoothstep(0,.00002,height)).div(live(u.glassResolution,'vec2'));
-      const transmitted=sampleLive(u.glassScene,screenUV.add(offset).clamp()).rgb.toVar();
+        .mul(smoothstep(0,.00002,height));
+      const area=live(u.glassRegion,'vec4');
+      const transmitted=sampleLive(u.glassScene,screenCoordinate.sub(area.xy).add(offset).div(area.zw).clamp()).rgb.toVar();
       const reflectance=fresnel.mul(.96).add(.04);
       const light=builder.context.reflectedLight;
       // Laminated rear glazing has a fine heater grid in local metres.
-      const pane=attribute('glassPosition','vec3');
       const rear=pane.z.greaterThan(.89).and(abs(pane.x).lessThan(.77));
-      const lines=sin(pane.y.mul(161)).mul(.5).add(.5).smoothstep(.955,1);
+      const lines=tracks.mul(float(1).sub(live(u.glassExterior)));
       const tint=rear.select(vec3(.88,.93,.92).mul(float(1).sub(lines.mul(.085))),vec3(.985,.997,.992));
       // The environment map sees open sky even inside the cabin. Keep the
       // grazing reflection and point highlights without washing out the road.
@@ -41,7 +46,6 @@ class GlassLighting extends PhysicalLightingModel {
     if(this.coachwork)If(live(u.glassExterior).greaterThan(.5),()=>{
       // The laminated rear screen bows across the C-pillars. Only the
       // exterior probe sees this curvature, never the driver's sightline.
-      const pane=attribute('glassPosition','vec3');
       const across=abs(pane.x);
       const rear=smoothstep(.89,1.11,pane.z).mul(smoothstep(.14,.4,attribute('glassSurfaceNormal','vec3').z));
       const shoulder=smoothstep(.35,.74,across);
@@ -52,9 +56,8 @@ class GlassLighting extends PhysicalLightingModel {
       // distant sky capture as the local ceramic surround takes over.
       const f=weight.mul(mix(rear.mul(.098).add(.235),.78,edge))
         .mul(float(1).sub(rear.mul(shoulder).mul(.28)));
-      // Printed heater tracks and the dark ceramic mask around the seal
+      // The dark ceramic mask and the exterior grid treatment
       // stay on the outside of the backlight. No overlay in cockpit view.
-      const tracks=smoothstep(.81,1,sin(pane.y.mul(151)));
       const border=smoothstep(.63,.735,across).max(smoothstep(1.353,1.41,pane.y))
         .max(float(1).sub(smoothstep(1.003,1.055,pane.y)));
       const screen=float(1).sub(rear.mul(tracks.mul(.115).add(border.mul(.36))));

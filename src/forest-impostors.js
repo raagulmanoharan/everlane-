@@ -7,6 +7,14 @@ import {FOREST_ATLAS,forestAtlasEntry} from './forest-atlas.js';
 import {markDirtyPrefix} from './render/upload-ranges.js';
 
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
+// Emit the inner stands before the trees behind them. Opaque foliage
+// writes depth, so a nearby crown can reject fragments uphill. Never
+// reorder live slots or rebuild the order in response to a head turn.
+const radius=FOREST_LIMITS.radius,diameter=radius*2+1;
+const tileOrder=Array.from({length:diameter*diameter},(_,i)=>{
+ const dx=i%diameter-radius,dz=Math.floor(i/diameter)-radius;
+ return {dx,dz,range:dx*dx+dz*dz};
+}).sort((a,b)=>a.range-b.range);
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
  // A retained tree keeps the same genome across successive 128 m windows.
@@ -32,7 +40,11 @@ export function createForestImpostors(world){
  }
  buffers.push(buffer(),buffer());
  const loader=world.textureLoader||new THREE.TextureLoader();
- const ready=Promise.all([loader.loadAsync('/assets/forest-impostors.png'),loader.loadAsync('/assets/forest-impostor-traits.png')]).then(([color,traits])=>{color.colorSpace=THREE.SRGBColorSpace;traits.colorSpace=THREE.NoColorSpace;color.anisotropy=traits.anisotropy=4;uniforms.atlas.value=color;uniforms.forestTraits.value=traits;});
+ const ready=Promise.all([loader.loadAsync('/assets/forest-impostors.png'),loader.loadAsync('/assets/forest-impostor-traits.png')]).then(([color,traits])=>{color.colorSpace=THREE.SRGBColorSpace;traits.colorSpace=THREE.NoColorSpace;
+  // Cards face the eye. A trilinear mip footprint is sufficient here,
+  // even when the camera sees the terrain at a grazing angle.
+  uniforms.atlas.value=color;uniforms.forestTraits.value=traits;
+ });
  function setReady(id,flags,fullBorn=-1000000,farBorn=-1000000){
   if(flags){const previous=readyIds.get(id);if(!previous||previous.flags!==flags||previous.fullBorn!==fullBorn||previous.farBorn!==farBorn)readyIds.set(id,{flags,fullBorn,farBorn});}
   else readyIds.delete(id);
@@ -47,7 +59,7 @@ export function createForestImpostors(world){
   const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');let p=appearances.get(t);
    if(!p){p=botanicalAppearance(t,world.seed);appearances.set(t,p);}
    const ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier+(p.sweep??0));a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
-  for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
+  for(const {dx,dz} of tileOrder){
    // Retain overlapping immutable tile roots independently of the smaller
    // near-geometry cache. Keep the reserve bounded on long trips and teleports.
    const tileKey=(cx+dx)+','+(cz+dz);let trees=tileCache.get(tileKey);

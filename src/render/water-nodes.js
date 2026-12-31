@@ -1,5 +1,5 @@
 import {sourceNormal as materialNormal,sourceColor as materialColor} from './material-inputs.js';
-import {Fn,vec2,vec3,vec4,float,sin,cos,exp,dot,max,normalize,mix,smoothstep,texture,attribute,positionWorld,cameraViewMatrix,atan,asin,fwidth} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,sin,cos,exp,dot,max,normalize,mix,smoothstep,texture,attribute,positionWorld,modelWorldMatrix,cameraViewMatrix,atan,asin,fwidth} from 'three/tsl';
 import {live,sampleLive,footprint} from './surface-nodes.js';
 import {scenicSkyRadiance} from './sky-nodes.js';
 
@@ -32,33 +32,42 @@ export function applyWaterSpectrum(material,uniforms,waves){
   const crest=swell.b.mul(.47).add(chop.b.mul(.77)).add(ripple.b.mul(.32));
   const body=mix(materialColor.rgb.mul(vec3(.49,.68,.78)),vec3(.043,.071,.059),shallow);
   const scatter=crest.mul(.53).add(gust.mul(.36)).add(1);
-  const froth=smoothstep(.29,.69,crest).mul(wind.mul(.72).add(.28)).mul(shallow.mul(.58).add(.42));
-  // Follow the surveyed bed with broken, moving shoal crests. Deep
-  // water and decorative pools with no survey never get a foam border.
-  // Keeper Pier's narrow ledge falls between the broad 10-ring basin
-  // samples. Resolve the surf zone relative to the existing tower probe.
-  // The wider reservoir probe describes a pier in deep water.
-  const reef=Fn(([],builder)=>{
-    if(!builder.geometry.hasAttribute('waterLandmark'))return float(0);
-    const radius=landmark.xy.length().add(gust.mul(3)).add(chop.b.mul(1.2));
-    const front=sin(radius.mul(2.1).add(time.mul(1.32)).add(swell.a.mul(5.7)));
-    const comb=smoothstep(-.16,.73,front.mul(.57).add(chop.a.mul(1.31)).add(ripple.a.mul(.74)));
-    return float(1).sub(smoothstep(7,9,landmark.w))
-      .mul(smoothstep(21,26,radius)).mul(float(1).sub(smoothstep(31,37,radius))).mul(comb);
+  const unresolved=smoothstep(.04,1.3,footprint(p));
+  const whitecaps=smoothstep(.39,.81,crest).mul(smoothstep(.27,.87,wind));
+  const margin=float(1).sub(smoothstep(.16,1.65,depth));
+  // The 10-ring depth mesh misses the narrow island shelf. Recover the
+  // local survey frame from the beacon offsets and the rigid site rotation.
+  // As in islandShelf(), the centre is three metres along local -Z from the
+  // optic. Follow the irregular ledge and outer revetment around it.
+  const shoal=Fn(([],builder)=>{
+    if(!builder.geometry.hasAttribute('waterLandmark'))return margin;
+    const x=dot(landmark.xy,modelWorldMatrix.element(0).xz).negate();
+    const z=float(3).sub(dot(landmark.xy,modelWorldMatrix.element(2).xz));
+    const radius=vec2(x.div(25),z.div(24)).length();
+    const rock=sin(x.add(14).mul(.31).add(z.add(76).mul(.13))).mul(.065)
+      .add(cos(z.add(76).mul(.54).sub(x.add(14).mul(.21))).mul(.05)).add(.13);
+    const edge=radius.sub(rock.mul(smoothstep(.72,1,radius)));
+    const shelf=smoothstep(.77,.94,edge).mul(float(1).sub(smoothstep(.95,1.16,edge)));
+    const keeper=float(1).sub(smoothstep(7,9,landmark.w));
+    return mix(margin,shelf,keeper.mul(float(1).sub(smoothstep(1.2,1.6,radius))));
   })();
-  const shoal=max(reef,float(1).sub(smoothstep(.3,3.15,depth)));
-  const surge=depth.mul(4.2).sub(time.mul(1.38)).add(gust.mul(6)).add(chop.a.mul(2));
-  const lace=smoothstep(.42,1.14,sin(surge).mul(.59).add(crest.mul(1.38)).add(ripple.a.mul(.61)));
-  const bubbles=lace.add(smoothstep(.26,.68,crest.add(gust.mul(.36))).mul(.58));
-  const wash=max(reef.mul(.82),shoal.mul(bubbles)).mul(wind.mul(.46).add(.59)).clamp();
+  // The broad wave group selects which rocks are breaking. Only the
+  // narrow, advancing face whitens. Leave a lower-contrast trail behind
+  // it, fading fine breakup as the crest falls below the pixel footprint.
+  const group=smoothstep(-.20,.32,swell.b.mul(.70).add(gust).add(wind.mul(.18)));
+  const face=chop.b.add(swell.b.mul(.37)).add(ripple.a.mul(.29));
+  const lip=smoothstep(.02,.28,face).mul(float(1).sub(smoothstep(.29,.60,face)));
+  const lace=smoothstep(-.11,.36,chop.a.add(ripple.b.mul(.59)));
+  const broken=lip.mul(lace.mul(.68).add(.32)).add(lace.mul(.13));
+  const wash=shoal.mul(group).mul(mix(broken,.16,unresolved)).mul(wind.mul(.41).add(.34));
+  const foam=wash.add(whitecaps.mul(.14)).clamp();
   const shingle=mix(vec3(.044,.051,.042),vec3(.139,.133,.094),smoothstep(-.24,.29,gust.add(ripple.b)));
   const colour=mix(body.mul(scatter),shingle,shallow.mul(.57));
-  material.colorNode=vec4(colour.add(vec3(.17,.21,.22).mul(froth)).add(vec3(.52,.57,.55).mul(wash)),materialColor.a);
+  material.colorNode=vec4(mix(colour,vec3(.42,.48,.46),foam),materialColor.a);
   // Transfer unresolved slope energy to the specular lobe as the mip
   // filter removes ripples. This keeps glints broad and stable in motion.
-  const unresolved=smoothstep(.04,1.3,footprint(p));
   material.roughnessNode=wind.mul(.063).add(rain.mul(.044)).add(shallow.mul(.035))
-    .add(gust.mul(.092)).add(unresolved.mul(.064)).add(wash.mul(.33)).add(.19).clamp(.18,.52);
+    .add(gust.mul(.092)).add(unresolved.mul(.064)).add(foam.mul(.45)).add(.19).clamp(.18,.57);
   material.normalNode=Fn(()=>{
     const drift=sin(dot(p,vec2(.011,.007)).add(time.mul(.019))).mul(1.7).add(sin(dot(p,vec2(-.004,.013)).sub(time.mul(.011))).mul(.8));
     const gradient=vec2(0).toVar();
@@ -71,7 +80,7 @@ export function applyWaterSpectrum(material,uniforms,waves){
     gradient.addAssign(swell.rg.mul(.16));
     gradient.addAssign(turn(chop.rg,.91,-.415).mul(.235));
     gradient.addAssign(turn(ripple.rg,.84,.543).mul(rain.mul(.067).add(.155)));
-    gradient.mulAssign(energy.mul(shoal.mul(.53).add(1)));
+    gradient.mulAssign(energy.mul(shoal.mul(.24).add(1)).mul(float(1).sub(foam.mul(.5))));
     const viewGradient=cameraViewMatrix.mul(vec4(gradient.x,0,gradient.y,0)).xyz;
     return normalize(materialNormal.sub(viewGradient));
   })();

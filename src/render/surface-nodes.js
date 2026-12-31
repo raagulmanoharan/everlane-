@@ -36,7 +36,7 @@ export const foliageReflectance=Fn(([color])=>{
   const luma=dot(color,vec3(.2126,.7152,.0722));
   // Apply the same weathered olive response to native leaves, backup
   // crowns and the soil tint so the colour stays consistent at a handoff.
-  return mix(vec3(luma),color,.94).mul(vec3(1.01,.82,.62));
+  return mix(vec3(luma),color,.94).mul(vec3(.96,.97,.68));
 });
 export function projectedUV(p=positionWorld,n=normalWorldGeometry) {
   const a=abs(n);
@@ -214,7 +214,8 @@ export const pooledWater=Fn(([p,wetness,snow,grain,dist])=>{
   const grid=WATER_GRID;
   const sample=p.sub(vec2(grid.x,grid.z)).div(vec2(grid.width,grid.height*.5));
   const retention=texture(drainageMap,sample).level(0).r.sub(128/255).mul(.56);
-  return smoothstep(float(.75).sub(fill.mul(.245)),float(.96).sub(fill.mul(.228)).sub(close.mul(.012)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
+  // Leave exposed aggregate between basins even at full saturation.
+  return smoothstep(float(.75).sub(fill.mul(.176)),float(.96).sub(fill.mul(.190)).sub(close.mul(.012)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));

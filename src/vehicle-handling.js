@@ -11,7 +11,7 @@ export const HANDLING=Object.freeze({...BASELINE_ROAD,progressiveSteering:true,
  wheelMass:21,rollingMassFraction:.78});
 // The production sedan uses the Handling Lab's Touring setup. Keep the
 // previous road and crest profiles available for their comparison runs.
-const TOURING=Object.freeze({...HANDLING,touring:true,torquePer1100kg:280,
+const TOURING=Object.freeze({...HANDLING,touring:true,maxSpeed:41.5,torquePer1100kg:280,
  frontFrequency:1.26,rearFrequency:1.24,frontDamping:.51,rearDamping:.54,
  frontAntiRoll:590,rearAntiRoll:410,centreOfMassDrop:.265});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
@@ -63,7 +63,9 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    state.directionBrake=requested*speed<-.25;
    const drive=state.directionBrake||axes.brake?0:requested;
    // Fast pedal release; slower tip-in avoids a binary keyboard torque spike.
-   pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:profile.progressiveSteering?11:9)));
+   const releasing=Math.abs(drive)<Math.abs(pedal)||drive*pedal<0;
+   const tipIn=profile.touring&&drive>.6?15:profile.progressiveSteering?11:9;
+   pedal+=(drive-pedal)*(1-Math.exp(-dt*(releasing?24:tipIn)));
    if(state.directionBrake||axes.brake)pedal=0;
    const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
    // In the short reverse gear the rotating wheels keep driving the car

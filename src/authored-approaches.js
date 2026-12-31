@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {weatherSignPrint,wornSignFace} from './sign-wear.js';
 import {drawSurveyMap} from './survey-wayfinding.js';
+import {surveyPoster,addSurveyPoster} from './survey-posters.js';
 import {journeyWayfinding} from './journey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
@@ -676,6 +677,8 @@ export function createAuthoredWayfinding(world){
    board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,back]);
   }
   for(const p of world.authored().near(oz,240)){
+   const poster=surveyPoster(p);
+   if(poster&&owns(poster.x,poster.z))addSurveyPoster(world,group,ox,oz,poster,cache,textures,materials);
    for(const sign of journeyWayfinding(world,p))board(p,sign.x,sign.z,false,sign.heading,false,false,p.side,p.journey.label,sign.faces);
   }
   for(const clue of world.authored().cluesNear(oz,70)){

@@ -1,8 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
-    {"source":"/world/releases/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
-    {"source":"/world/transfer/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]}
+    {
+      "source": "/world/releases/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/world/transfer/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ],
   "git": {
     "deploymentEnabled": {
@@ -14,5 +30,7 @@
       "fix/cinematic-regression-checks": false,
       "feat/atmosphere-and-visible-world": false
     }
-  }
+  },
+  "buildCommand": "npm run build:game",
+  "outputDirectory": "dist-game"
 }

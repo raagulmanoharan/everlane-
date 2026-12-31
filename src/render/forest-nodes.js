@@ -1,4 +1,5 @@
 import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,varying,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,distance,sin,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
+import {atmosphereUniforms} from '../atmosphere.js';
 import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
@@ -7,14 +8,14 @@ export function configureForestCards(material,u){
   const proxyView=uniform(0).onRenderUpdate(({camera})=>camera.userData.foliageProxy?1:0);
   const root=attribute('treeRoot','vec3'),shape=attribute('treeShape','vec4'),ready=attribute('treeReady','float'),born=attribute('treeBorn','vec2'),tint=attribute('treeTint','float'),tier=attribute('treeTier','float'),transition=attribute('treeTransition','float');
   const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=varying(angle.div(Math.PI*2).mul(4).add(8).mod(4));
-  const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
+  const dist=varying(distance(root.xz,live(u.vegAnchor,'vec3').xz));
   material.positionNode=Fn(()=>{
     const right=vec3(facing.y,0,facing.x.negate()),stretch=shape.y,scale=shape.x.div(10);
     // Compress only the dense, distant stand. Use each tree's original
     // orientation for stable variation, shared across the tier crossfade.
     // The trunk foot and the close match to the mesh stay fixed.
-    const stand=smoothstep(115,340,dist);
-    const width=float(1).sub(stand.mul(fract(shape.w.mul(3.17)).mul(.18).add(.065)));
+    const stand=smoothstep(36,133,dist);
+    const width=float(1).sub(stand.mul(fract(shape.w.mul(3.17)).mul(.23).add(.16)));
     const leader=float(1).add(stand.mul(fract(shape.w.mul(1.37)).sub(.5)).mul(.21));
     const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch).mul(width)).toVar();
     const elevation=positionGeometry.y.mul(12).add(5).mul(scale).mul(leader);
@@ -28,8 +29,13 @@ export function configureForestCards(material,u){
     // Collapse fully covered quads before rasterization. The card used
     // to shade the pixels behind its own tree and discard them later.
     // Mirrors and the paint probe can require the proxy even nearby.
-    const native=ready.greaterThan(1.5).and(live(u.vegRevealTime).sub(born.y).greaterThanEqual(.65))
-      .and(dist.lessThanEqual(live(u.vegFadeRange,'vec2').x)).and(proxyView.lessThan(.5));
+    // Deep inside the close band the middle mesh is deliberately retired.
+    // A finished high-detail tree alone then covers every card fragment.
+    const clock=live(u.vegRevealTime);
+    const close=ready.mod(2).greaterThan(.5).and(clock.sub(born.x).greaterThanEqual(.65))
+      .and(dist.lessThanEqual(live(u.vegLodRange,'vec2').x));
+    const midReady=ready.greaterThan(1.5).and(clock.sub(born.y).greaterThanEqual(.65));
+    const native=close.or(midReady).and(dist.lessThanEqual(live(u.vegFadeRange,'vec2').x)).and(proxyView.lessThan(.5));
     const invisible=select(tier.greaterThan(.5),dist.lessThanEqual(560).or(dist.greaterThanEqual(1750)),dist.greaterThanEqual(650).or(native));
     const retired=transition.greaterThanEqual(-1.5).and(transition.lessThan(-.5));
     return select(retired.or(invisible),root,p);
@@ -42,7 +48,7 @@ export function configureForestCards(material,u){
   const lift=fract(tint.mul(31)).sub(.5);
   const canopyY=uv().y.add(middle.mul(lift).mul(.57));
   const taper=h.sub(.52).mul(fract(tint.mul(23)).sub(.5)).mul(.91);
-  const canopyX=uv().x.sub(.5).mul(taper.add(1)).add(.5);
+  const canopyX=uv().x.sub(.5).mul(taper.add(1).add(float(1).sub(smoothstep(.06,.34,h)).mul(.34))).add(.5);
   // The 192px cells have 16px of clear margin. Reject the outer 12px
   // before a coarse mip can borrow the next crown or root. View selection
   // is constant across a card, even at the four-view wrap.
@@ -69,19 +75,29 @@ export function configureForestCards(material,u){
     If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
     If(max(edge.x,edge.y).greaterThan(.4375),()=>Discard());
     const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));
-    const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=fract(viewAngle),alpha=mix(a.a,b.a,viewBlend);
+    // Ease into the nearest view to keep fine forks legible. The
+    // blend and cut stay continuous when the azimuth wraps.
+    const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=smoothstep(.08,.92,fract(viewAngle)),alpha=mix(a.a,b.a,viewBlend);
     // Adjacent view blends used to fill gaps wherever either view covered
     // a pixel. Keep the edge close to half coverage as two crowns overlap.
     // Use a continuous threshold, anchored to the tree, not a screen dither.
     const overlap=viewBlend.mul(float(1).sub(viewBlend));
-    const coverageCut=mix(.29,float(.35).add(overlap.mul(.42)),smoothstep(60,145,dist));
+    // At the near handoff, a 50/50 view mix used to accept almost the
+    // entire union of two crowns. Open the sky between overlapping limbs
+    // while keeping the distant forest and its haze silhouette unchanged.
+    const detail=smoothstep(.16,.38,h).mul(float(1).sub(smoothstep(140,390,dist)));
+    const coverageCut=float(.35).add(overlap.mul(.42)).add(detail.mul(.17));
     If(alpha.lessThan(coverageCut),()=>Discard());
     const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
     const exposure=smoothstep(.12,.94,uv().y).mul(.63).add(traits.b.mul(.37)).clamp();
-    const leafColor=foliageReflectance(color).mul(mix(vec3(.73,.84,.89),vec3(1.40,1.31,.83),exposure));
-    color.assign(mix(color.mul(vec3(.46,.36,.275)),leafColor,traits.g));
+    // Reconstruct a broad rounded crown normal. Project the light onto
+    // the card's horizontal axis once per vertex, including mirror views.
+    const side=varying(dot(vec2(facing.y,facing.x.negate()),live(atmosphereUniforms.sunDirection,'vec3').xz));
+    const key=exposure.add(uv().x.sub(.5).mul(side).mul(1.42)).clamp();
+    const leafColor=foliageReflectance(color).mul(mix(vec3(.98,1.17,1.22),vec3(3.2,3.0,2.1),key)).mul(mix(1,1.25,detail));
+    color.assign(mix(color.mul(vec3(.81,.72,.61)),leafColor,traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));

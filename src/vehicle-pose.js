@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 
+// Carry ordinary render stalls through to Jolt at 60 Hz. Limit a long
+// freeze to twelve steps so an old input cannot drive the car out of view.
+export function driveSeconds(elapsed){
+  return Number.isFinite(elapsed)?Math.min(.2,Math.max(0,elapsed)):0;
+}
+
 /** Fixed-step physics owns the car; rendering interpolates the last two states. */
 export function createVehiclePose(physics){
   const frame=()=>({position:new THREE.Vector3(),rotation:new THREE.Quaternion(),wheels:[]});
@@ -23,7 +29,20 @@ export function createVehiclePose(physics){
   }
   function copy(from,to){to.position.copy(from.position);to.rotation.copy(from.rotation);copyWheels(from.wheels,to.wheels);}
   function reset(){read(current);copy(current,previous);}
-  function step(dt,controls){const count=physics.recovery?.count;copy(current,previous);physics.step(dt,controls);read(current);if(physics.recovery?.count!==count)copy(current,previous);}
+  function step(dt,controls,count=1){
+    if(count===0)return;
+    // Only the final pair can reach interpolation. Keep all contacts, audio
+    // and recovery steps, but avoid four WASM wheel transforms per hidden pose.
+    if(count===1)copy(current,previous);
+    else{
+      for(let i=1;i<count;i++)physics.step(dt,controls);
+      read(previous);
+    }
+    const recoveries=physics.recovery?.count;
+    physics.step(dt,controls);
+    read(current);
+    if(physics.recovery?.count!==recoveries)copy(current,previous);
+  }
   function sample(alpha=1){
     const t=THREE.MathUtils.clamp(alpha,0,1);
     rendered.position.lerpVectors(previous.position,current.position,t);

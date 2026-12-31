@@ -9,7 +9,7 @@ import {buildPhonePavement} from './tools/world/phone-pavement.mjs';
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
 export default defineConfig(({command, mode}) => {
-  const fieldReview=process.env.VITE_FIELD_REVIEW==='1'||process.env.VERCEL_ENV==='preview';
+  const fieldReview=false;
   const input={game:resolve('index.html'),controller:resolve('controller.html')};
   if(fieldReview)input.fieldDrives=resolve('field-drives.html');
   const entries={rollupOptions:{input}};

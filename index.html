@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+    {
+      const url = new URL(location.href);
+      if (!url.search) {
+        url.search = '?entry=drive&mode=free&opening=0&view=chase&graphics=safe';
+        history.replaceState(null, '', url);
+      }
+    }
+    </script>
     <meta charset="UTF-8" />
     <meta
       name="viewport"

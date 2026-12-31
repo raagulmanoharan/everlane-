@@ -32,7 +32,7 @@ export function createGroundcoverBlades(variant=0){
   stations.push([1,0]);
   const cy=Math.cos(angle),sy=Math.sin(angle);
   for(const [t,side]of stations){
-   const arc=sampleGrassArc(length,curl,t),half=width*.5*(1-t*.68);
+   const arc=sampleGrassArc(length,curl,t),half=width*.29*(1-t*.80);
    positions.push(rx+side*half*cy+arc.z*sy,arc.y,rz-side*half*sy+arc.z*cy);
    // A single basal triangle is the arc's chord; use that plane's normal.
    const surface=basal?sampleGrassArc(length,curl,.5):arc;
@@ -69,7 +69,7 @@ export function createGroundcoverDetail(scene){
    mesh.layers.set(NATIVE_TREE_LAYER);
    mesh.name='Ground cover individual blades '+variant;mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;
    mesh.setColorAt(0,color);mesh.instanceColor.setUsage(THREE.StaticDrawUsage);
-   installPlantVisibility(mesh);
+   installPlantVisibility(mesh,{viewer:world.grassViewer,range:GROUND_DETAIL.end,guard:GROUND_DETAIL.updateDistance+1.25});
    mesh.boundingSphere=new THREE.Sphere();scene.add(mesh);pools.push({mesh,count:0,triangles:geometry.index.count/3,stageMatrices:new Float32Array(GROUND_DETAIL.capacity*16),stageColors:new Float32Array(GROUND_DETAIL.capacity*3)});
   }
   worldRef=world;
@@ -102,7 +102,7 @@ export function createGroundcoverDetail(scene){
     // 30–50cm. A deterministic 1/64 accent provides occasional taller grass;
     // the old 1.55x sedge stretch made whole colonies resemble fence stakes.
     const seed=(Math.imul(Math.floor(x*8),374761393)^Math.imul(Math.floor(z*8),668265263))>>>0;
-    const heightVariation=(.82+((seed>>>4)&255)/255*.25)*((seed&63)===0?1.45:1);
+    const heightVariation=(.71+((seed>>>4)&255)/255*.47)*((seed&63)===0?1.45:1);
     const heightScale=(variant===1?.55:variant===2?.43:.50)*heightVariation*1.8;
     for(let k=0;k<3;k++){target[targetAt+k]*=widthScale;target[targetAt+8+k]*=widthScale;target[targetAt+4+k]*=heightScale;}
     const targetColor=pool.stageColors,ci=s.count*3;
