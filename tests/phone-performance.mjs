@@ -9,12 +9,13 @@ import {renderPixelLimits,presentationPixelRatio,createSceneBudget} from '../src
 import {phonePresentation,phoneViewport} from '../src/render/phone-presentation.js';
 import {RenderTarget} from 'three/webgpu';
 
-for(const [w,h,dpr] of [[568,320,2],[844,390,3],[915,412,3.5],[1024,768,2],[2732,2048,2]]){
+for(const [w,h,dpr] of [[568,320,2],[750,342,3],[844,390,3],[915,412,3.5],[1024,768,2],[2732,2048,2]]){
   const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr,true);
   assert.ok(w*h*baseRatio**2<=1080*504+.01 && minRatio<=baseRatio && minRatio>=baseRatio*.74);
   assert.equal(presentationPixelRatio(w,h,dpr,true),baseRatio);
+  if(w===750)assert.ok(baseRatio>1.45&&baseRatio<=1.5);
   if(w===844)assert.ok(baseRatio>=1.25&&minRatio>=1);
-  const width=Math.round(w*baseRatio),height=Math.round(h*baseRatio);
+  const width=Math.floor(w*baseRatio),height=Math.floor(h*baseRatio);
   const target=new RenderTarget(width,height);
   const phone=phonePresentation(target);
   const pixels=target.texture;
@@ -124,3 +125,17 @@ for(const url of ['/assets/asphalt.jpg','/assets/sky/belfast.webp']){
   texture.dispose();delivery.dispose();
 }
 console.log('Phone scene tiers, pixel limits, batched county byte equality, textures',sources.length,sizes);
+
+// Fallback on a non-touch desktop only. A failed native image still has
+// a compatible compressed alternative, without a second full-size request.
+for(const desktop of [true,false]){
+  const requests=[],atlas='/assets/forest-impostors.png';
+  const delivery=createPhoneTextureDelivery({async loadAsync(file){
+    requests.push(file);
+    if(file===atlas)throw Error('offline');
+    return new Texture();
+  }},true,false,desktop);
+  const texture=await delivery.loadAsync(atlas);
+  assert.deepEqual(requests,desktop?[atlas,phoneTextureURL(atlas,true)]:[phoneTextureURL(atlas,true)]);
+  texture.dispose();delivery.dispose();
+}

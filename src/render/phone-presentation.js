@@ -68,7 +68,12 @@ export function phonePresentation(target,{temporal=false,webgl=true}={}) {
       // A real continuous edge shares its colour with two or three taps,
       // so it gets only the lighter spatial pass.
       const isolated=smoothstep(.66,.98,edge);
-      const spatial=mix(current,mean,smoothstep(.065,.6,edge).mul(.34).add(isolated.mul(.38)));
+      // Preserve continuous lines on plates, lamp housings and facades.
+      // Smooth isolated sparkles, but restore a little midtone contrast
+      // on coherent surfaces using the same five taps and local bounds.
+      const detail=smoothstep(.035,.16,range).mul(float(1).sub(smoothstep(.24,.55,edge)));
+      const crisp=current.add(current.sub(mean).mul(detail.mul(.32))).clamp(lo,hi);
+      const spatial=mix(crisp,mean,smoothstep(.16,.64,edge).mul(.24).add(isolated.mul(.48)));
 
       // WebGL has signed NDC depth. Texture UVs are top-left on both
       // backends. Scene depth lives in the shaded sub-rectangle, whereas

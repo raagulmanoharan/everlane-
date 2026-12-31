@@ -18,7 +18,9 @@ export const PHONE_PIXELS=1080*504, RECOVERY_PIXELS=720*360;
 export function renderPixelLimits(width,height,dpr=1,mobile=false,reduced=false){
  const area=Math.max(1,width)*Math.max(1,height);
  if(mobile){
-  const baseRatio=Math.min(Math.max(.1,dpr),reduced?1.15:1.28,Math.sqrt((reduced?RECOVERY_PIXELS:PHONE_PIXELS)/area));
+  // Smaller phone viewports (especially with the address bar open) can
+  // spend the same fixed pixel budget on finer edge and road samples.
+  const baseRatio=Math.min(Math.max(.1,dpr),reduced?1.15:1.5,Math.sqrt((reduced?RECOVERY_PIXELS:PHONE_PIXELS)/area));
   if(reduced)return {baseRatio,minRatio:baseRatio};
   // The drawing buffer stays fixed. Under sustained pressure shade a
   // smaller centred region, keeping at least one sample per CSS pixel on

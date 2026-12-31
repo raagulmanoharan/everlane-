@@ -78,6 +78,11 @@ for(const scale of [1.3,1.2,1,.96,1.1,1.5]){
   assert(Math.abs(scenePixels[0]-844*scale)<=1&&Math.abs(scenePixels[1]-390*scale)<=1);
   assert.equal(released,0);
 }
+ratio=1.28;
+phone.resize(844,390);
+assert.deepEqual(phone.state.presentation.storagePixels,[1080,499]);
+assert.deepEqual(phone.state.presentation.outputPixels,[1080,499]);
+ratio=1.5;
 phone.dispose();
 checks.push('phone shading scales without replacing a single post target');
 const post=createPostProcessing(renderer,scene,camera,{width:844,height:390});

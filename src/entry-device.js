@@ -57,13 +57,15 @@ export function createDriveGuard(scope) {
 }
 export const driveGuard=createDriveGuard(globalThis.window);
 
-// Retry only the opt-in desktop story, before the world has loaded. Use
+// Retry the direct drive or opt-in desktop story, before the world has loaded. Use
 // the existing compatibility entry so the canvas, asset tiers and post
 // stack agree. An explicit graphics choice also bounds this to one retry.
 export function storyGraphicsRetry(href,code,desktop){
   if(!desktop||!['WEBGPU_UNAVAILABLE','WEBGPU_GL_FALLBACK'].includes(code))return null;
   const url=new URL(href),params=url.searchParams;
-  if(!['v7','still'].includes(params.get('story'))||params.get('mode')!=='elsewhere'||params.has('graphics'))return null;
+  const openRoad=params.get('mode')==='free'&&params.get('opening')==='0';
+  const story=['v7','still'].includes(params.get('story'))&&params.get('mode')==='elsewhere';
+  if(!(openRoad||story)||params.has('graphics'))return null;
   params.set('graphics','safe');
   return url.href;
 }
