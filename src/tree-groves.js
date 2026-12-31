@@ -12,17 +12,28 @@ export const GROVES=Object.freeze({
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 
 /** World-anchored stands, shared by all chunks; no load-order random state. */
-export function groveBlueprint(gx,gz,seed,tier='near'){
+function groveSite(gx,gz,seed,tier){
  const p=GROVES[tier],r=Alea('tree-groves-v1',String(seed),tier,String(gx),String(gz));
  const x=(gx+.5)*p.step+(r()-.5)*p.step*.14,z=(gz+.5)*p.step+(r()-.5)*p.step*.14;
  const probability=r(),habitatProbability=r(),angle=r()*Math.PI*2,rx=p.radius*(.82+r()*.18),rz=rx*(.65+r()*.35),count=p.minTrees+Math.floor(r()*(p.maxTrees-p.minTrees+1)),trees=[];
- for(let attempt=0;attempt<count*24&&trees.length<count;attempt++){
-  const a=r()*Math.PI*2,d=trees.length?Math.sqrt(r()):0,u=Math.cos(a)*rx*d,v=Math.sin(a)*rz*d;
-  const wx=x+u*Math.cos(angle)-v*Math.sin(angle),wz=z+u*Math.sin(angle)+v*Math.cos(angle);
-  if(trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.spacing*p.spacing)||trees.length&&!trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.link*p.link))continue;
-  trees.push({id:`${tier}-grove:${gx}:${gz}:${trees.length}`,wx,wz,scale:.95+r()*1.35,rotation:r()*Math.PI*2});
+ // Skip Poisson placement for stands rejected by land use or habitat.
+ // Keep the same seeded stream, including the two density draws.
+ function populate(){
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  for(let attempt=0;attempt<count*24&&trees.length<count;attempt++){
+   const a=r()*Math.PI*2,d=trees.length?Math.sqrt(r()):0,u=Math.cos(a)*rx*d,v=Math.sin(a)*rz*d;
+   const wx=x+u*cos-v*sin,wz=z+u*sin+v*cos;
+   if(trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.spacing*p.spacing)||trees.length&&!trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.link*p.link))continue;
+   trees.push({id:`${tier}-grove:${gx}:${gz}:${trees.length}`,wx,wz,scale:.95+r()*1.35,rotation:r()*Math.PI*2});
+  }
  }
- return {x,z,probability,habitatProbability,trees};
+ return {x,z,probability,habitatProbability,trees,populate};
+}
+
+export function groveBlueprint(gx,gz,seed,tier='near'){
+ const {populate,...grove}=groveSite(gx,gz,seed,tier);
+ populate();
+ return grove;
 }
 
 /** Prune isolated remnants only after terrain/access exclusions cut a grove. */
@@ -43,7 +54,7 @@ export function connectedTrees(trees,link=9,minimum=3,x='wx',z='wz'){
 export function* buildNaturalGrove(world,gx,gz,tier='near'){
  const cache=tier==='near'?(world.groveCache ||= new Map()):(world.farGroveCache ||= new Map()),key=`${gx},${gz}`;
  if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
- const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),woodedHill=yield* buildSadHillWoodlandWeight(world,gx,gz,tier,GROVES[tier].step),forest=Math.max(world.forestAt(grove.x,grove.z),woodedHill*.90),far=tier==='far',trees=[];
+ const grove=groveSite(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),woodedHill=yield* buildSadHillWoodlandWeight(world,gx,gz,tier,GROVES[tier].step),forest=Math.max(world.forestAt(grove.x,grove.z),woodedHill*.90),far=tier==='far',trees=[];
  const bank=world.county?.passHabitat?.(grove.x,grove.z)??0,pass=Math.abs(bank);
  const {x:wx,z:wz}=grove;
  const peninsula=world.county?.manifest?.peninsula&&!pass&&!woodedHill&&region.landUse!=='city'&&region.landUse!=='village';
@@ -53,6 +64,7 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
  const grass=coastal||inland?0:region.grassland||0;
  const density=(far?cover*.94:(peninsula?Math.min(.1,cover*.45):.10)+cover*.92)*(1-grass*(1-pass))**3;
  if(grove.probability<density&&(world.county?world.county.inside(grove.x,grove.z):Math.abs(world.boundary().offset(grove.x,grove.z))<2220)){
+  grove.populate();
   // Leave the downhill sightline open, with small wind-shaped groups.
   const stems=pass&&!far ? Math.round(grove.trees.length*(1-pass*(bank<0?.27:.17))) : grove.trees.length;
   for(let i=0;i<stems;i++){

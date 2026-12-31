@@ -106,7 +106,7 @@ export function preloadWorld(world,position,options={}) {
 
 const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
 // Same opening coverage as the synchronous recovery/QA path, but construction
-// keeps the ordinary cooperative deadlines. Workers, input and the loading UI
+// uses longer bounded slices before driving starts. Workers, input and the loading UI
 // can progress between slices; no playable frame sees a partial opening.
 export async function preloadWorldAsync(world,position,{initialDistance=220,onProgress=()=>{},yieldTask=yieldToBrowser,...options}={}){
   if(world.boundary().outside(position.x,position.z))return world.state;
@@ -115,19 +115,20 @@ export async function preloadWorldAsync(world,position,{initialDistance=220,onPr
   if(world.ensureHill)await world.ensureHill(position);
   world.preloadDistance=initialDistance;world.lastCell='';
   world.preloading=true;world.cooperativePreload=true;
-  let completed=-1;
+  let completed=-1,wasBuilding=false;
   const pending=()=>world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length||
     world.authoredSitePreparation&&!world.authoredSitePreparation.ready||!authoredSitesReady(world,position)||
     world.countySilhouettes?.state?.pending||world.backdrop?.state?.pending||world.forestImpostors?.state?.pending||world.undergrowth?.state?.groundDetail?.pending;
   try{
     do{
+      wasBuilding=!!(world.chunkJob||world.streamCursor<world.pendingChunks.length);
       world.update(position,options);
       const count=[...world.targetKeys].filter(key=>world.chunks.has(key)).length;
       if(count!==completed){completed=count;onProgress({completed,total:world.targetKeys.size});}
       // Yield even on the last slice so worker completions and browser paint
       // cannot be starved by the next startup stage.
       await yieldTask();
-    }while(pending());
+    }while(wasBuilding||pending());
   }finally{
     world.preloading=false;world.cooperativePreload=false;world.preloadDistance=Infinity;world.lastCell='';
   }
@@ -297,7 +298,8 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const maintenance=world.mobile&&!world.preloading&&(!pending||(
     world.pendingChunks.length-world.streamCursor<=2*world.radius+1&&
     nearestEdgeSq(pending,position,world.size)>=6.25*world.size*world.size));
-  work.begin({force:immediate,recovery,maintenance});
+  const opening=world.cooperativePreload;
+  work.begin({force:immediate,opening,recovery,maintenance});
   const trace=world.streamDiagnostics;
   trace?.setPhase(world.preloading?'opening':recovery?'recovery':'driving');
   world.scannedProps?.update(position,viewer);
@@ -372,7 +374,10 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const grassEnd=tuft.fade?.[1]??GRASS_FADE[1];
   // Keep a whole chunk until its nearest corner is beyond the grass fade.
   // Width stays fixed while grass settles into the distant ground texture.
-  for(const chunk of world.chunks.values()){
+  // The opening camera and quality tier are stationary. During boot,
+  // evaluate visibility once at the end, after the last tile attaches.
+  const waiting=opening&&pending;
+  if(!waiting)for(const chunk of world.chunks.values()){
     const distance=Math.hypot(chunk.group.position.x-position.x,chunk.group.position.z-position.z);
     const {grass,bankFerns,outcrops}=chunk.group.userData;
     // Reuse the grass visibility walk. The near corner can be 46 m
@@ -408,7 +413,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // the same deadline, then skip its ordinary turn to prevent double uploads.
   const earlyUpload=!immediate&&world.vegetation.uploads?.length>=4&&performance.now()<work.limit(1.5);
   if(earlyUpload)world.vegetation.flushUploads(1.5,1);
-  const streamBudget=recovery?12:nearBacklog?3.65:2.55;
+  const streamBudget=opening?9:recovery?12:nearBacklog?3.65:2.55;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
@@ -445,14 +450,17 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
   if(world.mobile&&!world.preloading&&!recovery&&!world.chunks.has(cell))world.lateGroundUpdates=(world.lateGroundUpdates||0)+1;
-  world.discoverySilhouettes?.update(position);
+  if(!waiting)world.discoverySilhouettes?.update(position);
   if(membershipDirty){if(trace)trace.measure('membership',cell,()=>updateTreeMembership(world));else updateTreeMembership(world);}
-  if(trace){
-    trace.measure('vegetation',cell,()=>world.vegetation.update(viewer,time,world.weather,{deferUploads:true}));
-    trace.measure('understory',cell,()=>world.undergrowth?.update(viewer,world.weather,{deferDetail:true}));
-  }else{
-    world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
-    world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
+  // Repeat stationary plant visibility only when membership changes.
+  if(!waiting||membershipDirty){
+    if(trace){
+      trace.measure('vegetation',cell,()=>world.vegetation.update(viewer,time,world.weather,{deferUploads:true}));
+      trace.measure('understory',cell,()=>world.undergrowth?.update(viewer,world.weather,{deferDetail:true}));
+    }else{
+      world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
+      world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
+    }
   }
   // Preserve each old reserve until its complete replacement is ready. Rotate
   // first access so a busy terrain queue cannot always deprive the same horizon
@@ -469,12 +477,17 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
 const backgroundStages=['far-step','silhouettes','uploads','backdrop','forest','ground-detail'];
 function advanceBackground(world,queue,end,immediate,position,viewer){
   switch(queue){
-    case 0:advanceFarTerrain(world,world.streamWorkBudget.limit(.6));break;
+    case 0:advanceFarTerrain(world,world.cooperativePreload?end:world.streamWorkBudget.limit(.6));break;
     case 1:world.countySilhouettes?.update(position,immediate,end);break;
     case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
     case 3:world.backdrop?.update(position,world.weather,immediate,end);break;
     case 4:world.forestImpostors?.update(position,immediate,end);break;
-    case 5:world.undergrowth?.advanceDetail?.(viewer,end);break;
+    case 5:
+      // One final set of roots for the whole opening. During motion
+      // retain the usual incremental update for every tile handoff.
+      if(!world.cooperativePreload||(!world.chunkJob&&world.streamCursor>=world.pendingChunks.length))
+        world.undergrowth?.advanceDetail?.(viewer,end);
+      break;
   }
 }
 

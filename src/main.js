@@ -27,6 +27,7 @@ import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame
 import {createCountyMap} from './county-map.js';
 import {createTurnGuide} from './render/turn-guide.js';
 import {COUNTY} from './county-config.js';
+import {primeOpening} from './opening-survey.js';
 import {loadCountyAtlas} from './county-atlas.js';
 import {createStreamDiagnostics} from './stream-diagnostics.js';
 import {sadHillLayout} from './sad-hill-layout.js';
@@ -98,6 +99,12 @@ try {
   detailedFoliageView(camera);
   const pixelLimits=renderPixelLimits(v.width,v.height,devicePixelRatio,mobile,reduced);
   let graphicsLost=false, stopDrive;
+  // The atlas and the light probe are independent of GPU initialization.
+  // Start both before waiting for the adapter or decoding the cabin.
+  const countyReady=loadCountyAtlas(fetch,undefined,{mobile});
+  void countyReady.catch(()=>{});
+  const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
+  void overcastReady.catch(()=>{});
   const renderer=await createGameRenderer({
     width:v.width,height:v.height,mobile,safe,canvas:$('mobile-surface')??undefined,
     pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,reduced),
@@ -142,15 +149,13 @@ try {
   const greywater=params.get('route')==='greywater'&&journey.free;
   const cockpitReady=createCockpit(camera,renderer,scene,{mobile,plain,storyLens:flags.v6||flags.v7,passenger:params.get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
-  const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
-  void overcastReady.catch(()=>{});
 
     const worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
     // Overlap the small phone-only chunks with the county download. No
     // network round trip for touch controls at the end of scene setup.
     const [county,phoneTextures,touchControls]=await Promise.all([
-      loadCountyAtlas(fetch,undefined,{mobile}),
+      countyReady,
       mobile && import('./render/phone-textures.js'),
       touchDevice && import('./touch-drive.js'),
     ]);
@@ -263,6 +268,8 @@ try {
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
+  const openingSurvey=onCrosstown&&destinationPose.direction===1&&journey.free&&!fieldReview
+    ?primeOpening(world,destinationPose):null;
   if(flags.v7||launch.play||westStart||lab||(!qa&&flags.v6)){
     environment.setState({elapsed:1800*7.35,weatherAmount:.73,cloudCover:.97,wetness:.96,mist:.59,mood:.8,wind:.25});
     forceCloudUpdate=true;
@@ -396,8 +403,10 @@ try {
   await ui.progress('Loading nearby terrain…',72);
   // The phone loads the complete 7x7 reserve up front. Desktop defers the
   // corners beyond 220 m. The broad terrain and tree cards stay in both.
+  await openingSurvey;
   world.vegetation.opening=true;
   await world.preloadAsync(position,{initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
+  world.openingHeights=null;
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settleOpening(yieldOpening);
   world.vegetation.opening=false;

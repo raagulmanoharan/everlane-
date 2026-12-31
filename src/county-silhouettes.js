@@ -268,7 +268,7 @@ export function createCountySilhouettes(world){
         job={request,task:build(request),cpuMs:0,slices:0,maxSliceMs:0};
       }
       for(const [source,material]of materials){material.color.copy(source.color);material.roughness=source.roughness;}
-      const progress=job,started=performance.now(),deadline=force?Infinity:Math.min(sharedDeadline,started+COUNTY_SILHOUETTES.budgetMs);
+      const progress=job,started=performance.now(),deadline=force?Infinity:world.cooperativePreload?sharedDeadline:Math.min(sharedDeadline,started+COUNTY_SILHOUETTES.budgetMs);
       while(job&&performance.now()<deadline){
         const result=job.task.next();if(!result.done)continue;
         const next=result.value;job=null;

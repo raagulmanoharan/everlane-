@@ -92,7 +92,7 @@ export function createForestImpostors(world){
   // Catch up inside the shared frame budget if the far reserve is behind.
   const origin=buffers[active].origin;
   const behind=!origin||Math.hypot(origin[0]-position.x,origin[1]-position.z)>170;
-  const start=performance.now(),deadline=immediate?Infinity:Math.min(sharedDeadline,start+(behind?1.35:.75));
+  const start=performance.now(),deadline=immediate?Infinity:world.cooperativePreload?sharedDeadline:Math.min(sharedDeadline,start+(behind?1.35:.75));
   if(retiring){
    const progress=(start-handoffStart)/(FOREST_LIMITS.handoffSeconds*1000);
    if(immediate||progress>=1){retiring.mesh.visible=false;retiring=null;uniforms.forestBlend.value=1;}
@@ -122,5 +122,9 @@ export function createForestImpostors(world){
  // A budget rejection may retain the existing card instead of a mesh only
  // after that exact root is in the currently visible reserve.
  const hasCoverage=id=>buffers[active].mesh.visible&&!!uniforms.atlas.value&&buffers[active].ids.has(id);
- return {ready,update,setReady,hasCoverage,reflectionCards:buffers.map(b=>b.mesh),placements:key=>tileCache.get(key),get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,origin:buffers[active].origin||null,placementCacheTiles:tileCache.size,placementCacheLimit:625,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();tileCache.clear();}};
+ function seedTiles(rows){
+  if(job||rebuilds||tileCache.size)throw Error('Forest already active');
+  for(const [key,trees] of rows)tileCache.set(key,trees);
+ }
+ return {ready,update,setReady,hasCoverage,seedTiles,reflectionCards:buffers.map(b=>b.mesh),placements:key=>tileCache.get(key),get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,origin:buffers[active].origin||null,placementCacheTiles:tileCache.size,placementCacheLimit:625,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();tileCache.clear();}};
 }

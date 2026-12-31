@@ -60,7 +60,8 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
   reset(){steering=0;pedal=0;hand=0;pressure=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
   update(dt,axes,speed,slipAngle=0){
    const requested=axes.gas||-axes.reverse;
-   state.directionBrake=requested*speed<-.25;
+   // Even a light analogue reverse request must wait for a stop.
+   state.directionBrake=(profile.touring?Math.sign(requested):requested)*speed<-.25;
    const drive=state.directionBrake||axes.brake?0:requested;
    // Fast pedal release; slower tip-in avoids a binary keyboard torque spike.
    const releasing=Math.abs(drive)<Math.abs(pedal)||drive*pedal<0;
@@ -80,7 +81,8 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    // Give small analogue corrections more range around centre. Limit
    // the slew of a highway key tap without delaying opposite lock.
    const input=axes.steering;
-   const demand=profile.progressiveSteering?input*(1-.24*(1-input*input)*clamp((pace-21)/10,0,1)):input;
+   const sensitivity=profile.touring?.26*clamp((pace-4)/12,0,1):.24*clamp((pace-21)/10,0,1);
+   const demand=profile.progressiveSteering?input*(1-sensitivity*(1-input*input)):input;
    // Let the driver unwind a slide even after releasing the parking
    // brake. Only an input pointing along the measured local velocity
    // gets extra lock. Neutral and normal lane changes are unaffected.
@@ -104,7 +106,8 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    state.steering=steering/HANDLING.maxSteer;state.handbrake=hand;
    // Independent service and parking brake circuits. No handbrake input is
    // translated into front braking, even with the wheel straight.
-   const brake=state.directionBrake?1:Math.max(axes.brake,!requested&&pace<.15?.3:0);
+   const stopPressure=profile.touring?Math.max(.18,Math.abs(requested),axes.brake):1;
+   const brake=state.directionBrake?stopPressure:Math.max(axes.brake,!requested&&pace<.15?.3:0);
    // Pressure builds over the first few steps, before Jolt and ABS act.
    pressure+=clamp(brake-pressure,-dt*17,dt*10);
    state.brake=profile.progressiveSteering?pressure:brake;

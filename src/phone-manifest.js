@@ -55,10 +55,10 @@ export async function openPhoneManifest(bytes) {
      counts[TABLES.indexOf('districtLots')]!==lots||
      3+counts.reduce((sum,n)=>sum+Math.ceil(n/TABLE_ROWS),0)+Math.ceil(lots/PARCEL_PAGE)!==blocks)
     throw Error('Mobile county record count mismatch');
-  const index=await unpack(1).arrayBuffer();
+  const [index,grid]=await Promise.all([unpack(1).arrayBuffer(),unpack(2).arrayBuffer()]);
   if(index.byteLength!==manifest.pointFloats/2)throw Error('Invalid pavement index');
   manifest.pavementOffsets=new Int32Array(index);
-  const roadGrid=openRoadGrid(await unpack(2).arrayBuffer(),manifest.pointFloats/8);
+  const roadGrid=openRoadGrid(grid,manifest.pointFloats/8);
   const cache=new Map(),decoder=new TextDecoder();
   const decode=i=>JSON.parse(decoder.decode(inflateSync(block(i))));
   // A single 32 MB JSON string and its intermediate copies previously

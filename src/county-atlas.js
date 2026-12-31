@@ -49,12 +49,13 @@ async function readPhoneManifest(fetcher) {
   return openPhoneManifest(await response.arrayBuffer());
 }
 
-async function readPhonePavement(fetcher, length) {
+async function fetchPhonePavement(fetcher) {
   const [response, {openPhonePavement}] = await Promise.all([
     fetcher(phonePavementURL), import('./phone-pavement.js'),
   ]);
   if (!response.ok) throw Error("County map unavailable");
-  return openPhonePavement(await response.arrayBuffer(), length);
+  const bytes=await response.arrayBuffer();
+  return length=>openPhonePavement(bytes,length);
 }
 
 // Bound the temporary decoded road and legacy paving buffers on mobile.
@@ -96,18 +97,22 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [{manifest,parcelAt,roadGrid}, trunk, sites, regions] = await Promise.all([
+  // The pavement archive is content-addressed at build time. Fetch
+  // compressed pages alongside the manifest, then check the release length
+  // before exposing any floats. The two-road decode limit is unchanged.
+  const [{manifest,parcelAt,roadGrid}, trunk, sites, regions,openPavement] = await Promise.all([
     mobile && phoneManifestURL && delivery === transferPaths
       ? readPhoneManifest(fetcher)
       : read("manifest.json.gz").then(manifest=>({manifest})),
     read("trunk.bin", true),
     read("sites.json"),
     read("regions.json"),
+    mobile && phonePavementURL && delivery === transferPaths && fetchPhonePavement(fetcher),
   ]);
   const [points, pavement, measuredTerrain, terrain] = await Promise.all([
     readCountyParts(manifest.buffers.roads, manifest.pointFloats, read, mobile),
-    mobile && phonePavementURL && delivery === transferPaths
-      ? readPhonePavement(fetcher, manifest.pavementFloats)
+    openPavement
+      ? openPavement(manifest.pavementFloats)
       : readCountyParts(manifest.buffers.pavement, manifest.pavementFloats, read, mobile),
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
     read(manifest.buffers.terrain||'terrain.bin',true),

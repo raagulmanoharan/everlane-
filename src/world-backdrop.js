@@ -79,23 +79,31 @@ export function createWorldBackdrop(world){
  function* build(index,ox,oz,key){
   const settings=levels[index],g=geometryPools[index].pop();
   const p=g.attributes.position,n=g.attributes.normal,cavity=g.attributes.mountainConcavity,rows=settings.segments+1,step=settings.size/settings.segments;
-  const coarser=levels[index+1];
-  for(let i=0;i<p.count;i++){
-   if(i%16===0)yield;
-   const x=ox+p.getX(i),z=oz+p.getZ(i);let height=world.heightAt(x,z)-settings.drop;
-   if(coarser){
-    const cell=coarser.size/coarser.segments,edge=settings.size/2-Math.max(Math.abs(p.getX(i)),Math.abs(p.getZ(i)));
-    if(edge<cell*2){
-     const x0=Math.floor(x/cell)*cell,z0=Math.floor(z/cell)*cell,u=(x-x0)/cell,v=(z-z0)/cell;
-     const a=world.heightAt(x0,z0),b=world.heightAt(x0+cell,z0),c=world.heightAt(x0,z0+cell),d=world.heightAt(x0+cell,z0+cell);
-     // The outermost vertices follow the next grid, 25 cm above it to
-     // cover sub-pixel Float32 cracks. All snap distances
-     // and extents align with that coarser world-space lattice.
-     const coarse=THREE.MathUtils.lerp(THREE.MathUtils.lerp(a,b,u),THREE.MathUtils.lerp(c,d,u),v)-coarser.drop+.25;
-     height=THREE.MathUtils.lerp(coarse,height,THREE.MathUtils.smoothstep(edge,0,cell*2));
-    }
+  const coarser=levels[index+1],cached=world.openingHeights?.[index];
+  const surveyed=cached&&cached.x===ox&&cached.z===oz&&cached.samples.length===p.count;
+  if(surveyed){
+   for(let i=0;i<p.count;i++){
+    if(i%2048===0)yield;
+    p.setY(i,cached.samples[i]);
    }
-   p.setY(i,height);
+  }else{
+   for(let i=0;i<p.count;i++){
+    if(i%16===0)yield;
+    const x=ox+p.getX(i),z=oz+p.getZ(i);let height=world.heightAt(x,z)-settings.drop;
+    if(coarser){
+     const cell=coarser.size/coarser.segments,edge=settings.size/2-Math.max(Math.abs(p.getX(i)),Math.abs(p.getZ(i)));
+     if(edge<cell*2){
+      const x0=Math.floor(x/cell)*cell,z0=Math.floor(z/cell)*cell,u=(x-x0)/cell,v=(z-z0)/cell;
+      const a=world.heightAt(x0,z0),b=world.heightAt(x0+cell,z0),c=world.heightAt(x0,z0+cell),d=world.heightAt(x0+cell,z0+cell);
+      // The outermost vertices follow the next grid, 25 cm above it to
+      // cover sub-pixel Float32 cracks. All snap distances
+      // and extents align with that coarser world-space lattice.
+      const coarse=THREE.MathUtils.lerp(THREE.MathUtils.lerp(a,b,u),THREE.MathUtils.lerp(c,d,u),v)-coarser.drop+.25;
+      height=THREE.MathUtils.lerp(coarse,height,THREE.MathUtils.smoothstep(edge,0,cell*2));
+     }
+    }
+    p.setY(i,height);
+   }
   }
   // Finite differences avoid a single large normal-building task at publication.
   for(let i=0;i<p.count;i++){
@@ -124,7 +132,7 @@ export function createWorldBackdrop(world){
    const snap=levels[i].snap,ox=Math.round(position.x/snap)*snap,oz=Math.round(position.z/snap)*snap,key=`${ox}:${oz}`;
    if(key!==keys[i]){keys[i]=key;requests[i]={index:i,ox,oz,key};if(!i)syncWater(position.z);}
   }
-  const started=performance.now(),deadline=immediate?Infinity:Math.min(sharedDeadline,started+.8);
+  const started=performance.now(),deadline=immediate?Infinity:world.cooperativePreload?sharedDeadline:Math.min(sharedDeadline,started+.8);
   while(performance.now()<deadline){
    if(!job){const request=requests.find(Boolean);if(!request)break;requests[request.index]=null;job={task:build(request.index,request.ox,request.oz,request.key)};}
    const result=job.task.next();if(result.done){job=null;const tile=result.value;
