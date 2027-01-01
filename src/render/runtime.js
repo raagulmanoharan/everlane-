@@ -32,12 +32,12 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     if (!renderer.backend.isWebGPUBackend && ((!mobile && !desktopGL) || !gl)) {
       const error=new Error('A native WebGPU device could not be initialized.');
       // Chromium may expose navigator.gpu yet return no adapter. Three
-      // already found a GL context, but the desktop post stack needs WebGPU.
+      // already found GL, but the standard desktop path requires WebGPU.
       if(!mobile&&gl)error.code='WEBGPU_GL_FALLBACK';
       throw error;
     }
     if (gl && !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
-      throw Object.assign(new Error('This phone needs a browser with WebGPU or floating-point WebGL 2 support.'), {code:'WEBGPU_UNAVAILABLE'});
+      throw Object.assign(new Error('This device needs a browser with WebGPU or floating-point WebGL 2 support.'), {code:'WEBGPU_UNAVAILABLE'});
     }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = AgXToneMapping;
@@ -127,6 +127,12 @@ export async function finishOpeningFrame(renderer){
 }
 
 export function captureLimits(renderer) {
+  const gl=renderer.backend?.gl;
+  if(gl&&!renderer.userData?.runtime?.mobile){
+    const texture=gl.getParameter(gl.MAX_TEXTURE_SIZE),renderbuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    if(!(texture>0&&renderbuffer>0))throw new Error('Graphics capture limits are unavailable.');
+    return {texture,renderbuffer};
+  }
   const limit = renderer.userData?.runtime?.mobile ? 1440 : renderer.backend?.device?.limits?.maxTextureDimension2D;
   if (!Number.isFinite(limit)) throw new Error('Graphics capture limits are unavailable.');
   return {texture: limit, renderbuffer: limit};

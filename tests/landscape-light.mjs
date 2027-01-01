@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {FloatType,Matrix4,PerspectiveCamera,Vector3,WebGLCoordinateSystem,WebGPUCoordinateSystem} from 'three';
 import fit from '../src/render/sky-irradiance.json' with {type:'json'};
+import {captureLimits} from '../src/render/runtime.js';
 import {createSkyAccess} from '../src/render/sky-access.js';
 import {inverseDepth} from '../src/render/recorded-depth.js';
 
@@ -62,3 +63,8 @@ world.chunks.clear();world.streamRevision++;
 assert(light.update(world,point));assert.equal(at(34,0,1),0);
 light.map.dispose();
 console.log('PASS sky integral, depth reconstruction, wall rotation, tree overlap, residency, removal and alignment');
+
+const gl={MAX_TEXTURE_SIZE:1,MAX_RENDERBUFFER_SIZE:2,getParameter:key=>key===1?8192:4096};
+assert.deepEqual(captureLimits({backend:{gl}}),{texture:8192,renderbuffer:4096});
+assert.deepEqual(captureLimits({backend:{gl},userData:{runtime:{mobile:true}}}),{texture:1440,renderbuffer:1440});
+assert.deepEqual(captureLimits({backend:{device:{limits:{maxTextureDimension2D:8192}}}}),{texture:8192,renderbuffer:8192});
