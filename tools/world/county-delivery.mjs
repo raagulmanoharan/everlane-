@@ -24,7 +24,7 @@ export function packCountyFile(name,original,stride){
 // build requests these content-addressed files, one request per buffer.
 export function buildCountyDelivery(directory){
  const load=name=>readFileSync(join(directory,name));
- const {buffers}=JSON.parse(gunzipSync(load('manifest.json.gz')));
+ const {buffers,measuredTerrain}=JSON.parse(gunzipSync(load('manifest.json.gz')));
  const paths={},assets=[];
  function add(name,stride){
   if(!/^[\w.-]+$/.test(name))throw Error('Invalid county file '+name);
@@ -37,5 +37,5 @@ export function buildCountyDelivery(directory){
  }
  for(const road of buffers.roads)add(road,8);
  add(buffers.terrain||'terrain.bin',1);
- return {paths,assets,early:Object.values(paths)};
+ return {paths,assets,early:Object.values(paths),layers:(measuredTerrain?.layers??[]).map(layer=>layer.file)};
 }

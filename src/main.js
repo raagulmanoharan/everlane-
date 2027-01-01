@@ -430,6 +430,15 @@ try {
   // Ordinary driving fills the surrounding terrain after the opening.
   const progressive=!!(await openingSurvey)||!!(journey.free&&!flags.narrative&&!fieldReview&&!qa&&
     !westStart&&!params.has('encounter')&&Number.isFinite(destinationPose?.yaw));
+  // The cloud field is independently rendered and uses only the sky
+  // state and the starting point. Run its full panorama while building
+  // nearby geometry. The ordinary update handles any later weather cut.
+  if(departure&&progressive&&onCrosstown&&environmentSource==='overcast-hdr'){
+    sky.position.copy(position);
+    syncSky(environment.state,position);
+    sky.userData.updateClouds(true);
+    forceCloudUpdate=false;
+  }
   world.vegetation.opening=true;
   await world.preloadAsync(position,{departureYaw:progressive?initialYaw:undefined,initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   world.openingHeights=null;

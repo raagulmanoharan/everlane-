@@ -9,7 +9,7 @@ export const surfaceHash=Fn(([p])=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758
 export const surfaceNoise=Fn(([p])=>{
   const i=floor(p),f=fract(p),s=f.mul(f).mul(float(3).sub(f.mul(2)));
   return mix(mix(surfaceHash(i),surfaceHash(i.add(vec2(1,0))),s.x),mix(surfaceHash(i.add(vec2(0,1))),surfaceHash(i.add(1)),s.x),s.y);
-});
+},{p:'vec2',return:'float'});
 export const ecologyHash=Fn(([p])=>{
   const h=uint(p.x).mul(uint(374761393)).bitXor(uint(p.y).mul(uint(668265263))).toVar();
   h.assign(h.bitXor(h.shiftRight(uint(13))).mul(uint(1274126177)));
@@ -19,7 +19,7 @@ export const ecologyHash=Fn(([p])=>{
 export const ecologyNoise=Fn(([p])=>{
   const i=ivec2(floor(p)),f=fract(p),s=f.mul(f).mul(float(3).sub(f.mul(2)));
   return mix(mix(ecologyHash(i),ecologyHash(i.add(ivec2(1,0))),s.x),mix(ecologyHash(i.add(ivec2(0,1))),ecologyHash(i.add(ivec2(1,1))),s.x),s.y);
-});
+},{p:'vec2',return:'float'});
 export function ecologyFields(seed){
   return {
     meadowPatch:p=>ecologyNoise(p.div(9).add(vec2(seed.add(17),seed.mul(.73).sub(11)))),

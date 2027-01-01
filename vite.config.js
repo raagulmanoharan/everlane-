@@ -34,7 +34,7 @@ export default defineConfig(({command, mode}) => {
   return {
     // A static boolean removes the optional test driver and rehearsal
     // imports before Vite discovers chunks for a West Reach release.
-    define:{__PHONE_SCANS__:JSON.stringify(scans.map(a=>'/'+a.fileName)),__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__EARLY_ROADS__:JSON.stringify(delivery.early),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    define:{__PHONE_SCANS__:JSON.stringify(scans.map(a=>'/'+a.fileName)),__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__EARLY_ROADS__:JSON.stringify([...delivery.early,...delivery.layers.map(file=>COUNTY_ASSET_ROOT+'/'+file)]),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',

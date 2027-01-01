@@ -18,15 +18,18 @@ export function sampleLive(shared,coords){
   node.onReference(function(){return this;});
   return node.sample(coords);
 }
+// A material can sample the same value-noise function dozens of times.
+// Emit a single typed shader function instead of rebuilding every hash
+// for each sample in JS and passing the expanded graph to the driver.
 export const noiseHash = Fn(([p]) => {
   const q = fract(vec3(p.xyx).mul(.1031)).toVar();
   q.addAssign(dot(q, q.yzx.add(33.33)));
   return fract(q.x.add(q.y).mul(q.z));
-});
+},{p:'vec2',return:'float'});
 export const noise2 = Fn(([p]) => {
   const i=floor(p),f=fract(p),s=f.mul(f).mul(float(3).sub(f.mul(2)));
   return mix(mix(noiseHash(i),noiseHash(i.add(vec2(1,0))),s.x),mix(noiseHash(i.add(vec2(0,1))),noiseHash(i.add(1)),s.x),s.y);
-});
+},{p:'vec2',return:'float'});
 export function footprint(p) { return max(length(dFdx(p)),length(dFdy(p))); }
 export function detailFade(p, near=.012, far=.07) { return float(1).sub(smoothstep(near,far,footprint(p))); }
 // Shared leaf reflectance for geometry, photographed stand-ins and turf. Keep
