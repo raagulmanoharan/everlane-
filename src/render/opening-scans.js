@@ -1,11 +1,11 @@
 let pack;
-export function parsePhoneScans(buffer){
+export function parsePhoneScans(buffer,allowed){
  const size=new DataView(buffer).getUint32(0,true);
  const entries=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size)));
  const scans=new Map();
  let offset=4+size;
  for(const [url,length] of entries){
-   if(!url.startsWith('/assets/phone/')||scans.has(url)||!Number.isSafeInteger(length)||length<=0)
+   if((allowed?!allowed.has(url):!url.startsWith('/assets/phone/'))||scans.has(url)||!Number.isSafeInteger(length)||length<=0)
      throw Error('Bad phone texture index');
    const bytes=new Uint8Array(buffer,offset,length);
    scans.set(url,new Blob([bytes],{type:'image/webp'}));

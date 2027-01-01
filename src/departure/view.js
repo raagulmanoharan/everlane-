@@ -9,12 +9,12 @@ import {lighting} from './light.js';
 import {lensMap,registrationMap,fitLenses} from '../sedan-trim.js';
 import {positionVehicleModel} from '../vehicle-fit.js';
 
-import {textures} from './textures.js';
+import {textures,loadStreetScan} from './textures.js';
 export function loadView(){
  const models=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),loader=new T.TextureLoader();
  return Promise.all([models.loadAsync('/assets/phone/sedan.glb'),models.loadAsync('/assets/crosstown/fixtures.glb'),
   Promise.all(Object.entries(textures).map(async([name,path])=>{
-   const map=await loader.loadAsync('/assets/'+path);
+   const map=await loadStreetScan(loader,path);
    if(name!=='bump')map.colorSpace=T.SRGBColorSpace;
    map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
    return [name,map];

@@ -36,3 +36,20 @@ for(const compact of [false,true]){
  releasePhoneScans();
 }
 console.log('Both phone archives match the source WebPs. Fallback and URL lifetime passed.');
+
+const {textures,requestStreetScans,loadStreetScan,releaseStreetScans}=await import('../src/departure/textures.js');
+const {packScans}=await import('../tools/world/phone-scans.mjs');
+const paths=Object.values(textures),urls=paths.map(p=>'/assets/'+p);
+const street=packScans('public',urls);
+const bytes=Uint8Array.from(street.source).buffer;
+assert.throws(()=>parsePhoneScans(bytes));
+assert.throws(()=>parsePhoneScans(bytes,new Set(urls.slice(1))));
+const scans=parsePhoneScans(bytes,new Set(urls));
+for(const path of urls)assert.deepEqual(Buffer.from(await scans.get(path).arrayBuffer()),readFileSync('public'+path));
+globalThis.__STREET_SCANS__='data:application/octet-stream;base64,'+street.source.toString('base64');
+requestStreetScans();
+const sample=await loadStreetScan({loadAsync:async src=>Buffer.from(await (await fetch(src)).arrayBuffer())},paths[0]);
+assert.deepEqual(sample,readFileSync('public'+urls[0]));
+releaseStreetScans();
+assert.equal(await loadStreetScan({loadAsync:async u=>u},paths[0]),urls[0]);
+console.log('All ten street scans preserve source bytes and the direct fallback');

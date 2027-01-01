@@ -7,6 +7,9 @@ import {phoneTextures,phoneTextureURL} from '../../src/render/phone-levels.js';
 // the same bounded TextureLoader queue, at the same selected mip level.
 export function buildPhoneScans(root,compact){
  const urls=phoneTextures.map(url=>phoneTextureURL(url,compact,true));
+ return packScans(root,urls);
+}
+export function packScans(root,urls){
  const files=urls.map(url=>readFileSync(join(root,url)));
  const header=Buffer.from(JSON.stringify(urls.map((url,i)=>[url,files[i].length])));
  const size=Buffer.alloc(4);
