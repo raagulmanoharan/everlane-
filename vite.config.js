@@ -26,18 +26,20 @@ export default defineConfig(({command, mode}) => {
   const pavement=buildPhonePavement(countyDir);
   const opening=splitDeparture(countyDir,pavement);
   const survey=opening&&{start:"/"+opening.start.fileName,tail:"/"+opening.tail.fileName,x:opening.x,z:opening.z};
-  const phoneManifest=buildPhoneManifest(countyDir);
+  const parcels=buildPhoneManifest(countyDir,opening);
+  const phoneManifest=opening?parcels.full:parcels;
+  if(opening)Object.assign(survey,{districts:'/'+parcels.start.fileName,outer:'/'+parcels.tail.fileName});
   return {
     // A static boolean removes the optional test driver and rehearsal
     // imports before Vite discovers chunks for a West Reach release.
-    define:{__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    define:{__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__EARLY_ROADS__:JSON.stringify(delivery.early),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
       buildStart(){
         for(const asset of delivery.assets)this.emitFile(asset);
         this.emitFile(pavement);
-        if(opening){this.emitFile(opening.start);this.emitFile(opening.tail);}
+        if(opening){this.emitFile(opening.start);this.emitFile(opening.tail);this.emitFile(parcels.start);this.emitFile(parcels.tail);}
         this.emitFile(phoneManifest);
       },
       writeBundle(options) {

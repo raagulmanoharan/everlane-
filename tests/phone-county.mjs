@@ -76,3 +76,26 @@ const compactJSON=JSON.stringify({...manifest,pavementOffsets:undefined}).length
 assert(compactJSON<original.length*.55);
 console.log(JSON.stringify({references,cells:grid.size,apronCells:apronGrid.size,roadGridBytes:phone.roadGrid.bytes,fullBytes:original.length,compactJSON,archiveBytes:bytes.byteLength,retainedArchiveBytes:phone.retainedArchiveBytes,parcelCount:manifest.districtLots.length,
   offsetChecks:manifest.pavementOffsets.length,cacheCapacity:PARCEL_PAGE*PARCEL_CACHE,spatialChecks:checks}));
+
+// The first drive carries all map footprints and only the local interior
+// records. A failed transfer must leave all local queries intact.
+const departure={z:-21377};
+const {start,tail,full}=buildPhoneManifest(root,departure);
+assert.deepEqual(full.source,source);
+const packet=asset=>Uint8Array.from(asset.source).buffer;
+assert(start.source.length<full.source.length*.7);
+const split=await openPhoneManifest(packet(start),true);
+const staged=createDistrictIndex(split.manifest,split.parcelAt);
+assert.deepEqual(staged.within(-8294,departure.z,2600),reference.within(-8294,departure.z,2600));
+assert.throws(()=>split.complete(packet(tail).slice(0,-1)),/Incomplete/);
+assert.throws(()=>split.parcelAt(0),/not resident/);
+assert.deepEqual(staged.near(departure.z,500),reference.near(departure.z,500));
+const far=before.districtLots[0];
+const heightSample=staged.influence(far.x,far.z);
+assert.equal(heightSample.height,far.y-.12);
+assert(staged.within(far.x,far.z,500,true).some(r=>r.id===far.id&&r.height===far.height));
+split.complete(packet(tail));
+assert.equal(split.complete,null);
+assert.deepEqual(heightSample.lot,far);
+for(const [i,lot] of before.districtLots.entries())assert.deepEqual(split.parcelAt(i),lot);
+console.log('PASS streamed districts',start.source.length,tail.source.length,before.districtLots.length);

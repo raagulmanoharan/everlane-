@@ -166,7 +166,21 @@ export class Vegetation{
  flushUploads(budget=1.5,limit=1){
   const start=performance.now();let completed=0,newPageBytes=0;
   while(this.uploads.length&&completed<limit&&performance.now()-start<budget){
-   const job=this.uploads.shift(),{record,detail,data}=job,t=record.t;
+   // Worker completion order can be stale after a fast bend. Within
+   // the existing one-tree allowance, prefer a nearby uncovered crown.
+   // Keep startup deterministic and preserve FIFO outside the close band.
+   let next=0;
+   if(limit===1&&!this.opening&&this.pageResidency&&this.uploads.length>1){
+    let nearest=this.pageResidency.closeDistance**2;
+    for(let i=0;i<this.uploads.length;i++){
+     const {record:r}=this.uploads[i];
+     if(r.full||r.far)continue;
+     const d=(r.t.wx-this.anchor.x)**2+(r.t.wz-this.anchor.z)**2;
+     if(d<nearest){nearest=d;next=i;}
+    }
+   }
+   const job=next?this.uploads.splice(next,1)[0]:this.uploads.shift();
+   const {record,detail,data}=job,t=record.t;
    const distance=Math.hypot(t.wx-this.anchor.x,t.wz-this.anchor.z);
    if(this.disposed||this.records.get(record.plan.id)!==record||distance>this.fadeEnd+45||(detail==='full'&&distance>this.highEnd+TREE_DETAIL.prefetch)){this.uploadStats.discarded++;job.resolve();continue;}
    try{

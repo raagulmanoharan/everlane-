@@ -2,14 +2,16 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gunzipSync,gzipSync} from 'node:zlib';
-import {encodeCountyFloats,decodeCountyFloats} from '../../src/county-float-codec.js';
+import {encodeRoadFloats,encodeCountyFloats,decodeCountyFloats} from '../../src/county-float-codec.js';
 
 // Both candidate bakes and static delivery use the existing float format.
 // Refuse a smaller representation unless every bit survives a round trip.
 export function packCountyFile(name,original,stride){
  if(name.endsWith('.df32.gz'))return null;
  const raw=name.endsWith('.gz')?gunzipSync(original):original;
- const encoded=gzipSync(encodeCountyFloats(decodeCountyFloats(raw),stride),{level:9});
+ const floats=decodeCountyFloats(raw);
+ const encoded=gzipSync(stride===8&&floats.length%8===0?
+   encodeRoadFloats(floats):encodeCountyFloats(floats,stride),{level:9});
  if(encoded.length>=original.length)return null;
  const checked=decodeCountyFloats(gunzipSync(encoded),{packed:true});
  if(!raw.equals(new Uint8Array(checked.buffer,checked.byteOffset,checked.byteLength)))
@@ -35,5 +37,5 @@ export function buildCountyDelivery(directory){
  }
  for(const road of buffers.roads)add(road,8);
  add(buffers.terrain||'terrain.bin',1);
- return {paths,assets};
+ return {paths,assets,early:buffers.roads.slice(0,2).map(name=>paths[name]).filter(Boolean)};
 }

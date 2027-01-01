@@ -41,5 +41,14 @@ v.uniforms.vegRevealTime.value=delayed.fullBorn+.75;
 v.applyVisibility(delayed);
 assert(!delayed.far.visible&&!delayed.farBark.visible&&delayed.full.visible);
 v.release(delayed);
+// A newly close crown may have finished after a distant worker. Preserve
+// one upload per frame and the other job for the next frame.
+v.pageResidency={closeDistance:32,limit:Infinity,closeReserve:0};
+const far=make(27),close=make(2);
+for(const r of [far,close]){v.records.set(r.plan.id,r);v.request(r,'full');}
+await Promise.resolve();await Promise.resolve();
+assert.equal(v.flushUploads(Infinity,1),1);assert(close.full);assert(!far.full);
+assert.equal(v.flushUploads(Infinity,1),1);assert(far.full);
+await Promise.all([...v.pending]);v.release(close);v.release(far);
 for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);v.batches.dispose();g.dispose();material.dispose();
 console.log('PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.');

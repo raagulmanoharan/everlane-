@@ -7,7 +7,7 @@ import {markDirtyPrefix} from './upload-ranges.js';
 // or a photo view can all select different tiles without a world rebuild.
 export function indexCountyView(mesh,pieces,fadeEnd,pad,world){
  const geometry=mesh.geometry,n=geometry.attributes.position.count;
- if(n<4096||pieces.length<3)return 0;
+ if(n<1024||pieces.length<2)return 0;
  const index=new BufferAttribute(n<65535?new Uint16Array(n):new Uint32Array(n),1);
  const clip=new Matrix4(),frustum=new Frustum(),eye=new Vector3();
  // All three corners carry the same tile address. Skip proxies already
@@ -17,13 +17,26 @@ export function indexCountyView(mesh,pieces,fadeEnd,pad,world){
  let version=-1;
  let offset=0;
  const origin=new Vector3();
- const tiles=pieces.map(({data,x,z})=>{
-  const first=offset;
-  offset+=data.positions.length/3;
-  const box=new Box3(new Vector3().fromArray(data.min),new Vector3().fromArray(data.max));
-  box.translate(new Vector3(x,0,z)).expandByScalar(pad+.05);
-  return {box,first,end:offset,visible:true};
- });
+ const tiles=[];
+ for(const {data,x,z} of pieces){
+  const count=data.positions.length/3;
+  // Long road faces and dense street fronts often wrap around the eye.
+  // Keep small original pieces intact. For large ones use the tight
+  // local bounds recorded during tile construction.
+  if(data.ranges){
+   for(const {min,max,length} of data.ranges){
+    const box=new Box3(new Vector3().fromArray(min),new Vector3().fromArray(max));
+    box.translate(new Vector3(x,0,z)).expandByScalar(pad+.05);
+    tiles.push({box,first:offset,end:offset+length,visible:true});
+    offset+=length;
+   }
+  }else{
+   const box=new Box3(new Vector3().fromArray(data.min),new Vector3().fromArray(data.max));
+   box.translate(new Vector3(x,0,z)).expandByScalar(pad+.05);
+   tiles.push({box,first:offset,end:offset+count,visible:true});
+   offset+=count;
+  }
+ }
  for(let i=0;i<n;i++)index.array[i]=i;
  geometry.setIndex(index);
  mesh.onBeforeRender=(_renderer,_scene,camera)=>{

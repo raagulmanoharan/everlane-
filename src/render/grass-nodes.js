@@ -12,7 +12,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   const height=varyingProperty('float'),up=varyingProperty('float'),distance=varyingProperty('float'),bladeUv=varyingProperty('vec2'),ecology=varyingProperty('vec3'),mapUv=varyingProperty('vec2');
   const spray=detail?null:varyingProperty('float');
   const snow=live(weather.surfaceSnow),wet=live(weather.surfaceWetness),autumn=live(weather.surfaceAutumn),summer=live(weather.surfaceSummer);
-  const viewer=live(world.grassViewer,'vec3'),cemetery=live(world.grassCemetery,'vec3'),compression=detail?(detailVariant===1?.20:detailVariant===2?.40:.30):.30;
+  const viewer=live(world.grassViewer,'vec3'),cemetery=live(world.grassCemetery,'vec3'),compression=detail?live({value:detailVariant===1?.20:detailVariant===2?.40:.30}):.30;
   material.positionNode=Fn(([],builder)=>{
     const instance=botanicalFrame(),frame=modelWorldMatrix.mul(instance),root=frame.element(3).xyz,p=positionGeometry.toVar();
     const ribbonId=geometryAttribute('grassRibbonId','float',float(0)),offset=geometryAttribute('grassRibbonOffset','vec2',vec2(0));

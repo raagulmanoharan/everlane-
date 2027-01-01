@@ -62,3 +62,23 @@ console.log({views:288,fixtureTriangles:n,submitted:drawn});
  mesh.onBeforeRender(null,null,cam);
  assert.deepEqual(g.index.array.slice(0,g.drawRange.count),original);
 }
+
+// Two large street fronts share a tile with the camera in the middle.
+// Keep the exact triangle order on either side when the player looks back.
+{
+ const view=new T.BufferGeometry(),street=new T.Mesh(view),eye=new T.PerspectiveCamera(65,1,.1,500);
+ const p=[],ranges=[];
+ for(const z of [-25,25]){
+  for(let j=0;j<192;j++)p.push(-1,0,z,1,0,z,0,1,z);
+  ranges.push({min:[-1,0,z],max:[1,1,z],length:576});
+ }
+ view.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ const pieces=ranges.map(r=>({x:0,z:0,data:{positions:p.slice(0,1728),ranges:[r]}}));
+ indexCountyView(street,pieces,500,0);
+ for(const reverse of [false,true,false]){
+  eye.rotation.y=reverse?Math.PI:0;eye.updateMatrixWorld();
+  street.onBeforeRender(null,null,eye);
+  assert.equal(view.drawRange.count,576);
+  assert.deepEqual([...view.index.array.slice(0,576)],Array.from({length:576},(_,i)=>i+(reverse?576:0)));
+ }
+}

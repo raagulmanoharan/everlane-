@@ -252,7 +252,7 @@ export function createDistrictIndex(manifest, parcelAt) {
   };
   // The existing footprint grid includes every lot centre. Reuse it for local
   // chunk queries instead of visiting an entire east-west strip of cities.
-  function within(x, z, r = 64) {
+  function within(x, z, r = 64, footprintOnly=false) {
     const found = new Set(),
       reach = r + 25;
     for (
@@ -271,7 +271,7 @@ export function createDistrictIndex(manifest, parcelAt) {
     // Match the old band order so batching and plant seeds remain stable.
     return [...found].sort(
       (a,b) => Math.floor(lots[a].z / 64) - Math.floor(lots[b].z / 64) || a-b
-    ).map(resolve);
+    ).map(footprintOnly?i=>lots[i]:resolve);
   }
   function influence(x, z) {
     let best = null;
@@ -293,7 +293,16 @@ export function createDistrictIndex(manifest, parcelAt) {
       if (weight > 0 && (!best || weight > best.weight))
         best = { height: l.y - 0.12, weight, lot: i };
     }
-    if (best) best.lot = resolve(best.lot);
+    // Terrain and forest tests only use height and weight. Resolve
+    // building interiors on actual demand, never for a horizon probe.
+    if (best && parcelAt) {
+      const i=best.lot;
+      Object.defineProperty(best,'lot',{enumerable:true,configurable:true,get(){
+        const lot=resolve(i);
+        Object.defineProperty(best,'lot',{value:lot,enumerable:true,writable:true});
+        return lot;
+      }});
+    } else if(best) best.lot=lots[best.lot];
     return best;
   }
   function barriersNear(x, z, r = 96) {

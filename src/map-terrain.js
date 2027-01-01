@@ -274,7 +274,7 @@ function miniatures(c,view,tiles,atlas,art){
   }
   if(scale>=.32&&atlas.districts?.within){
     const reach=Math.max(width,height/tilt)/(2*scale);
-    for(const l of atlas.districts.within(x,z,reach))lot(l.x,l.z,l.width,l.depth,l.angle,l.height);
+    for(const l of atlas.districts.within(x,z,reach,true))lot(l.x,l.z,l.width,l.depth,l.angle,l.height);
   }
   for(const tile of tiles){
     const model=models[tile.id];

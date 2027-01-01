@@ -220,6 +220,22 @@ export function createCountySilhouettes(world){
         // admitted tiles rebuild, while final draw geometry stays batched.
         local.bytes=0;
         for(const [source,data]of local.groups)for(const [,key]of attributes(source)){data[key]=Float32Array.from(data[key]);local.bytes+=data[key].byteLength;yield;}
+        // Record local bounds once, amortised across streaming slices.
+        // Subsets end on triangle boundaries, preserving submission order.
+        for(const data of local.groups.values()){
+          const p=data.positions;
+          if(p.length<=192*9)continue;
+          data.ranges=[];
+          for(let i=0;i<p.length;i+=96*9){
+            const end=Math.min(i+96*9,p.length);
+            const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+            for(let j=i;j<end;j+=3)for(let k=0;k<3;k++){
+              min[k]=Math.min(min[k],p[j+k]);max[k]=Math.max(max[k],p[j+k]);
+            }
+            data.ranges.push({min,max,length:(end-i)/3});
+            if(data.ranges.length%8===0)yield;
+          }
+        }
         tiles.set(key,local);cacheBytes+=local.bytes;counts.builtTiles++;
         }
         for(const key of ['roads','groundRoads','buildings','supports'])counts[key]+=local[key];

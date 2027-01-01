@@ -7,9 +7,12 @@ const pending=new Map();
 export function primeAtlas(mobile,request=fetch){
  const manifest=typeof __PHONE_MANIFEST__==='undefined'?null:__PHONE_MANIFEST__;
  const pavement=typeof __PHONE_PAVEMENT__==='undefined'?null:__PHONE_PAVEMENT__;
- const urls=mobile&&manifest?[manifest]:[COUNTY_ASSET_ROOT+'/manifest.json.gz'];
+ const urls=departure?.districts?[departure.districts]:mobile&&manifest?[manifest]:[COUNTY_ASSET_ROOT+'/manifest.json.gz'];
  if(departure)urls.push(departure.start);
  else if(mobile&&pavement)urls.push(pavement);
+ // Issue the first bounded decode batch alongside the manifest. The
+ // consumer still owns decompression and only holds two pages on phones.
+ if(typeof __EARLY_ROADS__!=='undefined')urls.push(...__EARLY_ROADS__);
  for(const url of urls){
   if(pending.has(url))continue;
   const response=request(url);

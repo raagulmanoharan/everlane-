@@ -130,8 +130,32 @@ function vertexHeight(world,x,z){
  return y;
 }
 
+// Terrain, road and facade scans have no spatial dependencies. Start the
+// same loader queue during map decoding. Transfer the original texture
+// objects to World so the material and disposal paths stay unchanged.
+export function loadWorldTextures(textureLoader,compact){
+  const assets={};
+  const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=textureLoader.load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
+  assets.windAtlas=load('crosstown/windfall.webp');
+  assets.grassTexture=load('meadow-turf.jpg');assets.stoneTexture=load('stone.jpg');assets.asphaltTexture=load('asphalt.jpg');assets.rockTexture=load('rock-face.jpg');assets.gravelTexture=load('road-gravel.jpg');assets.forestTexture=load('forest-floor.jpg');assets.discoveryAtlas=load('mere-county-atlas.png');
+  assets.mossMap=load('upland/moss.webp');
+  assets.mossNormals=load('upland/moss-normal.webp');
+  assets.mossNormals.colorSpace=THREE.NoColorSpace;
+  assets.fernMap=load('upland/fronds.webp');
+  assets.roadPBR=loadRoadMaterial({loader:textureLoader,compact});textureLoads.push(assets.roadPBR.ready);
+  for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
+    assets[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))assets[property].colorSpace=THREE.NoColorSpace;
+  }
+  assets.architecture=loadArchitectureMaterials({loader:textureLoader,wood:{color:assets.sadWoodColor,normal:assets.sadWoodNormal,roughness:assets.sadWoodRoughness},stone:{color:assets.rockTexture,normal:assets.sadStoneNormal,roughness:assets.sadStoneRoughness}});textureLoads.push(assets.architecture.ready);
+  assets.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');assets.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');assets.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;assets.botanicalSoilNormal.repeat.set(4.5,4.5);
+  assets.rockWeatheringTexture=load('rock-face-pbr.webp');
+  assets.rockWeatheringTexture.colorSpace=THREE.NoColorSpace;
+  assets.rockWeatheringTexture.anisotropy=2;
+  return {assets,ready:Promise.all(textureLoads)};
+}
+
 export class World {
-  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader(),greywater=false,mobile=false}={}) {
+  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader(),textures=null,greywater=false,mobile=false}={}) {
     this.mobile=mobile;
     this.textureLoader=textureLoader;
     this.greywaterPilot=greywater;
@@ -145,22 +169,9 @@ export class World {
     // Safety-tested split plans are finite; prepare them during loading rather
     // than charging the first streamed junction with their footprint queries.
     if(county)countyJunctionGuidance(county);
-    const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=textureLoader.load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
-    this.windAtlas=load('crosstown/windfall.webp');
-    this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
-    this.mossMap=load('upland/moss.webp');
-    this.mossNormals=load('upland/moss-normal.webp');
-    this.mossNormals.colorSpace=THREE.NoColorSpace;
-    this.fernMap=load('upland/fronds.webp');
-    this.roadPBR=loadRoadMaterial({loader:textureLoader,compact:greywater||mobile});textureLoads.push(this.roadPBR.ready);
-    for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
-      this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
-    }
-    this.architecture=loadArchitectureMaterials({loader:textureLoader,wood:{color:this.sadWoodColor,normal:this.sadWoodNormal,roughness:this.sadWoodRoughness},stone:{color:this.rockTexture,normal:this.sadStoneNormal,roughness:this.sadStoneRoughness}});textureLoads.push(this.architecture.ready);
-    this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
-    this.rockWeatheringTexture=load('rock-face-pbr.webp');
-    this.rockWeatheringTexture.colorSpace=THREE.NoColorSpace;
-    this.rockWeatheringTexture.anisotropy=2;
+    const {assets,ready}=textures??loadWorldTextures(textureLoader,greywater||mobile);
+    Object.assign(this,assets);
+    this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
     this.roadMaterial=new AsphaltMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
@@ -235,7 +246,7 @@ export class World {
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
     // Detailed destination templates use the existing approach preparation
     // generator. A distant cemetery/grove/pier must not hold up every new drive.
-    this.ready=Promise.all([...textureLoads,prepareHill(this,greywater||mobile),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
+    this.ready=Promise.all([ready,prepareHill(this,greywater||mobile),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 
@@ -1096,7 +1107,9 @@ export class World {
   createChunk(cx,cz) {const chunk=finishBuild(this.buildChunk(cx,cz));this.scene.add(chunk.group);return chunk;}
   *buildChunk(cx,cz) {
     const size=this.size,ox=cx*size,oz=cz*size,g=yield* this.buildTerrainGeometry(ox,oz,size,16),group=new THREE.Group();group.position.set(ox,0,oz);group.userData.ownedGeometries=[g];
-    const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.receiveShadow=true;group.add(terrain);this.createLakes(ox,oz,group);
+    // Fill the depth buffer with opaque road, car and street geometry
+    // before shading the soil beneath. Leave the transparent pass alone.
+    const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.renderOrder=1000;terrain.receiveShadow=true;group.add(terrain);this.createLakes(ox,oz,group);
     const trees=yield* this.buildTreePlacements(cx,cz);group.userData.trees=[...trees];
     if(!this.detailAllowed(ox,oz,48))return {group,geometry:g};
     if(cx===highwayStripOwner(this,oz,size)){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
@@ -1127,8 +1140,13 @@ export class World {
     if(g.attributes.position.count===129*129&&g.index.count===128*128*6){
       const sectors=terrainSectors(g,this.farMaterial);
       yield* sectors.updateBounds();
+      for(const surface of sectors.group.children)surface.renderOrder=1100;
       group.add(sectors.group);
-    }else group.add(new THREE.Mesh(g,this.farMaterial));
+    }else{
+      const surface=new THREE.Mesh(g,this.farMaterial);
+      surface.renderOrder=1100;
+      group.add(surface);
+    }
     yield* this.buildHighwayProfile(ox,oz,group,{length:2048,step:4,lower:.035});
     for(const side of [-1,1])yield* this.buildRibbon(oz,ox,z=>side*(this.roadHalfWidth(z)-.25)-.055,z=>side*(this.roadHalfWidth(z)-.25)+.055,this.paintMaterial,group,.035,undefined,2048,4,false,true);
     return{group,samples,oz,key};

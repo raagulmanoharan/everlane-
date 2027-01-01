@@ -69,12 +69,12 @@ async function fetchDeparture(fetcher){
 
 // Built mobile clients use compressed paging. Source checkouts and
 // callers supplying alternate releases retain the original file reader.
-async function readPhoneManifest(fetcher) {
+async function readPhoneManifest(fetcher,split=false) {
   const [response, {openPhoneManifest}] = await Promise.all([
-    fetcher(phoneManifestURL), import('./phone-manifest.js'),
+    fetcher(split?departure.districts:phoneManifestURL), import('./phone-manifest.js'),
   ]);
   if (!response.ok) throw Error("County map unavailable");
-  return openPhoneManifest(await response.arrayBuffer());
+  return openPhoneManifest(await response.arrayBuffer(),split);
 }
 
 async function fetchPhonePavement(fetcher) {
@@ -128,8 +128,10 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
   // The pavement archive is content-addressed at build time. Fetch
   // compressed pages alongside the manifest, then check the release length
   // before exposing any floats. The two-road decode limit is unchanged.
-  const [{manifest,parcelAt,roadGrid}, trunk, sites, regions,openPavement] = await Promise.all([
-    mobile && phoneManifestURL && delivery === transferPaths
+  const [county, trunk, sites, regions,openPavement] = await Promise.all([
+    departure?.districts && delivery===transferPaths
+      ? readPhoneManifest(fetcher,true).catch(()=>readPhoneManifest(fetcher))
+      : mobile && phoneManifestURL && delivery === transferPaths
       ? readPhoneManifest(fetcher)
       : read("manifest.json.gz").then(manifest=>({manifest})),
     read("trunk.bin", true),
@@ -139,6 +141,7 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
       ? fetchDeparture(fetcher).catch(()=>fetchPhonePavement(fetcher))
       : mobile && phonePavementURL && delivery === transferPaths && fetchPhonePavement(fetcher),
   ]);
+  const {manifest,parcelAt,roadGrid}=county;
   const [points, pavement, measuredTerrain, terrain] = await Promise.all([
     readCountyParts(manifest.buffers.roads, manifest.pointFloats, read, mobile),
     openPavement
@@ -158,6 +161,25 @@ export async function loadCountyAtlas(fetcher = fetch, delivery = transferPaths,
     measuredTerrain,
   });
   atlas.roadStream=pavement.stream;
+  if(county.complete){
+    // Use the same travel guard as pavement. Either leg may finish
+    // independently. On failure only the missing archive is retried.
+    const road=pavement.stream;
+    let pending;
+    atlas.roadStream={
+      x:departure.x,z:departure.z,
+      get ready(){return !county.complete&&(!road||road.ready);},
+      load(){
+        if(county.complete&&!pending){
+          pending=fetcher(departure.outer,{priority:'low'}).then(async response=>{
+            if(!response.ok)throw Error('County districts unavailable');
+            county.complete(await response.arrayBuffer());
+          }).finally(()=>{pending=null;});
+        }
+        return Promise.all([pending,road?.load()]);
+      }
+    };
+  }
   return atlas;
 }
 

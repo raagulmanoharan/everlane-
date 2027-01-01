@@ -148,6 +148,9 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   if(leaves)material.normalNode=normalViewGeometry;
   const lod=live(u.vegLodRange,'vec2'),range=live(u.vegFadeRange,'vec2'),nearWeight=float(1).sub(smoothstep(plant?22:lod.x,plant?38:lod.y,distance)),pixel=vegetationHash(screenCoordinate.xy);
   let mask=high===null?float(1).greaterThan(0):high?pixel.lessThan(nearWeight):pixel.greaterThanEqual(nearWeight);
+  // Both tiers of the same plant use complementary tests on the exact
+  // same screen-door value. Keep tier selection out of the pipeline key.
+  if(plant&&high!==null)mask=live({value:high?1:0}).greaterThan(.5).equal(pixel.lessThan(nearWeight));
   if(!plant){
     const clock=live(u.vegRevealTime),test=vegetationHash(screenCoordinate.xy.add(vec2(11.7,53.3)));
     if(paired)mask=mask.or(test.greaterThanEqual(clock.sub(successor).div(.65).clamp()));

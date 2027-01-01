@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {gzipSync,gunzipSync} from 'node:zlib';
-import {encodeCountyFloats,decodeCountyFloats,decodeCountyFloatSteps,decodeCountyFloatsAsync} from '../src/county-float-codec.js';
+import {encodeRoadFloats,encodeCountyFloats,decodeCountyFloats,decodeCountyFloatSteps,decodeCountyFloatsAsync} from '../src/county-float-codec.js';
 // Arbitrary IEEE bits, including NaN payloads, infinities, -0 and subnormals.
 const bits=new Uint32Array(300017);let r=1937;
 for(let i=0;i<bits.length;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;bits[i]=r;}
@@ -22,3 +22,13 @@ assert.throws(()=>decodeCountyFloats(new Uint8Array(3)));
 console.log('PASS lossless county transport: bit-exact float round trips, legacy data, cooperative slices and malformed/truncated input.');
 
 const unaligned=new Uint8Array(9);unaligned.set(new Uint8Array(new Float32Array([1,-2]).buffer),1);assert.deepEqual([...decodeCountyFloats(unaligned.subarray(1))],[1,-2]);
+
+// Road pages can start in the middle of a larger backing store.
+const subset=bits.subarray(1,300017);
+const roadBytes=gunzipSync(gzipSync(encodeRoadFloats(new Float32Array(subset.buffer,4,subset.length))));
+assert.deepEqual(new Uint32Array((await decodeCountyFloatsAsync(roadBytes,{packed:true})).buffer),subset);
+assert.throws(()=>encodeRoadFloats(new Float32Array(7)));
+for(const [index,value] of [[4,3],[12,7]]){
+ const invalid=Uint8Array.from(roadBytes);invalid[index]=value;
+ assert.throws(()=>decodeCountyFloats(invalid,{packed:true}));
+}

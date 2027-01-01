@@ -7,11 +7,12 @@ const requests=[];
 const request=async url=>{requests.push(url);return new Response(url);};
 const live=globalThis.fetch;
 try{
- globalThis.fetch=request;
+ globalThis.fetch=request;globalThis.__EARLY_ROADS__=['/a','/b'];
  for(const phone of [true,false]){
   requests.length=0;
   primeAtlas(phone);primeAtlas(phone);
   const urls=phone?['/county','/paving']:[COUNTY_ASSET_ROOT+'/manifest.json.gz'];
+  urls.push('/a','/b');
   for(const url of urls)assert.equal(await (await takeAtlas(url)).text(),url);
   assert.deepEqual(requests,urls);
   await takeAtlas(urls[0]);
@@ -19,5 +20,5 @@ try{
  }
  primeAtlas(false,async()=>{throw Error('offline');});
  await assert.rejects(takeAtlas(COUNTY_ASSET_ROOT+'/manifest.json.gz'),/offline/);
-}finally{globalThis.fetch=live;}
+}finally{delete globalThis.__EARLY_ROADS__;globalThis.fetch=live;}
 console.log('Each launch consumes its correct atlas just once, and keeps errors observable.');

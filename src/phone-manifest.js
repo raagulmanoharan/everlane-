@@ -37,18 +37,50 @@ function linkNames({nodes,roads,graph,districtLots}){
   }
 }
 
-// One immutable file. Loading a parcel later cannot introduce a network
-// dependency, delayed collision proxy or a change of building identity.
-export async function openPhoneManifest(bytes) {
+// The opening archive shares its directory and first tables with the
+// full archive. Local parcel pages carry their original page numbers.
+export async function openPhoneManifest(bytes,split=false) {
   if(bytes.byteLength<28)throw Error('Truncated mobile county');
   let view=new DataView(bytes),base=0;
   const lots=view.getUint32(4,true),blocks=view.getUint32(8,true);
   const offset=i=>view.getUint32(12+i*4,true);
   if(view.getUint32(0,true)!==PARCEL_MAGIC||blocks<3||bytes.byteLength<(4+blocks)*4||
-     offset(0)!==(4+blocks)*4||offset(blocks)!==bytes.byteLength)
+     offset(0)!==(4+blocks)*4||(!split&&offset(blocks)!==bytes.byteLength)||offset(blocks)>64*1024*1024)
     throw Error('Invalid mobile county header');
   for(let i=0;i<blocks;i++)if(offset(i+1)<=offset(i))throw Error('Invalid mobile county block');
-  const block=i=>new Uint8Array(bytes,offset(i)-base,offset(i+1)-offset(i));
+  const pages=Math.ceil(lots/PARCEL_PAGE),first=blocks-pages;
+  let slots,complete;
+  if(split){
+    if(first<3||offset(first)>bytes.byteLength)throw Error('Truncated county tables');
+    slots=new Int32Array(pages).fill(-1);
+    let pos=offset(first),last=-1,remaining=offset(blocks)-pos;
+    while(pos<bytes.byteLength){
+      const id=view.getUint32(pos,true);
+      if(id>=pages||id<=last)throw Error('Invalid district page');
+      const size=offset(first+id+1)-offset(first+id);
+      slots[id]=pos+4;
+      pos+=4+size;last=id;remaining-=size;
+    }
+    if(pos!==bytes.byteLength)throw Error('Truncated district page');
+    complete=tail=>{
+      if(!(tail instanceof ArrayBuffer)||tail.byteLength!==remaining)throw Error('Incomplete county districts');
+      const merged=new Uint8Array(offset(blocks)-base);
+      merged.set(new Uint8Array(bytes,0,offset(first)-base));
+      let source=0;
+      for(let i=0;i<pages;i++){
+        const k=first+i,size=offset(k+1)-offset(k);
+        const page=slots[i]<0?new Uint8Array(tail,source,size):new Uint8Array(bytes,slots[i]-base,size);
+        if(slots[i]<0)source+=size;
+        merged.set(page,offset(k)-base);
+      }
+      bytes=merged.buffer;slots=null;complete=null;
+    };
+  }
+  const block=i=>{
+    const start=slots&&i>=first?slots[i-first]:offset(i);
+    if(start<base)throw Error('District page not resident: '+(i-first));
+    return new Uint8Array(bytes,start-base,offset(i+1)-offset(i));
+  };
   const unpack=i=>new Response(new Blob([block(i)]).stream().pipeThrough(new DecompressionStream('gzip')));
   const {core:manifest,counts}=await unpack(0).json();
   if(counts.length!==TABLES.length||counts.some(n=>!Number.isSafeInteger(n)||n<0)||
@@ -108,5 +140,5 @@ export async function openPhoneManifest(bytes) {
     cache.set(page,records);
     return records[i%PARCEL_PAGE];
   }
-  return {manifest,parcelAt,roadGrid,retainedArchiveBytes:view.byteLength+bytes.byteLength,get cachedPages(){return cache.size;}};
+  return {manifest,parcelAt,roadGrid,get complete(){return complete;},get retainedArchiveBytes(){return view.byteLength+bytes.byteLength;},get cachedPages(){return cache.size;}};
 }
