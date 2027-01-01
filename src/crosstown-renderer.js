@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshStandardNodeMaterial} from './render/materials.js';
+import {LandscapeMaterial,MeshStandardNodeMaterial} from './render/materials.js';
 import {crosstownStreet,nearHill} from './crosstown-street.js';
 import {weatherStreetMaterial} from './crosstown-overgrowth.js';
 import {streetLabels} from './street-geometry.js';
@@ -12,9 +12,10 @@ function canvasMap(w,h,paint){
   paint(image.getContext('2d'));
   return new THREE.CanvasTexture(image);
 }
-const surface=(map,properties={})=>new MeshStandardNodeMaterial({
-  map,vertexColors:true,roughness:.79,...properties
-});
+const surface=(map,properties={})=>{
+  const Material=properties.alphaTest?LandscapeMaterial:MeshStandardNodeMaterial;
+  return new Material({map,defines:{SHORT_SPAN:1},vertexColors:true,roughness:.79,...properties});
+};
 // The succession atlas also supplies the seed heads at the baths. Keep it
 // resident. Storefronts, terrace windows and fixtures belong to one street.
 export async function prepareHill(world,defer=false){

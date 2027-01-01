@@ -4,7 +4,7 @@ import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue,webGLFences} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
-export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, desktopGL = false, safe = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
+export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, desktopGL = false, safe = false, recovery = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
   if (!mobile && !desktopGL && (!globalThis.isSecureContext || !platform?.gpu)) {
     const error = new Error('This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.');
     error.code = 'WEBGPU_UNAVAILABLE';
@@ -58,7 +58,10 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     const lostGL = () => renderer.onDeviceLost({reason:'context lost'});
     if (gl) renderer.domElement.addEventListener('webglcontextlost', lostGL);
     const timing = createFrameTiming(renderer);
-    const frameQueue = createFrameQueue(device?.queue ?? webGLFences(gl),{limit:safe?1:2,stallMs:safe?20000:Infinity,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
+    // A single GL fence forces a whole additional refresh whenever the
+    // driver reports completion just after vsync. Permit one queued view.
+    // Keep the interrupted-session fallback at its original low-water mark.
+    const frameQueue = createFrameQueue(device?.queue ?? webGLFences(gl),{limit:safe&&recovery?1:2,stallMs:safe?20000:Infinity,onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);

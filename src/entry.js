@@ -1,4 +1,3 @@
-import {requestStreetScans,releaseStreetScans} from './departure/textures.js';
 import {prepareLayout} from './drive-layout.js';
 import {primePhoneScans} from './render/opening-scans.js';
 import {primeAtlas,departure} from './atlas-prefetch.js';
@@ -55,31 +54,19 @@ if (mobile && !navigator.gpu && !useGL) {
 } else {
   document.getElementById('mobile-entry').remove();
   try {
-    const params=new URLSearchParams(location.search);
-    const quick=departure&&!driveGuard.reduced&&params.get('view')!=='cockpit'&&!params.has('time')&&!params.has('weather');
-    const layoutReady=prepareLayout(mobile);
-    if(quick){
-      // Start the longest dependency chains in parallel with module discovery.
+    if(departure){
+      // Discover the long dependencies alongside the engine module graph.
       for(const href of [new URL('jolt-physics/jolt-physics.wasm.wasm',import.meta.url),
-        new URL('../assets/alder-block.gz',import.meta.url),'/assets/phone/sedan.glb',
-        '/assets/crosstown/fixtures.glb','/assets/uploaded-car-surfaces.json']){
+        new URL('../assets/alder-opening.bin.gz',import.meta.url),
+        '/assets/road-pbr/overcast.hdr','/assets/crosstown/fixtures.glb']){
         const hint=document.createElement('link');
         hint.rel='preload';hint.as='fetch';hint.crossOrigin='anonymous';hint.href=href;
         document.head.append(hint);
       }
-      requestStreetScans();
-      const startup=import('./departure/start.js');
-      await layoutReady;
-      document.getElementById('app').hidden=false;
-      try{
-        await (await startup).openBlock(mobile);
-        releaseStreetScans();
-        // Give the first playable street uncontested time for input and ignition.
-        await new Promise(resolve=>setTimeout(resolve,3500));
-      }catch(error){releaseStreetScans();console.warn('Using full county start',error);}
     }
     primeAtlas(mobile||driveGuard.safe);
     if(mobile&&!driveGuard.reduced)primePhoneScans(driveGuard.safe);
+    const layoutReady=prepareLayout(mobile);
     const engine=import('./main.js');
     void engine.catch(()=>{});
     await layoutReady;
@@ -88,7 +75,7 @@ if (mobile && !navigator.gpu && !useGL) {
     }
     document.getElementById('app').hidden = false;
     // The title scene must never hold up the county or an automatic drive.
-    if(!quick)void import('./storm-splash.js').then(({openStormSplash})=>openStormSplash()).catch(()=>{});
+    void import('./storm-splash.js').then(({openStormSplash})=>openStormSplash()).catch(()=>{});
     await engine;
   } catch (error) {
     console.error('Unable to load Everwild:', error);

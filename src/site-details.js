@@ -54,6 +54,7 @@ export function createSiteDetails(world,{afterHours=false}={}){
     model.material.dispose();
     if(controller.signal.aborted){model.geometry.dispose();return;}
     model.name='County / '+id;
+    if(id==='crosstown')model.userData.departureShader=true;
     model.material=finish??=countyFinish(world,afterHours);
     model.receiveShadow=true;
     if(slot.anchor){
@@ -94,7 +95,9 @@ export function createSiteDetails(world,{afterHours=false}={}){
     for(const anchor of ROAD_SITE_ANCHORS){
       const d=(x-anchor.x)**2+(z-anchor.z)**2;
       if(d>650**2)release(anchor.id);
-      else if(d<510**2&&!slots.has(anchor.id))attach(world.scene,anchor.id,anchor);
+      // Include the actual exposed fittings in the first pipeline pass
+      // even at the uphill start (531 m from their surveyed origin).
+      else if(d<(anchor.id==='crosstown'?560:510)**2&&!slots.has(anchor.id))attach(world.scene,anchor.id,anchor);
     }
   }
   return {prepare,attach,release,update,

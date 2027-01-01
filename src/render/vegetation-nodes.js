@@ -78,7 +78,7 @@ class BotanicalLightingModel extends RoughLandscapeLight{
     const alignment=dot(positionViewDirection,lightDirection).negate().clamp();
     const phase=alignment.mul(alignment).mul(.72).add(.28);
     const transmission=back.mul(phase).mul(m.leafExposure).mul(float(1).sub(m.snow))
-      .mul(m.evergreen?.060:.135);
+      .mul(mix(.135,.060,m.needle??0));
     const filtered=diffuseColor.rgb.mul(vec3(1.08,1.12,.63)).mul(transmission);
     reflectedLight.directDiffuse.addAssign(lightColor.mul(filtered));
   }
@@ -91,7 +91,7 @@ class BotanicalLightingModel extends RoughLandscapeLight{
     if(m.canopy){
       reflectedLight.indirectDiffuse.mulAssign(mix(.34,1.62,pow(m.canopy,1.26)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
-      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(m.evergreen?.027:.075).mul(float(1).sub(m.snow)));
+      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(mix(.075,.027,m.needle)).mul(float(1).sub(m.snow)));
     }
   }
 }
@@ -107,6 +107,9 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   const root=modelWorldMatrix.element(3).xyz;
   const distance=meshlet?varying(length(root.xz.sub(anchor.xz))):varyingProperty('float');
   const seed=meshlet?varying(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453))):varyingProperty('float');
+  // Use uniform species responses so swapping from broadleaf to evergreen
+  // does not synchronously link a new program on a driving frame.
+  const needle=live({value:evergreen?1:0}),aspen=live({value:species==='aspen'?.70:0});
   const paired=!plant&&!meshlet&&high===false;
   const successor=paired?varyingProperty('float'):null;
   const born=meshlet?attribute('botanicalBorn','float'):varyingProperty('float');
@@ -159,7 +162,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     mask=mask.and(test.lessThan(clock.sub(born).div(.65).clamp()));
   }
   mask=mask.and(vegetationHash(screenCoordinate.yx.add(vec2(33,17))).lessThan(float(1).sub(smoothstep(plant?95:range.x,plant?140:range.y,distance))));
-  if(leaves&&!evergreen)mask=mask.and(vegetationHash(floor(local.xz.mul(3)).add(floor(local.y.mul(5)).mul(vec2(13,7))).add(seed.mul(73))).lessThanEqual(live(u.vegRetention)));
+  if(leaves)mask=mask.and(vegetationHash(floor(local.xz.mul(3)).add(floor(local.y.mul(5)).mul(vec2(13,7))).add(seed.mul(73))).lessThanEqual(max(needle,live(u.vegRetention))));
   material.maskNode=mask;
   // r187 copies maskNode into its alpha-tested shadow/occlusion materials.
   // Ordinary WebGPU shadow overrides still require the explicit shadow mask.
@@ -169,9 +172,12 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   const opening=wood?smoothstep(.10,6.2,local.y):null;
   let snowCover=snow.mul(leaves?smoothstep(.12,.70,normalize(leaves&&!plant?snowNormal:worldNormal).y.mul(faceDirection)):smoothstep(.18,.82,normalize(worldNormal).y));
   if(canopy)snowCover=snowCover.mul(mix(.18,1,canopy));
-  snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(evergreen?.96:.62):.80);
+  snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(mix(.62,.96,needle)):.80);
   surfaceLayer(material,'botanical-weather',50,s=>{
-    let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
+    let color=s.color;
+    // Aspen is a tint, not a shader variant. Reuse the broadleaf program
+    // for new shrubs and trees as districts become visible.
+    if(leaves)color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),aspen);
     if(leaves)color=foliageReflectance(color);
     else if(!plant){
       // Retain the photographed furrows. Damp moss hugs the shaded side
@@ -206,15 +212,19 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
         .mul(cluster.mul(.12).add(.98));
       if(!plant)color=color.mul(mix(vec3(.77,.83,.91),vec3(1.05,1.03,.98),light));
       // Dried clusters follow a limb in local space, including in the wind.
-      if(!evergreen){
+      {
         const dry=smoothstep(.36,.92,cluster.add(seed.mul(.36))).mul(light).mul(.65);
-        color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(1.44,.84,.38)),dry);
+        color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(1.44,.84,.38)),dry.mul(float(1).sub(needle)));
       }
     }
-    if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
+    if(leaves){
+      const summer=color.mul(live(u.vegSeason,'color'));
+      const seasonal=mix(summer,dot(summer,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);
+      color=mix(seasonal,color,needle);
+    }
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:wood?max(.84,s.roughness):mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });
-  material.botanicalLighting={canopy,snow:snowCover,evergreen,
+  material.botanicalLighting={canopy,snow:snowCover,evergreen,needle,
     leafExposure:leaves?(plant?smoothstep(.08,.74,local.y.div(plantHeight)):canopy):null,
     woodSky:wood?mix(mix(.14,.48,opening),1,snowCover):null,
     baseOcclusion:wood?mix(.58,1,smoothstep(.04,2.2,local.y)):plant?mix(.36,1,smoothstep(.03,.65,local.y.div(plantHeight))):null};

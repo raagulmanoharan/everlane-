@@ -239,7 +239,7 @@ export function createDistrictIndex(manifest, parcelAt) {
   // Index only lightweight footprints on phones. Resolve full, unchanged lot
   // data at the boundary, after sorting and deduplicating the spatial hits.
   const resolve = parcelAt || (i => lots[i]);
-  const near = (z, r = 64) => {
+  const near = (z, r = 64, centerX) => {
     const out = [];
     for (
       let b = Math.floor((z - r - 25) / 64);
@@ -247,7 +247,13 @@ export function createDistrictIndex(manifest, parcelAt) {
       b++
     )
       for (const i of bands.get(b) || [])
-        if (Math.abs(lots[i].z - z) <= r + 25) out.push(resolve(i));
+        if (Math.abs(lots[i].z - z) <= r + 25) {
+          // Same coarse bound as the collision patch. Use the compact
+          // dimensions before inflating the parcel and all its neighbours.
+          const lot=lots[i];
+          if(Number.isFinite(centerX)&&Math.abs(lot.x-centerX)>r+Math.max(lot.width,lot.depth))continue;
+          out.push(resolve(i));
+        }
     return out;
   };
   // The existing footprint grid includes every lot centre. Reuse it for local

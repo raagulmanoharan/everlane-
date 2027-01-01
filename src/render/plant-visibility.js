@@ -35,6 +35,11 @@ export function installPlantVisibility(mesh,{partial=false,viewer=null,range=Inf
   markDirtyPrefix(matrix,count*16);
   if(colour)markDirtyPrefix(colour,count*3);
  }
+ function restoreSlots(){
+  if(!used)return;
+  while(used){used-=2;swap(swaps[used],swaps[used+1]);}
+  dirty(mesh.count);
+ }
  function partition(){
   const a=matrix.array,planes=saved.planes;
   if(viewer)anchor.copy(viewer.value);
@@ -66,7 +71,12 @@ export function installPlantVisibility(mesh,{partial=false,viewer=null,range=Inf
   if(!camera.isPerspectiveCamera||camera.isArrayCamera||mesh.castShadow||all<12)return;
   eye.setFromMatrixPosition(camera.matrixWorld);
   current.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem);
-  if(version!==matrix.version||packed!==all){
+  // A static pool can survive hundreds of metres of driving with no
+  // uploads. Its old partition then falls back to the entire reserve.
+  // Refit after translation only, never in response to a head turn.
+  const moved=partial&&origin.distanceToSquared(eye)>guard*guard;
+  if(moved||version!==matrix.version||packed!==all){
+   if(moved)restoreSlots();
    origin.copy(eye);saved.copy(current);
    packed=all;visible=partition();
    if(visible!==all)dirty(all);
@@ -84,9 +94,5 @@ export function installPlantVisibility(mesh,{partial=false,viewer=null,range=Inf
   mesh.count=visible;
  };
  mesh.onAfterRender=()=>{mesh.count=all;};
- if(partial)return function restoreSlots(){
-  if(!used)return;
-  while(used){used-=2;swap(swaps[used],swaps[used+1]);}
-  dirty(mesh.count);
- };
+ if(partial)return restoreSlots;
 }

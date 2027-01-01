@@ -55,7 +55,7 @@ export function createPreRainDust(scene,world){
     return weight>.52?y/weight:NaN;
   }
   const litter=world.windAtlas?createWindfall(scene,world.windAtlas,ground,world.seed):null;
-  return {uniforms,mesh,texture,geometry,material,
+  return {uniforms,mesh,texture,geometry,material,litter:litter?.mesh,
     async prewarm(renderer,camera){
       renderer.initTexture(texture);
       const warm=new THREE.Scene(),copy=mesh.clone(),target=new THREE.RenderTarget(1,1,{depthBuffer:false});

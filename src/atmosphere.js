@@ -67,12 +67,12 @@ export function installHeightFog(scene){
     return vec4(light.div(max(combined,.000001)),combined);
   })();
   // Transparent plant cutouts cover many more pixels than they keep.
-  // The rain field is continuous over a blade or crown. Interpolate its
+  // The rain field is continuous over a blade, crown or shopfront. Interpolate its
   // premultiplied in-scattering and extinction, avoiding a dark fringe
   // at the near-zero end. Wide road and ground triangles stay per pixel.
   const air=Fn(([],builder)=>{
     const defines=builder.material.defines;
-    if(!defines?.SURFACE_FOG_CARD&&!defines?.SURFACE_FOG_PLANT)return field;
+    if(!defines?.SURFACE_FOG_CARD&&!defines?.SURFACE_FOG_PLANT&&!defines?.SHORT_SPAN)return field;
     const sample=varying(vec4(field.rgb.mul(field.a),field.a));
     return vec4(sample.rgb.div(max(sample.a,.000001)),sample.a);
   })();

@@ -181,15 +181,15 @@ export class World {
     this.waterUniforms=createWaterUniforms();this.lakeMaterial=createWaterMaterial(this.waterUniforms);
     this.vergeMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
     this.paintMaterial=new MeshStandardNodeMaterial({color:0xd3d0b8,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});
-    this.wallMaterial=new MeshStandardNodeMaterial({vertexColors:true,map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
-    this.capMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0xa5a999,roughness:1});
+    this.wallMaterial=new LandscapeMaterial({vertexColors:true,map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
+    this.capMaterial=new LandscapeMaterial({map:this.stoneTexture,color:0xa5a999,roughness:1});
     this.guardrailMaterial=new MeshStandardNodeMaterial({color:0x9fa8a5,metalness:.76,roughness:.43,side:THREE.DoubleSide});
     this.guardrailPostMaterial=new MeshStandardNodeMaterial({color:0x727f7c,metalness:.72,roughness:.56});
-    this.concreteMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0x8b9188,roughness:.92});
+    this.concreteMaterial=new LandscapeMaterial({map:this.stoneTexture,color:0x8b9188,roughness:.92});
     this.roadsideMetal=new MeshStandardNodeMaterial({color:0x45544f,metalness:.65,roughness:.43});
     this.roadsideRoof=new MeshStandardNodeMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
-    this.utilityMaterial=new MeshStandardNodeMaterial({vertexColors:true,roughness:.76,flatShading:true});
-    this.roadsideDark=new MeshStandardNodeMaterial({color:0x353e36,roughness:.88});
+    this.utilityMaterial=new LandscapeMaterial({vertexColors:true,roughness:.76,flatShading:true});
+    this.roadsideDark=new LandscapeMaterial({color:0x353e36,roughness:.88});
     this.roadsideLamp=new MeshStandardNodeMaterial({color:0x676e70,emissive:0xffaf62,emissiveIntensity:0,roughness:.35});
     // A single shared radial sprite gives practical lamps visible scatter on
     // mobile without adding dynamic lights or another post-processing pass.
@@ -298,7 +298,7 @@ export class World {
     this.billboardCache ||= new Map();if(this.billboardCache.has(cell))return this.billboardCache.get(cell);
     const z=cell*384,region=this.regionAt(z);let plan=null;
     if(region.grassland<.15&&region.weights.mountain<.4&&!this.liminalNear(z,110)){
-      const host=this.buildingLotsNear(z,280).filter(l=>!l.settlement&&z-l.routeZ>45&&z-l.routeZ<260).sort((a,b)=>Math.abs(a.routeZ-z)-Math.abs(b.routeZ-z))[0];
+      const host=this.buildingLotsNear(z,280,undefined,false).filter(l=>!l.settlement&&z-l.routeZ>45&&z-l.routeZ<260).sort((a,b)=>Math.abs(a.routeZ-z)-Math.abs(b.routeZ-z))[0];
       if(host&&hash(cell,77,this.seed+783)>.25){
         const massive=hash(cell,3,this.seed+783)>.86,scale=massive?1.8:1,side=host.side,x=this.roadCenter(z)+side*(massive?25:18);
         if(!this.buildingInfluence(x,z)&&!this.branchExcludes(x,z,8)&&!this.waterAt(x,z)&&Math.abs(this.heightAt(x-3,z)-this.heightAt(x+3,z))<2){const campaign=districtCampaign(this.seed,host.routeZ);plan={id:`campaign-board:${host.index}`,cell,z,x,side,massive,scale,angle:roadApproachHeading(this,x,z,60),width:6.5*scale,posterIndex:campaign.posterIndex,hostId:host.id||String(host.index),districtId:campaign.id,family:campaign.family};}
@@ -595,7 +595,9 @@ export class World {
     if(this.settlementCache.size>8)this.settlementCache.delete(this.settlementCache.keys().next().value);
     return lots;
   }
-  buildingLotsNear(z,radius=64,x) {
+  // Highway driveways, curb lamps and lanes only consume the ribbon lots.
+  // Resolve district interiors separately, after testing their footprints.
+  buildingLotsNear(z,radius=64,x,includeDistricts=true) {
     const lots=[];
     for(let i=Math.ceil((z-radius-96)/640);i<=Math.floor((z+radius-96)/640);i++){
       const lot=this.buildingAt(i);if(lot)lots.push(lot);
@@ -604,7 +606,7 @@ export class World {
     for(const village of this.regions.villageCentersNear(z,radius+32))for(const lot of this.settlementLots(village))if(Math.abs(lot.routeZ-z)<=radius+8)lots.push(lot);
     this.landmarkPlanner ||= createLandmarkPlanner(this.seed,{roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),terrainHeight:(x,z)=>this.heightAt(x,z,true),waterAt:(x,z)=>!!this.landscape().lakeAt(x,z),bridgeAt:z=>this.bridgeAt(z),branchAt:z=>this.branchAt(z),roadHalfWidth:z=>this.roadHalfWidth(z),occupiedLots:v=>{const lots=[...this.settlementLots(v)];for(let i=Math.ceil((v.z-400-96)/640);i<=Math.floor((v.z+400-96)/640);i++){const l=this.buildingAt(i);if(l)lots.push(l);}return lots;}});
     for(const village of this.regions.villageCentersNear(z,radius+440)){const lot=this.landmarkPlanner.plan(village);if(lot&&Math.abs(lot.routeZ-z)<=radius+(lot.reachAlong||8))lots.push(lot);}
-    const districtLots=this.county?(Number.isFinite(x)?this.county.districts.within(x,z,radius):this.county.districts.near(z,radius)):[];
+    const districtLots=includeDistricts&&this.county?(Number.isFinite(x)?this.county.districts.within(x,z,radius):this.county.districts.near(z,radius)):[];
     return [...lots.filter(lot=>!this.buildingConflictsWithAuthored(lot)&&!this.landscape().lakeAt(lot.x,lot.z)&&!this.bridgeAt(lot.routeZ)),...districtLots];
   }
   buildingConflictsWithAuthored(lot) {
@@ -620,11 +622,11 @@ export class World {
     });
     this.authoredLotConflictCache.set(lot,conflict);return conflict;
   }
-  neighborhoodLanesNear(z,radius=64){return this.buildingLotsNear(z,radius+150).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)).filter(l=>z+radius>=l.z0&&z-radius<=l.z1);}
+  neighborhoodLanesNear(z,radius=64){return this.buildingLotsNear(z,radius+150,undefined,false).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)).filter(l=>z+radius>=l.z0&&z-radius<=l.z1);}
   neighborhoodLaneAt(x,z){if(Math.abs(x-this.roadCenter(z))>105||this.regionAt(z).weights.village<.7)return 0;this.neighborhoodLaneCache ||= new Map();const key=Math.floor(z/64);if(!this.neighborhoodLaneCache.has(key)){if(this.neighborhoodLaneCache.size>=64)this.neighborhoodLaneCache.delete(this.neighborhoodLaneCache.keys().next().value);this.neighborhoodLaneCache.set(key,this.nearbyLotsAt(z).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)));}return laneInfluence(this.neighborhoodLaneCache.get(key),x,z,q=>this.roadCenter(q));}
   nearbyLotsAt(z) {
     this.lotCellCache ||= new Map();const key=Math.floor(z/64);
-    if(!this.lotCellCache.has(key))this.lotCellCache.set(key,this.buildingLotsNear((key+.5)*64,170).filter(l=>!l.countyDistrict));
+    if(!this.lotCellCache.has(key))this.lotCellCache.set(key,this.buildingLotsNear((key+.5)*64,170,undefined,false));
     const lots=this.lotCellCache.get(key);
     if(this.lotCellCache.size>64)this.lotCellCache.delete(this.lotCellCache.keys().next().value);
     return lots;
@@ -1032,7 +1034,7 @@ export class World {
     yield;this.createLakeBridge(ox,oz,group);
     yield;this.createBranchRoad(ox,oz,group);
     yield;createBarriers(this,ox,oz,group);yield;addVillagePavement(this,ox,oz,group);yield;addVillageSpaces(this,ox,oz,group);yield;addFogTownStreets(this,ox,oz,group);
-    for(const lot of this.buildingLotsNear(oz,48)){
+    for(const lot of this.buildingLotsNear(oz,48,undefined,false)){
       if(lot.countyDistrict)continue;
       const half=lot.accessHalfWidth??6,z0=Math.max(oz-32,lot.routeZ-half),z1=Math.min(oz+32,lot.routeZ+half);
       if(z1<=z0)continue;const mid=(z0+z1)/2;

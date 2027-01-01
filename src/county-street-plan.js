@@ -111,7 +111,8 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
       walks.push({id:cell.id+':walk:'+side,a,b,width:STREET_WALK.width,polygons,curbs,gutters,side,nx,nz,road:cell.edge,roadHalf:cell.width/2,ca,cb});
     }
   }
-  for(const lot of county.districts.within(cx*64,cz*64,70)){
+  const streetLots=county.districts.within(cx*64,cz*64,70);
+  for(const lot of streetLots){
     if(processed++%64===0)yield;
     const road=county.roads.get(lot.countyRoad);if(!road)continue;
     if(lot.crosstown==='shops'){
@@ -128,7 +129,7 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
   // should occupy the same opening. Only candidate civic records add cuts.
   const place=civicAt(county,ox,oz,80);
   if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths){yield;walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}}
-  const pilotLots=new Set(county.districts.within(ox,oz,70).filter(l=>l.pilotCentre).map(l=>l.id));
+  const pilotLots=new Set((ox===cx*64&&oz===cz*64?streetLots:county.districts.within(ox,oz,70)).filter(l=>l.pilotCentre).map(l=>l.id));
   // Most pavement is covered exactly by roadClearance's centreline radius.
   // A flared corner can extend beyond that tube. Keep just those polygons
   // for grass fitting, reusing the flat cells already gathered for sidewalks.

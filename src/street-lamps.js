@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** The same curb plans supply geometry, illumination and physical pole locations. */
 export function residentialLampsNear(world,z,radius=64){
- const lots=world.buildingLotsNear(z,radius+160),homes=lots.filter(l=>l.housing&&!l.fogTown),result=[];
+ const lots=world.buildingLotsNear(z,radius+160,undefined,false),homes=lots.filter(l=>l.housing&&!l.fogTown),result=[];
  if(!homes.length)return result;
  const blocks=new Map(lots.filter(l=>l.neighborhood).map(l=>[l.neighborhood.id,l.neighborhood]));
  const lines=[...[-1,1].map(side=>({id:'front:'+side,side,offset:q=>world.roadHalfWidth(q)+2.55,inside:-side,valid:q=>homes.some(l=>!l.residentialRow&&l.side===side&&Math.abs(l.routeZ-q)<32)}))];
