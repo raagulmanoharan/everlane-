@@ -32,7 +32,7 @@ export function takeAtlas(url,options){
 export function departureFor(search,storage,plan){
  if(!plan)return null;
  for(const key of new URLSearchParams(search).keys()){
-  if(!['view','stats','time','weather','_vercel_share'].includes(key))return null;
+  if(!['view','stats','renderer','time','weather','_vercel_share'].includes(key))return null;
  }
  for(const key of ['everwild.crosstown.v1','everwild.drive-starts.v1','elsewhere.free.position.v1','elsewhere.position.v1']){
   if(storage.getItem(key))return null;

@@ -1,5 +1,6 @@
 import {pressPlant} from './plant-clearance.js';
-import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
+import {RoughLandscapeLight} from './diffuse-sky.js';
+import {MeshStandardNodeMaterial} from 'three/webgpu';
 import {Fn, vec2, vec3, vec4, uv, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
 import {live,surfaceLayer,foliageReflectance,noise2} from './surface-nodes.js';
 
@@ -63,7 +64,7 @@ export function botanicalTreeWind(local,frame,leaves,time,wind,p=local.toVar()){
   return p;
 }
 
-class BotanicalLightingModel extends PhysicalLightingModel{
+class BotanicalLightingModel extends RoughLandscapeLight{
   constructor(model){super();this.model=model;}
   direct(input,builder){
     super.direct(input,builder);
@@ -95,6 +96,7 @@ class BotanicalLightingModel extends PhysicalLightingModel{
   }
 }
 export class BotanicalMaterial extends MeshStandardNodeMaterial{
+  setupEnvironment(){return null;}
   setupLightingModel(){return new BotanicalLightingModel(this.botanicalLighting);}
   copy(source){super.copy(source);this.botanicalLighting=source.botanicalLighting;return this;}
 }

@@ -1,3 +1,4 @@
+import {inverseDepth,remapInverse} from './render/recorded-depth.js';
 import * as THREE from 'three/webgpu';
 import {Fn,texture,convertToTexture,vec4,vec3,max,min,smoothstep,dot,renderOutput} from 'three/tsl';
 import {bloom as bloomNode} from 'three/addons/tsl/display/BloomNode.js';
@@ -36,7 +37,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   target.texture.name='MainSceneHDR';target.depthTexture=new THREE.DepthTexture(1,1,THREE.FloatType);
   const ao=new SoftOcclusionPass(camera,{depthTexture:target.depthTexture});
   const reflections=new WetReflectionPass(camera,{depthTexture:target.depthTexture,colorTexture:target.texture});
-  const volume=new VolumetricFogPass(camera,{densityMap,sun,depthTexture:target.depthTexture});
+  const volume=new VolumetricFogPass(camera,{densityMap,sun,compareSun:!!renderer.backend?.isWebGLBackend&&!mobile,depthTexture:target.depthTexture});
   let aoRequested=!mobile,reflectionsRequested=!mobile,volumeRequested=!mobile&&!!densityMap,enabled=true,photoActive=false,dustEnabled=true;
   let qualityTier=0,sceneRatio=null,upscaling=false,capturePixels=false;
   ao.enabled=aoRequested;volume.enabled=volumeRequested;
@@ -86,7 +87,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     u.volumeSize.value.set(volume.targetBuffer.width,volume.targetBuffer.height);u.volumeEnabled.value=volume.enabled?1:0;
     u.volumeDensity.value=air.fogDensity.value;u.volumeGround.value=air.surfaceMist.value.z;u.volumeDaylight.value=air.daylight.value;
     for(const [key,source]of [['volumeFogColor','fogColor'],['volumeSunColor','sunColor'],['volumeSunDirection','sunDirection'],['volumeEye','eye'],['volumeHill','hillCloud']])u[key].value.copy(air[source].value);
-    u.volumeInverseProjection.value.copy(camera.projectionMatrixInverse);u.volumeCameraWorld.value.copy(camera.matrixWorld);
+    inverseDepth(u.volumeInverseProjection.value,camera);u.volumeCameraWorld.value.copy(camera.matrixWorld);
   }
   function update(dt,weather={},motion={}){
     const seconds=Number.isFinite(dt)?THREE.MathUtils.clamp(dt,0,.25):0;time+=seconds;
@@ -132,7 +133,9 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   function* draw(dt,opening=false){
       const previous=renderer.getRenderTarget();camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       lens.locate({weatherAmount});
-      const u=focus.uniforms;u.eye.value.copy(camera.position);u.inverseViewProjection.value.copy(viewProjection).invert();u.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);u.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
+      const u=focus.uniforms;u.eye.value.copy(camera.position);u.inverseViewProjection.value.copy(viewProjection).invert();
+      if(!phone)remapInverse(u.inverseViewProjection.value,camera);
+      u.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);u.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
       ao.occlusion.uniforms.fogDensity.value=Math.max(0,scene.fog?.density||0);
       setVolumetricFogActive(volume.enabled);
       try{

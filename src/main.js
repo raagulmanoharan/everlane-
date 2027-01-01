@@ -116,6 +116,7 @@ try {
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
   const renderer=await createGameRenderer({
+    desktopGL:!mobile&&new URLSearchParams(location.search).get('renderer')==='gl',
     width:v.width,height:v.height,mobile,safe,canvas:$('mobile-surface')??undefined,
     pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,reduced),
     onLost(_info,webGPU){

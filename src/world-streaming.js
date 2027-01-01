@@ -466,6 +466,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // after a relocation that drains a different set of keys.
   if(world.openingGround&&!world.preloading&&!world.chunkJob&&world.streamCursor===world.pendingChunks.length)world.openingGround=null;
   if(coverageDirty)updateCoverage(world,cx,cz);
+  if(!waiting)world.skyAccess?.update(world,position);
   if(world.mobile&&!world.preloading&&!recovery&&!world.chunks.has(cell))world.lateGroundUpdates=(world.lateGroundUpdates||0)+1;
   if(!waiting)world.discoverySilhouettes?.update(position);
   if(membershipDirty){if(trace)trace.measure('membership',cell,()=>updateTreeMembership(world));else updateTreeMembership(world);}

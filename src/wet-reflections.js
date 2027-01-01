@@ -1,3 +1,4 @@
+import {inverseDepth} from './render/recorded-depth.js';
 import * as THREE from 'three/webgpu';
 import {createWetRoadMask} from './wet-road-mask.js';
 import {reflectionStage} from './render/reflection-stage.js';
@@ -22,7 +23,7 @@ export class WetReflectionPass{
   if(this.mask)this.mask.update(camera.position);
   else if(cell!==this.cell){this.cell=cell;const start=cell*128-256;for(let i=0;i<129;i++){const z=start+i*4,x=this.world.roadCenter(z),section=this.world.highwayProfile?.(z);this.profileData.set([x,section?section[Math.floor(section.length/2)][1]:this.world.roadHeight(z)+.055,this.world.roadHalfWidth(z),0],i*4);}u.profileRange.value.set(start,4);this.profile.needsUpdate=true;this.profileUpdates++;}
   u.tDepth.value=readBuffer.depthTexture;u.tColor.value=readBuffer.texture;
-  u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.projection.value.copy(camera.projectionMatrix);u.cameraWorld.value.copy(camera.matrixWorld);u.viewMatrixSSR.value.copy(camera.matrixWorldInverse);
+  inverseDepth(u.inverseProjection.value,camera);u.projection.value.copy(camera.projectionMatrix);u.cameraWorld.value.copy(camera.matrixWorld);u.viewMatrixSSR.value.copy(camera.matrixWorldInverse);
   renderer.setRenderTarget(this.target);this.quad.render(renderer);
  }
  get state(){return {enabled:this.enabled,tier:this.budget?'reduced':'full',resolution:[this.target.width,this.target.height],steps:this.material.uniforms.steps.value,geometryPasses:0,draws:this.enabled?1:0,historyFrames:0,scope:this.mask?'wet county asphalt/concrete, ground and deck layers':'wet highway only',fallback:'overcast PMREM',bytes:this.target.width*this.target.height*8+this.profileData.byteLength+(this.mask?.state.bytes||0),profileUpdates:this.profileUpdates,mask:this.mask?.state||null};}

@@ -3,12 +3,12 @@ import * as THREE from 'three';
 /** A bounded two-worker queue. Trees are generated in the all-direction streaming reserve. */
 export class BotanicalGenerator{
  constructor(){this.queue=[];this.jobs=new Map();this.next=0;this.disposed=false;this.workers=Array.from({length:2},()=>{const worker=new Worker(new URL('./botanical-worker.js',import.meta.url),{type:'module'}),slot={worker,busy:false};worker.onmessage=({data})=>{const job=this.jobs.get(data.id);this.jobs.delete(data.id);slot.busy=false;if(data.error)job?.reject(new Error(data.error));else job?.resolve(data.result);this.pump();};worker.onerror=e=>{for(const job of this.jobs.values())job.reject(new Error(e.message));this.jobs.clear();this.queue.length=0;this.workers.forEach(s=>{s.busy=false;s.worker.terminate();});this.disposed=true;};return slot;});}
- generate(options,detail='full',priority=0){
+ generate(options,detail='full',priority=0,root,eye){
   const id=++this.next;
   const promise=new Promise((resolve,reject)=>{
    if(this.disposed){reject(new Error('Botanical generator disposed'));return;}
-   this.jobs.set(id,{resolve,reject});this.queue.push({id,options,detail,priority});
-   this.queue.sort((a,b)=>a.priority-b.priority);this.pump();
+   this.jobs.set(id,{resolve,reject});this.queue.push({id,options,detail,priority,root,eye});
+   this.pump();
   });
   promise.cancel=()=>{
    const job=this.jobs.get(id);if(!job)return;
@@ -20,7 +20,22 @@ export class BotanicalGenerator{
   };
   return promise;
  }
- pump(){if(this.paused)return;for(const s of this.workers)if(!s.busy&&this.queue.length){const task=this.queue.shift();s.busy=true;s.worker.postMessage(task);}}
+ // Pick at dispatch, not when a tile first arrives. The eye is a live
+ // reference on this thread only. Never transfer a tree or camera to a worker.
+ pump(){
+  if(this.paused)return;
+  for(const slot of this.workers)if(!slot.busy&&this.queue.length){
+   let best=Infinity,index=0;
+   for(let i=0;i<this.queue.length;i++){
+    const {root,eye,priority,detail}=this.queue[i];
+    const score=root&&eye?Math.hypot(root.wx-eye.x,root.wz-eye.z)+(detail==='full'?0:10):priority;
+    if(score<best){best=score;index=i;}
+   }
+   const [{id,options,detail}]=this.queue.splice(index,1);
+   slot.busy=true;
+   slot.worker.postMessage({id,options,detail});
+  }
+ }
  setPaused(value){this.paused=value;if(!value)this.pump();}
  dispose(){this.disposed=true;for(const s of this.workers)s.worker.terminate();for(const job of this.jobs.values())job.reject(new Error('Botanical generator disposed'));this.jobs.clear();this.queue.length=0;}
 }

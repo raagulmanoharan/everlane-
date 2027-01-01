@@ -1,6 +1,6 @@
+import {LandscapeMaterial} from './render/materials.js';
 import {terrainSectors} from './terrain-sectors.js';
 import {configureBackdrop} from './render/backdrop-nodes.js';
-import {MeshStandardNodeMaterial} from './render/materials.js';
 
 import * as THREE from 'three';
 import {coastX} from './county-coast.js';
@@ -30,7 +30,7 @@ export function createWorldBackdrop(world){
  const geometryPools=levels.map(s=>Array.from({length:2},()=>{const g=new THREE.PlaneGeometry(s.size,s.size,s.segments,s.segments);g.rotateX(-Math.PI/2);g.setAttribute('mountainConcavity',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count),1));return g;}));
  const tiles=levels.map(()=>null),requests=levels.map(()=>null),keys=levels.map(()=>''),waterMeshes=new Map();let job=null,rebuilds=0,maxSliceMs=0;
  function material(index){
-  const m=new MeshStandardNodeMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1}});
+  const m=new LandscapeMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1}});
   configureBackdrop(m,{cutout:{value:cutouts[index]},rock:world.rockTexture,grass:world.grassTexture,snow,weathering});return m;
  }
  const materials=levels.map((_,i)=>material(i));

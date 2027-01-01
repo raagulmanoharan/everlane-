@@ -1,3 +1,4 @@
+import {inverseDepth} from './render/recorded-depth.js';
 import * as THREE from 'three/webgpu';
 import {aoStage} from './render/ao-stage.js';
 import {aoBlurStage} from './render/aoBlur-stage.js';
@@ -26,7 +27,7 @@ export class SoftOcclusionPass{
  render(renderer,writeBuffer,readBuffer){
   this.depthTexture=readBuffer.depthTexture;
   this.occlusion.uniforms.tDepth.value=this.depthTexture;
-  this.occlusion.uniforms.inverseProjection.value.copy(this.camera.projectionMatrixInverse);
+  inverseDepth(this.occlusion.uniforms.inverseProjection.value,this.camera);
   this.occlusion.uniforms.projectionScale.value=this.camera.projectionMatrix.elements[5]*.5;
   this.quad.material=this.occlusion;renderer.setRenderTarget(this.raw);this.quad.render(renderer);
   this.quad.material=this.blur;renderer.setRenderTarget(this.filtered);this.quad.render(renderer);

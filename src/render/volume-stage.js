@@ -158,6 +158,7 @@ export function volumeStage(uniforms){
 
 		} );
 
+		if(uniforms.compareSun)return mix(1,sunShadow.sample(q.xy).compare(q.z.sub(.00075)),shadowEnabled);
 		const stored = (sunShadow.sample( q.xy ).level(0).r).toVar();
 
 		// Fade the solar occlusion of mist through twilight. Below the

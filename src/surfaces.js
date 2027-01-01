@@ -1,6 +1,6 @@
 import {PhysicalLightingModel} from 'three/webgpu';
 import {MeshPhysicalNodeMaterial} from './render/materials.js';
-import {vec4,mix,floor,texture,positionWorld,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
+import {vec4,float,mix,floor,texture,positionWorld,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
 import {surfaceLayer,live} from './render/surface-nodes.js';
 import {groundSurface} from './render/ground-surface.js';
 import {roadSurface} from './render/road-surface.js';
@@ -190,6 +190,12 @@ export function junctionMaterialParameters(county,cell,x,z){
  return weldedMaterialParameters(chart,x,z);
 }
 
+// Shade only the indirect light on ground receivers. Preserve paint, direct
+// lighting, headlamps and the normal map through every weather transition.
+function shelter(world,material){
+  if(!world.skyAccess)return;
+  material.aoNode=float(1).sub(world.skyAccess.occlusion.mul(.86));
+}
 function bindSurface(material,sample,shared){
   surfaceLayer(material,'terrain-surface',0,channels=>{
     const fields=sample(shared,vec4(materialReference('color','color'),channels.alpha),channels.normal,channels.roughness,normalViewGeometry,cameraViewMatrix,materialReference('normalScale','vec2'),cameraPosition);
@@ -198,6 +204,7 @@ function bindSurface(material,sample,shared){
 }
 export function configureGround(world,material){
   material.userData.surfaceFamily='ground';
+  if(material===world.terrainMaterial)shelter(world,material);
   material.defines={...material.defines,PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1};
   const cemetery=world.authored?.().plan?.('sad_hill'),snowRegion=COUNTY_LANDFORMS.regions.find(r=>r.id==='black-fell-foothills');
   const shared={...uniforms(world),ecologySeed:ecologyUniform(world),
@@ -232,6 +239,7 @@ export class AsphaltMaterial extends MeshPhysicalNodeMaterial {
 }
 export function configureRoad(world,material=world.roadMaterial){
   if(material instanceof AsphaltMaterial)material.streetSky=uniforms(world).streetSky??={value:1};
+  shelter(world,material);
   const maps=world.roadPBR;
   if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
   else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
@@ -247,6 +255,7 @@ export function configureRoad(world,material=world.roadMaterial){
 }
 export function configureAuxiliarySurfaces(world){
   const verge=world.vergeMaterial,paint=world.paintMaterial;
+  shelter(world,verge);shelter(world,paint);
   verge.map=world.gravelTexture;verge.normalMap=world.botanicalSoilNormal||null;verge.normalScale.set(.6,.6);verge.color.copy(world.terrainMaterial.color);
   verge.userData.surfaceFamily='verge';paint.userData.surfaceFamily='road-marking';
   paint.defines={...paint.defines,SURFACE_FOG_GROUND:1};

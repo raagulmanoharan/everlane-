@@ -24,6 +24,18 @@ try{
  workers[1].reply();workers[0].reply({tree:'current'});
  assert.deepEqual(await live,{tree:'current'});assert.equal(generator.jobs.size,0);
 
+ const eye={x:0,z:0};
+ generator.setPaused(true);
+ const passed=generator.generate({},'mobile',4,{wx:4,wz:0},eye);
+ const approaching=generator.generate({},'mobile',90,{wx:90,wz:0},eye);
+ eye.x=88;
+ const next=generator.queue[1].id;
+ generator.setPaused(false);
+ assert.equal(workers[0].messages.at(-1).id,next);
+ assert(!('eye' in workers[0].messages.at(-1)));
+ workers[0].reply();workers[1].reply();
+ await Promise.all([passed,approaching]);
+
  // Retirement through the actual vegetation owner cancels its requests and
  // settles photo readiness; this is not just a queue helper unit test.
  const v=Object.assign(Object.create(Vegetation.prototype),{generator,disposed:false,records:new Map(),pending:new Set(),uploads:[],settling:0,anchor:{x:0,z:0},batches:{remove(){}},fadeEnd:210,

@@ -4,8 +4,8 @@ import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue,webGLFences} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
-export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, safe = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
-  if (!mobile && (!globalThis.isSecureContext || !platform?.gpu)) {
+export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, desktopGL = false, safe = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
+  if (!mobile && !desktopGL && (!globalThis.isSecureContext || !platform?.gpu)) {
     const error = new Error('This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.');
     error.code = 'WEBGPU_UNAVAILABLE';
     throw error;
@@ -16,7 +16,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     // their own depth. Avoid reserving a second HDR + depth pair here.
     ...(mobile ? {depth:false, outputBufferType:UnsignedByteType} : {}),
     // The phone entry code only supplies a canvas after a WebGL 2 probe.
-    forceWebGL: mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
+    forceWebGL: desktopGL || mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
   let disposed = false, lost = null;
   const errors = [];
   renderer.onDeviceLost = info => {
@@ -29,7 +29,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     await renderer.init();
     // Only the phone profile uses the smaller, depth-independent post chain.
     const gl = renderer.backend.isWebGPUBackend ? null : renderer.backend.gl;
-    if (!renderer.backend.isWebGPUBackend && (!mobile || !gl)) {
+    if (!renderer.backend.isWebGPUBackend && ((!mobile && !desktopGL) || !gl)) {
       const error=new Error('A native WebGPU device could not be initialized.');
       // Chromium may expose navigator.gpu yet return no adapter. Three
       // already found a GL context, but the desktop post stack needs WebGPU.

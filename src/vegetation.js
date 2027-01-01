@@ -76,7 +76,7 @@ export class Vegetation{
   for(const level of details)record.waiting.add(level);
   const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
   if(this.mobile&&!record.plan.options)record.plan=botanicalPlan(record.t,this.seed);
-  const request=this.generator.generate(record.plan.options,this.mobile&&detail==='far'?'mobile':detail,distance+(detail==='full'?0:10));
+  const request=this.generator.generate(record.plan.options,this.mobile&&detail==='far'?'mobile':detail,distance+(detail==='full'?0:10),record.t,this.anchor);
   (record.requests ||= new Set()).add(request);
   const job=request.then(data=>{
    if(!data||this.disposed||this.records.get(record.plan.id)!==record)return;

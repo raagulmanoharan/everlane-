@@ -1,3 +1,4 @@
+import {createSkyAccess} from './render/sky-access.js';
 import {channels as groundChannels} from './opening-survey.js';
 import {arrivalSurface,arrivalGrade} from './site-arrivals.js';
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
@@ -10,7 +11,7 @@ import {terrainSectors} from './terrain-sectors.js';
 import {refineRidges} from './ridge-detail.js';
 import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
-import {MeshStandardNodeMaterial} from './render/materials.js';
+import {LandscapeMaterial,MeshStandardNodeMaterial} from './render/materials.js';
 
 import {prepareDrainage} from './street-drainage.js';
 import {prepareHill,buildHill} from './crosstown-renderer.js';
@@ -172,8 +173,8 @@ export class World {
     const {assets,ready}=textures??loadWorldTextures(textureLoader,greywater||mobile);
     Object.assign(this,assets);
     this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
-    this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
-    this.farMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
+    this.terrainMaterial=new LandscapeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
+    this.farMaterial=new LandscapeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
     this.roadMaterial=new AsphaltMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
     this.residentialLaneMaterial=new MeshStandardNodeMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
     this.waterUniforms=createWaterUniforms();this.lakeMaterial=createWaterMaterial(this.waterUniforms);
@@ -231,6 +232,7 @@ export class World {
     this.nearCoverage=new THREE.DataTexture(this.nearCoverageData,this.gridSize,this.gridSize,THREE.RGBAFormat);
     this.nearCoverage.minFilter=THREE.NearestFilter;this.nearCoverage.magFilter=THREE.NearestFilter;
     this.nearCoverageOrigin=new THREE.Vector2();this.coverageKey='';
+    this.skyAccess=createSkyAccess();
     this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureRoad(this,this.residentialLaneMaterial);configureAuxiliarySurfaces(this);
     this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xe1ad4a);
     for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);

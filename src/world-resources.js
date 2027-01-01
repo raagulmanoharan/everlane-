@@ -76,6 +76,7 @@ export function disposeWorld(world){
   world.architecture?.dispose();
   world.forestImpostors?.dispose();
   world.backdrop?.dispose();
+  world.skyAccess?.map.dispose();
   // Complete staged resources while their shared kits are still alive.
   if(world.chunkJob){world.release(world.chunkJob.ready?.value??finishBuild(world.chunkJob.task));world.chunkJob=null;}
   if(world.farJob){world.release(finishBuild(world.farJob.task));world.farJob=null;}
