@@ -49,7 +49,7 @@ export async function openPhoneManifest(bytes,split=false) {
     throw Error('Invalid mobile county header');
   for(let i=0;i<blocks;i++)if(offset(i+1)<=offset(i))throw Error('Invalid mobile county block');
   const pages=Math.ceil(lots/PARCEL_PAGE),first=blocks-pages;
-  let slots,complete;
+  let slots,complete,outer;
   if(split){
     if(first<3||offset(first)>bytes.byteLength)throw Error('Truncated county tables');
     slots=new Int32Array(pages).fill(-1);
@@ -62,24 +62,27 @@ export async function openPhoneManifest(bytes,split=false) {
       pos+=4+size;last=id;remaining-=size;
     }
     if(pos!==bytes.byteLength)throw Error('Truncated district page');
+    // Keep the local records in their original order. Index the other
+    // packet once at boot so publication during driving is a pointer swap.
+    let cursor=0;
+    for(let i=0;i<pages;i++)if(slots[i]<0){
+      slots[i]=-cursor-1;
+      cursor+=offset(first+i+1)-offset(first+i);
+    }
     complete=tail=>{
       if(!(tail instanceof ArrayBuffer)||tail.byteLength!==remaining)throw Error('Incomplete county districts');
-      const merged=new Uint8Array(offset(blocks)-base);
-      merged.set(new Uint8Array(bytes,0,offset(first)-base));
-      let source=0;
-      for(let i=0;i<pages;i++){
-        const k=first+i,size=offset(k+1)-offset(k);
-        const page=slots[i]<0?new Uint8Array(tail,source,size):new Uint8Array(bytes,slots[i]-base,size);
-        if(slots[i]<0)source+=size;
-        merged.set(page,offset(k)-base);
-      }
-      bytes=merged.buffer;slots=null;complete=null;
+      outer=tail;
+      complete=null;
     };
   }
   const block=i=>{
     const start=slots&&i>=first?slots[i-first]:offset(i);
-    if(start<base)throw Error('District page not resident: '+(i-first));
-    return new Uint8Array(bytes,start-base,offset(i+1)-offset(i));
+    const size=offset(i+1)-offset(i);
+    if(start<0){
+      if(!outer)throw Error('District page not resident: '+(i-first));
+      return new Uint8Array(outer,-start-1,size);
+    }
+    return new Uint8Array(bytes,start-base,size);
   };
   const unpack=i=>new Response(new Blob([block(i)]).stream().pipeThrough(new DecompressionStream('gzip')));
   const {core:manifest,counts}=await unpack(0).json();
@@ -140,5 +143,5 @@ export async function openPhoneManifest(bytes,split=false) {
     cache.set(page,records);
     return records[i%PARCEL_PAGE];
   }
-  return {manifest,parcelAt,roadGrid,get complete(){return complete;},get retainedArchiveBytes(){return view.byteLength+bytes.byteLength;},get cachedPages(){return cache.size;}};
+  return {manifest,parcelAt,roadGrid,get complete(){return complete;},get retainedArchiveBytes(){return view.byteLength+bytes.byteLength+(slots?.byteLength??0)+(outer?.byteLength??0);},get cachedPages(){return cache.size;}};
 }

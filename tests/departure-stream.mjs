@@ -33,13 +33,17 @@ function verify(i){
   if(!Object.is(reader.read(i*PAGE_BYTES/4+j),values[j]))assert.fail('Altered pavement on page '+i);
  }
 }
+const initialBytes=reader.residentBytes;
+assert.equal(initialBytes,packet.byteLength+4*pages);
 assert.throws(()=>openDeparture(packet.slice(0,-1),length));
 assert.throws(()=>reader.complete(tail.source.subarray(0,-1)));
 for(let i=0;i<pages;i++){
  if(ids.has(i))verify(i);
  else assert.throws(()=>reader.read(i*PAGE_BYTES/4),/not resident/);
 }
+const beforeAttach=reader.residentBytes;
 reader.complete(tail.source);
+assert.equal(reader.residentBytes,beforeAttach+tail.source.byteLength);
 for(let i=0;i<pages;i++)verify(i);
 for(const radius of [3,4])for(let n=0;n<72;n++){
  const yaw=n*Math.PI/36, p={x:x+Math.sin(n)*32,z:z+Math.cos(n)*32};
