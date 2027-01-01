@@ -229,7 +229,7 @@ try {
 
   await ui.progress('Preparing your car…',26);
   const cockpit=await cockpitReady;
-  cockpit.coachwork.bind(sky,world.forestImpostors.reflectionCards);
+  cockpit.coachwork.bind(sky,world.forestImpostors.reflectionCards,world.chunks);
   function applySceneQuality(){
     const tier=sceneBudget.state.tier,profile=mobile?PHONE_TIERS[tier-2]:SCENE_TIERS[tier];
     if(tier!==appliedSceneTier){
@@ -1121,19 +1121,22 @@ try {
   // Keep the phone's drawing buffer and post targets at their launch size.
   // CSS fills the live viewport, and the projection matches that displayed
   // aspect so rotation or Safari toolbar motion doesn't stretch the scene.
-  let appliedViewport=v;
+  let appliedViewport=v,appliedDpr=devicePixelRatio,resizeTimer;
   function resizeDrive(){
     if(graphicsLost||photography.capturing)return;
     const next=viewport(),{width,height}=next;
     if(!width||!height)return;
-    if(safe&&width===appliedViewport.width&&height===appliedViewport.height)return;
+    if(width===appliedViewport.width&&height===appliedViewport.height&&
+       (safe||appliedDpr===devicePixelRatio))return;
     appliedViewport=next;
+    appliedDpr=devicePixelRatio;
     camera.aspect=width/height;
     camera.updateProjectionMatrix();
     if(safe)post.resetMotion();
     else{
-      const limits=renderPixelLimits(width,height,devicePixelRatio,mobile);
-      renderer.setPixelRatio(presentationPixelRatio(width,height,devicePixelRatio,mobile));
+      const limits=renderPixelLimits(width,height,appliedDpr,mobile,reduced);
+      const ratio=presentationPixelRatio(width,height,appliedDpr,mobile,reduced);
+      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
       quality.setViewportLimits(limits.baseRatio,limits.minRatio);
       renderer.setSize(width,height);
       post.resize(width,height);
@@ -1141,9 +1144,17 @@ try {
     photography.resize(width,height);
     quality.reset();sceneBudget.reset();previousCpuMs=null;
   }
-  window.addEventListener('resize',resizeDrive);
+  // Android browser bars and desktop window drags emit bursts of resizes.
+  // Reallocating every attachment at every intermediate size clears the
+  // live canvas and can stall the GPU. CSS scales the last view meanwhile.
+  function scheduleResize(){
+    if(safe)return resizeDrive();
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(resizeDrive,140);
+  }
+  window.addEventListener('resize',scheduleResize);
   // The toolbar may already have moved during county loading.
-  if(safe)resizeDrive();
+  resizeDrive();
   document.addEventListener('visibilitychange',()=>{
     remoteInput.setBlocked(document.hidden||remoteBlocked());
     keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;

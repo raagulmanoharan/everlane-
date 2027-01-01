@@ -29,6 +29,9 @@ html[data-device="mobile"] :is(#wreck-notice, .wiper-notice) {
   inset: 0;
   pointer-events: none;
   -webkit-touch-callout: none;
+  contain: layout paint;
+  isolation: isolate;
+  will-change: transform;
 }
 body:not([data-ui-state="playing"]) .touch-drive,
 #app:is(.photo-active, .recollecting, .boarding, .disconnected) .touch-drive,
@@ -39,6 +42,13 @@ body:not([data-ui-state="playing"]) .touch-drive,
   display: block;
   inset: 0 var(--safe-right, 0px) 0 var(--safe-left, 0px);
   pointer-events: none;
+}
+/* Raster the actual controls under the opaque loading and home panels.
+   Zero opacity lets the compositor discard the layer until first throttle.
+   Keep it inert, and never paint through the translucent pause menu. */
+body:is([data-ui-state="loading"], [data-ui-state="home"]) #app .touch-drive[hidden] {
+  display: block !important;
+  opacity: .012;
 }
 .touch-trip {
   padding: calc(var(--safe-top, 0px) + clamp(12px, 4.2vmin, 23px)) 21% 0;

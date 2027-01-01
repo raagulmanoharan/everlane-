@@ -33,6 +33,7 @@ export function createTouchDrive({app, action, blocked}) {
   const layer = document.createElement('div');
   layer.className = 'touch-drive';
   layer.hidden = true;
+  layer.inert = true;
   layer.innerHTML = `<div class="touch-trip" aria-hidden="true">
     <div><span>0.0</span><small>km</small></div>
     <div><span>0</span><small>km/h</small></div>
@@ -162,7 +163,10 @@ export function createTouchDrive({app, action, blocked}) {
   function refresh() {
     const hide = document.body.dataset.uiState !== 'playing' || !!blocked();
     if (hide) clear();
-    if (layer.hidden !== hide) layer.hidden = hide;
+    if (layer.hidden !== hide) {
+      layer.inert = hide;
+      layer.hidden = hide;
+    }
     return !hide;
   }
   listen(controls, 'pointerdown', event => {

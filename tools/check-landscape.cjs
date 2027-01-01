@@ -28,6 +28,7 @@ async function measure(){
   await page.evaluate(()=>document.querySelector('.menu-navigation [data-menu-action="drive"]').click());
   await page.waitForFunction(()=>document.body.dataset.uiState==='playing');
   if(mode==='phone'&&process.env.TOUCH==='1'){
+   await page.locator(".touch-drive .pedals .touch-scale").waitFor({state:"visible"});
    const rail=await page.locator('.touch-drive .pedals .touch-scale').boundingBox();
    await page.touchscreen.tap(rail.x+rail.width/2,rail.y+5);
   }else await page.keyboard.down('ArrowUp');

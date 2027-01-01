@@ -1,9 +1,13 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
-import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,length,int,Break,Continue} from 'three/tsl';
+import {uniformTexture,sub,vec3,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,length,int,Break,Continue} from 'three/tsl';
 import {noise2 as wetNoise,pooledWater,roadGrain} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
- const {vUv,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
+ // The county mask and the legacy road profile start out sharing a
+ // placeholder. A mergeable binding would silently reuse the 129x1 profile.
+ const roadMask=uniformTexture(uniforms.roadMask.value).onRenderUpdate(function(){this.value=uniforms.roadMask.value;});
+ roadMask.onReference(function(){return this;});
+ const {vUv,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMaskRange":"vec4","useRoadMask":"float"});
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
@@ -17,45 +21,31 @@ export function reflectionStage(uniforms){
 
 	}, { clip: 'vec4', return: 'vec2' } );
 
-	const roadMaskMatch = /*@__PURE__*/ Fn( ( [ world, cell, layer ] ) => {
+	// The road mask already contains the two exact slopes used to lay the
+	// asphalt. Interpolate four planes on *one* deck. Differencing adjacent
+	// depth pixels at grazing angles produces a flickering reflected horizon.
+    const pavement = Fn(([world,cell,layer])=>{
+      const uv=cell.add(.5).div(256).toVar();
+      const plane=roadMask.sample(vec2(uv.x,uv.y.add(layer).mul(.5))).level(0).toVar();
+      const center=roadMaskRange.xy.add(cell.add(.5).mul(roadMaskRange.w));
+      const y=plane.x.add(dot(plane.yz,world.xz.sub(center)));
+      return vec3(plane.yz,plane.w.mul(sub(1,step(.13,abs(world.y.sub(y))))));
+    },{world:'vec3',cell:'vec2',layer:'float',return:'vec3'});
 
-		const uv = (cell.add( .5 ).div( 256. )).toVar();
-
-		If( any( lessThan( uv, vec2( 0. ) ) ).or( any( greaterThan( uv, vec2( 1. ) ) ) ), () => {
-
-			return 0.;
-
-		} );
-
-		const plane = (roadMask.sample( vec2( uv.x, uv.y.add( layer ).mul( .5 ) ) ).level(0)).toVar();
-		const center = (roadMaskRange.xy.add( cell.add( .5 ).mul( roadMaskRange.w ) )).toVar();
-		const y = (plane.x.add( dot( plane.yz, world.xz.sub( center ) ) )).toVar();
-
-		return plane.w.mul( sub( 1., step( .13, abs( world.y.sub( y ) ) ) ) );
-
-	}, { world: 'vec3', cell: 'vec2', layer: 'float', return: 'float' } );
-
-	const countyReflectionSurface = /*@__PURE__*/ Fn( ( [ world ] ) => {
-
-		const grid = (world.xz.sub( roadMaskRange.xy ).div( roadMaskRange.w ).sub( .5 )).toVar(), cell = (floor( grid )).toVar();
-		const coverage = (float( 0. )).toVar();
-
-		Loop( { start: 0, end: 2, name: 'layer' }, ( { layer } ) => {
-
-			const k = (float( layer )).toVar();
-
-			// Four agreeing neighbours conservatively erode a sub-metre border. This
-			// prevents the one-metre mask grid from reflecting grass beside the asphalt.
-
-			const a = (roadMaskMatch( world, cell, k ).mul( roadMaskMatch( world, cell.add( vec2( 1., 0. ) ), k ) )).toVar();
-			a.mulAssign( roadMaskMatch( world, cell.add( vec2( 0., 1. ) ), k ).mul( roadMaskMatch( world, cell.add( vec2( 1. ) ), k ) ) );
-			coverage.assign( max( coverage, a ) );
-
-		} );
-
-		return coverage;
-
-	}, { world: 'vec3', return: 'float' } );
+    const countyReflectionSurface=Fn(([world])=>{
+      const grid=world.xz.sub(roadMaskRange.xy).div(roadMaskRange.w).sub(.5).toVar();
+      const cell=floor(grid).toVar(),f=fract(grid).toVar();
+      If(any(lessThan(cell,vec2(0))).or(any(greaterThan(cell,vec2(254)))),()=>{return vec3(0);});
+      Loop({start:0,end:2,name:'layer'},({layer})=>{
+        const k=float(layer);
+        const a=pavement(world,cell,k).toVar(),b=pavement(world,cell.add(vec2(1,0)),k).toVar();
+        const c=pavement(world,cell.add(vec2(0,1)),k).toVar(),d=pavement(world,cell.add(1),k).toVar();
+        If(a.z.mul(b.z).mul(c.z).mul(d.z).greaterThan(.5),()=>{
+          return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+        });
+      });
+      return vec3(0);
+    },{world:'vec3',return:'vec3'});
 
 	const positionAt = /*@__PURE__*/ Fn( ( [ uv ] ) => {
 
@@ -88,9 +78,13 @@ export function reflectionStage(uniforms){
 
 		const world = (cameraWorld.mul( vec4( p, 1. ) ).xyz).toVar();
 
-		If( useRoadMask.greaterThan( .5 ), () => {
+		const wn=vec3(0,1,0).toVar();
+        const pixel=div(1.,sourceSize).toVar();
+        If( useRoadMask.greaterThan( .5 ), () => {
 
-			If( countyReflectionSurface( world ).lessThan( .5 ), () => {
+			const plane=countyReflectionSurface(world).toVar();
+            wn.xz.assign(plane.xy.negate());
+            If( plane.z.lessThan( .5 ), () => {
 
 				return result;
 
@@ -115,38 +109,32 @@ export function reflectionStage(uniforms){
 
 			} );
 
+			const left = (positionAt( frameUV.sub( vec2( pixel.x, 0. ) ) )).toVar(), right = (positionAt( frameUV.add( vec2( pixel.x, 0. ) ) )).toVar();
+			const down = (positionAt( frameUV.sub( vec2( 0., pixel.y ) ) )).toVar(), up = (positionAt( frameUV.add( vec2( 0., pixel.y ) ) )).toVar();
+			const dx = (select( abs( p.z.sub( left.z ) ).lessThan( abs( right.z.sub( p.z ) ) ), p.sub( left ), right.sub( p ) )).toVar();
+			const dy = (select( abs( p.z.sub( down.z ) ).lessThan( abs( up.z.sub( p.z ) ) ), p.sub( down ), up.sub( p ) )).toVar();
+			const n = (normalize( cross( dx, dy ) )).toVar();
+
+			If( dot( n, p.negate() ).lessThan( 0. ), () => {
+
+				n.assign( n.negate() );
+
+			} );
+
+			If( cameraWorld.mul( vec4( n, 0. ) ).y.lessThan( .86 ), () => {
+
+				return result;
+
+			} );
+
+			wn.assign(normalize(cameraWorld.mul(vec4(n,0.)).xyz));
 		} );
 
-		const pixel = (div( 1., sourceSize )).toVar();
-		const left = (positionAt( frameUV.sub( vec2( pixel.x, 0. ) ) )).toVar(), right = (positionAt( frameUV.add( vec2( pixel.x, 0. ) ) )).toVar();
-		const down = (positionAt( frameUV.sub( vec2( 0., pixel.y ) ) )).toVar(), up = (positionAt( frameUV.add( vec2( 0., pixel.y ) ) )).toVar();
-		const dx = (select( abs( p.z.sub( left.z ) ).lessThan( abs( right.z.sub( p.z ) ) ), p.sub( left ), right.sub( p ) )).toVar();
-		const dy = (select( abs( p.z.sub( down.z ) ).lessThan( abs( up.z.sub( p.z ) ) ), p.sub( down ), up.sub( p ) )).toVar();
-		const n = (normalize( cross( dx, dy ) )).toVar();
-
-		If( dot( n, p.negate() ).lessThan( 0. ), () => {
-
-			n.assign( n.negate() );
-
-		} );
-
-		If( cameraWorld.mul( vec4( n, 0. ) ).y.lessThan( .86 ), () => {
-
-			return result;
-
-		} );
-
-		const water = (pooledWater( world.xz, wetness, snow, roadGrain(world.xz), length(p) )).toVar();
-
+        const water=pooledWater(world.xz,wetness,snow,roadGrain(world.xz),length(p)).toVar();
         const film=smoothstep(.30,.95,wetness).mul(sub(1.,snow)).toVar();
         If(film.lessThan(.22).and(water.lessThan(.025)),()=>{return result;});
-
-		// Water follows the road grade. Reconstructed normals avoid another geometry
-		// pass, while a tiny world-locked ripple breaks perfect glass reflections.
-
-		const wn = (normalize( cameraWorld.mul( vec4( n, 0. ) ).xyz )).toVar();
-		wn.xz.addAssign( vec2( wetNoise( world.xz.mul( 3.7 ) ), wetNoise( world.xz.mul( 3.7 ).add( 19. ) ) ).sub( .5 ).mul(mix(.023,.006,water)) );
-		n.assign( normalize( viewMatrixSSR.mul( vec4( normalize( wn ), 0. ) ).xyz ) );
+        wn.xz.addAssign( vec2( wetNoise( world.xz.mul( 3.7 ) ), wetNoise( world.xz.mul( 3.7 ).add( 19. ) ) ).sub( .5 ).mul(mix(.023,.006,water)) );
+		const n=( normalize( viewMatrixSSR.mul( vec4( normalize( wn ), 0. ) ).xyz ) ).toVar();
 		const incident = (normalize( p )).toVar(), ray = (reflect( incident, n )).toVar(), origin = (p.add( n.mul( .09 ) )).toVar();
         // Adapted from Strada src/surface.js (Leonxlnx, MIT). Separate the
         // broad, weak film from the smooth meniscus. Weight local hits more

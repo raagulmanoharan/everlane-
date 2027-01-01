@@ -197,6 +197,7 @@ export function* buildHill(world,group,ox,oz,lots){
   const batches={};
   let pose;
   const batch=id=>(batches[id]??=new Batch(kit,ox,oz)).frame(pose);
+  if(lots.length)group.userData.terraces=lots;
   for(const lot of lots){pose=lot;yield* facade(batch,lot,world);}
   for(const p of kit.plan.at(ox,oz)){
     pose=p.kind==='neighbourhood'?{...p,y:world.groundHeightAt(p.x,p.z)+.025}:p;

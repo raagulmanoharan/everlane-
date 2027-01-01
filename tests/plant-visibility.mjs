@@ -55,3 +55,54 @@ for(const colored of [false,true]){
  assert.equal(used.size,size);
 }
 console.log({tested,submitted,total});
+
+// A remote camera or a stale grass anchor must immediately restore the
+// complete set, independently of the normal turn and movement guards.
+{
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),40);
+ const camera=new T.PerspectiveCamera(60,1,.1,500);
+ camera.updateMatrixWorld();
+ const viewer={value:new T.Vector3()};
+ for(let i=0;i<40;i++)mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,-i-1));
+ installPlantVisibility(mesh,{viewer,range:30});
+ function count(z){
+  viewer.value.z=z;
+  mesh.onBeforeRender(null,null,camera);
+  const submitted=mesh.count;
+  for(let i=submitted;i<40;i++)assert(Math.abs(mesh.instanceMatrix.array[i*16+14]-z)>30);
+  mesh.onAfterRender();
+  assert.equal(mesh.count,40);
+  return submitted;
+ }
+ assert.equal(count(0),32);
+ const version=mesh.instanceMatrix.version;
+ assert.equal(count(-2.5),32);
+ assert.equal(count(-2.6),40);
+ assert.equal(count(-8),40);
+ assert.equal(count(0),32);
+ assert.equal(mesh.instanceMatrix.version,version);
+}
+
+// A stationary pool must follow a moving camera without any new roots
+// arriving. Preserve the original sparse slots for the next writer.
+{
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),80);
+ const camera=new T.PerspectiveCamera(60,1,.1,500);
+ for(let i=0;i<80;i++){
+   mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(i%2?0:100,0,-20));
+   mesh.setColorAt(i,new T.Color(i/80,.1,.2));
+ }
+ const source=mesh.instanceMatrix.array.slice(),colors=mesh.instanceColor.array.slice();
+ const restore=installPlantVisibility(mesh,{partial:true});
+ for(const x of [0,100,0,100]){
+   camera.position.x=x;
+   camera.updateMatrixWorld();
+   mesh.onBeforeRender(null,null,camera);
+   assert.equal(mesh.count,40);
+   for(let i=0;i<mesh.count;i++)assert.equal(mesh.instanceMatrix.array[i*16+12],x);
+   mesh.onAfterRender();
+ }
+ restore();
+ assert.deepEqual(mesh.instanceMatrix.array,source);
+ assert.deepEqual(mesh.instanceColor.array,colors);
+}
