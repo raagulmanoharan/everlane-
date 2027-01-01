@@ -6,7 +6,6 @@ import {createCabinDisplayPainter} from './cabin-displays.js';
 import {createCaretakerCabin} from './caretaker-cabin.js';
 import * as THREE from 'three';
 import {createWorldRadio} from './world-radio.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createWeatherGlass } from './glass.js';
@@ -15,6 +14,7 @@ import {fitVehicleMirrors} from './vehicle-fit.js';
 import {createDriver,loadDriverAsset} from './driver.js';
 import {createHeadlamps} from './headlamps.js';
 import {createCoachworkProbe} from './render/coachwork.js';
+import {lensMap,registrationMap,fitLenses} from './sedan-trim.js';
 import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
 
@@ -51,50 +51,13 @@ function shoulderBelt(cabin){
 // One small linear lens map for both clusters. Two reflector cups, a gasket
 // and the ridges in the diffuser stay stable at distance through mipmapping.
 function tailLenses(cabin){
-  const width=128,height=48,data=new Uint8Array(width*height*4);
-  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-    const x=(i+.5)/width,y=(j+.5)/height;
-    const rim=Math.min(x,1-x,y*.38,(1-y)*.38,Math.abs(x-.5)*2);
-    const bulb=Math.exp(-(((x%0.5)-.25)**2*85+(y-.5)**2*12));
-    const flute=.72+.28*THREE.MathUtils.smoothstep(Math.abs(j%12-6),0,3);
-    const prism=(.88+.06*Math.sin(j*1.4)+.06*Math.cos(i*1.27))*flute;
-    const red=(.066+bulb*.934)*prism*THREE.MathUtils.smoothstep(rim,.025,.063);
-    data.set([red*255,red*(4+bulb*15),red*(1+bulb*4),255],(j*width+i)*4);
-  }
-  const map=new THREE.DataTexture(data,width,height);
-  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
+  const map=lensMap();
   const running=new MeshStandardNodeMaterial({name:'Twin red reflectors',color:0x6c130c,emissive:0xff9384,emissiveMap:map,emissiveIntensity:0,roughness:.24});
   const reverse=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.31});
-  const pair=(name,material,x,w,h)=>{
-    // The cluster leans out towards the top and tapers back at the wing.
-    // Keep the emitters ~3 mm above the donor lens, including at its edges.
-    const halves=[-x,x].map(cx=>{
-      const face=new THREE.PlaneGeometry(w,h).translate(cx,.736,0);
-      const p=face.attributes.position;
-      for(let i=0;i<p.count;i++)p.setZ(i,2.4038+.06*(p.getY(i)-.736)-.018*(Math.abs(p.getX(i))-.64));
-      face.computeVertexNormals();
-      return face;
-    });
-    const lens=new THREE.Mesh(mergeGeometries(halves),material);
-    lens.name=name;cabin.add(lens);
-    halves.forEach(g=>g.dispose());
-  };
+  const pair=fitLenses(cabin);
   pair('Rear running lenses',running,.64,.314,.113);
   pair('Reverse lenses',reverse,.4,.084,.068);
-  // Fit the plate to the recess above the bumper, preserving the source trim.
-  const plate=document.createElement('canvas');
-  plate.width=384;plate.height=132;
-  const ctx=plate.getContext('2d');
-  ctx.fillStyle='#514d41';ctx.fillRect(0,0,384,132);
-  ctx.fillStyle='#c6b99a';ctx.fillRect(6,6,372,120);
-  ctx.fillStyle='#26302b';ctx.textAlign='center';
-  ctx.font='bold 20px sans-serif';ctx.fillText('M E R E   C O U N T Y',192,31);
-  ctx.font='bold 80px monospace';ctx.fillText('EW 417',192,105);
-  for(const x of [23,361])for(const y of [22,110]){
-    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();
-  }
-  const registration=new THREE.CanvasTexture(plate);
-  registration.colorSpace=THREE.SRGBColorSpace;registration.anisotropy=4;
+  const registration=registrationMap();
   const badge=new THREE.Mesh(new THREE.PlaneGeometry(.428,.147),
     new MeshStandardNodeMaterial({map:registration,roughness:.46,metalness:.18}));
   badge.name='Registration plate';

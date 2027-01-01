@@ -7,7 +7,7 @@ import {uploadJoltMesh} from './jolt-mesh-upload.js';
 import {readVehicleInput} from './vehicle-input.js';
 import {yawMoment} from './stability.js';
 import {TOURING_REAR,HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse,tyreLoadFactor} from './vehicle-handling.js';
-import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
+import {CONTACT_MATERIALS,createVehicleContacts} from './vehicle-contacts.js';
 import {createVehicleAssists} from './vehicle-assists.js';
 let modulePromise;
 export const preloadVehiclePhysics=()=>modulePromise??=initJolt();

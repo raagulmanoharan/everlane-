@@ -1,3 +1,4 @@
+import {firstBlock} from './departure/session.js';
 import {layoutReady} from './drive-layout.js';
 import {releasePhoneScans} from './render/opening-scans.js';
 import {takeAtlas,departure} from './atlas-prefetch.js';
@@ -83,7 +84,7 @@ import {uiIcon} from './ui-icons.js';
 await layoutReady;
 const $=id=>document.getElementById(id);
 const viewport=()=>({width:Math.max(innerWidth,innerHeight),height:Math.min(innerWidth,innerHeight)});
-const ui=createGameUI();
+const ui=firstBlock?.ui??createGameUI();
 for(const button of document.querySelectorAll('[data-icon]'))button.innerHTML=uiIcon(button.dataset.icon);
 // Horizontal trackpad gestures belong to the game, including over its UI.
 // Keep vertical scrolling available for the gallery and discovery journal.
@@ -129,6 +130,7 @@ try {
       stopDrive?.();
     }
   });
+  if(firstBlock)renderer.domElement.style.visibility='hidden';
   $('game').appendChild(renderer.domElement);
 
   // These assets are required at every start and do not depend on the county.
@@ -252,7 +254,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world,[...headlamps.lights,cockpit.cabinFill,environment.lightning.light]);
+  const drivingAudio=firstBlock?.audio??createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world,[...headlamps.lights,cockpit.cabinFill,environment.lightning.light]);
   cockpit.glazing.onWipe=drivingAudio.wipe;
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   post.lens.setFixtures(nightLighting.streetLights);
@@ -354,7 +356,7 @@ try {
       renderer.domElement.focus({preventScroll:true});
     }
   }):null;
-  const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
+  const keys=firstBlock?.keys??new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
   if(__FIELD_REVIEW__&&fieldReview)position.fromArray(fieldReview.start);
@@ -364,7 +366,7 @@ try {
   await ui.progress('Preparing the drive…',68);
   const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
   const yieldOpening=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
-  const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true,yieldOpening});
+  const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true,yieldOpening,arrival:firstBlock?.car});
   const reach=installReach({route:reachRoute,storage:westPreview?browserStorage:undefined,preview:westPreview,
     canMeet:westPreview,scene,world,cockpit,physics,audio:drivingAudio,camera,params,
     onStop(){photography.clearFrontSeat();keys.clear();remoteInput.setBlocked(true);}});
@@ -424,7 +426,7 @@ try {
   if(touchDevice)wreckNotice.textContent='Engine disabled · Game → Repair and reset car';
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
-  const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
+  const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);if(!firstBlock)physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Start in the actual car, with the local driving surface fully resident.
   await ui.progress('Loading nearby terrain…',72);
   // Keep the complete reserve for directed sequences and survey tools.
@@ -440,6 +442,8 @@ try {
     sky.userData.updateClouds(true);
     forceCloudUpdate=false;
   }
+  if(firstBlock)position.copy(physics.body.translation());
+  const loadedAt=position.clone();
   world.vegetation.opening=true;
   await world.preloadAsync(position,{departureYaw:progressive?initialYaw:undefined,initialDistance:mobile?Infinity:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   world.openingHeights=null;
@@ -519,6 +523,7 @@ try {
   cockpit.caretaker.onBook=toggleLog;
   const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
   window.addEventListener('keydown',e=>{
+    if(firstBlock?.active)return;
     if(openingPending)return;
     if(film?.active){
       if(e.ctrlKey||e.metaKey||e.altKey||e.code==='Tab')return;
@@ -665,7 +670,7 @@ try {
     drivingAudio.setVolume(cabin);secondBell?.setVolume(cabin);
     cockpit.radio.setVolume(story?.ducking?radio*.15:radio);sound?.setVolume('radio',radio);
   }
-  ui.connect({
+  const connectUI=()=>ui.connect({
     journey,
     onJourney(mode,restart){
       saveJourney();
@@ -745,6 +750,7 @@ try {
       if(key==='sound'||key==='radio'){muted=false;mixDriveSound();}
     }
   });
+  if(!firstBlock)connectUI();
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!story?.locked&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=journey.free&&(!journey.openRoad||fieldReview)?createDiscoveryJournal({world,seed:worldSeed,pauseMenu,qa}):null;
   // Roadside sound and light can occur without the patrol UI or its journal.
@@ -771,13 +777,14 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||story?.locked||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||boarding()||!!secondBell?.inputActive;
-  const touch=touchDevice?touchControls.createTouchDrive({
+  const touchOptions={
     app:$('app'),blocked:()=>remoteBlocked()||openingPending||!!phoneHost?.isOpen,
     action(name){
       if(name==='map')setPaused(true);
       else if(name==='settings')ui.open('pause','settings');
     }
-  }):null;
+  };
+  const touch=touchDevice?firstBlock?.touch??touchControls.createTouchDrive(touchOptions):null;
   // The renderer has stopped, so a later frame cannot clear held throttle
   // or pause sound. Reuse the safe lane checkpoint, never the broken frame.
   // A device can be lost while the opening pipelines are compiling,
@@ -948,10 +955,11 @@ try {
     lookYaw=cameras.mode==='cockpit'?1.58:-.82;
   }
   await ui.progress('Settling the suspension…',92);
-  for(let i=0;i<90;i++){
+  for(let i=0;!firstBlock&&i<90;i++){
     physics.step(1/60,launch.play||initialBrake?parked:keys);
     if(i%10===9)await yieldOpening();
   }
+  await firstBlock?.waitForGap();
   poses.reset();syncPose(0);
   // The cabin follows the interpolated pose only inside cockpit.update.
   // At compile time it is still at the asset origin, kilometres outside
@@ -973,6 +981,7 @@ try {
     });
   }finally{renderer.setRenderTarget(previousTarget);}
   await ui.progress('Checking the view…',99);
+  await firstBlock?.waitForGap();
   render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
   // Keep more than 2.8 km of surveyed reserve even if connectivity
   // disappears. Hold at the edge and automatically retry with backoff.
@@ -1358,6 +1367,30 @@ try {
   if(__FIELD_REVIEW__&&!graphicsLost&&fieldReview){
     await fieldReview.mount({renderer,world,camera,cameras,physics,cockpit,car,position,environment,render,post,
       usePose(pose){qaReplayController=pose;forceCloudUpdate=true;}});
+  }else if(!graphicsLost&&firstBlock){
+    // Bring the streaming centre to the *current* chassis, including turns.
+    // Do not let a slow shader compilation replay the initial pose.
+    for(let pass=0;pass<3;pass++){
+      const here=physics.body.translation();
+      if(Math.hypot(here.x-loadedAt.x,here.z-loadedAt.z)<26)break;
+      position.copy(here);loadedAt.copy(here);
+      if(roadStream&&!insideDeparture(position))await roadStream.load();
+      await world.preloadAsync(position,{departureYaw:carYaw(),initialDistance:150});
+    }
+    const running=firstBlock.playing,held=[...keys],panel=ui.state.panel;
+    physics.acceptArrival();
+    frames+=firstBlock.frames;
+    started=firstBlock.started;
+    if(started){journey.begin();intro?.play();intro=null;usageEvent('game_started');}
+    poses.reset();cameras.reset();syncPose(0);
+    firstBlock.blocked=touchOptions.blocked;firstBlock.action=touchOptions.action;
+    connectUI();
+    renderer.domElement.style.visibility='';
+    firstBlock.stop();
+    if(running){
+      ui.resume();
+      for(const key of held)keys.add(key);
+    }else if(started)ui.open('pause',panel);
   }else if(!graphicsLost)ui.ready({autoStart:(automaticEntry||modeEntry)&&!needsAudioGesture&&(journey.free||!journey.blocked)});
   usageEvent('game_loaded');
 }catch(error){

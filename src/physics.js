@@ -17,7 +17,7 @@ function intersectsPatch(item,x,z,radius=96){
   return Math.abs(item.x-x)<=radius+h[0]*c+h[2]*s&&Math.abs(item.z-z)<=radius+h[0]*s+h[2]*c;
 }
 
-export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false,yieldOpening}={}) {
+export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false,yieldOpening,arrival}={}) {
   let collisionBarriers=[];
   function contactSurfaceAt(point,normalY){
     // Jolt's cylinder wheel cast exposes a body ID, but not the mesh subshape.
@@ -30,7 +30,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     return drivingSurfaceAt(terrain,point,normalY);
   }
-  const {sim,body,vehicle,wheelState,drivetrain,input,contacts,damage,debris,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
+  const {sim,body,vehicle,wheelState,drivetrain,input,contacts,damage,debris,wheelAudio}=arrival??await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
   let ground,heightGrid,stagedX,stagedZ,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
@@ -189,7 +189,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     do{const result=preparing.next();if(result.done){installGround(result.value);preparing=null;break;}}while(urgent||performance.now()<deadline);
     collisionStreaming.maxSliceMs=Math.max(collisionStreaming.maxSliceMs,performance.now()-started);
   }
-  if(yieldOpening){
+  if(yieldOpening&&!arrival){
     // The first patch is required before suspension settling. Advance the
     // same generator in short tasks, with no partially installed colliders.
     const task=prepareCollision(Math.round(x/32)*32,Math.round(z/32)*32);
@@ -200,7 +200,14 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       if(!next.done)await yieldOpening();
     }while(!next.done);
     installGround(next.value);
-  }else updateGround(x,z);
+  }else if(!arrival)updateGround(x,z);
+  function acceptArrival(){
+    if(!arrival)return;
+    const p=body.translation();
+    updateGround(p.x,p.z);
+    arrival.adopt({surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
+    arrival=null;
+  }
   // Chassis-axis speed excludes suspension bounce and does not return a cached pre-step velocity after the rigid body has settled.
   function speed() {
     const v=body.linvel(),q=body.rotation();
@@ -265,5 +272,5 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     acousticWait-=dt;
     if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({x:w.point.x,y:w.point.y,z:w.point.z,normalY:w.normalY,contact:w.contact,suspensionLength:w.suspensionLength,retention:w.contact?retention(w.point.x,w.point.z):0,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
   }
-  return {body,vehicle,debris,damage:damage.state,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
+  return {acceptArrival,body,vehicle,debris,damage:damage.state,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }
