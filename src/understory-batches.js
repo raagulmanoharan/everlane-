@@ -8,7 +8,7 @@ export const UNDERSTORY_POOL_CAPACITY=2048;
 // Dense plants also cast shadows. Never repartition the matrix buffer
 // between the sun and the driver's camera. Trim a hidden suffix using
 // each view independently, including when looking behind the vehicle.
-function trimShrubs(pool){
+function trimShadowCasters(pool){
  const {mesh,slots}=pool,frustum=new THREE.Frustum(),clip=new THREE.Matrix4();
  const root=new THREE.Vector3(),guard=new THREE.Sphere();
  let count=0;
@@ -34,7 +34,7 @@ function trimShrubs(pool){
 /** One shared instanced draw per botanical form/LOD across all terrain tiles.
  * Staged chunks never render early; releasing a chunk retires its roots on the
  * same world update. Buffers are allocated once and never grow while driving. */
-export function createUnderstoryBatches(scene){
+export function createUnderstoryBatches(scene,{shadows=true}={}){
  const pools=new Map(),records=new Set(),last=new THREE.Vector3(Infinity,0,Infinity);
  let dirty=true,dropped=0,visitedRoots=0,skippedGroups=0;
  function add(group,prototype,points,matrices,{staticTransforms=false}={}){
@@ -51,14 +51,14 @@ export function createUnderstoryBatches(scene){
      // is shader-only; DynamicDrawUsage would re-upload even unchanged roots
      // on every WebGPU shadow/mirror/main pass, ignoring that version gate.
      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;
-     mesh.receiveShadow=true;mesh.castShadow=stage.high===true;
+     mesh.receiveShadow=true;mesh.castShadow=shadows&&stage.high===true;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
-     const restore=stage.high?null:installPlantVisibility(mesh,{partial:true});
+     const restore=mesh.castShadow?null:installPlantVisibility(mesh,{partial:true});
      pool={mesh,restore,count:0,high:stage.high,slots:[]};
-     if(stage.high&&prototype.kind==='shrub')trimShrubs(pool);
+     if(mesh.castShadow)trimShadowCasters(pool);
      pools.set(key,pool);
     }
     stagePools.push(pool);
@@ -132,7 +132,7 @@ export function createUnderstoryBatches(scene){
    if(!p.end&&m.count===p.count)continue;
    if(!p.end)p.restore?.();
    p.slots.length=p.count; // release retired bounds even on a pure tail shrink
-   m.count=p.count;m.visible=!!p.count;m.castShadow=p.high===true&&!!p.count;
+   m.count=p.count;m.visible=!!p.count;m.castShadow=shadows&&p.high===true&&!!p.count;
    if(p.end)markDirtySpan(m.instanceMatrix,p.first*16,(p.end-p.first)*16);
    m.boundingSphere.makeEmpty();
    if(!p.count)continue;

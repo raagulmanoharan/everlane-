@@ -37,5 +37,5 @@ export function buildCountyDelivery(directory){
  }
  for(const road of buffers.roads)add(road,8);
  add(buffers.terrain||'terrain.bin',1);
- return {paths,assets,early:buffers.roads.slice(0,2).map(name=>paths[name]).filter(Boolean)};
+ return {paths,assets,early:Object.values(paths)};
 }

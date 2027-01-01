@@ -155,7 +155,7 @@ export function loadWorldTextures(textureLoader,compact){
 }
 
 export class World {
-  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader(),textures=null,greywater=false,mobile=false}={}) {
+  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader(),textures=null,greywater=false,mobile=false,atHill=false}={}) {
     this.mobile=mobile;
     this.textureLoader=textureLoader;
     this.greywaterPilot=greywater;
@@ -246,7 +246,7 @@ export class World {
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
     // Detailed destination templates use the existing approach preparation
     // generator. A distant cemetery/grove/pier must not hold up every new drive.
-    this.ready=Promise.all([ready,prepareHill(this,greywater||mobile),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
+    this.ready=Promise.all([ready,prepareHill(this,!atHill&&(greywater||mobile)),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 

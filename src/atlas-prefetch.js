@@ -10,8 +10,8 @@ export function primeAtlas(mobile,request=fetch){
  const urls=departure?.districts?[departure.districts]:mobile&&manifest?[manifest]:[COUNTY_ASSET_ROOT+'/manifest.json.gz'];
  if(departure)urls.push(departure.start);
  else if(mobile&&pavement)urls.push(pavement);
- // Issue the first bounded decode batch alongside the manifest. The
- // consumer still owns decompression and only holds two pages on phones.
+ // Overlap transfers for required compressed buffers. The consumer
+ // still limits decompression to two pages at a time on phones.
  if(typeof __EARLY_ROADS__!=='undefined')urls.push(...__EARLY_ROADS__);
  for(const url of urls){
   if(pending.has(url))continue;

@@ -1,4 +1,6 @@
-import {takeAtlas} from './atlas-prefetch.js';
+import {layoutReady} from './drive-layout.js';
+import {releasePhoneScans} from './render/opening-scans.js';
+import {takeAtlas,departure} from './atlas-prefetch.js';
 import {westReach} from './west-reach.js';
 import {installReach} from './west-reach-drive.js';
 import {destinationStart} from './site-receiving-road.js';
@@ -78,6 +80,7 @@ import { createPhotography } from './photography.js';
 import {createGameUI,handleHorizontalNavigation} from './game-ui.js';
 import {uiIcon} from './ui-icons.js';
 
+await layoutReady;
 const $=id=>document.getElementById(id);
 const viewport=()=>({width:Math.max(innerWidth,innerHeight),height:Math.min(innerWidth,innerHeight)});
 const ui=createGameUI();
@@ -106,6 +109,8 @@ try {
   // Generate the shared volume while the county and cabin are in flight.
   const density=prepareCloudDensity(COUNTY.seed);
   void density.catch(()=>{});
+  const surveyDownload=departure?fetch(new URL('../assets/alder-opening.bin.gz',import.meta.url),
+    {signal:AbortSignal.timeout(12000)}).catch(()=>null):null;
   const countyReady=loadCountyAtlas(takeAtlas,undefined,{mobile});
   void countyReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
@@ -178,7 +183,7 @@ try {
   void textures.ready.catch(()=>{});
   const county=await countyReady;
   await ui.progress('Gathering the clouds…',20);
-  const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,textures,greywater,mobile});
+  const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery,textures,greywater,mobile,atHill:!!departure});
   const environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'});
   const sky=await skyReady;
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
@@ -238,6 +243,7 @@ try {
   await ui.progress('Loading the landscape…',48);
   await world.ready;
   textureDelivery.releaseWorkers();
+  releasePhoneScans();
   await warmOpeningTextures(renderer,world);
   world.scannedProps.bindRenderer(renderer,camera);
   await ui.progress('Connecting the roads…',54);
@@ -288,7 +294,7 @@ try {
   const insideDeparture=p=>Math.abs(p.x-roadStream.x)<550&&Math.abs(p.z-roadStream.z)<550;
   if(roadStream&&(!onCrosstown||!insideDeparture(destinationPose)))await roadStream.load();
   const openingSurvey=onCrosstown&&destinationPose.direction===1&&journey.free&&!fieldReview
-    ?primeOpening(world,destinationPose):null;
+    ?primeOpening(world,destinationPose,surveyDownload?()=>surveyDownload:fetch):null;
   if(flags.v7||launch.play||westStart||lab||(!qa&&flags.v6)){
     environment.setState({elapsed:1800*7.35,weatherAmount:.73,cloudCover:.97,wetness:.96,mist:.59,mood:.8,wind:.25});
     forceCloudUpdate=true;
@@ -937,6 +943,12 @@ try {
     if(i%10===9)await yieldOpening();
   }
   poses.reset();syncPose(0);
+  // The cabin follows the interpolated pose only inside cockpit.update.
+  // At compile time it is still at the asset origin, kilometres outside
+  // this frustum. Place it and the wheel shadow without advancing the sim.
+  cockpit.cabin.position.copy(position);
+  cockpit.cabin.quaternion.copy(car.quaternion);
+  contactShadow.update(position,car.quaternion,cameras.mode==='third-person',physics.vehicle);
   await post.settleReflections();
   // Warm the exact HDR target and active camera. Three's WebGPU compiler
   // yields between shader builds and bounds concurrent GPU pipeline work.

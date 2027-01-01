@@ -25,8 +25,9 @@ export function createLandmarkKit(kit,snowUniform,mobile=false){
  landmarkRunoff(concrete);
  configureMaterialRelief(concrete,'plaster');
  const loader=new GLTFLoader();
+ const url=(kind,stage)=>'/assets/landmarks/'+catalog.models[kind][stage].file;
  async function load(kind,stage){
-  const gltf=await loader.loadAsync('/assets/landmarks/'+catalog.models[kind][stage].file),parts=new Map(),sourceGeometries=new Set(),sourceMaterials=new Set();gltf.scene.updateMatrixWorld(true);
+  const gltf=await loader.loadAsync(url(kind,stage)),parts=new Map(),sourceGeometries=new Set(),sourceMaterials=new Set();gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o=>{if(!o.isMesh)return;const role=o.material.name,m=palette[role]||concrete,g=o.geometry.clone().applyMatrix4(o.matrixWorld);for(const key of Object.keys(g.attributes))if(!['position','normal','uv'].includes(key))g.deleteAttribute(key);if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);sourceGeometries.add(o.geometry);sourceMaterials.add(o.material);});
   const root=new THREE.Group();
   for(const [m,gs]of parts){const g=mergeGeometries(gs,false);if(!g)throw new Error('Landmark geometry could not be batched');gs.forEach(g=>g.dispose());geometries.add(g);g.computeBoundingSphere();const mesh=new THREE.Mesh(g,m);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);}
@@ -41,7 +42,19 @@ export function createLandmarkKit(kit,snowUniform,mobile=false){
   const kinds=Object.keys(catalog.models);
   // Decode one LOD pair at a time on phones. Each loader momentarily
   // holds the source, transformed parts and the final merged geometry.
-  if(mobile){for(const kind of kinds)await loadPair(kind);}
+  if(mobile){
+   // Queue the small binaries together but leave parsing and merging
+   // serial. Use the same CORS mode as Three's FileLoader.
+   const hints=[];
+   try{
+    if(typeof document!=='undefined')for(const kind of kinds.slice(1))for(const stage of ['near','far']){
+     const hint=document.createElement('link');
+     Object.assign(hint,{rel:'preload',as:'fetch',crossOrigin:'anonymous',href:url(kind,stage)});
+     document.head.appendChild(hint);hints.push(hint);
+    }
+    for(const kind of kinds)await loadPair(kind);
+   }finally{for(const hint of hints)hint.remove();}
+  }
   else await Promise.all(kinds.map(loadPair));
  }
  function sign(lot){

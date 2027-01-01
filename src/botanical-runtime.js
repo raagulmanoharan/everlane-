@@ -97,8 +97,8 @@ export class BotanicalBatches{
   let {pool,slot,pages,reservedV,reservedI,vertices,indices,pageBytes}=planned??this.plan(data,material);
   if(!pool){
    const mesh=new THREE.BatchedMesh(128,vertices,indices,material);
-   mesh.sortObjects=false;mesh.frustumCulled=false;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.name='Unique EZ Tree multi-draw';
-   pool={id:++this.serial,mesh,vertices,indices,free:[],live:0,pageBytes};this.pageBytes+=pageBytes;pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);
+   mesh.sortObjects=false;mesh.frustumCulled=true;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.name='Unique EZ Tree multi-draw';
+   pool={id:++this.serial,mesh,vertices,indices,free:[],live:0,shown:0,pageBytes};this.pageBytes+=pageBytes;pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);
   }
   const m=pool.mesh;
   if(slot){pool.free.splice(pool.free.indexOf(slot),1);m.setGeometryAt(slot.geometry,g);this.reusedSlots++;}
@@ -107,6 +107,12 @@ export class BotanicalBatches{
   // The per-instance color texture carries a reveal timestamp. Tree shaders
   // read it without tinting the material; other batch users need no texture.
   if(revealStart!==undefined)m.setColorAt(instance,this.revealColor.setRGB(revealStart,1,1));
+  // Reject hidden pages before Three binds the multi-draw textures.
+  // Union the same transformed bounds used by the per-tree frustum
+  // test. Refit on insertion and reuse, never on a wind-only frame.
+  m.computeBoundingSphere();
+  m.boundingSphere.radius+=.1;
+  m.visible=true;pool.shown++;
   g.dispose();pool.live++;
   return {pool,slot,geometry:slot.geometry,instance,visible:true,triangles:i/3,bytes:Object.values(data).reduce((n,a)=>n+(a?.byteLength||0),0)};
  }
@@ -117,9 +123,17 @@ export class BotanicalBatches{
   handle.fullBorn=fullBorn;
   handle.pool.mesh.setColorAt(handle.instance,this.revealColor.setRGB(born,fullBorn,1));
  }
- visible(handle,value){if(handle&&!handle.released&&handle.visible!==value){handle.visible=value;handle.pool.mesh.setVisibleAt(handle.instance,value);}}
+ visible(handle,value){
+  if(!handle||handle.released||handle.visible===value)return;
+  const pool=handle.pool;
+  handle.visible=value;
+  pool.mesh.setVisibleAt(handle.instance,value);
+  pool.shown+=value?1:-1;
+  pool.mesh.visible=pool.shown>0;
+ }
  remove(handle){
-  if(!handle||handle.released)return;handle.released=true;handle.visible=false;
+  if(!handle||handle.released)return;
+  this.visible(handle,false);handle.released=true;
   const p=handle.pool;p.mesh.deleteInstance(handle.instance);p.free.push(handle.slot);p.live--;this.reuseRevision++;
   if(!p.live){
    this.pageBytes-=p.pageBytes;

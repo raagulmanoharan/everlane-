@@ -1,3 +1,5 @@
+import {prepareLayout} from './drive-layout.js';
+import {primePhoneScans} from './render/opening-scans.js';
 import {primeAtlas} from './atlas-prefetch.js';
 import './entry.css';
 import {isMobileDevice,tryPhoneWebGL,driveGuard} from './entry-device.js';
@@ -53,14 +55,18 @@ if (mobile && !navigator.gpu && !useGL) {
   document.getElementById('mobile-entry').remove();
   try {
     primeAtlas(mobile||driveGuard.safe);
-    await Promise.all([import('../style.css'), mobile && import('./phone-layout.css')]);
+    if(mobile&&!driveGuard.reduced)primePhoneScans(driveGuard.safe);
+    const layoutReady=prepareLayout(mobile);
+    const engine=import('./main.js');
+    void engine.catch(()=>{});
+    await layoutReady;
     if (mobile) {
       document.getElementById('game').setAttribute('aria-label', 'Slide up the left control to set power. Lift to keep it or slide back to idle. Hold Brake to slow down. Release to resume power. Slide below idle to reverse. Follow the right arc to steer and lift to centre. Drag the scenery to look around. Open Settings for the camera and car controls.');
     }
     document.getElementById('app').hidden = false;
     // The title scene must never hold up the county or an automatic drive.
     void import('./storm-splash.js').then(({openStormSplash})=>openStormSplash()).catch(()=>{});
-    await import('./main.js');
+    await engine;
   } catch (error) {
     console.error('Unable to load Everwild:', error);
     document.getElementById('app').hidden = false;

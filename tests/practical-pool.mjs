@@ -63,3 +63,16 @@ assert.equal(data[8].w,-1);
 flash.visible=false;
 beam.layers.set(3);
 assert.equal(packPracticalLights([flash,beam],data,camera),0);
+
+// A light behind the eye still illuminates the street if its reach overlaps.
+{
+ const eye=new PerspectiveCamera(60,1,.1,100);
+ const lamp=new PracticalPointLight(0xffffff,1,5);
+ const rows=Array.from({length:4},()=>new Vector4());
+ for(const [z,expected] of [[-10,1],[2,1],[10,0],[-110,0]]){
+  lamp.position.set(0,0,z);lamp.updateMatrixWorld();
+  assert.equal(packPracticalLights([lamp],rows,eye,true),expected);
+ }
+ lamp.distance=0;
+ assert.equal(packPracticalLights([lamp],rows,eye,true),1);
+}

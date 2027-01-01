@@ -88,7 +88,7 @@ export function* buildStreetPlants(world,group,points,plants,batches){
 
 export function createUndergrowth(vegetation){
  let streetBush,street,fernMap;
- const heath=[],prototypes=[],batches=createUnderstoryBatches(vegetation.scene),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
+ const heath=[],prototypes=[],batches=createUnderstoryBatches(vegetation.scene,{shadows:!vegetation.mobile}),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
  const ready=vegetation.ready.then(async()=>{
   const standinMap=await (vegetation.textureLoader||new THREE.TextureLoader()).loadAsync('/assets/shrub-standins.png');standinMap.colorSpace=THREE.SRGBColorSpace;standinMap.anisotropy=4;ownedTextures.push(standinMap);
   const standinMaterial=new BotanicalMaterial({map:standinMap,alphaTest:.38,forceSinglePass:true,side:THREE.DoubleSide,roughness:.9});

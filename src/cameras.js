@@ -180,7 +180,8 @@ export function createDrivingCameras(camera,world,cockpit){
       const look=lead*(1-smoothstep(Math.abs(yaw),.08,.9));
       target.x+=followHeading.z*look;target.z-=followHeading.x*look;
       desired.y+=mountY-position.y;
-      desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+1.1);
+      const floor=world.heightAt(desired.x,desired.z);
+      desired.y=Math.max(desired.y,floor+1.1);
       // Resolve against the *displayed* orbit. Testing before damping lets
       // the interpolated boom pass through a wall even when both ends are clear.
       let safe=1;
@@ -197,13 +198,14 @@ export function createDrivingCameras(camera,world,cockpit){
       }
       for(let i=1;i<=20&&i/20<=safe;i++){
         point.lerpVectors(target,desired,i/20);
-        if(point.y<world.heightAt(point.x,point.z)+.45||world.cameraStructureObstructed?.(point,.3)){
+        if((i<20&&point.y<world.heightAt(point.x,point.z)+.45)||world.cameraStructureObstructed?.(point,.3)){
           safe=(i-1)/20;break;
         }
       }
       boom=snap||safe<boom?safe:damp(boom,safe,3,dt);
       camera.position.lerpVectors(target,desired,Math.max(.001,boom));
-      camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);
+      // At full extension the endpoint already has 1.1 m of clearance.
+      if(boom<1)camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);
       camera.up.set(0,1,0);camera.lookAt(target);
     }
     const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58+pace*1.25;

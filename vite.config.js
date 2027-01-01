@@ -1,3 +1,4 @@
+import {buildPhoneScans} from './tools/world/phone-scans.mjs';
 import {cpSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
@@ -22,6 +23,7 @@ export default defineConfig(({command, mode}) => {
   };
   const portable=mode==='game';
   const countyDir=resolve('public','.'+COUNTY_ASSET_ROOT);
+  const scans=[false,true].map(compact=>buildPhoneScans(resolve('public'),compact));
   const delivery=buildCountyDelivery(countyDir);
   const pavement=buildPhonePavement(countyDir);
   const opening=splitDeparture(countyDir,pavement);
@@ -32,11 +34,12 @@ export default defineConfig(({command, mode}) => {
   return {
     // A static boolean removes the optional test driver and rehearsal
     // imports before Vite discovers chunks for a West Reach release.
-    define:{__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__EARLY_ROADS__:JSON.stringify(delivery.early),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
+    define:{__PHONE_SCANS__:JSON.stringify(scans.map(a=>'/'+a.fileName)),__FIELD_REVIEW__:fieldReview,__STORY_QA__:process.env.VITE_STORY_QA==='1',__PHONE_MANIFEST__:JSON.stringify('/'+phoneManifest.fileName),__COUNTY_DELIVERY__:JSON.stringify(delivery.paths),__EARLY_ROADS__:JSON.stringify(delivery.early),__ALDER_PAVEMENT__:JSON.stringify(survey),__PHONE_PAVEMENT__:JSON.stringify('/'+pavement.fileName)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
       buildStart(){
+        for(const asset of scans)this.emitFile(asset);
         for(const asset of delivery.assets)this.emitFile(asset);
         this.emitFile(pavement);
         if(opening){this.emitFile(opening.start);this.emitFile(opening.tail);this.emitFile(parcels.start);this.emitFile(parcels.tail);}
