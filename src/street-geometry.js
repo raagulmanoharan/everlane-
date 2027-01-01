@@ -1,3 +1,4 @@
+import {fitStaticBounds} from './render/static-bounds.js';
 import * as THREE from 'three';
 import {STREETS} from './crosstown.js';
 import {nearHill,alderApron} from './crosstown-street.js';
@@ -82,7 +83,7 @@ class Batch {
     g.setIndex(this.indices);g.computeVertexNormals();
     const mesh=new THREE.Mesh(g,this.kit.materials[id]);
     mesh.name='Crosstown '+id;mesh.castShadow=id!=='concrete';mesh.receiveShadow=true;
-    group.userData.ownedGeometries.push(g);group.add(mesh);
+    group.userData.ownedGeometries.push(g);group.add(fitStaticBounds(mesh));
   }
 }
 function* facade(batch,lot,world){

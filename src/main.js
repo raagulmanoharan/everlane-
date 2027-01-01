@@ -1,3 +1,4 @@
+import {simulationWindow} from './simulation-window.js';
 import {firstBlock} from './departure/session.js';
 import {layoutReady} from './drive-layout.js';
 import {releasePhoneScans} from './render/opening-scans.js';
@@ -117,7 +118,7 @@ try {
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
   const renderer=await createGameRenderer({
-    desktopGL:!mobile&&new URLSearchParams(location.search).get('renderer')==='gl',
+    desktopGL:!mobile&&(new URLSearchParams(location.search).get('renderer')==='gl'||(!!firstBlock&&!navigator.gpu)),
     width:v.width,height:v.height,mobile,safe,canvas:$('mobile-surface')??undefined,
     pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,reduced),
     onLost(_info,webGPU){
@@ -644,7 +645,9 @@ try {
   for(const ev of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>{drag=null;});
   let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
-  function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
+  const heldTime=simulationWindow();
+  let pendingSteps=0;
+  function resetInputTiming(){heldTime.reset();pendingSteps=0;keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   function setPaused(value){if(story?.locked&&!flags.v7)return;if(value)ui.open('pause');else ui.resume();}
   // Travel on the chart uses +Z. The car and the narrative face local -Z.
   function carYaw(){
@@ -1016,7 +1019,7 @@ try {
     if(roadStream&&!roadStream.ready){
       extendRoads();
       if(!insideDeparture(position)){
-        previous=now;
+        previous=now;heldTime.reset();pendingSteps=0;
         if(now>=nextRoadNotice){notice('Waiting for county roads…');nextRoadNotice=now+1800;}
         return;
       }
@@ -1026,7 +1029,7 @@ try {
     touch?.refresh();
     const input=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
     renderControls=boardingControls(story?.pickup,touch?touch.sample(input):input);
-    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
+    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;heldTime.reset();pendingSteps=0;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
     if(film?.active||story?.locked||!startKey.hidden){
       const down=pressed();
       if(down&&!padHeld){
@@ -1041,10 +1044,31 @@ try {
       film.tick();
     }
     const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
-    if(!renderer.userData.runtime.frameQueue.available(now)){
-      if(budgetActive&&!graphicsLost)prepareWhileGpuBusy(world,{desktop:true});
+    const submit=renderer.userData.runtime.frameQueue.available(now);
+    const driving=budgetActive&&!story?.locked&&!secondBell?.boarding;
+    if(driving){
+      // Control input is sampled on RAF even when the previous view is
+      // still on the GPU. Keep elapsed for weather, frame stats and audio.
+      accumulator+=heldTime.advance(elapsed,submit);
+    }else{
+      heldTime.reset();
+      if(secondBell?.boarding)accumulator=0;
+      if(!submit)return;
+    }
+    engineTime=rollingStart?readyAt+now/1000:engineOff?-1:drivingAudio.ignitionTime();
+    const pedal=renderControls.has('gas')||renderControls.has('reverse');
+    if(!pedal)awaitPedalRelease=false;
+    if(initialBrake&&pedal&&!awaitPedalRelease&&!story?.locked)initialBrake=false;
+    const controls=initialBrake||engineTime<readyAt||reach.boarding?parked:renderControls;
+    const count=Math.floor(accumulator*60);
+    if(count)poses.step(1/60,controls,count);
+    accumulator-=count/60;
+    pendingSteps+=count;
+    if(!submit){
+      if(!graphicsLost)prepareWhileGpuBusy(world,{desktop:true});
       return;
     }
+    const physicsSteps=pendingSteps;pendingSteps=0;
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
     if(budgetActive){
@@ -1053,19 +1077,7 @@ try {
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;
-    const driving=budgetActive&&!story?.locked&&!secondBell?.boarding;
     const dt=driving?driveSeconds(elapsed):Math.min(elapsed,.1);
-    if(cockpit.caretaker.logOpen&&(renderControls.has('gas')||renderControls.has('reverse')))cockpit.caretaker.stowLog();
-    if(driving)accumulator+=dt;
-    else if(secondBell?.boarding)accumulator=0;
-    engineTime=rollingStart?readyAt+now/1000:engineOff?-1:drivingAudio.ignitionTime();
-    const pedal=renderControls.has('gas')||renderControls.has('reverse');
-    if(!pedal)awaitPedalRelease=false;
-    if(initialBrake&&pedal&&!awaitPedalRelease&&!story?.locked)initialBrake=false;
-    const controls=initialBrake||engineTime<readyAt||reach.boarding?parked:renderControls;
-    const physicsSteps=Math.floor(accumulator*60);
-    poses.step(1/60,controls,physicsSteps);
-    accumulator-=physicsSteps/60;
     render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60,false,elapsed);
     renderer.userData.runtime.frameQueue.submitted();
     if(budgetActive)prepareNextTile();
@@ -1378,6 +1390,7 @@ try {
       await world.preloadAsync(position,{departureYaw:carYaw(),initialDistance:150});
     }
     const running=firstBlock.playing,held=[...keys],panel=ui.state.panel;
+    const changedView=position.distanceToSquared(physics.body.translation())>.04;
     physics.acceptArrival();
     frames+=firstBlock.frames;
     started=firstBlock.started;
@@ -1385,6 +1398,7 @@ try {
     poses.reset();cameras.reset();syncPose(0);
     firstBlock.blocked=touchOptions.blocked;firstBlock.action=touchOptions.action;
     connectUI();
+    if(changedView||running)render(0,1);
     renderer.domElement.style.visibility='';
     firstBlock.stop();
     if(running){

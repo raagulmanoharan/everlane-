@@ -1,3 +1,4 @@
+import {fitStaticBounds} from './render/static-bounds.js';
 import * as THREE from 'three';
 
 // One vertex grid and one index buffer per LOD, reused for the lifetime of
@@ -55,8 +56,9 @@ export function terrainSectors(grid, material, reduction=null, cutout=null) {
     }
     view.setDrawRange(start,cursor-start);
     view.boundingSphere=new THREE.Sphere();
+    view.boundingBox=new THREE.Box3();
     const mesh=new THREE.Mesh(view,material);
-    group.add(mesh);
+    group.add(fitStaticBounds(mesh));
     const strips=reduction?mountainBlocks(x,z,cells,n):Array.from({length:Math.ceil(cells/stripRows)},(_,i)=>({
       box:new THREE.Box3(),start:start+i*stripRows*cells*6,end:start+Math.min((i+1)*stripRows,cells)*6*cells
     }));
@@ -74,7 +76,7 @@ export function terrainSectors(grid, material, reduction=null, cutout=null) {
       let low=Infinity,high=-Infinity;
       if(rebuild){
         // Bounds were accumulated during index emission.
-        const bounds=new THREE.Box3();
+        const bounds=view.boundingBox.makeEmpty();
         for(const block of strips)bounds.union(block.box);
         bounds.getBoundingSphere(view.boundingSphere);
         continue;
@@ -101,6 +103,8 @@ export function terrainSectors(grid, material, reduction=null, cutout=null) {
       }
       const first=z*(n+1)+x,last=(z+cells)*(n+1)+x+cells;
       const x0=p.getX(first),z0=p.getZ(first),x1=p.getX(last),z1=p.getZ(last);
+      view.boundingBox.min.set(x0,low,z0);
+      view.boundingBox.max.set(x1,high,z1);
       view.boundingSphere.center.set((x0+x1)/2,(high+low)/2,(z0+z1)/2);
       view.boundingSphere.radius=Math.hypot(x1-x0,high-low,z1-z0)/2+1;
     }

@@ -28,7 +28,16 @@ export const noiseHash = Fn(([p]) => {
 },{p:'vec2',return:'float'});
 export const noise2 = Fn(([p]) => {
   const i=floor(p),f=fract(p),s=f.mul(f).mul(float(3).sub(f.mul(2)));
-  return mix(mix(noiseHash(i),noiseHash(i.add(vec2(1,0))),s.x),mix(noiseHash(i.add(vec2(0,1))),noiseHash(i.add(1)),s.x),s.y);
+  // Evaluate the four lattice corners together. Each corner hashes
+  // (x,y,x), so only two distinct x and two y products are needed.
+  const pair=fract(vec4(i,i.add(1)).mul(.1031)).toVar();
+  const x=pair.xzxz,y=pair.yyww;
+  const a=x.add(33.33),b=y.add(33.33);
+  const h=x.mul(b).add(y.mul(a)).add(x.mul(a)).toVar();
+  const u=x.add(h).toVar(),v=y.add(h);
+  const q=fract(u.add(v).mul(u)).toVar();
+  const row=mix(q.xz,q.yw,s.x);
+  return mix(row.x,row.y,s.y);
 },{p:'vec2',return:'float'});
 export function footprint(p) { return max(length(dFdx(p)),length(dFdy(p))); }
 export function detailFade(p, near=.012, far=.07) { return float(1).sub(smoothstep(near,far,footprint(p))); }

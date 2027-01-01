@@ -7,6 +7,7 @@ import {readyAt} from '../ignition.js';
 import {driveGuard} from '../entry-device.js';
 import {loadView,createView} from './view.js';
 import {roadMesh,startCar} from './physics.js';
+import {createFrameQueue,webGLFences} from '../render/frame-queue.js';
 import {publishBlock} from './session.js';
 
 async function loadBlock(){
@@ -33,7 +34,15 @@ export async function openBlock(mobile){
   canvas.style.cssText='position:absolute;inset:0;pointer-events:none';
   view.draw(poses.sample(),0,false);
   const gl=view.renderer.getContext();
-  gl.finish();
+  const queue=createFrameQueue(webGLFences(gl));
+  queue.submitted();
+  const deadline=performance.now()+15000;
+  while(queue.state.pending){
+   if(gl.isContextLost()||performance.now()>deadline)throw Error('Street renderer unavailable');
+   await new Promise(resolve=>setTimeout(resolve,8));
+   queue.available(performance.now());
+   if(queue.state.failed)throw Error(queue.state.failed);
+  }
   if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Street renderer failed');
   document.getElementById('game').append(canvas);
   const ui=createGameUI(),audio=createDrivingAudio({seed:block.seed,recordingBank:'touring'});
@@ -55,13 +64,13 @@ export async function openBlock(mobile){
   listen(window,'blur',()=>keys.clear());
   listen(document,'visibilitychange',()=>{keys.clear();if(document.hidden&&session.playing)ui.open('pause','controls');});
   listen(document.getElementById('menu-toggle'),'click',()=>ui.open('pause','controls'));
-  let last=0,acc=0,raf;
+  let last=0,paint=0,acc=0,raf;
   ui.connect({journey:{free:true,openRoad:true},onPause(){session.playing=false;keys.clear();touch?.refresh();if(session.started)audio.pause();},
    onSetting(){audio.setVolume(ui.settings.sound/100);},
    onResume(){
     audio.unlock();
     if(!session.started){audio.startEngine();driveGuard.start();}
-    session.started=session.playing=true;last=performance.now();touch?.refresh();
+    session.started=session.playing=true;paint=last=performance.now();touch?.refresh();
    }});
   function frame(now){
    raf=requestAnimationFrame(frame);
@@ -70,6 +79,7 @@ export async function openBlock(mobile){
    const dt=driveSeconds(ms*.001);
    touch?.refresh();
    const input=touch?touch.sample(keys):keys;
+   session.pedal=input.has('gas')||input.has('reverse');
    const p=car.body.translation(),dx=p.x-block.start.x,dz=p.z-block.start.z;
    const boundary=dx>805||dx< -140||Math.abs(dz)>95;
    acc+=dt;
@@ -77,11 +87,15 @@ export async function openBlock(mobile){
    poses.step(1/60,boundary||audio.ignitionTime()<readyAt?park:input,steps);
    acc-=steps/60;
    const pose=poses.sample(acc*60),speed=Math.abs(car.speed());
+   touch?.meters(speed,steps);
+   if(!queue.available(now))return;
+   const delta=Math.max(0,now-paint);paint=now;
    view.advance(p.x,2);
-   view.draw(pose,dt,input.has('brake'));
-   ui.recordFrame(ms);touch?.meters(speed,steps);
+   view.draw(pose,Math.min(.2,delta*.001),input.has('brake'));
+   queue.submitted();
+   ui.recordFrame(delta);
    const contact={...car.contacts.state,speed,verticalSpeed:car.body.linvel().y,impacts:car.contacts.drain(),wheels:car.wheelAudio().map(w=>({...w,surface:'asphalt'}))};
-   audio.update(speed*3.6,dt,weather,car.drivetrain.state,{position:pose.position,forward:new T.Vector3(0,0,-1).applyQuaternion(pose.rotation),cockpit:false,contact,emitters:[],canopy:0,shelter:0});
+   audio.update(speed*3.6,Math.min(.2,delta*.001),weather,car.drivetrain.state,{position:pose.position,forward:new T.Vector3(0,0,-1).applyQuaternion(pose.rotation),cockpit:false,contact,emitters:[],canopy:0,shelter:0});
    audio.setHorn(input.has('horn'));
    session.frames++;
   }
@@ -91,13 +105,13 @@ export async function openBlock(mobile){
    while(session.playing){
     const p=car.body.translation(),dx=p.x-block.start.x;
     if(dx>300||dx< -30||Math.abs(p.z-block.start.z)>28)break;
-    if(Math.abs(car.speed())<.45&&!keys.has('gas')&&!keys.has('reverse'))break;
+    if(Math.abs(car.speed())<.45&&!session.pedal)break;
     await new Promise(resolve=>setTimeout(resolve,100));
    }
   };
   session.stop=()=>{
    session.active=false;cancelAnimationFrame(raf);events.abort();
-   note.remove();view.dispose();publishBlock(null);
+   note.remove();queue.dispose();view.dispose();publishBlock(null);
    view=null;session.api=session.stop=session.waitForGap=null;
   };
   session.api={snapshot(){

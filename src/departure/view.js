@@ -9,12 +9,7 @@ import {lighting} from './light.js';
 import {lensMap,registrationMap,fitLenses} from '../sedan-trim.js';
 import {positionVehicleModel} from '../vehicle-fit.js';
 
-const textures={
- asphalt:'phone/road-pbr/drive/color.webp.webp',bump:'phone/road-pbr/drive/normal.webp.webp',
- ground:'phone/forest-floor.jpg.webp',brick:'crosstown/sash.webp',shop:'crosstown/shops.webp',
- growth:'phone/compact/crosstown/succession.webp.webp',bark:'phone/ez-tree-v2/Bark002_1K-JPG_Color.jpg.webp',
- oak:'phone/ez-tree-v2/oak.png.webp',ash:'phone/ez-tree-v2/ash.png.webp',aspen:'phone/ez-tree-v2/aspen.png.webp'
-};
+import {textures} from './textures.js';
 export function loadView(){
  const models=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),loader=new T.TextureLoader();
  return Promise.all([models.loadAsync('/assets/phone/sedan.glb'),models.loadAsync('/assets/crosstown/fixtures.glb'),
@@ -51,6 +46,7 @@ export function createView(block,road,metadata,assets,mobile){
  const maps=Object.fromEntries(images),light=lighting(maps);
  const white=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);white.needsUpdate=true;
  const mat=(kind,texture)=>light.make(kind,texture||white);
+ // Fill depth before shading the ground under the entire road.
  const sky=new T.Mesh(new T.SphereGeometry(1050,24,16),mat(9));
  sky.renderOrder=99;scene.add(sky);
  const ground=new T.PlaneGeometry(1440,900,180,75).rotateX(-Math.PI/2);
@@ -60,7 +56,8 @@ export function createView(block,road,metadata,assets,mobile){
   gp.setXYZ(i,x,hillGround(start.x+x,start.z+z)-.13,z);
  }
  const asphalt=new T.Mesh(pavement(block,road),mat(1));
- scene.add(asphalt,new T.Mesh(ground,mat(6,maps.ground)));
+ const earth=new T.Mesh(ground,mat(6,maps.ground));earth.renderOrder=80;
+ asphalt.renderOrder=40;scene.add(asphalt,earth);
  const labels=streetLabels();labels.colorSpace=T.SRGBColorSpace;
  const materials={steel:mat(0),concrete:mat(8,maps.asphalt),glass:mat(3),brick:mat(7,maps.brick),shop:mat(7,maps.shop),
   sign:mat(0,labels),growth:mat(5,maps.growth),fence:mat(0)};
@@ -127,16 +124,19 @@ export function createView(block,road,metadata,assets,mobile){
   }
   scene.add(root);
  }
- function* grow(){
+ function* grow(near){
   for(const {x,z,group} of groups.sort((a,b)=>Math.abs(a.x-start.x)-Math.abs(b.x-start.x))){
+   if((Math.abs(x-start.x)<270)!==near)continue;
    const local=lots.filter(p=>p.crosstown&&Math.round(p.x/64)*64===x&&Math.round(p.z/64)*64===z);
    yield* buildHill(world,group,x,z,local);
   }
  }
- const growth=grow();
+ const growth=grow(true),extension=grow(false);
+ let complete=false;
  let ti=0;
  function advance(x,budget){
   const end=performance.now()+budget;
+  while(!complete&&performance.now()<end)complete=extension.next().done;
   while(ti<treeList.length&&treeList[ti].x<x+230&&performance.now()<end)tree(treeList[ti++]);
  }
  function resize(){

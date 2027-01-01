@@ -47,11 +47,12 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		} );
 
 		const edgeAcross = (select( rw.greaterThan( 0. ), across.sub( rw ).add( 8.1 ), across )).toVar();
-		const worn = (select( rw.greaterThan( 0. ), max( smoothstep( 7.65, 8.36, edgeAcross.add( wetNoise( p.mul( 1.7 ) ).mul( .32 ) ) ).mul( add( .38, wetNoise( p.mul( 3.9 ) ).mul( .62 ) ) ), smoothstep( 8.03, 8.34, edgeAcross.add( wetNoise( p.mul( 2.7 ) ).mul( .07 ) ) ) ), 0. )).toVar();
+		const irregular = (wetNoise( p.mul( 1.7 ) )).toVar();
+		const worn = (select( rw.greaterThan( 0. ), max( smoothstep( 7.65, 8.36, edgeAcross.add( irregular.mul( .32 ) ) ).mul( add( .38, wetNoise( p.mul( 3.9 ) ).mul( .62 ) ) ), smoothstep( 8.03, 8.34, edgeAcross.add( wetNoise( p.mul( 2.7 ) ).mul( .07 ) ) ) ), 0. )).toVar();
 		const grit = finishSampler(p.mul(2.7))(uShoulder).rgb.toVar();
 		const gritLuma = (dot( grit, vec3( .2126, .7152, .0722 ) )).toVar();
 		grit.assign( mix( grit, vec3( gritLuma ).mul( vec3( .94, .99, 1.03 ) ), .84 ).mul( add( 1.1, wetNoise( p.mul( .83 ).add( 17. ) ).mul( .12 ) ) ) );
-		const irregular = (wetNoise( p.mul( 1.7 ) )).toVar(), age = (wetNoise( p.mul( .045 ) )).toVar();
+		const age = (wetNoise( p.mul( .045 ) )).toVar();
 		const repair = (roadRepair( p )).toVar(), repairEdge = (mul( 4., repair ).mul( sub( 1., repair ) )).toVar();
 
         // A common dark binder runs through old and new material. Fine

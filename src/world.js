@@ -1,3 +1,4 @@
+import {fitStaticBounds} from './render/static-bounds.js';
 import {createSkyAccess} from './render/sky-access.js';
 import {channels as groundChannels} from './opening-survey.js';
 import {arrivalSurface,arrivalGrade} from './site-arrivals.js';
@@ -1111,7 +1112,7 @@ export class World {
     const size=this.size,ox=cx*size,oz=cz*size,g=yield* this.buildTerrainGeometry(ox,oz,size,16),group=new THREE.Group();group.position.set(ox,0,oz);group.userData.ownedGeometries=[g];
     // Fill the depth buffer with opaque road, car and street geometry
     // before shading the soil beneath. Leave the transparent pass alone.
-    const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.renderOrder=1000;terrain.receiveShadow=true;group.add(terrain);this.createLakes(ox,oz,group);
+    const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.renderOrder=1000;terrain.receiveShadow=true;group.add(fitStaticBounds(terrain));this.createLakes(ox,oz,group);
     const trees=yield* this.buildTreePlacements(cx,cz);group.userData.trees=[...trees];
     if(!this.detailAllowed(ox,oz,48))return {group,geometry:g};
     if(cx===highwayStripOwner(this,oz,size)){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);

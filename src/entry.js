@@ -1,3 +1,4 @@
+import {textures} from './departure/textures.js';
 import {prepareLayout} from './drive-layout.js';
 import {primePhoneScans} from './render/opening-scans.js';
 import {primeAtlas,departure} from './atlas-prefetch.js';
@@ -66,13 +67,18 @@ if (mobile && !navigator.gpu && !useGL) {
         hint.rel='preload';hint.as='fetch';hint.crossOrigin='anonymous';hint.href=href;
         document.head.append(hint);
       }
+      for(const path of Object.values(textures)){
+        const hint=document.createElement('link');
+        hint.rel='preload';hint.as='image';hint.crossOrigin='anonymous';hint.href='/assets/'+path;
+        document.head.append(hint);
+      }
       const startup=import('./departure/start.js');
       await layoutReady;
       document.getElementById('app').hidden=false;
       try{
         await (await startup).openBlock(mobile);
         // Give the first playable street uncontested time for input and ignition.
-        await new Promise(resolve=>setTimeout(resolve,1800));
+        await new Promise(resolve=>setTimeout(resolve,3500));
       }catch(error){console.warn('Using full county start',error);}
     }
     primeAtlas(mobile||driveGuard.safe);

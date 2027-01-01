@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// One program for the forward pass. Keep world space in metres relative to
+// Opaque and cutout versions of the forward pass. Keep world space in metres relative to
 // the survey origin. Textures come from the same scans as the county.
 const vertexShader=`
 attribute vec3 color;
@@ -59,16 +59,18 @@ void main(){
   vec3 h=normalize(sun-d);
   float bloom=pow(max(0.,dot(N,h)),175.);
   float access=1.-.68*smoothstep(1.8,7.4,lane);
-  c=base*.33+paint*.62+sky(r)*(.02+.22*f)*(.6+.58*wet)*access
-      +vec3(.83,.54,.37)*bloom*(.18+wet*.42);
-  c*=.73+.27*access;
+  c=base*.26+paint*.56+sky(r)*(.014+.15*f)*(.6+.58*wet)*access
+      +vec3(.83,.54,.37)*bloom*(.33+wet*.57);
+  c*=.72+.28*access;
   vec2 q=a-car.xz;
   float x=dot(q,axis.xz),z=dot(q,axis.zx*vec2(-1.,1.));
   c*=.23+.77*smoothstep(.35,1.,length(vec2(max(0.,abs(x)-1.68),max(0.,abs(z)-.55))));
   c+=vec3(.26,.014,.006)*exp(-abs(abs(z)-.71)*16.-abs(x+3.)*1.7)*brake;
  }else{
   vec4 albedo=texture2D(tex,st);
-  if((kind==4.||kind==5.)&&albedo.a<.36)discard;
+  #ifdef CUTOUT
+  if(albedo.a<.36)discard;
+  #endif
   float light=max(dot(N,sun),0.);
   c=albedo.rgb*tint*(vec3(.4,.43,.46)+N.y*.13+light*vec3(.52,.4,.29));
   if(kind==2.){
@@ -96,7 +98,10 @@ export function lighting(maps){
  function make(kind,tex){
   const m=new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,
    uniforms:{kind:{value:kind},tex:{value:tex},asphalt:{value:maps.asphalt},bump:{value:maps.bump},car,axis,clock,brake}});
-  if(kind==3){m.transparent=true;m.depthWrite=false;}
+  // Leave discard out of the opaque program so mobile tile GPUs
+  // can reject hidden road and pavement fragments before shading.
+  if(kind===4||kind===5)m.defines.CUTOUT=1;
+  if(kind===3){m.transparent=true;m.depthWrite=false;}
   materials.push(m);return m;
  }
  return {make,materials,update(c,t,b){
