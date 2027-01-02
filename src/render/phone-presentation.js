@@ -1,5 +1,5 @@
 import {Matrix4, RenderTarget, UnsignedByteType, Vector2} from 'three/webgpu';
-import {Fn, abs, dot, float, max, min, mix, smoothstep, texture, uniform, uv, vec2, vec3, vec4} from 'three/tsl';
+import {Fn, If, abs, dot, float, max, min, mix, smoothstep, texture, uniform, uv, vec2, vec3, vec4} from 'three/tsl';
 
 // Resize the shaded rectangle, never its storage. Equal margins keep the
 // transform identical for WebGPU and WebGL despite opposite texture origins.
@@ -17,6 +17,7 @@ export function phonePresentation(target,{temporal=false,webgl=true}={}) {
   let spare=temporal?new RenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false,stencilBuffer:false}):null;
   const history=spare?texture(spare.texture):null;
   const reprojection=uniform(new Matrix4()),weight=uniform(0);
+  const shutter=uniform(0),nearPlane=uniform(.28);
   let valid=false;
   function resize(fraction) {
     const {width:w,height:h}=target;
@@ -37,7 +38,7 @@ export function phonePresentation(target,{temporal=false,webgl=true}={}) {
 
   // Rotate the two RGBA8 buffers before the existing grade draw. Compose
   // matrices in JS double precision, as the island can be 44 km from zero.
-  function begin(display,previous,inverse,continuous) {
+  function begin(display,previous,inverse,continuous,amount=0,near=.28) {
     if(!spare)return;
     if(valid){
       const old=display.renderTarget;
@@ -45,6 +46,8 @@ export function phonePresentation(target,{temporal=false,webgl=true}={}) {
       spare=old;
       history.value=spare.texture;
     }
+    shutter.value=valid&&continuous?amount:0;
+    nearPlane.value=near;
     weight.value=valid&&continuous ? .46 : 0;
     reprojection.value.multiplyMatrices(previous,inverse);
     valid=true;
@@ -89,10 +92,30 @@ export function phonePresentation(target,{temporal=false,webgl=true}={}) {
       const moving=smoothstep(12*12,32*32,dot(pixels,pixels));
       const inside=prev.x.greaterThan(0).and(prev.y.greaterThan(0)).and(prev.x.lessThan(1)).and(prev.y.lessThan(1)).and(prior.w.greaterThan(0));
       const trust=inside.select(weight.mul(float(1).sub(max(isolated,max(reject,moving)))),0);
-      return vec4(mix(spatial,old.clamp(lo.sub(.008),hi.add(.008)),trust),1);
+      const resolved=mix(spatial,old.clamp(lo.sub(.008),hi.add(.008)),trust).toVar();
+      // Use the existing reprojection and current colour. In perspective
+      // depth, near/(1-depth) approximates distance over these first metres.
+      // Protect the entire sedan and reject taps crossing its silhouette.
+      const verge=smoothstep(.22,.39,abs(q.x.sub(.5)));
+      const fade=smoothstep(nearPlane.div(mix(8.8,2.5,verge)).negate(),
+        nearPlane.div(mix(14,6,verge)).negate(),depth.sub(1));
+      const amount=shutter.mul(fade).mul(smoothstep(1,16,dot(pixels,pixels)));
+      If(amount.greaterThan(.001).and(inside),()=>{
+        const delta=prev.sub(q).mul(min(.58,float(4).div(max(1,pixels.length())))).toVar();
+        const sample=t=>{
+          const at=q.add(delta.mul(t));
+          const z=texture(target.depthTexture,project(at)).level(0).x;
+          const ok=abs(z.sub(depth)).lessThan(max(.0001,float(1).sub(depth).mul(.16)));
+          return ok.select(display.sample(at).level(0).rgb,resolved);
+        };
+        const trail=sample(.5).add(sample(1)).add(resolved).div(3);
+        resolved.assign(mix(resolved,trail,amount));
+      });
+      return vec4(resolved,1);
     })();
   }
   return {resize,project,source,resolve,begin,temporal,
+    get blur(){return shutter.value;},
     get bytes(){return spare?spare.width*spare.height*4:0;},
     dispose(){spare?.dispose();}};
 }

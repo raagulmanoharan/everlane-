@@ -94,3 +94,40 @@ assert.equal(moving.state.strength,0);
 assert.equal(moving.state.cycles,0);
 moving.dispose();
 assert.equal(released.size,3);
+
+// Partial frames count toward the next face at both target rates. Bound
+// the debt after a pause so one delayed frame cannot start a burst.
+for(const [rate,reduced,interval] of [[30,true,.042],[60,false,.021]]){
+  const active=createCoachworkProbe(renderer);
+  active.bind(new Mesh(),trees);
+  renderer.render=()=>{};
+  for(let i=0;i<5;i++)active.update(1/rate,eye,true,reduced);
+  for(let i=0;i<rate*3;i++){
+    eye.z+=24/rate;
+    active.update(1/rate,eye,true,reduced);
+  }
+  assert.equal(active.state.submitted,5+Math.floor(3/interval));
+  active.update(1,eye,true,reduced);
+  const count=active.state.submitted;
+  active.update(.005,eye,true,reduced);
+  assert.equal(active.state.submitted,count);
+  active.dispose();
+}
+
+const coast=createCoachworkProbe(renderer);
+coast.bind(new Mesh(),trees);
+eye.set(18190,0,-42583);
+for(let i=0;i<10;i++){
+  eye.x+=.42;
+  coast.update(1/30,eye,true,false);
+}
+assert(Math.abs(coast.state.shift[0]-4*.42/21)<1e-8);
+assert(Math.abs(coast.state.previousShift[0]-9*.42/21)<1e-8);
+eye.x+=10;
+coast.update(1/30,eye,true,false);
+assert.equal(coast.state.shift[0],5/21);
+eye.z+=50;
+coast.update(1/30,eye,true,false);
+assert.deepEqual(coast.state.shift,[0,0,0]);
+assert.deepEqual(coast.state.previousShift,[0,0,0]);
+coast.dispose();

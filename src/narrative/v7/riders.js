@@ -29,7 +29,7 @@ export function createLifts(options){
       if(s.effects.family==='seat'&&t<off+1.86){
         const offer={id:rigs.Elias,site:places.site('narrows'),resume:true};
         const label=s.line||'';
-        stage.update({...f,offer,seconds,presence:fade,speaking:/^E1-/.test(label)&&f.actor==='Elias',
+        stage.update({...f,offer,seconds,presence:fade,speaking:label.startsWith('E1-')&&f.actor==='Elias',
           look:t<3138||t>3198?'driver':'window',smile:t>3208?.23:0});
       }else if(warming||stage.status.phase!=='idle')reset();
       return;

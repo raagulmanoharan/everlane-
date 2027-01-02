@@ -1,3 +1,4 @@
+import {streetVisibility} from './street-occlusion.js';
 import {Box3,Frustum,Matrix4,Vector3} from 'three';
 
 // Terrain builds emit rows in increasing local Z. A grazing patch can
@@ -11,7 +12,7 @@ export function installGrassRows(mesh,count,viewer,end){
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
     total=mesh.count;
     if(camera.isArrayCamera)return;
-    const m=mesh.matrixWorld;
+    const m=mesh.matrixWorld,occluded=streetVisibility(camera);
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(m);
     frustum.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
     const x=viewer.value.x-m.elements[12],z=viewer.value.z-m.elements[14];
@@ -20,7 +21,7 @@ export function installGrassRows(mesh,count,viewer,end){
       const {min,max}=row.box;
       const dx=Math.max(min.x-x,0,x-max.x),dz=Math.max(min.z-z,0,z-max.z);
       if(dx*dx+dz*dz>(end+.05)**2)continue;
-      if(frustum.intersectsBox(padded.copy(row.box).expandByScalar(6))){
+      if(frustum.intersectsBox(padded.copy(row.box).expandByScalar(6))&&!occluded?.(padded,m.elements)){
         mesh.count=row.end;return;
       }
     }

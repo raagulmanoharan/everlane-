@@ -56,7 +56,14 @@ export class RoadSynth {
     const low=1-Math.exp(-TAU*(150+speed*4)/this.rate),mid=1-Math.exp(-TAU*(750+speed*22)/this.rate),high=1-Math.exp(-TAU*3300/this.rate);
     const cabin=1-Math.exp(-TAU*950/this.rate),noiseScale=Math.sqrt(this.rate/48000);
     for(let i=0;i<n;i++){
-      for(const key of this.keys)m[key]+=steps[key];
+      // Keep full-rate ramps. Indexed property lookups here used to run
+      // 768,000 times per second on the audio thread at 48 kHz.
+      m.speed+=steps.speed; m.airflow+=steps.airflow; m.flex+=steps.flex;
+      m.slip+=steps.slip; m.wet+=steps.wet; m.inside+=steps.inside;
+      m.scrape+=steps.scrape; m.metal+=steps.metal; m.pan+=steps.pan;
+      m.asphalt+=steps.asphalt; m.concrete+=steps.concrete;
+      m.gravel+=steps.gravel; m.dirt+=steps.dirt; m.grass+=steps.grass;
+      m.rock+=steps.rock; m.snow+=steps.snow;
       const motion=clamp((m.speed-.12)/22),roll=Math.sqrt(motion),hard=m.asphalt+m.concrete,loose=m.gravel+m.rock*.65;
       let impactL=0,impactR=0;
       for(let j=0;j<6;j++){

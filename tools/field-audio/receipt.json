@@ -70,5 +70,13 @@
   "public/assets/field-audio/mp3/tyre-brake-take.mp3": {
     "bytes": 10292,
     "sha256": "df15a4066bd1ef2d0884b96b552fdab90bfe3dc828bedf60b1dd3f477de77713"
+  },
+  "public/assets/field-audio/mp3/engine-rally-2.mp3": {
+    "bytes": 17012,
+    "sha256": "6f583063fb35085f728affa8f6502a43253ff9f9c4bf9b6595c52d9a619848a8"
+  },
+  "public/assets/field-audio/mp3/engine-rally-3.mp3": {
+    "bytes": 17852,
+    "sha256": "ca5576b0c54bd12dab7ac4d323b43c6d5524e05f4752f178520ed4602ce0905b"
   }
 }

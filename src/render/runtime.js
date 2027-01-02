@@ -4,8 +4,8 @@ import {createFrameTiming} from './frame-timing.js';
 import {createFrameQueue,webGLFences} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
-export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, desktopGL = false, safe = false, recovery = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
-  if (!mobile && !desktopGL && (!globalThis.isSecureContext || !platform?.gpu)) {
+export async function createGameRenderer({width, height, pixelRatio = 1, mobile = false, forceGL = false, safe = false, recovery = false, canvas, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
+  if (!mobile && !forceGL && (!globalThis.isSecureContext || !platform?.gpu)) {
     const error = new Error('This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.');
     error.code = 'WEBGPU_UNAVAILABLE';
     throw error;
@@ -16,7 +16,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     // their own depth. Avoid reserving a second HDR + depth pair here.
     ...(mobile ? {depth:false, outputBufferType:UnsignedByteType} : {}),
     // The phone entry code only supplies a canvas after a WebGL 2 probe.
-    forceWebGL: desktopGL || mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
+    forceWebGL: forceGL || mobile && (!platform?.gpu || canvas?.id==='mobile-surface'), ...(canvas ? {canvas} : {})});
   let disposed = false, lost = null;
   const errors = [];
   renderer.onDeviceLost = info => {
@@ -29,7 +29,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     await renderer.init();
     // Only the phone profile uses the smaller, depth-independent post chain.
     const gl = renderer.backend.isWebGPUBackend ? null : renderer.backend.gl;
-    if (!renderer.backend.isWebGPUBackend && ((!mobile && !desktopGL) || !gl)) {
+    if (!renderer.backend.isWebGPUBackend && ((!mobile && !forceGL) || !gl)) {
       const error=new Error('A native WebGPU device could not be initialized.');
       // Chromium may expose navigator.gpu yet return no adapter. Three
       // already found GL, but the standard desktop path requires WebGPU.
@@ -82,7 +82,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, mobile 
     renderer.userData = {...renderer.userData, runtime: {
       timing,frameQueue,mobile,
       get state() {
-        if (gl) return {backend:'WebGL2',threeRevision:'187',adapter:null,timestampQueries:false,
+        if (gl) return {backend:'WebGL2',threeRevision:'187',adapter:null,timestampQueries:!!renderer.backend.disjoint,
           maxTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE),lost,errors:[...errors],disposed,frameQueue:frameQueue.state};
         const a = device.adapterInfo;
         return {backend: 'WebGPU', threeRevision: '187', adapter: a ? {

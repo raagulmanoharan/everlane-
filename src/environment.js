@@ -77,6 +77,8 @@ export class Environment {
     this._dusk = new THREE.Color('#626b79');
     this._storm = new THREE.Color('#525e70');
     this._sunDay = new THREE.Color('#e8e1cf');
+    this._amber = new THREE.Color('#ff924b');
+    this._haze = new THREE.Color('#ecc292');
     this._sunDusk = new THREE.Color('#ffad69');
     this._hemiDay = new THREE.Color('#bfccce');
     this._hemiStorm = new THREE.Color('#a8b8bd');
@@ -140,7 +142,7 @@ export class Environment {
       warmth: this._warmth,
       wind: clamp(weatherWind(this._wind,this._weather,this.elapsed)+this.gustFront.state.intensity*.38,0,1),
       gustFront:{...this.gustFront.state},preRainDust:this.preRainDust?.state??null,
-      sunStrength: this._sunStrength,
+      sunStrength: this._sunStrength, goldenHour:this._goldenHour,
       hillLight:this.hillLight||0,
       daylight: this._daylight,
       skyBounce:this._skyBounce,
@@ -245,6 +247,11 @@ export class Environment {
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
     const clearing = daylight*(1-THREE.MathUtils.smoothstep(this._weather,.30,.93))*(1-this._townFog);
+    // The low gap opens on both sides of noon. The solar clock moves
+    // continuously, and a squall closes the gap without drying the road.
+    const low=THREE.MathUtils.smoothstep(elevation,.09,.265)
+      *(1-THREE.MathUtils.smoothstep(elevation,.33,.56));
+    const golden=this._goldenHour=low*clearing*(1-this._snowBlend*.72);
     setRainVeil(this._rainIntensity*this._rainIntensity);
     this.hillMist=sampleCloudBelt(this.cloudBelts,this._anchor,this.elapsed,this._mist,this._weather,this.scene.fog.hillCloud);
     // Diffuse sky light inside cloud, with the original night palette
@@ -264,13 +271,15 @@ export class Environment {
     this.sun.intensity = this._sunStrength * (4.8+clearing*14.5);
     if(remembered)this.sun.intensity*=1+remembered.weight*(.45-remembered.weatherAmount*.54);
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + clearing*.79 + this._warmth * .55, 0, 1));
+    this.sun.color.lerp(this._amber,golden*.88);
+    this.sun.intensity+=golden*.72;
     // Morning light down the street canyon after rain. Feather over several
     // blocks and keep sky, shadow map and reflected light on the same bearing.
     const district=this.world?.county?.manifest?.crosstown;
     const radius=district?Math.hypot(this._anchor.x+7790,(this._anchor.z+21400)*2):Infinity;
     const light=this.hillLight=(1-THREE.MathUtils.smoothstep(radius,600,1430))*daylight;
     const opening=light*clearing;
-    this.scene.fog.color.lerp(this._sunDay,.28*opening);
+    this.scene.fog.color.lerp(this._sunDay,.28*opening).lerp(this._haze,.27*golden);
     // A thick cloud deck turns the sun into a broad source. Preserve the
     // direction of the key and let the open sky light wet, upward-facing
     // surfaces. As in Strada's LightRig, diffuse energy survives a squall.

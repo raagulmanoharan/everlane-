@@ -9,7 +9,7 @@ cameras.update(.016,car,position,1.45,-.65);
 assert.ok(sceneCamera.position.x<cockpit.driverEye.x-.11&&sceneCamera.position.z<cockpit.driverEye.z-.08,'seat glance should clear the driver shoulder');
 cameras.update(.016,car,position,0,-.08);
 assert.ok(sceneCamera.position.distanceTo(cockpit.driverEye)<1e-8,'no lingering lean on return');
-cameras.setMode('third-person',{immediate:true});cameras.update(0,car,position,.24,-.08);assert.equal(sceneCamera.fov,58);assert(sceneCamera.position.z>6);assert(sceneCamera.position.y>2.4&&sceneCamera.position.y<2.6,'lower chase mount keeps upcoming crests in view');assert.equal(calls.at(-1),'third-person');
+cameras.setMode('third-person',{immediate:true});cameras.update(0,car,position,.24,-.08);assert.equal(sceneCamera.fov,58);assert(sceneCamera.position.z>5.7);assert(sceneCamera.position.y>2.20&&sceneCamera.position.y<2.28,'lower chase mount keeps upcoming crests in view');assert.equal(calls.at(-1),'third-person');
 const before=sceneCamera.position.clone();position.z=-3;cameras.update(.016,car,position,0,-.08);assert(sceneCamera.position.clone().sub(position).distanceTo(before)<1);assert(sceneCamera.position.y>.6);
 world.heightAt=(x,z)=>z>3?5:0;cameras.reset();cameras.update(.1,car,position,1,.2);assert(sceneCamera.position.y>=world.heightAt(sceneCamera.position.x,sceneCamera.position.z)+.6);
 world.heightAt=()=>0;position.set(0,0,0);world.buildingLotsNear=()=>[{x:0,y:0,z:4,angle:0,colliders:[{center:[0,3,0],halfExtents:[2,3,1]}]}];
@@ -28,7 +28,7 @@ for(const grade of [.10,-.10]){
  for(let i=0;i<240;i++)rig.update(1/60,hillCar,hillPosition,0,-.08);
  const direction=new THREE.Vector3();hillCamera.getWorldDirection(direction);
  assert((direction.y-flat.y)*Math.sign(grade)>.07,'chase must follow sustained climbs and descents');
- assert(Math.abs(hillCamera.position.y-hillPosition.y-(2.5-grade*6.6))<.001);
+ assert(Math.abs(hillCamera.position.y-hillPosition.y-(2.26-grade*6))<.001);
 }
 const angles=[];
 for(let i=0;i<360;i++){
@@ -50,7 +50,7 @@ drive.setMode('third-person',{immediate:true});
 drive.update(0,sedan,hillPosition,0,.025);
 assert.equal(lens.position.x,0,'parked rig stays on the centreline');
 for(let i=0;i<150;i++)drive.update(1/60,sedan,hillPosition,0,.025,37,.02);
-assert(lens.fov>59.2&&lens.fov<=59.25,'cap automatic zoom at 1.25 degrees');
+assert(lens.fov>63.9&&lens.fov<=64,'bound the chase lens at speed');
 assert(Math.abs(lens.position.x)<.01);
 const turnDirection=lens.getWorldDirection(new THREE.Vector3());
 assert(turnDirection.x<-.01&&turnDirection.x>-.03,'look a little into the turn');
@@ -72,16 +72,16 @@ for(let i=0;i<140;i++){
   const last=crashCam.position.clone();
   tracking.update(1/60,crashCar,origin,0,.025);
   assert(crashCam.position.distanceTo(last)<.54,'orbit speed is bounded');
-  assert(Math.abs(Math.hypot(crashCam.position.x,crashCam.position.z)-6.6)<.001);
+  assert(Math.abs(Math.hypot(crashCam.position.x,crashCam.position.z)-6)<.001);
 }
-assert(crashCam.position.z< -6.59);
+assert(crashCam.position.z< -5.99);
 crashCar.rotation.y=0;
 tracking.reset();
 const moving=(v,z=-17)=>tracking.update(1/60,crashCar,origin,0,.025,17,0,{x:v,y:0,z});
 for(let i=0;i<100;i++)moving(7);
 assert(crashCam.position.x<-.95,'tracks the heading of a slide');
 for(let i=0;i<100;i++)moving(0,7);
-assert(Math.abs(crashCam.position.x)<.002&&crashCam.position.z>6,'reverse remains behind');
+assert(Math.abs(crashCam.position.x)<.002&&crashCam.position.z>5.9,'reverse remains behind');
 tracking.setMode('cockpit',{immediate:true});
 const load=(dt,groundedWheels=4)=>tracking.update(dt,crashCar,origin,0,COCKPIT_VIEW.pitch,15,0,null,{groundedWheels,forwardG:-1,rightG:.75});
 load(0);
@@ -94,3 +94,27 @@ load(0,0);assert(braking.equals(crashCam.position),'zero-time exposure retains s
 for(let i=0;i<90;i++)load(1/60,0);
 assert(crashCam.position.distanceTo(rest)<.0001,'free fall releases the mount');
 tracking.reset();load(0);assert(crashCam.position.equals(rest));
+
+// Check the height of visible road over the sedan, independent of screen DPR.
+function chaseSightline(mobile,pitch=-.08,speed=0){
+ const lens=new THREE.PerspectiveCamera(58,750/342,.045,1900);
+ const rig=createDrivingCameras(lens,{heightAt:()=>0,buildingLotsNear:()=>[],mobile},{});
+ rig.setMode('third-person',{immediate:true});
+ rig.update(0,new THREE.Group(),new THREE.Vector3(),0,pitch,speed);
+ lens.updateMatrixWorld(true);
+ const y=(h,z)=>(1-new THREE.Vector3(0,h,z).project(lens).y)/2;
+ const roof=y(1.44,1);
+ return {roof,gap:roof-y(0,-20),bumper:y(.15,2.35),height:lens.position.y};
+}
+const baseView=chaseSightline(false),phoneView=chaseSightline(true);
+assert(phoneView.gap>baseView.gap+.018,'phone chase leaves more space for the lane');
+assert(phoneView.roof>baseView.roof+.03&&phoneView.roof<baseView.roof+.05,'controlled reframing');
+console.log({baseView,phoneView});
+
+// Actual neutral pitch on entry, in both layouts and at speed.
+for(const mobile of [false,true])for(const speed of [0,24,53]){
+ const view=chaseSightline(mobile,.025,speed);
+ console.log({mobile,speed,...view});
+ assert(view.gap>.005&&view.bumper<.94&&view.bumper-view.roof>.26);
+ assert(view.height>=1.7&&view.height<=2.07);
+}

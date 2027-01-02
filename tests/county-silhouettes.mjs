@@ -40,6 +40,11 @@ try{
   assert.equal(wall.material.map,w.buildingKit.townWalls[0].map,'proxy never creates private texture copies');
   const geometry=wall.geometry,positions=geometry.attributes.position,owners=geometry.attributes.proxyOwner;
   assert.equal(positions.count,owners.count);
+  const bays=geometry.attributes.uv;
+  assert.equal(positions.count,bays.count);
+  assert(bays.array.every(Number.isInteger),'facade corners meet whole bays and floors');
+  assert(bays.array.some(n=>n>=10),'long frontage retains its bay count');
+  assert(wall.material.userData.surfaceLayers.includes('skyline-bays'));
   assert(positions.array.every(Number.isFinite));
   for(let i=0;i<owners.count;i++)assert.deepEqual([owners.getX(i),owners.getY(i)],[0,0],'a lot straddling tiles retains its one detailed owner');
   assert([...positions.array].some((v,i)=>i%3===0&&v>32),'fixture actually crosses the owner boundary');

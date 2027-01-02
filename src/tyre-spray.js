@@ -45,6 +45,7 @@ export function createTyreSpray(scene){
   material.colorNode=mix(vec3(.07,.09,.11),vec3(.39,.44,.46),light);
   material.opacityNode=smoothstep(.51,.85,flecks).mul(edge).mul(varying(opacity)).mul(.28);
   const mesh=new Mesh(g,material);
+  mesh.userData.departureShader=true;
   mesh.name='Rear tyre spray';
   mesh.frustumCulled=false;
   mesh.visible=false;

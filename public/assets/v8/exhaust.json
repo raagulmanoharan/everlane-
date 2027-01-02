@@ -1,0 +1,44 @@
+{
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "takes": [
+    {
+      "page": "https://freesound.org/people/Ears68/sounds/146832/",
+      "source": "97cc63cc74243dbe7961150d8493de53d6326f7ce84fbe465b5ecf2246a32c08",
+      "anchor": 1020,
+      "seconds": [
+        7.75,
+        9.85
+      ],
+      "outputs": {
+        "pipe-1020.ogg": "80b8b14ef6776770ddb66794a3ea17424a7df912f170d7a98d844e68b908cef6",
+        "pipe-1020.mp3": "8e87b0a04161488a49fa7b28cf3f908153c6498e8de03adcd052f2f468b080ea"
+      }
+    },
+    {
+      "page": "https://freesound.org/people/romanholtwick/sounds/391671/",
+      "source": "8dfaffc70b7d90e0b6b2e8442f1b733826eeb07b3d5c275a25f299a593b4a085",
+      "anchor": 1740,
+      "seconds": [
+        17.85,
+        20.1
+      ],
+      "outputs": {
+        "pipe-1740.ogg": "27539dd00790f5a36fe1f6c4d9d061f341c391bbc93ea450dcb62ca8bbc7590f",
+        "pipe-1740.mp3": "fce4672cf557dd368a923b39162c170d194e7e44de91caa18d27d84570adc046"
+      }
+    },
+    {
+      "page": "https://freesound.org/people/Henaway/sounds/127980/",
+      "source": "288aa6632b1c4158868f7c3d0060a8caf3ded72bd72a3b7b0672635db0ff3549",
+      "anchor": 3510,
+      "seconds": [
+        0.79,
+        1.65
+      ],
+      "outputs": {
+        "pipe-3510.ogg": "852caee650ce2088e3b0f60b0cb92ad061218a87a4b57d4bde50b88f72a4c68b",
+        "pipe-3510.mp3": "5563209d0532830983b0e389ccbff5b1073459bbdc7a8a395ada173c516d34fc"
+      }
+    }
+  ]
+}

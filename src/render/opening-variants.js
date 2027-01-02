@@ -24,7 +24,15 @@ export async function compileDeparture(renderer,scene,camera,dust,fence,progress
    if(template){scene.add(template);include(template);}
    include(dust?.mesh);
    include(dust?.litter);
-   scene.traverse(o=>{if(o.userData.departureShader)include(o);});
+   const layouts=new Set();
+   scene.traverse(o=>{
+     const {departureLayout,departureShader}=o.userData;
+     if(departureShader)include(o);
+     else if(departureLayout&&!layouts.has(departureLayout)){
+       layouts.add(departureLayout);
+       include(o);
+     }
+   });
    await renderer.compileAsync(scene,camera,null,progress);
  }finally{
    for(const reset of restore)reset();

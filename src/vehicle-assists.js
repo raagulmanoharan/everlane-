@@ -2,7 +2,7 @@
 // system (96d732c). Provenance/notices: public/licenses/Patch-Car-NOTICES.txt.
 // Jolt still owns every tyre/contact impulse. No pose or velocity overrides.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-export function createVehicleAssists({enabled=true,touring=false}={}){
+export function createVehicleAssists({enabled=true,touring=false,sport=false}={}){
  const lastSlip=[0,0,0,0];
  const state={enabled,tractionCut:0,brakeScales:[1,1,1,1],absActive:false,tractionActive:false};
  return {state,reset(){lastSlip.fill(0);state.tractionCut=0;state.brakeScales.fill(1);state.absActive=state.tractionActive=false;},
@@ -41,8 +41,9 @@ export function createVehicleAssists({enabled=true,touring=false}={}){
    }
    if(!enabled||drifting||!groundedDriven||Math.abs(input.throttle)<=.05)state.tractionCut=0;
    else{
-     const target=excess*.35;
-     const attack=touring&&Math.min(wheels[2].grip??1,wheels[3].grip??1)<.98?26:22;
+     const target=excess*(sport?.54:.35);
+     const lowGrip=touring&&Math.min(wheels[2].grip??1,wheels[3].grip??1)<.98;
+     const attack=sport||lowGrip?26:22;
      state.tractionCut+=(target-state.tractionCut)*(1-Math.exp(-step*(target>state.tractionCut?attack:8)));
    }
    state.absActive=state.brakeScales.some(v=>v<.95);state.tractionActive=state.tractionCut>.03;

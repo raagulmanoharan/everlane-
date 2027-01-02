@@ -13,3 +13,24 @@ assert(Math.abs(Math.sin(wheel.rotation))<1e-8);
 assert(Math.abs(q.dot(new Quaternion()))>.9999,'spin must not jump backwards at the 2π seam');
 assert(pose.sample(.6).wheels[0]===wheel,'reuse render wheel allocations');
 console.log('PASS Jolt axle and orientation interpolate without a wheel-spin seam');
+
+// A stall must keep the last two fixed poses, including a reset in the
+// last step. Neither an empty refresh nor a catch-up may advance twice.
+const controls=new Set();
+for(const n of [0,1,2,6,12]){
+ for(const resetAt of [0,n-1,n]){
+  const run=batched=>{
+   step=0;
+   const recovery={count:0};
+   const p=createVehiclePose({...physics,recovery,step(dt,input){
+    assert.equal(input,controls);
+    if(++step===resetAt)recovery.count++;
+   }});
+   if(batched)p.step(1/60,controls,n);
+   else for(let i=0;i<n;i++)p.step(1/60,controls);
+   assert.equal(step,n);
+   return [0,.25,1].map(t=>structuredClone(p.sample(t)));
+  };
+  assert.deepEqual(run(true),run(false));
+ }
+}

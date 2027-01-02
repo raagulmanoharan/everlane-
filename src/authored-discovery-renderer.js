@@ -358,7 +358,9 @@ export function createAuthoredDiscoveryRenderer(world){
    // A generator that threw is permanently closed. Never retain it as the
    // pending template: metadata fallback would spin, and a visual retry could
    // mistake its undefined final value for a complete, already-disposed root.
-   try{invalidateTemplate(record,error);}finally{throw error;}
+   try{invalidateTemplate(record,error);}
+   catch(cleanup){throw new AggregateError([error,cleanup],'Authored template and cleanup failed',{cause:error});}
+   throw error;
   }
  }
  function* templateSteps(plan,billboardOnly=false){

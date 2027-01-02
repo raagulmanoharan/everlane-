@@ -7,7 +7,7 @@ import {markDirtySpan} from './render/upload-ranges.js';
 // fines. At 30 Hz each rear patch can release two clods OR a chip and
 // one wisp. The front patches release one chip each. No life exceeds 0.9 s.
 const CAPACITY=6*30;
-const GRIT=0,MUD=1,DUST=2;
+const GRIT=0,MUD=1,DUST=2,SMOKE=3;
 const sat=v=>Math.max(0,Math.min(1,v));
 const slope=v=>Math.max(-.18,Math.min(.18,v));
 
@@ -30,10 +30,10 @@ export function looseDust(surface,wet,rain){
 
 function debrisMaterial(clock,light){
   const m=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:DoubleSide,forceSinglePass:true});
-  m.name='Tyre grit, mud and fines';
+  m.name='Tyre grit, mud, fines and smoke';
   const root=attribute('debrisRoot','vec4'),flight=attribute('debrisFlight','vec4'),style=attribute('debrisStyle','vec4');
   const age=clock.sub(root.w).div(flight.w.max(.001)).clamp();
-  const dust=style.z.equal(DUST).select(1,0),clay=style.z.equal(MUD).select(1,0);
+  const dust=style.z.greaterThanEqual(DUST).select(1,0),clay=style.z.equal(MUD).select(1,0);
   // flight.xyz is total travel on the local tangent plane. The gravity
   // term reaches zero again at the plane, even on a climb or banked turn.
   const arc=flight.w.mul(flight.w).mul(4.905).mul(age).mul(float(1).sub(age));
@@ -49,7 +49,9 @@ function debrisMaterial(clock,light){
   const q=uv().sub(.5),s=varying(style.w),soft=varying(dust),r2=q.dot(q);
   const grain=noise2(q.mul(vec2(4,3)).add(s.mul(37)));
   const chip=float(1).sub(smoothstep(.11,.24,r2.add(grain.sub(.5).mul(.16))));
-  const veil=float(1).sub(smoothstep(0,.245,r2)).mul(grain.mul(.84).add(.51));
+  const smoke=style.z.equal(SMOKE).select(1,0);
+  const breakup=grain.sub(.5).mul(varying(smoke)).mul(.13);
+  const veil=float(1).sub(smoothstep(0,.245,r2.add(breakup))).mul(grain.mul(.84).add(.51).add(breakup.mul(3)));
   // One torn silhouette inside each tumbling wet patch. Flecks break off
   // at its edge. Reuse the silhouette grain for a wet, sky-facing lip.
   const wet=varying(clay);
@@ -58,7 +60,8 @@ function debrisMaterial(clock,light){
   const edge=smoothstep(.045,.24,q.y.add(grain.sub(.5).mul(.57)));
   const sky=vec3(.27,.24,.20).mul(edge).mul(wet).mul(light.mul(.95).add(.055));
   const earth=mix(vec3(.153,.139,.125),vec3(.041,.018,.008),clay);
-  const tone=mix(earth,vec3(.22,.176,.123),dust).mul(light.mul(.82).add(.085)).mul(style.w.mul(.86).add(.65));
+  const plume=mix(vec3(.22,.176,.123),vec3(.50,.53,.56),smoke);
+  const tone=mix(earth,plume,dust).mul(light.mul(.82).add(.085)).mul(style.w.mul(.86).add(.65));
   m.colorNode=varying(tone).mul(mix(q.y.mul(1.5).add(1).add(grain.mul(.3)),1,soft)).add(sky);
   m.opacityNode=mix(mix(chip,lump.max(drops),wet),veil,soft).mul(varying(alpha));
   return m;
@@ -79,19 +82,20 @@ export function createTyreDebris(scene){
   const attributes=[roots,flights,styles];
   const clock=uniform(0),light=uniform(1);
   const material=debrisMaterial(clock,light),mesh=new Mesh(geometry,material);
+  mesh.userData.departureShader=true;
   mesh.name='Loose road wake';mesh.visible=false;mesh.frustumCulled=false;scene.add(mesh);
 
   // Jolt reports unsigned roll. Keep each actual patch between samples to
   // recover the release direction even while reversing or sliding laterally.
-  const last=Array.from({length:4},()=>({valid:false,x:0,y:0,z:0}));
+  const last=Array.from({length:4},()=>({valid:false,heat:0,x:0,y:0,z:0}));
   let cursor=0,expires=-1,epoch,sampleTime,seed;
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  function emit(kind,x,y,z,dx,dy,dz,seconds,width,amount){
-    roots.setXYZW(cursor,x,y,z,clock.value);
+  function emit(kind,x,y,z,dx,dy,dz,seconds,width,amount,age=0){
+    roots.setXYZW(cursor,x,y,z,clock.value-age);
     flights.setXYZW(cursor,dx,dy,dz,seconds);
     styles.setXYZW(cursor,width,amount,kind,random());
     cursor=(cursor+1)%CAPACITY;
-    expires=Math.max(expires,clock.value+seconds);
+    expires=Math.max(expires,clock.value-age+seconds);
   }
   function release(w,opposite,prev,rear,power,weather,elapsed){
     const dx=w.x-prev.x,dz=w.z-prev.z,step=Math.hypot(dx,dz);
@@ -125,6 +129,37 @@ export function createTyreDebris(scene){
     emit(DUST,w.x,w.y+.052,w.z,ax*out-tx*back+.92*wind,.25+.24*random()+camber*out-grade*back,
       az*out-tz*back+.39*wind,seconds,.74+.52*random(),fines*.29);
   }
+  // Short thermal history per tread, in effective joules. Normal rolling
+  // losses dissipate without visible smoke. Standing water cools the patch.
+  function scrub(w,opposite,prev,weather,elapsed){
+    const paved=w.surface==='asphalt'||w.surface==='concrete';
+    if(!prev.heat&&!(w.slipPower>5500&&w.scrub>3.5))return;
+    if(!paved||!(w.normalY>=.65&&w.loadShare>=.035)||
+       Math.hypot(w.x-prev.x,w.z-prev.z)>.35+elapsed*w.roll*1.65){
+      prev.heat=0;
+      return;
+    }
+    const watts=w.scrub>3.5?Math.max(0,(w.slipPower||0)-5500):0;
+    if(!watts&&prev.heat<1){prev.heat=0;return;}
+    const dry=(1-sat(((weather.wetness||0)-.8)*5))*(1-sat((weather.rainIntensity||0)*6))
+      *(1-sat((weather.snowBlend||0)*5))*(1-.8*sat(w.retention||0));
+    const decay=Math.exp(-elapsed/.5);
+    prev.heat=prev.heat*decay+watts*.5*(1-decay)*dry;
+    const strength=dry*sat((prev.heat-1500)/4900)*sat(watts/6000);
+    if(strength<.03)return;
+    // Bridge only consecutive, measured contacts. Age each release at its
+    // point along the path, so a late frame doesn't leave a row of dots.
+    const samples=Math.max(1,Math.round(elapsed*30));
+    for(let n=0;n<samples;n++){
+      const f=n/samples,seconds=.58+.30*random();
+      const wind=sat(weather.wind||0)*seconds*(1.15+random());
+      const out=opposite?.contact ? .10+.25*random() : 0;
+      const dx=out?(w.x-opposite.x)*out:0,dz=out?(w.z-opposite.z)*out:0;
+      emit(SMOKE,w.x+(prev.x-w.x)*f,w.y+(prev.y-w.y)*f+.095,w.z+(prev.z-w.z)*f,
+        dx+.92*wind,.38+.48*random(),dz+.39*wind,
+        seconds,.88+.74*random(),strength*(.14+.15*random()),f*elapsed+1/30);
+    }
+  }
   function update(dt,contact,weather){
     clock.value+=dt;
     if(epoch!==contact.epoch||contact.suppressed){
@@ -141,8 +176,11 @@ export function createTyreDebris(scene){
         if(!w?.contact){prev.valid=false;continue;}
         if(prev.valid&&elapsed>0&&elapsed<=.25){
           const power=looseStrength(w,contact.speed,weather.snowBlend||0);
-          if(power>.03)release(w,contact.wheels[i^1],prev,i>=2,power,weather,elapsed);
-        }
+          if(power>.03){
+            prev.heat=0;
+            release(w,contact.wheels[i^1],prev,i>=2,power,weather,elapsed);
+          }else scrub(w,contact.wheels[i^1],prev,weather,elapsed);
+        }else prev.heat=0;
         prev.x=w.x;prev.y=w.y;prev.z=w.z;prev.valid=true;
       }
       if(cursor!==start){
@@ -155,13 +193,13 @@ export function createTyreDebris(scene){
   }
   // Only the capture harness reads this diagnostic. No roster scan in play.
   function state(){
-    let dust=0,mud=0,grit=0;
+    let smoke=0,dust=0,mud=0,grit=0;
     if(mesh.visible)for(let k=0;k<CAPACITY;k++){
       if(!styles.getY(k)||roots.getW(k)+flights.getW(k)<=clock.value)continue;
       const type=styles.getZ(k);
-      if(type===DUST)dust++;else if(type===MUD)mud++;else grit++;
+      if(type===SMOKE)smoke++;else if(type===DUST)dust++;else if(type===MUD)mud++;else grit++;
     }
-    return {active:dust+mud+grit,dust,mud,grit,capacity:CAPACITY,looseDraws:+mesh.visible};
+    return {active:smoke+dust+mud+grit,smoke,dust,mud,grit,capacity:CAPACITY,looseDraws:+mesh.visible};
   }
   return {mesh,update,state,dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();}};
 }

@@ -1,3 +1,5 @@
+import {streetOcclusion} from './render/street-occlusion.js';
+import {compileScreen} from './render/compile-screen.js';
 import {inverseDepth,remapInverse} from './render/recorded-depth.js';
 import * as THREE from 'three/webgpu';
 import {Fn,texture,convertToTexture,vec4,vec3,max,min,smoothstep,dot,renderOutput} from 'three/tsl';
@@ -64,8 +66,11 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   // dimensions made these silently expand to canvas size on every render,
   // after resize() had sized them to the scene. FXAA then saw enlarged pixels
   // and FSR received an already-upscaled image. Own both sizes explicitly.
-  const display=convertToTexture(renderOutput(graded,renderer.toneMapping,renderer.outputColorSpace),1,1,screenTarget);
-  if(mobile)display.renderTarget.texture.type=THREE.UnsignedByteType;
+  const output=renderOutput(graded,renderer.toneMapping,renderer.outputColorSpace);
+  const gradePass=mobile?new TextureStage('Phone grade',output):null;
+  if(gradePass)gradePass.target.texture.type=THREE.UnsignedByteType;
+  const display=gradePass?texture(gradePass.target.texture):convertToTexture(output,1,1,screenTarget);
+  const slots=gradePass?{renderTarget:gradePass.target}:display;
   const smooth=fxaa(display);
   const antialiased=convertToTexture(smooth,1,1,screenTarget);
   const reconstruction=fsr1(antialiased,1.4,true);
@@ -91,7 +96,14 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   }
   function update(dt,weather={},motion={}){
     const seconds=Number.isFinite(dt)?THREE.MathUtils.clamp(dt,0,.25):0;time+=seconds;
-    motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.35:0;if(motion.reset)motionValid=false;
+    // Leave the cockpit's short exposure alone. Keep stills and cuts clean.
+    focus.uniforms.chase.value=motion.chase?1:0;
+    const speed=Math.abs(motion.speed||0);
+    motionAmount=seconds>0&&!motion.reset&&!photoActive&&!motion.reduced
+      ? motion.chase ? THREE.MathUtils.smoothstep(speed,4,23)*.82
+        : mobile ? 0 : THREE.MathUtils.smoothstep(speed,1,20)*.35
+      : 0;
+    if(motion.reset)motionValid=false;
     if(!mobile)volume.update(weather,scene.fog);reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;if(!mobile)reflections.update(weather,scene.fog);
     weatherAmount=weather.weatherAmount??0;
     const next=deriveFilmSettings(weather),blend=initialized?1-Math.exp(-seconds/2.5):1;for(const key of Object.keys(current))current[key]+=(next[key]-current[key])*blend;initialized=true;ao.strength=current.occlusionStrength;
@@ -111,7 +123,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     // the whole frame a second time and shifts temporal taps on phones.
     const pw=Math.max(1,round(width*ratio)),ph=Math.max(1,round(height*ratio));
     target.setSize(pw,ph);optics.setSize(pw,ph);ao.setSize(pw,ph);reflections.setSize(pw,ph);volume.setSize(pw,ph);
-    display.setSize(pw,ph);antialiased.setSize(pw,ph);
+    (gradePass??display).setSize(pw,ph);antialiased.setSize(pw,ph);
     phone?.resize(nativePixels?1:Math.min(1,(sceneRatio??outputRatio)/outputRatio));
     const next=!mobile&&outputRatio/ratio>1.05;
     if(next!==upscaling){upscaling=next;setEnabled(enabled);if(!next)reconstruction.setSize(1,1);}
@@ -130,6 +142,12 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     const next=!!settings;if(next!==photoActive){photoActive=next;optics.setVariant(next?'photo':'default');}motionValid=false;
     if(!settings)return;for(const key of ['focusDistance','focalLength','fStop','finder'])if(settings[key]!==undefined)photo.uniforms[key].value=settings[key];if(settings.frame){const r=settings.frame;photo.uniforms.frame.value.set(r.x,r.y,r.width,r.height);}
   }
+  const streets=streetOcclusion();
+  let streetWorld,compareView;
+  function renderVisible(){
+    if(streetWorld?.hill)streets.update(camera,streetWorld.chunks);
+    try{renderer.render(scene,camera);}finally{streets.clear(camera);}
+  }
   function* draw(dt,opening=false){
       const previous=renderer.getRenderTarget();camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       lens.locate({weatherAmount});
@@ -139,7 +157,14 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
       ao.occlusion.uniforms.fogDensity.value=Math.max(0,scene.fog?.density||0);
       setVolumetricFogActive(volume.enabled);
       try{
-        renderer.setRenderTarget(target);renderer.render(scene,camera);
+        renderer.setRenderTarget(target);
+        if(compareView){
+          const compare=compareView;
+          compareView=null;
+          compare(()=>renderer.render(scene,camera),renderVisible);
+        // Fewer triangles did not produce faster paired drives. Exercise
+        // wall rejection only in the isolated same-frame comparison above.
+        }else renderer.render(scene,camera);
         if(opening)yield;
         if(ao.enabled){ao.render(renderer,null,target);if(opening)yield;}
         if(reflections.enabled){reflections.render(renderer,null,target);if(opening)yield;}
@@ -149,8 +174,13 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
           if(enabled)optics.render(renderer);
         }
         if(opening)yield;
-        if(phone&&enabled)phone.begin(display,previousViewProjection,u.inverseViewProjection.value,
-          motionValid&&dt>0&&!opening&&!photoActive&&camera.position.distanceToSquared(lastCameraPosition)<64);
+        if(phone&&enabled)phone.begin(slots,previousViewProjection,u.inverseViewProjection.value,
+          motionValid&&dt>0&&!opening&&!photoActive&&camera.position.distanceToSquared(lastCameraPosition)<64, u.motionAmount.value,camera.near);
+        if(gradePass&&enabled){
+          gradePass.target=slots.renderTarget;
+          display.value=gradePass.target.texture;
+          gradePass.render(renderer);
+        }
         renderer.setRenderTarget(previous);presentation.render();
       }finally{renderer.setRenderTarget(previous);setVolumetricFogActive(false);}
       previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
@@ -164,7 +194,8 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
       if(phone)phone.resize(capturePixels?1:Math.min(1,value/renderer.getPixelRatio()));
       else resize(width,height,{nativePixels:capturePixels});
     },
-    targets:{scene:target,optics:optics.target,display:display.renderTarget,antialiased:antialiased.renderTarget},
+    targets:{scene:target,optics:optics.target,display:slots.renderTarget,antialiased:antialiased.renderTarget},
+    compareNextView(compare){compareView=compare;},
     async debugCaptures(){
       const copy=new THREE.RenderPipeline(renderer),images={};
       for(const [name,map]of Object.entries({scene:target.texture,optics:optics.target.texture,airRaw:volume.targetBuffer.texture,air:volume.filtered.texture,display:display.value,aa:antialiased.value})){
@@ -174,12 +205,43 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     },
     // QA tone controls use the same live uniform objects as the native graph.
     composer:{passes:[focus,photo,grade,film]},
-    setReflectionSource(world){if(!mobile)reflections.setSource(world);},settleReflections(){if(!mobile)return reflections.settleMask();},
+    setReflectionSource(world){streetWorld=world;if(!mobile)reflections.setSource(world);},settleReflections(){if(!mobile)return reflections.settleMask();},
     setGpuTiming(value){if(timing)timing.enabled=!!value;},setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},setReflectionBudget(ms){return reflections.setBudget(ms);},setReflectionTier(tier){return reflections.setTier(tier);},
     setVolumeLights(lights){volume.setLights(lights);},setVolumeEnabled(value){volumeRequested=!!value;volume.enabled=enabled&&volumeRequested;},setGustField(u){volume.setGustField(u);},
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},resetMotion(){motionValid=false;motionAmount=0;},
-    // Yield between the actual first draws. This preserves the bindings
-    // created from the live depth texture and avoids a second warm-up draw.
+    // Keep the mobile grade separate from the resolve. A nested RTT
+    // triggers a synchronous program link behind the first world draw.
+    async compilePresentation(){
+      if(!enabled)return;
+      if(gradePass){
+        await compileScreen(renderer,gradePass.target,gradePass.quad);
+        // Match the final pass's linear output context. The grade has
+        // already applied AgX and the display transform.
+        const {toneMapping,outputColorSpace}=renderer;
+        presentation._update();
+        try{
+          renderer.toneMapping=THREE.NoToneMapping;
+          renderer.outputColorSpace=THREE.ColorManagement.workingColorSpace;
+          await compileScreen(renderer,null,presentation._quadMesh);
+        }finally{
+          renderer.toneMapping=toneMapping;
+          renderer.outputColorSpace=outputColorSpace;
+        }
+        return;
+      }
+      if(ao.enabled){
+        await compileScreen(renderer,ao.raw,ao.quad,ao.occlusion);
+        await compileScreen(renderer,ao.filtered,ao.quad,ao.blur);
+      }
+      if(reflections.available&&reflections.requested)
+        await compileScreen(renderer,reflections.target,reflections.quad);
+      if(volume.enabled){
+        await compileScreen(renderer,volume.targetBuffer,volume.quad,volume.material);
+        await compileScreen(renderer,volume.filtered,volume.quad,volume.denoise);
+      }
+      await compileScreen(renderer,optics.target,optics.quad);
+    },
+    // Yield between the actual first draws.
     async renderOpening(yieldTask){
       for(const _ of draw(0,true))await yieldTask();
     },
@@ -195,7 +257,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
       u.beamUp.value.copy(beams[0].up);
       u.beamStrength.value=strength;
     },
-    get state(){return {lens:lens.state,backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:phone?.temporal?'adaptive viewport + two-frame resolve':mobile?'adaptive viewport + FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.viewport.z,target.viewport.w],storagePixels:[target.width,target.height],outputPixels:mobile?[target.width,target.height]:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:phone?phone.bytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:phone?.temporal?3:mobile?2:4,depth:1,bytesPerPixel:phone?.temporal?20:mobile?16:36,estimatedBytes:target.width*target.height*(phone?.temporal?20:mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!mobile&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb',phone?.temporal?'two-frame resolve':'fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
-    dispose(){phone?.dispose();for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
+    get state(){return {streetVisibility:streets.state,lens:lens.state,backend:renderer.backend?.isWebGLBackend?'WebGL2':'WebGPU',enabled,qualityTier,presentation:{method:phone?.temporal?'adaptive viewport + two-frame resolve':mobile?'adaptive viewport + FXAA':upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.viewport.z,target.viewport.w],storagePixels:[target.width,target.height],outputPixels:mobile?[target.width,target.height]:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:phone?phone.bytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:phone?.temporal?3:mobile?2:4,depth:1,bytesPerPixel:phone?.temporal?20:mobile?16:36,estimatedBytes:target.width*target.height*(phone?.temporal?20:mobile?16:36),scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&(!mobile||phone.temporal)&&!photoActive,amount:mobile?phone.blur:focus.uniforms.motionAmount.value,maxPixels:mobile?4:focus.uniforms.chase.value?8:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive&&!mobile,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:mobile?['scene','linear-grade','agx-srgb',phone?.temporal?'two-frame resolve':'fxaa']:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    dispose(){phone?.dispose();for(const resource of [target,optics,ao,reflections,volume,bloom,gradePass??display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
   };
 }

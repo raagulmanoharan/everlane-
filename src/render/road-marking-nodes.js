@@ -2,7 +2,7 @@ import {MAX_MARKING_RASTER_PAD} from '../road-marking-geometry.js';
 import {Fn,If,attribute,positionLocal,modelViewMatrix,cameraProjectionMatrix,viewportSize,varyingProperty,vec2,vec4,max,min,length,clamp,fwidth} from 'three/tsl';
 
 const span=varyingProperty('vec2','vRoadMarkingSpan');
-export const markingPosition=Fn(([],builder)=>{
+export const markingPosition=Fn((_inputs,builder)=>{
  span.assign(vec2(0));
  if(!builder.geometry.hasAttribute('stripeAcross'))return positionLocal;
  const stripe=attribute('stripeSpan','vec2'),direction=attribute('stripeAcross','vec3');

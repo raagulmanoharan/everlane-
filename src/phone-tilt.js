@@ -1,6 +1,9 @@
 const radians = Math.PI/180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+// Both driving surfaces rotate their controls into landscape in portrait.
+export const displayOrientation=()=>((screen.orientation?.angle ?? window.orientation ?? 0)+(innerWidth<innerHeight?90:0))%360;
+
 // Project gravity into the screen's axes. Unlike raw gamma this handles both
 // landscape directions, portrait and a phone held upright like a wheel.
 export function screenTilt(beta, gamma, screenAngle=0) {

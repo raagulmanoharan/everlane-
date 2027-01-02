@@ -103,3 +103,67 @@ console.log('Understory: shared bounded draws, staged publication, same-frame re
  assert.equal(heath.state.activeInstances,0);
  heath.dispose();card.dispose();
 }
+
+// Draw order deliberately differs from the streaming order. Retire the
+// last group, then replace it. No retired root may survive in a front slot.
+{
+ const field=new THREE.Scene(),batch=createUnderstoryBatches(field);
+ const form={kind:'heath',variant:1,stages:[{high:null,parts:[{geometry,material}]}]};
+ function addRow(z){
+  const bank=new THREE.Group(),points=Array.from({length:16},(_,x)=>({x,z}));
+  field.add(bank);batch.add(bank,form,points,points.map(p=>new THREE.Matrix4().makeTranslation(p.x,0,p.z)),{staticTransforms:true});
+  return bank;
+ }
+ addRow(50);const tail=addRow(-50);
+ batch.update(viewer);
+ const mesh=field.children.find(o=>o.isInstancedMesh);
+ const camera=new THREE.PerspectiveCamera(64,1,.1,500);
+ camera.updateMatrixWorld();
+ const draw=()=>{
+  mesh.onBeforeRender(null,field,camera);
+  const zs=Array.from({length:mesh.count},(_,i)=>mesh.instanceMatrix.array[i*16+14]);
+  mesh.onAfterRender();
+  return zs;
+ };
+ assert.deepEqual(draw(),Array(16).fill(-50));
+ const version=mesh.instanceMatrix.version;
+ batch.update(new THREE.Vector3(3,0,0));
+ assert.equal(mesh.instanceMatrix.version,version,'static roots stay resident');
+ batch.release(tail);batch.update(viewer);
+ assert.deepEqual(draw(),[],'tail retirement after frustum partition');
+ const next=addRow(-61);batch.update(viewer);
+ assert.deepEqual(draw(),Array(16).fill(-61));
+ batch.release(next);addRow(-70);batch.update(viewer);
+ assert.deepEqual(draw(),Array(16).fill(-70),'new tail overwrites only the canonical slots');
+ camera.rotation.y=Math.PI;camera.updateMatrixWorld();
+ assert.deepEqual(draw().sort((a,b)=>a-b),[...Array(16).fill(-70),...Array(16).fill(50)]);
+ batch.dispose();
+}
+
+// Sun and eye see different ends of the same native shrub batch.
+// Changing views may trim the draw but must not move the live slots.
+{
+ const field=new THREE.Scene(),batch=createUnderstoryBatches(field),bank=new THREE.Group();
+ field.add(bank);
+ const shape=new THREE.BoxGeometry(1,2,1).translate(0,1,0);
+ const form={kind:'shrub',variant:2,stages:[{high:true,parts:[{geometry:shape,material}]}]};
+ const plants=[-24,-16,11,22].map(z=>({x:0,z}));
+ batch.add(bank,form,plants,plants.map(p=>new THREE.Matrix4().makeTranslation(0,0,p.z)),{staticTransforms:true});
+ batch.update(new THREE.Vector3());
+ const mesh=field.children.find(o=>o.isInstancedMesh);
+ const eye=new THREE.PerspectiveCamera(55,1.8,.1,90),sun=new THREE.OrthographicCamera(-42,42,42,-42,.1,150);
+ sun.position.z=70;
+ const version=mesh.instanceMatrix.version;
+ function draw(camera,expected){
+  camera.updateMatrixWorld();
+  mesh.onBeforeRender(null,field,camera);
+  assert.equal(mesh.count,expected);
+  mesh.onAfterRender();
+  assert.equal(mesh.count,4);assert.equal(mesh.instanceMatrix.version,version);
+ }
+ draw(eye,2);draw(sun,4);draw(eye,2);
+ eye.rotation.y=Math.PI;draw(eye,4);
+ eye.rotation.y=0;eye.position.z=22;draw(eye,4);
+ batch.release(bank);batch.update(new THREE.Vector3());assert.equal(mesh.count,0);
+ batch.dispose();shape.dispose();
+}

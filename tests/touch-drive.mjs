@@ -27,6 +27,7 @@ try {
     window.actions = [];
     window.keys = keys;
     window.input = () => readVehicleInput(window.touch.sample(keys));
+    app.insertAdjacentHTML('beforeend','<div hidden class="settings-group"><label><input id="setting-sensitivity"></label></div>');
     window.touch = createTouchDrive({app, blocked:()=>window.stopped,
       action:name=>window.actions.push(name)});
   });
@@ -82,7 +83,7 @@ try {
   await centre('.steering .touch-scale',706,228,.2929,.2929);
   await centre('[data-touch-key=brake]',146,280);
   await centre('[data-touch-action=map]',48,366);
-  await centre('[data-touch-key=handbrake]',422,366);
+  await centre('[data-touch-key=handbrake]',146,366);
   await centre('[data-touch-action=settings]',820,366);
   await page.evaluate(()=>{
     for(let i=0;i<60;i++)window.touch.meters(12,6);
@@ -231,10 +232,42 @@ try {
   await page.evaluate(()=>{document.body.dataset.uiState='paused'; window.touch.refresh()});
   assert(!(await page.locator('.touch-drive').isVisible()));
   await input();
+  await page.setViewportSize({width:844,height:390});
+  const motion=await page.evaluate(async()=>{
+    const toggle=document.querySelector('#tilt-steering');
+    let permission='denied';
+    Object.defineProperty(window,'DeviceOrientationEvent',{value:{requestPermission:async()=>permission}});
+    Object.defineProperty(screen.orientation,'angle',{value:90});
+    const tilt=beta=>{
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'),{beta,gamma:-60}));
+      return window.input().steering;
+    };
+    toggle.click();
+    await Promise.resolve();
+    const denied=!toggle.checked;
+    permission='granted';
+    toggle.click();
+    await Promise.resolve();
+    const paused=tilt(30);
+    document.body.dataset.uiState='playing';
+    window.touch.refresh();
+    const center=tilt(0),dead=tilt(1),right=tilt(20),left=tilt(-20);
+    window.keys.add('left');
+    const keyboard=tilt(22);
+    window.keys.clear();
+    window.dispatchEvent(new Event('blur'));
+    const reset=window.input().steering,neutral=tilt(15);
+    toggle.click();
+    const disabled=tilt(-25);
+    return {denied,paused,center,dead,right,left,keyboard,reset,neutral,disabled};
+  });
+  assert(motion.denied&&motion.right>.5&&motion.left<-.5&&motion.keyboard===-1);
+  for(const k of ['paused','center','dead','reset','neutral','disabled'])assert.equal(motion[k],0,k);
   await page.evaluate(()=>window.touch.dispose());
+  assert.equal(await page.locator('#tilt-steering').count(),0);
   assert.equal(await page.locator('.touch-drive').count(),0);
   assert.deepEqual(errors, []);
-  console.log('Touch driving passed on 4 layouts. Retained power, steering arc, neutral, braking, reverse, multiple fingers, keyboard, cancellation, minimal HUD and actions exercised.');
+  console.log('Touch driving passed on 4 layouts. Retained power, steering arc, neutral, braking, reverse, multiple fingers, keyboard, cancellation, minimal HUD, actions and simulated tilt exercised.');
 } finally {
   await browser?.close();
   await host.close();

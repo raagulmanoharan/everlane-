@@ -10,6 +10,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node tools/run-checks.mjs",
     "eval:drive": "node tools/evaluate-drive.mjs",
+    "test:performance": "node tools/run-checks.mjs performance",
+    "bench:drive": "node tools/performance/drive.mjs",
     "test:hill-pass": "node tests/hill-pass.mjs && node tests/headlands.mjs && node tests/meridian-ascent.mjs",
     "test:headlands": "node tools/headlands/test-drives.mjs",
     "test:road-only": "node tests/road-only.mjs && node tests/junction-guardrails.mjs",
@@ -28,7 +30,8 @@
     "audit:routes": "node tools/audit-routes.mjs",
     "audit:source": "node tools/audit-source-reachability.mjs",
     "world:prepare": "node tools/world/candidate-atlas.mjs init",
-    "world:validate": "node tools/world/candidate-atlas.mjs validate"
+    "world:validate": "node tools/world/candidate-atlas.mjs validate",
+    "lint": "oxlint --deny-warnings src"
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
@@ -39,13 +42,13 @@
     "qrcode": "1.5.4",
     "three": "0.187.0",
     "three.terrain.js": "^3.1.1",
-    "tinyqueue": "3.0.0",
-    "tone": "15.1.22"
+    "tinyqueue": "3.0.0"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "1.1.0",
     "delaunator": "5.0.1",
     "peer": "1.0.2",
-    "vite": "^7.1.0"
+    "vite": "^7.1.0",
+    "oxlint": "1.100.0"
   }
 }

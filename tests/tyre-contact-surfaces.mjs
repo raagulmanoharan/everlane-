@@ -65,6 +65,8 @@ async function run(wetness=0) {
 const wheel=(surface,sideSlip,scrub,roll=15)=>({contact:true,surface,roll,sideSlip,scrub,loadShare:.25});
 const mix=(surface,sideSlip,scrub,wetness)=>tyreRecordingMix({wheels:Array(4).fill(wheel(surface,sideSlip,scrub))},{wetness});
 const dry=mix('asphalt',5,5,0),wet=mix('asphalt',5,5,1),straightStop=mix('asphalt',.05,5,0),dirt=mix('dirt',5,5,.7);
+assert.equal(mix('asphalt',.05,1.2,0).squeal,0,'light braking should not squeal');
+assert(straightStop.squeal>0);
 assert(dry.squeal>straightStop.squeal*3);
 assert(wet.squeal<dry.squeal*.35&&wet.wetRoad>wet.squeal);
 assert(dirt.squeal===0&&dirt.gravel>0);

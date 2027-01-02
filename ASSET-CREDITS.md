@@ -162,6 +162,10 @@ Original Blender housing, rubber pads, grip strips, fasteners and amber horn dif
 
 The [recording register](tools/field-audio/takes.json) lists authors, Freesound pages, CC0 licences and source hashes. The [edit script](tools/field-audio/build.py) trims and filters the cabin and exterior rain, crosses the loops, separates wiper half-strokes, and cuts the handbrake and light selector. It lengthens the idle loops from the original recordings of the same BMW. [Output hashes](tools/field-audio/receipt.json) also cover the MP3 alternatives for devices without Vorbis. Those use the existing CC0 [road](public/assets/car-audio/manifest.json) and [engine](public/assets/car-audio/matched-engine-manifest.json) recordings. The original starter credit follows.
 
+## Touring V8
+
+[1953 Studebaker Idle up to 6000rpm by lonemonk](https://freesound.org/people/lonemonk/sounds/238847/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Chevrolet 350 V8. Eight sections of one engine-bay recording, mixed to mono, filtered, order tracked, retimed, looped and level matched with [v8.py](tools/field-audio/v8.py). [Source, edit points and hashes](public/assets/v8/manifest.json). Loop RPMs are pitch targets estimated from the recording, without tachometer data.
+
 ## Sedan ignition
 
 The one-shot public/assets/ignition.mp3 is an adaptation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -185,3 +189,7 @@ Elevation tiles from the [Mapzen terrain dataset on AWS](https://registry.openda
 The [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) 4K HDRI is by Sergej Majboroda and Jarod Guest, CC0. Road, granite, moss, fern, forest and building materials come from the original project’s Poly Haven collection. The linked tree models use EZ Tree. The asset folders retain the relevant licences, hashes and author credits. The original car is the project owner’s supplied weathered sedan. Its original rights remain with their holders. See public/assets/uploaded-car-PROVENANCE.txt. The compressed game meshes were decoded to standard GLB for Blender, which changes the file hashes. The original engine and wet-tyre recordings are credited to GiocoSound and bmacphail in the bundled CC0 manifests. The weather stems originate from Elsewhere’s weather synthesis.
 
 The bicycle route and aerial inserts adapt the project’s earlier High Pass landscape. The scoreless sound edit includes its original wind recording. See the [print sources](tools/patrol/ARCHIVE.md) for the game meshes, character rigs, shaders and atmospheric layers. The historical crowd only appears in the opening.
+
+## Open Drive exhaust
+
+The exterior and cabin mixes blend the existing engine-bay recording with [Ears68's hot rod](https://freesound.org/people/Ears68/sounds/146832/), [romanholtwick's Chevrolet Caprice](https://freesound.org/people/romanholtwick/sounds/391671/) and [Henaway's big block](https://freesound.org/people/Henaway/sounds/127980/). All three tailpipe sources are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Cropped, filtered, levelled and looped with [exhaust.py](tools/field-audio/exhaust.py). The [take record](public/assets/v8/exhaust.json) includes source hashes and timings.

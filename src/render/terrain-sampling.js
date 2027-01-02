@@ -3,7 +3,7 @@ import {detailFade,reliefNormal,projectedNormal} from './surface-nodes.js';
 export {reliefNormal,projectedNormal};
 
 export function geometryAttribute(name,type,fallback){
-  return Fn(([],builder)=>builder.geometry.hasAttribute(name)?attribute(name,type):fallback)();
+  return Fn((_inputs,builder)=>builder.geometry.hasAttribute(name)?attribute(name,type):fallback)();
 }
 export const surfaceHash=Fn(([p])=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)));
 export const surfaceNoise=Fn(([p])=>{

@@ -1,7 +1,7 @@
 import {BotanicalMaterial,configureBotanicalMaterial} from './render/vegetation-nodes.js';
 import * as THREE from 'three';
 import {botanicalAppearance,botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
-import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
+import {treePriority,BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
 import {setVehicleRight} from './render/plant-clearance.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
@@ -85,7 +85,7 @@ export class Vegetation{
    }));
    this.uploadStats.peakQueued=Math.max(this.uploadStats.peakQueued,this.uploads.length);
    if(this.settling)this.flushUploads(Infinity,Infinity);
-   else if(this.uploads.length>=8)this.generator.setPaused(true);
+   else if(this.uploads.length>=this.backlogLimit())this.generator.setPaused(true);
    return Promise.all(uploads);
   }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{record.requests.delete(request);for(const level of details)record.waiting.delete(level);this.pending.delete(job);});
   this.pending.add(job);
@@ -171,11 +171,11 @@ export class Vegetation{
    // Keep startup deterministic and preserve FIFO outside the close band.
    let next=0;
    if(limit===1&&!this.opening&&this.pageResidency&&this.uploads.length>1){
-    let nearest=this.pageResidency.closeDistance**2;
+    let nearest=this.pageResidency.closeDistance;
     for(let i=0;i<this.uploads.length;i++){
      const {record:r}=this.uploads[i];
      if(r.full||r.far)continue;
-     const d=(r.t.wx-this.anchor.x)**2+(r.t.wz-this.anchor.z)**2;
+     const d=treePriority(r.t,this.anchor,this.generator.lead);
      if(d<nearest){nearest=d;next=i;}
     }
    }
@@ -210,7 +210,7 @@ export class Vegetation{
     record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
    }catch(error){job.reject(error);}
   }
-  if(this.uploads.length<4)this.generator.setPaused(false);
+  if(this.uploads.length<this.uploadThreshold())this.generator.setPaused(false);
   if(Number.isFinite(budget)){
    this.uploadStats.maxSliceMs=Math.max(this.uploadStats.maxSliceMs,performance.now()-start);
    this.uploadStats.peakNewPageBytesPerFlush=Math.max(this.uploadStats.peakNewPageBytesPerFlush??0,newPageBytes);
@@ -230,7 +230,7 @@ export class Vegetation{
   }
   if(this.error)throw this.error;
  }
- async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
+ async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all(this.pending);if(this.error)throw this.error;}finally{this.settling--;}}
  release(record){this.drawEdges?.delete(record);for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}record.flags=0;this.impostors?.setReady(record.plan.id,0);}
  setVehicle(position,orientation){
   this.uniforms.vegVehicle.value.copy(position);
@@ -251,6 +251,16 @@ export class Vegetation{
   this.refreshDistanceBands(detailChanged);
   this.refreshDrawEdges();
   if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
+ }
+ // Eight staged trees can leave workers idle for several car lengths on
+ // a slow frame. Keep both workers fed with a shorter queue in motion.
+ backlogLimit(){return this.generator.lead?3:8;}
+ uploadThreshold(){return Math.ceil(this.backlogLimit()/2);}
+ setTravelPriority(heading,step){
+  if(!heading||step<.06){this.generator.lead=null;return;}
+  const lead=this.generator.lead??={x:0,z:0};
+  const distance=Math.min(this.mobile?36:42,step*32);
+  lead.x=heading.x*distance;lead.z=heading.z*distance;
  }
  refreshDrawEdges(){
   if(!this.drawEdges?.size)return;

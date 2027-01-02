@@ -27,7 +27,7 @@ for(let i=0;i<34;i++){
   assert(camera.quaternion.angleTo(rotation)<.03,'orientation must blend without a hard cut');
   previous.copy(relative);lastFov=camera.fov;
 }
-assert(!rig.transitioning);assert.equal(camera.fov,58);assert(previous.z>6);
+assert(!rig.transitioning);assert.equal(camera.fov,58);assert(Math.abs(previous.z-6)<.001,'blend lands on the lower chase mount');
 
 rig.setMode('cockpit');rig.update(.1,car,position,0,-.08);
 assert.equal(modes.at(-1),'third-person','mirrors stay off while moving through the cabin');

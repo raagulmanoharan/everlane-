@@ -44,5 +44,5 @@ export class HexGLAudioBus {
     const item=this.sounds.get(id);if(!item)return;
     this.stop(id);item.gainNode.disconnect();item.filter?.disconnect();this.sounds.delete(id);
   }
-  dispose() {for(const id of [...this.sounds.keys()])this.removeSound(id);}
+  dispose() {for(const id of this.sounds.keys())this.removeSound(id);}
 }

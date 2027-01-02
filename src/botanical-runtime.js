@@ -1,5 +1,15 @@
 import * as THREE from 'three';
 
+// Bias work toward the next second of driving. Keep a contribution from
+// the current eye so a bend never strands the foreground. Both queues
+// read the same live offset, including after a reversal or recovery.
+export function treePriority(root,eye,lead){
+ const x=root.wx-eye.x,z=root.wz-eye.z;
+ const distance=Math.sqrt(x*x+z*z);
+ if(!lead)return distance;
+ return .22*distance+.78*Math.hypot(x-lead.x,z-lead.z);
+}
+
 /** A bounded two-worker queue. Trees are generated in the all-direction streaming reserve. */
 export class BotanicalGenerator{
  constructor(){this.queue=[];this.jobs=new Map();this.next=0;this.disposed=false;this.workers=Array.from({length:2},()=>{const worker=new Worker(new URL('./botanical-worker.js',import.meta.url),{type:'module'}),slot={worker,busy:false};worker.onmessage=({data})=>{const job=this.jobs.get(data.id);this.jobs.delete(data.id);slot.busy=false;if(data.error)job?.reject(new Error(data.error));else job?.resolve(data.result);this.pump();};worker.onerror=e=>{for(const job of this.jobs.values())job.reject(new Error(e.message));this.jobs.clear();this.queue.length=0;this.workers.forEach(s=>{s.busy=false;s.worker.terminate();});this.disposed=true;};return slot;});}
@@ -28,7 +38,7 @@ export class BotanicalGenerator{
    let best=Infinity,index=0;
    for(let i=0;i<this.queue.length;i++){
     const {root,eye,priority,detail}=this.queue[i];
-    const score=root&&eye?Math.hypot(root.wx-eye.x,root.wz-eye.z)+(detail==='full'?0:10):priority;
+    const score=root&&eye?treePriority(root,eye,this.lead)+(detail==='full'?0:10):priority;
     if(score<best){best=score;index=i;}
    }
    const [{id,options,detail}]=this.queue.splice(index,1);

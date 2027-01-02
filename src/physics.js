@@ -266,7 +266,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
     acousticWait-=dt;
-    if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({x:w.point.x,y:w.point.y,z:w.point.z,normalY:w.normalY,contact:w.contact,suspensionLength:w.suspensionLength,retention:w.contact?retention(w.point.x,w.point.z):0,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
+    if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({x:w.point.x,y:w.point.y,z:w.point.z,normalY:w.normalY,contact:w.contact,suspensionLength:w.suspensionLength,retention:w.contact?retention(w.point.x,w.point.z):0,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,slipPower:w.material==='metal'?0:w.slipPower,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
   }
   return {body,vehicle,debris,damage:damage.state,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

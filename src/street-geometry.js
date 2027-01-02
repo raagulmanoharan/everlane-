@@ -1,3 +1,7 @@
+import {registerWalls} from './render/street-occlusion.js';
+
+// Only the diagnostic HDR comparison needs to retain wall data.
+const recordWalls=typeof location!=='undefined'&&new URLSearchParams(location.search).get('stats')==='1';
 import {fitStaticBounds} from './render/static-bounds.js';
 import * as THREE from 'three';
 import {STREETS} from './crosstown.js';
@@ -30,7 +34,7 @@ export function streetLabels(){
 // One indexed draw per material and owner tile. Bake directly in tile space,
 // so even dozens of lintels and grilles never become individual scene nodes.
 class Batch {
-  p=[];c=[];uv=[];indices=[];plants=[];
+  p=[];c=[];uv=[];indices=[];plants=[];walls=[];
   constructor(kit,ox,oz){this.kit=kit;this.ox=ox;this.oz=oz;}
   frame(p){
     this.x=p.x-this.ox;this.y=p.y;this.z=p.z-this.oz;
@@ -53,12 +57,21 @@ class Batch {
     for(const f of [base,base,1,1])this.c.push(col.r*f,col.g*f,col.b*f);
     this.indices.push(k,k+1,k+2,k,k+2,k+3);
   }
+  // Only mark complete, vertical masonry faces and the opaque shop backing.
+  // Use the actual vertex positions, including any entrance cut-outs.
+  wall(){
+    if(!recordWalls)return;
+    const i=this.p.length-12;
+    const [ax,base,az,bx,,bz,,top]=this.p.slice(i,i+8);
+    this.walls.push([ax,base,az,bx,top,bz]);
+  }
   face(x,y,z,w,h,tone,...uv){
     this.quad([x+w/2,y,z],[x-w/2,y,z],[x-w/2,y+h,z],[x+w/2,y+h,z],tone,...uv);
   }
-  box(x,y,z,w,h,d,tone,flush=false){
+  box(x,y,z,w,h,d,tone,flush=false,opaqueWall=false){
     const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,k=y+h/2,t=y-h/2;
     this.face(x,t,l,w,h,tone);
+    if(opaqueWall)this.wall();
     if(!flush)this.face(x,t,r,-w,h,tone);
     this.quad([a,t,l],[a,t,r],[a,k,r],[a,k,l],tone);
     this.quad([b,t,r],[b,t,l],[b,k,l],[b,k,r],tone);
@@ -83,6 +96,7 @@ class Batch {
     g.setIndex(this.indices);g.computeVertexNormals();
     const mesh=new THREE.Mesh(g,this.kit.materials[id]);
     mesh.name='Crosstown '+id;mesh.castShadow=id!=='concrete';mesh.receiveShadow=true;
+    if(this.walls.length)registerWalls(group,mesh,this.walls,this.ox,this.oz);
     group.userData.ownedGeometries.push(g);group.add(fitStaticBounds(mesh));
   }
 }
@@ -107,8 +121,12 @@ function* facade(batch,lot,world){
         brick.quad([x,0,left],[x,0,right],[x,store,right],[x,store,left],tone,phase+j*.25,0,.25,.25,.40);
       }
       dressEntrance(batch,world,lot,name,apron);
-    }else brick.quad([x,0,a],[x,0,-a],[x,store,-a],[x,store,a],tone,phase,0,1.25,.25,.40);
+    }else{
+      brick.quad([x,0,a],[x,0,-a],[x,store,-a],[x,store,a],tone,phase,0,1.25,.25,.40);
+      brick.wall();
+    }
     brick.quad([x,store,a],[x,store,-a],[x,h,-a],[x,h,a],tone,phase,.25,1.25,rows/4,.92);
+    brick.wall();
     if(!entrance)trim.box(x,.12,0,.15,.93,d,iron);
     trim.box(x,h-.1,0,.19,.24,d+.37,lintel);
     trim.box(x,store,0,.13,.24,d+.13,facia);
@@ -118,12 +136,14 @@ function* facade(batch,lot,world){
     trim.box(x*.66,h+1.47,1+side*2,1,.14,1.05,stone);
   }
   brick.face(0,0,d/2,-w,h,tone,.25,0,cols/4,floors/4,.44);
+  brick.wall();
   brick.face(0,store,front,w,h-store,tone,0,0,cols/4,rows/4,.73);
+  brick.wall();
   trim.box(0,h-.08,0,w+.19,.2,d+.2,iron);
   trim.box(0,h-.36,front-.09,w+.18,.13,.39,lintel);
   trim.box(0,h,front-.13,w+.4,.2,.51,facia);
   trim.box(0,store,front-.078,w+.26,.23,.55,lintel);
-  trim.box(0,store*.5+.03,front+.25,w,store,.09,black);
+  trim.box(0,store*.5+.03,front+.25,w,store,.09,black,false,true);
   trim.box(0,-.31,0,w+.02,.75,d+.01,iron);
   for(let i=0;i<bays;i++){
     const span=w/bays,x=-w/2+(i+.5)*span;

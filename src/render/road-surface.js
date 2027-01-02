@@ -22,7 +22,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
  const roadSurface=u.roadSurface.value;
  const surfaceWetness=live(u.surfaceWetness,'float');
  const surfaceSnow=live(u.surfaceSnow,'float');
- return Fn(([],builder)=>{
+ return Fn((_inputs,builder)=>{
 		const diffuseColor = (baseColor).toVar();
 		const normal = (baseNormal).toVar();
 		const roughnessFactor = (baseRoughness).toVar();

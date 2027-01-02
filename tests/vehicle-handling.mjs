@@ -9,7 +9,7 @@ import {roadSedanConfig} from '../src/vehicle-handling.js';
 const output='artifacts/handling/regression-course.json';
 const report=await runHandlingCourse({destination:output,quiet:true}),cases=Object.fromEntries(report.results.map(r=>[r.name,r]));
 assert(cases.acceleration.timeTo50>3&&cases.acceleration.timeTo50<8,'progressive acceleration must reach 50 km/h without an instant launch');
-assert(cases.acceleration.speed>28&&cases.acceleration.speed<36.2,'highway cruise must remain bounded');
+assert(cases.acceleration.speed*3.6>136&&cases.acceleration.speed*3.6<145,'Touring must settle near 140 km/h after 24 s at full pedal');
 const dryRun=cases['stop-dry'],wetRun=cases['stop-wet'];
 for(const run of [dryRun,wetRun]){
  assert(Math.abs(run.brakeStart.speed*3.6-80)<.3);

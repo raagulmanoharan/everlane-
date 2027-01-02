@@ -1,6 +1,6 @@
 import {createPhoneSession, pairingDetails} from './remote-connection.js';
 import {initializeUsageAnalytics} from './usage-analytics.js';
-import {createTiltSteering} from './phone-tilt.js';
+import {createTiltSteering,displayOrientation} from './phone-tilt.js';
 import {createControllerSkin} from './controller-skin.js';
 import {PROTOCOL_VERSION, STATUS_TIMEOUT} from './remote-input.js';
 import './phone-controller.css';
@@ -25,7 +25,6 @@ export function createPhoneController({root=document, options}={}) {
   let mode=saved.tilt===false?'touch':'tilt', permissionReady=false, steering=0, sensorSeen=false;
   let mustRelease=false, takeoverRequired=false, phase='connecting', sensorTimer, wakeLock, wakePending=false, rotating=false;
   let rtt=null;
-  const displayOrientation=()=>((screen.orientation?.angle ?? window.orientation ?? 0)+(innerWidth<innerHeight?90:0))%360;
   let screenAngle=displayOrientation();
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   const fresh=()=>session?.connected&&status?.connected&&performance.now()-statusAt<STATUS_TIMEOUT;

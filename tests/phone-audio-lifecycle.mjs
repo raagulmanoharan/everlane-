@@ -18,7 +18,7 @@ try {
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/audio/story-v6/')) voices.push(path);
-    if (path.includes('/engine-bmw-')) motor.push(path);
+    if (path.includes('/assets/v8/') || path.includes('/engine-bmw-') || path.includes('/engine-rally-')) motor.push(path);
   });
   page.setDefaultTimeout(10000);
   await page.goto(host.url + '/credits.html');
@@ -181,6 +181,7 @@ try {
   assert.deepEqual(result, {devices:1,volume:.7,bank:'running',failures:0});
   assert.equal(motor.length, 8);
   assert.equal(new Set(motor).size, 8);
+  assert.equal(motor.filter(path=>path.includes("/assets/v8/chevy-")).length, 8);
   assert.deepEqual(errors, []);
   console.log(apple ? 'WebKit' : 'Chromium', browser.version(), {first,idle,resumed,voices,motor: motor.length,...result});
 } finally {

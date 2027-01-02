@@ -12,7 +12,7 @@ import {markReturnBays} from './return-crossing-access.js';
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
 // a larger institution never scales its doors, rails or benches into giant props.
 export function* buildAuthoredSceneSteps(spec,t){
- const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
+ const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,pavement,gravel,glass,conservatoryGlass,amber,warning,ink,copper}=t;
  for(const bounds of AFTER_HOURS[spec.id]||[])solid(...bounds);
  // Warm reflected light under fixtures uses the same limited night pool
  // as the station roof. The emissive trim alone cannot light the wet road.

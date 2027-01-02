@@ -1,5 +1,5 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn, vec2, vec3, float, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, add, sub, mul, clamp, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
+import {Fn, vec2, vec3, float, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, add, sub, mul, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
 import {live, reliefNormal, projectedNormal, foliageReflectance} from './surface-nodes.js';
 import {geometryAttribute, surfaceNoise, terrainSample, terrainSampler, weatheredRock, wetStoneRoughness, ecologyFields} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});

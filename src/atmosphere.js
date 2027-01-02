@@ -18,7 +18,7 @@ export function installHeightFog(scene){
   const color=reference('color','color',scene.fog),density=reference('density','float',scene.fog),mist=live(surfaceMist,'vec3'),state=live(volumeFogState,'vec2');
   // Only the three backdrop grids supply this attribute. Do not request a
   // normal on lines, sprites or other draws that share the scene fog.
-  const ridgeLight=Fn(([],builder)=>{
+  const ridgeLight=Fn((_inputs,builder)=>{
     if(!builder.geometry.hasAttribute('mountainConcavity'))return vec3(1);
     const normal=normalWorldGeometry;
     const lee=attribute('mountainConcavity','float').clamp();
@@ -70,7 +70,7 @@ export function installHeightFog(scene){
   // The rain field is continuous over a blade, crown or shopfront. Interpolate its
   // premultiplied in-scattering and extinction, avoiding a dark fringe
   // at the near-zero end. Wide road and ground triangles stay per pixel.
-  const air=Fn(([],builder)=>{
+  const air=Fn((_inputs,builder)=>{
     const defines=builder.material.defines;
     if(!defines?.SURFACE_FOG_CARD&&!defines?.SURFACE_FOG_PLANT&&!defines?.SHORT_SPAN)return field;
     const sample=varying(vec4(field.rgb.mul(field.a),field.a));

@@ -31,6 +31,11 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   const horizon=mix(fogColor,veil,squall).add(vec3(.41,.19,.074).mul(breakLight).mul(glow));
   const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.003).add(.001).add(squall.mul(mix(.036,.014,daylight))))));
   col.assign(mix(horizon,col,visibility));
+  // Warm under-light on the lower deck, strongest on the solar
+  // bearing. Use the same radiance for sky, water and the car capture.
+  const lowSun=breakLight.mul(float(1).sub(smoothstep(.14,.32,s.y)));
+  const rim=lowSun.mul(smoothstep(.014,.12,d.y)).mul(float(1).sub(smoothstep(.12,.56,d.y)));
+  col.addAssign(vec3(.63,.252,.061).mul(rim).mul(glow.add(.16)).mul(illumination));
   // Forward scatter through thinner folds of the rain cloud. The same
   // moving cloud field lights the horizon, its reflection and the car.
   const gap=mix(field.r,detail,hasPlate).mul(field.g.mul(.75).add(.93));

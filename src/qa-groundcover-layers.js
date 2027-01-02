@@ -5,7 +5,7 @@ export const GROUNDCOVER_REVIEW_LAYERS=Object.freeze(['base','near','native-gras
 
 export function groundcoverReviewLayer(node){
  if(!node.isMesh)return null;
- if(/^Ground cover individual blades /.test(node.name))return 'near';
+ if(node.name?.startsWith('Ground cover individual blades '))return 'near';
  if(node.userData.grassPoolCapacity||[].concat(node.material||[]).some(m=>m.name==='Ground cover stand-in'))return 'base';
  if(node.userData.botanicalPlant){const match=/^EZ understory (grass|fern|shrub):/.exec(node.name);if(match)return 'native-'+match[1];}
  return null;

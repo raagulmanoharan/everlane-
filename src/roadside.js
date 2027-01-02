@@ -37,17 +37,28 @@ export function createRoadsidePlanner(seed, {contained=false,regionAt, heightAt,
     if(cache.size>=128)cache.delete(cache.keys().next().value);
     cache.set(key,result);return result;
   }
+  // The mesh, contacts and terminal checks ask about the same immutable
+  // two-metre cells. Keep one kilometre per side with bounded replacement.
+  const cells = Array.from({length:1024});
   function base(side,z) {
-    side=side<0?-1:1;
-    const cellZ=Math.floor(z/BARRIER_CELL)*BARRIER_CELL, center=cellZ+1;
+    side = side < 0 ? -1 : 1;
+    const index = Math.floor(z/BARRIER_CELL);
+    const slot = (index & 511)*2 + (side > 0 ? 1 : 0);
+    const cellZ = index*BARRIER_CELL, cached = cells[slot];
+    if (cached && cached.cellZ === cellZ) return cached;
+    return cells[slot] = planCell(side,cellZ);
+  }
+  function planCell(side,cellZ) {
+    const center=cellZ+1;
     const r=run(side,Math.floor((center+phase(side))/SECTOR));
     // One alignment and one terminal rule across dry verges, abutments and
     // bridge decks. Approach rails continue 24 m beyond both landings.
     const bridge=bridgeAt(center)||bridgeAt(center-24)||bridgeAt(center+24);
     if(bridge)return {...r,offset:roadHalfWidth(center)+1.05,kind:'guardrail',cellZ,side,height:.86,bottom:.5,bridge:true};
-    const access=accessAt(side,cellZ+.01)||accessAt(side,center)||accessAt(side,cellZ+1.99);
     const planned=center<r.start||center>=r.end?'none':r.kind;
-    const kind=access?'none':contained&&planned==='none'?'stone':planned;
+    const boundary=contained&&planned==='none'?'stone':planned;
+    const access=boundary!=='none'&&(accessAt(side,cellZ+.01)||accessAt(side,center)||accessAt(side,cellZ+1.99));
+    const kind=access?'none':boundary;
     return {...r,offset:roadHalfWidth(center)+1.05,kind,cellZ,side,height:kind==='none'?0:r.height,bottom:kind==='none'?0:r.bottom};
   }
   return {

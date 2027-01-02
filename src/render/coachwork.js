@@ -61,6 +61,18 @@ export function createCoachworkProbe(renderer){
   rig.updateCoordinateSystem();
   for(const camera of rig.children)camera.userData.foliageProxy=true;
   const eye=new Vector3(),center={value:eye},strength={value:0};
+  // Each completed slot saw the street from its own fixed point. Track
+  // displacement in CPU double precision, including on the far coast.
+  const origins=targets.map(()=>new Vector3());
+  const shift=()=>({value:new Vector3()});
+  const pastShift=shift(),frontShift=shift();
+  let past=0;
+  function updateShift(slot,index){
+    const delta=slot.value.subVectors(eye,origins[index]);
+    delta.y=0;
+    // Local parallax only. Bound the approximation for a long stall.
+    delta.clampLength(0,5).multiplyScalar(1/21);
+  }
   const contributors=[];
   let horizon;
   let faces=0,age=0,since=0,submitted=0;
@@ -86,15 +98,19 @@ export function createCoachworkProbe(renderer){
     // Paint scatters a wider cone than glass. Filter in direction space
     // so the footprint crosses cube seams without a six-face mip rebuild.
     // The four tetrahedron vertices have zero mean and equal axial spread.
-    const read=slot=>{
+    // Move the two views independently before blending. Assume a
+    // roadside distance of 21 m, fading to infinity above the treeline.
+    const near=float(1).sub(smoothstep(.28,.78,r.y));
+    const read=(slot,displacement)=>{
       const map=liveCube(slot);
-      const tap=(x,y,z)=>map.sample(r.add(vec3(x,y,z).mul(.051))).level(0).rgb;
+      const direction=normalize(r.add(live(displacement,'vec3').mul(near)));
+      const tap=(x,y,z)=>map.sample(direction.add(vec3(x,y,z).mul(.024))).level(0).rgb;
       return softPaint
         ? tap(1,1,1).add(tap(-1,-1,1)).add(tap(1,-1,-1)).add(tap(-1,1,-1)).mul(.25)
-        : map.sample(r).level(0).rgb;
+        : map.sample(direction).level(0).rgb;
     };
-    const light=mix(read(previousMap),read(currentMap),live(blend));
-    const above=smoothstep(-.035,.225,r.y);
+    const light=mix(read(previousMap,pastShift),read(currentMap,frontShift),live(blend));
+    const above=smoothstep(-.028,.135,r.y);
     const weight=live(strength).mul(above);
     const edge=float(1).sub(abs(dot(normal,incident)).clamp()).pow(5);
     // A broad sky estimate during the initial sweep, gated by the same
@@ -105,16 +121,18 @@ export function createCoachworkProbe(renderer){
   }
   function update(dt,position,exterior,reduced){
     if(!exterior||eye.distanceToSquared(position)>24*24){
-      faces=cycles=0;strength.value=0;age=3;blend.value=1;
+      faces=cycles=since=0;strength.value=0;age=3;blend.value=1;
       previousMap.value=currentMap.value;
+      pastShift.value.setScalar(0);frontShift.value.setScalar(0);
       if(!exterior)return;
     }
     eye.copy(position);eye.y+=1.24;
     age+=dt;since+=dt;
     const interval=reduced?.042:.021;
     if(cycles){
+      updateShift(pastShift,past);updateShift(frontShift,front);
       strength.value=Math.min(1,strength.value+dt*3);
-      blend.value=Math.min(1,blend.value+dt/Math.max(.09,interval*5));
+      blend.value=Math.min(1,blend.value+dt/Math.max(.08,interval*4));
       if(since<interval)return;
       if(faces===0&&eye.distanceToSquared(rig.position)<.6&&age<3)return;
     }
@@ -134,17 +152,31 @@ export function createCoachworkProbe(renderer){
     try{
       renderer.setRenderTarget(targets[back],face);
       renderer.render(scene,rig.children[face]);
-      submitted++;since=0;
+      // Preserve fractional frame time. Resetting to zero quantised the
+      // reduced sweep to 333 ms at 30 Hz, metres behind a moving car.
+      // Ignore debt from parking or a long frame, never catch up in bursts.
+      submitted++;
+      since=cycles&&since<interval*2?since-interval:0;
       if(++faces===5){
         const old=front;
         front=back;back=3-old-front;
-        previousMap.value=targets[cycles?old:front].texture;
+        origins[front].copy(rig.position);
+        past=cycles?old:front;
+        updateShift(pastShift,past);updateShift(frontShift,front);
+        previousMap.value=targets[past].texture;
         currentMap.value=targets[front].texture;
         blend.value=cycles?0:1;
         cycles++;faces=0;
       }
     }finally{renderer.setRenderTarget(previous,side,level);}
   }
-  return {bind,sample,update,dispose(){for(const t of targets)t.dispose();buildings?.dispose();scene.clear();},
-    get state(){return {submitted,cycles,front,back,blend:blend.value,buildings:buildings?.mesh.count??0,strength:strength.value,side:target.width};}};
+  async function compile(){
+    const previous=renderer.getRenderTarget(),side=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
+    try{
+      renderer.setRenderTarget(targets[back],0);
+      await renderer.compileAsync(scene,rig.children[0]);
+    }finally{renderer.setRenderTarget(previous,side,level);}
+  }
+  return {bind,sample,update,compile,dispose(){for(const t of targets)t.dispose();buildings?.dispose();scene.clear();},
+    get state(){return {submitted,cycles,front,back,shift:frontShift.value.toArray(),previousShift:pastShift.value.toArray(),blend:blend.value,buildings:buildings?.mesh.count??0,strength:strength.value,side:target.width};}};
 }

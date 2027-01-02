@@ -106,7 +106,7 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
     if(memory&&route?.knowledge!==knowledge)route=null;
     if(memory)places=knowledge.chartPlaces?.(places)??places.filter(p=>knowledge.level(p.id)>=2);
     memory?.layout(view,position,places);
-    const {width,height,scale,x,z,angle,tilt}=view;
+    const {width,height,scale,x,angle,tilt}=view;
     // Resolve the road ink at native phone density, independently of the
     // 3D renderer. A large touch display still gets at most 2.7 MP.
     const limit=touch?Math.min(3,Math.sqrt(2_700_000/(width*height))):2;
@@ -267,11 +267,19 @@ export function createMapChart(world,paths,redraw,knowledge,touch=false){
 // follows the selected route, or the road beneath the car when exploring.
 export function createDrivingMap(canvas,world,paths,knowledge){
   paths=paths.concat(arrivalPaths(world));
-  const c=canvas.getContext('2d');
+  // Keep the little 2D chart off the scene's GPU queue. A route change
+  // never needs to read, blur or copy the live 3D canvas underneath.
+  const c=canvas.getContext('2d',{willReadFrequently:true});
   const size=180,scale=.74,reach=340,ax=size/2,ay=size*.69;
   const memory=knowledge&&createLocalMemory(world,paths,knowledge,reach);
   const layers=[];
   canvas.width=canvas.height=size*2;
+  // Cache the edge falloff in chart space. Fade only the road ink:
+  // the car dot and bearing should retain their contrast at the edges.
+  const across=c.createLinearGradient(0,0,size,0),along=c.createLinearGradient(0,0,0,size);
+  for(const [ramp,stops] of [[across,[.01,.34,.66,.99]],[along,[.03,.26,.71,.87]]]){
+    for(let i=0;i<4;i++)ramp.addColorStop(stops[i],i===0||i===3?'transparent':'#000');
+  }
   let tileX,tileZ,roads,line,source,last,angle,revision,opacity;
   function rebuild(x,z){
     tileX=x;tileZ=z;
@@ -382,6 +390,11 @@ export function createDrivingMap(canvas,world,paths,knowledge){
         c.globalAlpha=layers[i].weight;c.stroke(layers[i].path);
       }
     }
+    c.restore();
+    c.save();
+    c.globalCompositeOperation='destination-in';
+    c.fillStyle=across;c.fillRect(0,0,size,size);
+    c.fillStyle=along;c.fillRect(0,0,size,size);
     c.restore();
     // Show only a bearing, even beyond the map edge. Keep the existing
     // heading mark inside the soft mask, never pin or reveal the turnout.

@@ -13,7 +13,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   const spray=detail?null:varyingProperty('float');
   const snow=live(weather.surfaceSnow),wet=live(weather.surfaceWetness),autumn=live(weather.surfaceAutumn),summer=live(weather.surfaceSummer);
   const viewer=live(world.grassViewer,'vec3'),cemetery=live(world.grassCemetery,'vec3'),compression=detail?live({value:detailVariant===1?.20:detailVariant===2?.40:.30}):.30;
-  material.positionNode=Fn(([],builder)=>{
+  material.positionNode=Fn((_inputs,builder)=>{
     const instance=botanicalFrame(),frame=modelWorldMatrix.mul(instance),root=frame.element(3).xyz,p=positionGeometry.toVar();
     const ribbonId=geometryAttribute('grassRibbonId','float',float(0)),offset=geometryAttribute('grassRibbonOffset','vec2',vec2(0));
     if(!detail){
@@ -58,7 +58,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   material.normalNode=normalViewGeometry;material.maskNode=distance.lessThanEqual(detail?GROUND_DETAIL.end:fade[1]);material.maskShadowNode=material.maskNode;
   // Map may arrive after configureGrassCover; defer its node creation until
   // build so the native glTF texture and alpha mask remain the authoritative asset.
-  const texel=Fn(([],builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
+  const texel=Fn((_inputs,builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
   surfaceLayer(material,'groundcover',50,()=>{
     let grass=mix(vec3(.18,.26,.095),vec3(.76,.95,.42),height),straw=mix(vec3(.24,.20,.10),vec3(.94,.73,.33),height),heath=mix(vec3(.19,.24,.13),vec3(.50,.64,.29),height);
     grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));

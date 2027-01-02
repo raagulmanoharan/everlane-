@@ -7,7 +7,7 @@ for(const temporal of [true,false]){
   const display={renderTarget:new THREE.RenderTarget(1080,499)};
   const phone=phonePresentation(target,{temporal});
   const identity=new THREE.Matrix4();
-  const begin=()=>phone.begin(display,identity,identity,true);
+  const begin=()=>phone.begin(display,identity,identity,true,.82,.28);
   phone.resize(1);
   const first=display.renderTarget;
   begin();
@@ -15,14 +15,18 @@ for(const temporal of [true,false]){
   begin();
   const next=display.renderTarget;
   assert.equal(first!==next,temporal);
+  assert.equal(phone.blur,temporal?.82:0);
   assert.equal(phone.bytes,temporal?1080*499*4:0);
   begin();
   assert.equal(display.renderTarget,first);
   phone.resize(.8);
   begin();
+  assert.equal(phone.blur,0,'no motion through a resize');
   assert.equal(display.renderTarget,first,'a viewport change invalidates the previous image');
   begin();
   assert.equal(display.renderTarget,next);
+  phone.begin(display,identity,identity,false,.82,.28);
+  assert.equal(phone.blur,0,'no motion through a camera cut');
   let disposals=0;
   for(const buffer of new Set([first,next]))buffer.addEventListener('dispose',()=>disposals++);
   phone.dispose();

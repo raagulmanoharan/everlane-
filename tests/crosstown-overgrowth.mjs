@@ -15,7 +15,9 @@ import {botanicalGeometry} from '../src/botanical-runtime.js';
 import {createShrubStandin} from '../src/shrub-standins.js';
 import shrubAtlas from '../src/shrub-standin-atlas.json' with {type:'json'};
 import {buildStreetPlants,streetPlants,streetBushOptions} from '../src/undergrowth.js';
-import {CT_LIMITS,crosstownStreet,worksSurface,avenueTrees} from '../src/crosstown-street.js';
+import {civicWorld} from '../src/civic-spaces.js';
+import {countyStreetExcludes,buildCountyStreetExcludes} from '../src/county-street-plan.js';
+import {CT_LIMITS,crosstownStreet,worksSurface,avenueTrees,alderApron,onAlderApron} from '../src/crosstown-street.js';
 
 const county=readAtlas(),m=county.manifest,plan=crosstownStreet(county);
 const world=Object.assign(Object.create(World.prototype),{county,seed:m.seedNumber,route:createCountyRoute(county),size:64});
@@ -65,10 +67,47 @@ const batchesForTest={
 world.undergrowth={buildStreet:(world,group,points)=>buildStreetPlants(world,group,points,plants,batchesForTest)};
 const tile=x=>64*Math.round(x/64);
 const lots=m.districtLots.filter(l=>l.crosstown&&l.crosstown!=='side');
+const aprons=lots.map(alderApron).filter(Boolean);
+assert.equal(aprons.length,2);
+for(const a of aprons){
+  for(const u of [a.lo+.01,0,a.hi-.01])for(const v of [a.back+.01,-3,a.front-.01]){
+    const {x,z}=civicWorld(a,u,v);
+    assert(countyStreetExcludes(world,x,z,.02,80),'no weeds inside apron, even with cached pavement clearance');
+    assert.deepEqual(buildCountyStreetExcludes(world,x,z,.02,80).next(),{value:true,done:true});
+  }
+  const {x,z}=civicWorld(a,0,a.back-1);
+  assert(!onAlderApron(county,x,z,.1),'keep exposed planting beyond paving');
+}
 const localLots=(ox,oz)=>lots.filter(l=>tile(l.x)===ox&&tile(l.z)===oz);
 function sample(ox,oz){
   const g=new Group();g.userData.ownedGeometries=[];
   for(const _ of buildHill(world,g,ox,oz,localLots(ox,oz))){/* consume cooperative builder */}
+  const lotsHere=localLots(ox,oz);
+  if(lotsHere.length){
+    const {position,uv}=g.children.find(o=>o.name==='Crosstown brick').geometry.attributes;
+    let cursor=0;
+    for(const lot of lotsHere){
+      for(const side of [-1,1]){
+        const opening=(lot.id==='mere-city:lot:10248'&&side===1)||(lot.id==='mere-city:lot:10247'&&side===-1);
+        const upper=cursor+(opening?8:4);
+        const corner=j=>new Vector3().fromBufferAttribute(position,j);
+        assert(corner(cursor+3).equals(corner(upper))&&corner(upper-2).equals(corner(upper+1)),'continuous return at shop lintel');
+        assert(Math.abs(corner(cursor+3).y-corner(cursor).y-4.05)<.0001);
+        if(opening){
+          const gap=corner(cursor+1).distanceTo(corner(cursor+4));
+          assert(Math.abs(gap-lot.depth*.6)<.001,'centre three bays clear for loading or service');
+          const pavement=g.children.find(o=>o.name==='Crosstown concrete').geometry.attributes.position;
+          assert(pavement.count>=48&&pavement.array.every(Number.isFinite));
+        }
+        assert.equal((uv.getX(upper+1)-uv.getX(upper))*4,5,'five upper end bays');
+        assert.equal(uv.getY(cursor+3),uv.getY(upper));
+        assert.equal(uv.getY(upper+2)*4,lot.floors,'one sash per storey');
+        cursor=upper+4;
+      }
+      cursor+=8;
+    }
+    assert.equal(position.count,cursor,'two returns and front and rear walls');
+  }
   const growth=g.children.filter(o=>o.name==='Crosstown growth');
   assert(growth.length<=1,'at most one vegetation batch per tile');
   const geo=growth[0]?.geometry;

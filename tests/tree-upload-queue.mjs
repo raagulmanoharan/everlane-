@@ -50,5 +50,23 @@ await Promise.resolve();await Promise.resolve();
 assert.equal(v.flushUploads(Infinity,1),1);assert(close.full);assert(!far.full);
 assert.equal(v.flushUploads(Infinity,1),1);assert(far.full);
 await Promise.all([...v.pending]);v.release(close);v.release(far);
-for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);v.batches.dispose();g.dispose();material.dispose();
-console.log('PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.');
+for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);
+
+
+// A moving eye should favour upcoming trees, but
+// re-rank completed work on a reversal, without dropping the other jobs.
+const ahead=make(6),behind=make(-6),passed=make(-1);
+for(const r of [behind,passed,ahead]){v.records.set(r.plan.id,r);v.request(r,'full');}
+await Promise.resolve();await Promise.resolve();
+v.setTravelPriority({x:1,z:0},.63);
+v.flushUploads(Infinity,1);
+assert(ahead.full&&!behind.full&&!passed.full);
+v.setTravelPriority({x:-1,z:0},.63);
+v.flushUploads(Infinity,1);
+assert(behind.full&&!passed.full);
+v.setTravelPriority(null,0);
+assert.equal(v.generator.lead,null);
+await v.settled();
+for(const r of [behind,passed,ahead]){assert(r.full);v.release(r);}
+v.batches.dispose();g.dispose();material.dispose();
+console.log('PASS: upload budget, travel priority, reversal, backpressure, retirement, startup drain and release.');

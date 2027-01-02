@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
-import {createSceneBudget,renderPixelLimits,presentationPixelRatio,SCENE_TIERS} from '../src/performance-policy.js';
+import {createSceneBudget,renderPixelLimits,presentationPixelRatio,SCENE_TIERS,PHONE_TIERS} from '../src/performance-policy.js';
 import {createRenderBudget} from '../src/render-budget.js';
+// Continuous mobile card/geometry handover at 90 km/h. Keep coverage
+// complementary at every step of a promotion or demotion.
+for(let i=0;i<=14;i++){
+ const [a,b]=PHONE_TIERS.map(t=>t.trees);
+ const [,meshEnd,start,end]=a.map((x,k)=>x+(b[k]-x)*i/14);
+ assert(meshEnd<start&&end<=78);
+ assert((end-start)*30/25>=11.99,'leave time to blend at speed');
+ assert(end-start<=12,'avoid a persistent band of dotted silhouettes');
+}
 const step=(b,seconds,ms,options={})=>{for(let t=0;t<seconds*1000;t+=ms)b.update(ms,options);};
 for(const [w,h] of [[480,270],[1366,768],[1920,1080],[2560,1440],[3840,2160],[7680,4320]])for(const dpr of [1,1.25,2,3]){
  const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr);
@@ -57,3 +66,15 @@ step(blocked,.8,60,pressure);assert.equal(blocked.state.tier,1);
 step(blocked,1.3,60,pressure);assert.equal(blocked.state.tier,2);
 step(blocked,2.9,60,pressure);assert.equal(blocked.state.tier,3);
 assert(blocked.pixelReductionReady,'sustained sub-20 Hz load must unlock pixel scaling inside five seconds');
+
+// A missed refresh at 60 Hz puts a saturated device near 30 fps.
+// A 30 Hz cap alone or a busy JS callback must not trigger the fast path.
+const gpu30=createSceneBudget(),capped30=createSceneBudget(),busy30=createSceneBudget();
+for(const budget of [gpu30,capped30,busy30]){
+ step(budget,2,1000/30,{gpuBackpressure:budget!==capped30,cpuMs:budget===busy30?29:8});
+ assert.equal(budget.state.tier,budget===gpu30?2:1);
+}
+step(gpu30,3,1000/30,{gpuBackpressure:true,cpuMs:8});
+assert(gpu30.pixelReductionReady);
+gpu30.reset();
+assert(!gpu30.pixelReductionReady);

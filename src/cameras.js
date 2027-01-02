@@ -28,7 +28,7 @@ function clipBoom(a,b,box,end){
 }
 
 /** First-person eye and stable, terrain-aware third-person chase camera. */
-export function createDrivingCameras(camera,world,cockpit){
+export function createDrivingCameras(camera,world,cockpit,reducedMotion=null){
   let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
   // Desktop compatibility mode can share the phone's render budget.
   const phone=world.mobile&&globalThis.document?.documentElement?.dataset.device!=='desktop';
@@ -167,15 +167,17 @@ export function createDrivingCameras(camera,world,cockpit){
       // Clear the roof on small screens. Ease back slightly to preserve
       // the sedan's size, and release the lift on a deliberate orbit.
       const lift=phone ? 1-smoothstep(Math.abs(tracking.orbit),.08,.9) : 0;
-      const distance=6.6-.14*pace+.15*lift;
-      const height=clamp(2.18-pitch*4-.13*pace+.26*lift,1.7,5.4);
+      // Pull the boom in as the field widens. Keep the car large while
+      // bringing the shoulder and fast-moving foreground into view.
+      const distance=6.00-(reducedMotion?.matches ? .10 : .10+.30*pace)*pace+.14*lift;
+      const height=clamp(1.94-pitch*4+.22*lift,1.52,5.4);
       // Follow the road's vertical attitude, not suspension chatter. The
       // bounded, damped chassis pitch also works on elevated roads and jumps;
       // no expensive terrain probes or route-specific camera overrides.
       const slope=Math.tan(followGrade)*Math.cos(tracking.orbit);
       offset.set(Math.sin(direction)*distance,height-slope*distance,Math.cos(direction)*distance);
       desired.copy(position).add(offset);
-      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.44+.32*lift+Math.tan(followGrade)*1.5;
+      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.36+.28*lift+Math.tan(followGrade)*1.5;
       // Preview the turn at speed and respect a deliberate orbit.
       const look=lead*(1-smoothstep(Math.abs(yaw),.08,.9));
       target.x+=followHeading.z*look;target.z-=followHeading.x*look;
@@ -208,7 +210,7 @@ export function createDrivingCameras(camera,world,cockpit){
       if(boom<1)camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);
       camera.up.set(0,1,0);camera.lookAt(target);
     }
-    const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58+pace*1.25;
+    const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58+pace*(reducedMotion?.matches?1.25:6);
     let fov=destinationFov;
     if(transition){
       transition.elapsed+=dt;

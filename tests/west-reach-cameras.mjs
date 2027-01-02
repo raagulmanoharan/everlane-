@@ -42,7 +42,11 @@ function frame(i,lane,direction,yaw,pitch,advance=0,snap=true){
     for(const x of [-1,1])for(const y of [-1,1])
       clear(point.set(x,y,-1).unproject(camera),'Near plane cuts arch '+label);
   }
-  if(yaw===0&&pitch===.025)assert.ok(camera.position.distanceTo(car.position)>6.6,'Rear view shortened');
+  if(yaw===0&&pitch===.025){
+    const radius=Math.hypot(camera.position.x-p.x,camera.position.z-p.z);
+    const full=6-.10*T.MathUtils.smoothstep(15,4,37);
+    assert(Math.abs(radius-full)<.001,'Tunnel must leave the full chase boom clear '+label);
+  }
 }
 // Test against the rendered vault, ribs and service lamps, independently
 // of the clearance model. Include the high orbit at both portals.

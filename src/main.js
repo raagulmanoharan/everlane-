@@ -1,3 +1,4 @@
+import {selectBackend} from './render/select-backend.js';
 import {driveMetrics} from './render/drive-metrics.js';
 import {compileDeparture} from './render/opening-variants.js';
 import {simulationWindow} from './simulation-window.js';
@@ -110,6 +111,11 @@ try {
   // The atlas and the light probe are independent of GPU initialization.
   // Start both before waiting for the adapter or decoding the cabin.
   // Generate the shared volume while the county and cabin are in flight.
+  const backendReady=selectBackend({
+    gpu:navigator.gpu,canvas:$('mobile-surface')??undefined,
+    choice:new URLSearchParams(location.search).get('renderer'),
+    createCanvas:()=>document.createElement('canvas')
+  });
   const density=prepareCloudDensity(COUNTY.seed);
   void density.catch(()=>{});
   const surveyDownload=departure?fetch(new URL('../assets/alder-opening.bin.gz',import.meta.url),
@@ -118,9 +124,10 @@ try {
   void countyReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
+  const backend=await backendReady;
   const renderer=await createGameRenderer({
-    desktopGL:!mobile&&(!navigator.gpu||new URLSearchParams(location.search).get('renderer')==='gl'),
-    width:v.width,height:v.height,mobile,safe,recovery:reduced,canvas:$('mobile-surface')??undefined,
+    forceGL:backend.gl,
+    width:v.width,height:v.height,mobile,safe,recovery:reduced,canvas:backend.canvas,
     pixelRatio:presentationPixelRatio(v.width,v.height,devicePixelRatio,mobile,reduced),
     onLost(_info,webGPU){
       graphicsLost=true;
@@ -255,7 +262,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);renderer.initTexture(environment.preRainDust.texture);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world,[...headlamps.lights,cockpit.cabinFill,environment.lightning.light]);
+  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin','touring'].includes(params.get('audio'))?params.get('audio'):journey.free?'muscle':'touring'}),nightLighting=createNightLighting(scene,world,[...headlamps.lights,cockpit.cabinFill,environment.lightning.light]);
   cockpit.glazing.onWipe=drivingAudio.wipe;
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   post.lens.setFixtures(nightLighting.streetLights);
@@ -315,6 +322,14 @@ try {
       cloudCover:rain?.99:.90,wetness:rain?1:.62,mist:rain?.84:.66,wind:.26});
     forceCloudUpdate=true;
   }
+  // Leave the rain system and season clock alone. A free drive starts
+  // in the rising light, then follows the ordinary half-hour solar cycle.
+  if(journey.free&&!savedPose&&!lab&&(!params.has('time')||params.get('time')==='golden')){
+    if(onCrosstown||params.get('time')==='golden'){
+      environment.setState({solarElapsed:1800*(params.get('time')==='golden'?7.302:7.279)});
+      forceCloudUpdate=true;
+    }
+  }
   let paused=true;
   const parked=new Set(['brake']),motion={};
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -365,7 +380,7 @@ try {
   // the view. This is also before the initial physical collision patch.
   await Promise.all([world.scannedProps.prepare(position),world.headlandModels?.prepare(position)]);
   await ui.progress('Preparing the drive…',68);
-  const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
+  const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig,journey.free&&params.get('tune')!=='touring');
   const yieldOpening=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
   const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true,yieldOpening});
   const reach=installReach({route:reachRoute,storage:westPreview?browserStorage:undefined,preview:westPreview,
@@ -426,7 +441,7 @@ try {
   const wreckNotice=$('wreck-notice');
   if(touchDevice)wreckNotice.textContent='Engine disabled · Game → Repair and reset car';
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
-  const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
+  const cameras=createDrivingCameras(camera,world,cockpit,reduceMotion),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Start in the actual car, with the local driving surface fully resident.
   await ui.progress('Loading nearby terrain…',72);
@@ -935,7 +950,7 @@ try {
     cockpit.coachwork.update(dt,position,cameras.mode==='third-person'&&cover<.5,mobile||quality.state.reflectionTier==='reduced');
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
     const shore=story?.coastal;
-    const draw=()=>cockpit.update(shore?.kph??Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));if(opening)openingPass=post.renderOpening(yieldOpening);else post.render(dt);});
+    const draw=()=>cockpit.update(shore?.kph??Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),chase:cameras.mode==='third-person',reduced:reduceMotion.matches,reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));if(opening)openingPass=post.renderOpening(yieldOpening);else post.render(dt);});
     if(shore)story.renderShore(draw);else draw();
     photography.render();
     if(valid)journal?.update(dt,position);
@@ -977,6 +992,8 @@ try {
       if(stage>progress){progress=stage;ui.progress('Preparing the view…',stage,{paint:false});}
     });
   }finally{renderer.setRenderTarget(previousTarget);}
+  await cockpit.coachwork.compile();
+  await post.compilePresentation();
   await ui.progress('Checking the view…',99);
   render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
   // Keep more than 2.8 km of surveyed reserve even if connectivity
@@ -1059,6 +1076,8 @@ try {
     accumulator-=count/60;
     pendingSteps+=count;
     if(!submit){
+      if(count&&engineTime>=readyAt&&!story?.coastal&&!qaReplayController?.active)
+        drivingAudio.followCrank(physics.drivetrain);
       if(!graphicsLost)prepareWhileGpuBusy(world,{desktop:true});
       return;
     }
@@ -1086,6 +1105,7 @@ try {
     if(budgetActive)touch?.meters(Math.abs(lastVelocity),physicsSteps);
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;
+    if(driving&&renderer.userData.runtime.probe)renderer.userData.runtime.probe(callbackMs,physicsSteps);
     world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});
     if(qaNativeTracing){
       qaNativeFrames.push({frame:frames,elapsedMs:elapsed*1000,simulationDt:dt,physicsSteps,callbackMs,
@@ -1172,8 +1192,15 @@ try {
   window.__everwild={driveMetrics:()=>({...metrics.read(),frames,speed:Math.abs(lastVelocity)*3.6,
     backend:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL2',queue:renderer.userData.runtime.frameQueue.state,
     chunks:world.chunks.size,lateGround:world.lateGroundUpdates||0,drawCalls:renderer.info.render.drawCalls,
-    triangles:renderer.info.render.triangles}),snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,recoveryGraphics:reduced,riderPhase:story?.riderPhase,roadsideHint:!!story?.roadsideHint,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
+    triangles:renderer.info.render.triangles}),snapshot:()=>({tyreWake:tyreSpray.state,damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,homecoming:reach.state,renderProfile:mobile?'mobile':'desktop',safeGraphics:safe,recoveryGraphics:reduced,riderPhase:story?.riderPhase,roadsideHint:!!story?.roadsideHint,clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal?.state,mode:journey.mode,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
+  // No readbacks or per-frame logging in a normal drive. A benchmark
+  // explicitly enables the trace after start and reads it once at the end.
+  if(params.get('stats')==='1'){
+    const {installDriveProbe,attachDriveReport}=await import('./render/drive-probe.js');
+    installDriveProbe(window.__everwild,renderer,post,()=>rendererDiagnostics(renderer));
+    attachDriveReport(window.__everwild);
+  }
   if(__STORY_QA__&&params.has('qa')&&story)
   {
     window.__everwild.narrative=story.qa;

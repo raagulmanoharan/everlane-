@@ -60,7 +60,7 @@ class GlassLighting extends PhysicalLightingModel {
       const skyLight=sky.mul(smoothstep(.99,1.42,pane.y).mul(.48).add(.25));
       const response=weight.add(fill);
       const reflected=skyLight.mul(fill).add(light.mul(weight)).div(response.max(.001));
-      const f=response.mul(mix(rear.mul(.098).add(.235),.78,edge))
+      const f=response.mul(mix(rear.mul(.119).add(.271),.83,edge))
         .mul(float(1).sub(rear.mul(shoulder).mul(.28)));
       // The dark ceramic mask and the exterior grid treatment
       // stay on the outside of the backlight. No overlay in cockpit view.

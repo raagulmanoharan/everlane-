@@ -53,6 +53,9 @@ export function createUnderstoryBatches(scene,{shadows=true}={}){
      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;
      mesh.receiveShadow=true;mesh.castShadow=shadows&&stage.high===true;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
+     // One representative of each full shrub layout is compiled at
+     // departure even when only the distant cards are visible.
+     if(stage.high&&prototype.kind==='shrub')mesh.userData.departureLayout='shrub-'+index;
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();

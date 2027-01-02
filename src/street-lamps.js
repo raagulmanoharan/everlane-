@@ -6,7 +6,7 @@ export function residentialLampsNear(world,z,radius=64){
  const lots=world.buildingLotsNear(z,radius+160,undefined,false),homes=lots.filter(l=>l.housing&&!l.fogTown),result=[];
  if(!homes.length)return result;
  const blocks=new Map(lots.filter(l=>l.neighborhood).map(l=>[l.neighborhood.id,l.neighborhood]));
- const lines=[...[-1,1].map(side=>({id:'front:'+side,side,offset:q=>world.roadHalfWidth(q)+2.55,inside:-side,valid:q=>homes.some(l=>!l.residentialRow&&l.side===side&&Math.abs(l.routeZ-q)<32)}))];
+ const lines=[-1,1].map(side=>({id:'front:'+side,side,offset:q=>world.roadHalfWidth(q)+2.55,inside:-side,valid:q=>homes.some(l=>!l.residentialRow&&l.side===side&&Math.abs(l.routeZ-q)<32)}));
  for(const b of blocks.values())for(const side of b.sides)lines.push({id:'rear:'+b.id+':'+side,side,offset:()=>b.laneOffset+2.8,inside:-side,valid:q=>Math.abs(q-b.z)<b.end-12});
  for(const line of lines)for(let cell=Math.ceil((z-radius-(line.side<0?14:0))/28);cell*28<z+radius;cell++){
   const q=cell*28+(line.side<0?14:0);if(Math.abs(q-z)>radius||!line.valid(q))continue;

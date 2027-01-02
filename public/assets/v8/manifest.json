@@ -1,0 +1,99 @@
+{
+  "title": "1953 Studebaker Idle up to 6000rpm",
+  "author": "lonemonk",
+  "page": "https://freesound.org/people/lonemonk/sounds/238847/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://cdn.freesound.org/previews/238/238847_230160-hq.mp3",
+  "sha256": "f845bd08f86550bfe8da7354a7a964165911b9ac89d162bc5d86d75747715a8e",
+  "changes": "Mono, filtered, order tracked, retimed, looped and level matched.",
+  "takes": [
+    {
+      "seconds": [
+        35.25,
+        38.85
+      ],
+      "rpm": 1020,
+      "outputs": {
+        "chevy-1020.ogg": "60bc9fa9ac338337625cad7ea8a359bba991c5e8dc14f94f2f85a690313cfbd8",
+        "chevy-1020.mp3": "4ae3ccd908b5c21f6af54b62e665b55b376b2aec96cb8d04de2098d9a477bd2b"
+      }
+    },
+    {
+      "seconds": [
+        3.45,
+        5.65
+      ],
+      "rpm": 1440,
+      "outputs": {
+        "chevy-1440.ogg": "8cde31977e2cae45957b114ef357c286f0b0d3455e8e63f27a6051e5fc962247",
+        "chevy-1440.mp3": "b2933a5af1c752b84c69dfda285d3b94db38b1fb5414f433c8a2b2e19a5f9942"
+      }
+    },
+    {
+      "seconds": [
+        7.9,
+        10.3
+      ],
+      "rpm": 1800,
+      "outputs": {
+        "chevy-1800.ogg": "da27367c0cca540b44295753486bff3ebfbbf96243e34d4ce35f16bd6fb8399c",
+        "chevy-1800.mp3": "88ac9c1fd6aeee75104290942a9eea7e0f58be0bb0215d547dd94f52cf0a5176"
+      }
+    },
+    {
+      "seconds": [
+        13.8,
+        16.3
+      ],
+      "rpm": 2250,
+      "outputs": {
+        "chevy-2250.ogg": "334676ed3a0f5ed7b877457f078101c0ca73a4100919707c19800e403e796466",
+        "chevy-2250.mp3": "569bc146f7ea4294484dea97ef010e038e16c58d48212dbf474fc9138dc43317"
+      }
+    },
+    {
+      "seconds": [
+        18.3,
+        20.6
+      ],
+      "rpm": 2820,
+      "outputs": {
+        "chevy-2820.ogg": "0d6d82653783eca46cce7db2bd6eb92b66e6e5698e5130fb2445e3656e9e059e",
+        "chevy-2820.mp3": "e7334f406baaeb2f3fdc2eeef9c21a14ed7532d5684a92494268e53b47f1a834"
+      }
+    },
+    {
+      "seconds": [
+        21.35,
+        23.55
+      ],
+      "rpm": 3540,
+      "outputs": {
+        "chevy-3540.ogg": "0da4f87d2cabfc24884fedf8513a6fe985f00302f0000c167f7ce6c6f1cd0b43",
+        "chevy-3540.mp3": "9d10430087f5883a0f19abecb6d99489078249f834f55ee089d49bca018afe98"
+      }
+    },
+    {
+      "seconds": [
+        24.1,
+        26.5
+      ],
+      "rpm": 4500,
+      "outputs": {
+        "chevy-4500.ogg": "12980007e71ef1ea76806073073ac6408e7813e45212ed494474b69fba390b0f",
+        "chevy-4500.mp3": "dc37ff3fa3ed46def7d6ef14746690e530e2c80c0ac9172bc47fb81df6d09d6f"
+      }
+    },
+    {
+      "seconds": [
+        30,
+        32.43
+      ],
+      "rpm": 5580,
+      "outputs": {
+        "chevy-5580.ogg": "7e267bb6bec5c9b4fe808063608f1f4c71867c2ddf6865af203268e5b2dc9ec0",
+        "chevy-5580.mp3": "63f41b34c16ae3666313c0f02f70afe4b29f9c9f2c2d85da93f4d58a19811081"
+      }
+    }
+  ]
+}

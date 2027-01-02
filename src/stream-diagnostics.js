@@ -5,7 +5,7 @@ const phases=['opening','recovery','driving'];
 const limits=[.25,.5,1,2,4,8,16,32,64,128,256,Infinity];
 export function createStreamDiagnostics({capacity=128,slowMs=2,now=()=>performance.now()}={}){
   if(!Number.isInteger(capacity)||capacity<1||capacity>512||!Number.isFinite(slowMs)||slowMs<0)throw Error('Invalid streaming diagnostic bounds');
-  const totals=new Map(),events=new Array(capacity);
+  const totals=new Map(),events=Array.from({length:capacity});
   let cursor=0,eventCount=0,phase='driving',pending=0,maxPending=0,activeBuildAgeMs=0,maxBuildAgeMs=0;
   for(const p of phases)for(const stage of stages)totals.set(p+':'+stage,{phase:p,stage,count:0,totalMs:0,maxMs:0,over2:0,over4:0,errors:0,histogram:new Uint32Array(limits.length)});
   return {

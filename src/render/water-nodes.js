@@ -10,7 +10,7 @@ export function applyWaterSpectrum(material,uniforms,waves){
   // Attribute selection must happen during build because one shared material
   // can be used by both surveyed shore meshes and small authored basins.
   material.userData.waterDepthFallback=8;
-  const bathymetry=Fn(([],builder)=>{
+  const bathymetry=Fn((_inputs,builder)=>{
     return builder.geometry.hasAttribute('waterDepth')?waterDepthAttribute:float(8);
   })();
   // World-space wave groups travel at different speeds. Advect short crests
@@ -39,7 +39,7 @@ export function applyWaterSpectrum(material,uniforms,waves){
   // local survey frame from the beacon offsets and the rigid site rotation.
   // As in islandShelf(), the centre is three metres along local -Z from the
   // optic. Follow the irregular ledge and outer revetment around it.
-  const shoal=Fn(([],builder)=>{
+  const shoal=Fn((_inputs,builder)=>{
     if(!builder.geometry.hasAttribute('waterLandmark'))return margin;
     const x=dot(landmark.xy,modelWorldMatrix.element(0).xz).negate();
     const z=float(3).sub(dot(landmark.xy,modelWorldMatrix.element(2).xz));
@@ -110,7 +110,7 @@ function shoreRadiance(sky,d){
 export function applyWaterSky(material,u){
   // EnvironmentNode supplies the reflection direction for the specular lobe
   // and the surface normal for diffuse irradiance. GGX/Fresnel remains native.
-  material.envNode=Fn(([],builder)=>{
+  material.envNode=Fn((_inputs,builder)=>{
     const d=normalize(builder.context.getUV()),s=normalize(live(u.waterSkySun,'vec3'));
     const coords=vec2(atan(d.x,d.z.negate()).div(Math.PI*2).add(.5),asin(d.y.clamp(0,1)).div(Math.PI/2));
     const field=mix(sampleLive(u.waterSkyPrevious,coords),sampleLive(u.waterSkyCurrent,coords),live(u.waterSkyBlend));

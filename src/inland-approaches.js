@@ -63,7 +63,7 @@ function hill({at,piece}) {
   }
 }
 
-function garden({at,plant,piece,structures}) {
+function garden({plant,piece,structures}) {
   // Match each cap exactly to a retained pier of the old walled garden.
   // Frosted lanterns use the shared luminous finish, with no light objects.
   const piers = structures.filter(b => b.solid && b.h===3.6 && b.w===1);

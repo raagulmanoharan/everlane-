@@ -122,7 +122,7 @@ export function createWorldBackdrop(world){
   }
   g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5000,0),Math.hypot(settings.size*.72,15000));
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
-  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index],cutouts[index]));
+  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index],reduction[index],cutouts[index],!world.mobile));
   const sector=sectors.get(g);yield* sector.updateBounds();
   const mesh=sector.group;
   for(const surface of mesh.children)surface.renderOrder=2000+index;

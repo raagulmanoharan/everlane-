@@ -119,10 +119,18 @@ export function createLensGlare(camera,sun) {
         const across=spread.x.mul(spread.x),vertical=spread.y.mul(spread.y);
         const line=float(1).div(across.mul(49).add(vertical.mul(42000)).add(1));
         const rolloff=float(1).sub(smoothstep(.06,.50,across));
-        const glint=line.mul(rolloff).mul(vec3(.044,.057,.063));
+        // Two internal reflections follow the optical axis. Only
+        // sunlight excites the amber image and the longer horizontal
+        // streak. Both inherit the pupil's occlusion and rain response.
+        const sunOnly=float(1).sub(optics.y);
+        const glint=line.mul(rolloff).mul(mix(vec3(.044,.057,.063),vec3(.055,.081,.093),sunOnly));
+        const image=uv().sub(.5).mul(screen).add(axis.mul(1.23)).div(optics.w);
+        const iris=dot(image,image);
+        const rim=smoothstep(.002,.006,iris).mul(float(1).sub(smoothstep(.006,.013,iris)));
+        const ghostTint=vec3(.041,.018,.004).mul(rim).mul(sunOnly).mul(smoothstep(.08,.39,length(axis)));
         const ghostStrength=smoothstep(.04,.29,length(axis)).mul(ghost);
         glare.assign(ring.mul(.041).add(scatter.mul(.126)).mul(tint)
-          .add(glint).add(vec3(.005,.013,.011).mul(ghostStrength)).mul(pupil));
+          .add(glint).add(ghostTint).add(vec3(.012,.031,.026).mul(ghostStrength)).mul(pupil));
       });
       return glare;
     })();

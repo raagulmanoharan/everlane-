@@ -1,3 +1,4 @@
+import {streetVisibility} from './street-occlusion.js';
 import {Box3,BufferAttribute,Frustum,Matrix4,Vector3} from 'three';
 import {markDirtyPrefix} from './upload-ranges.js';
 
@@ -47,8 +48,9 @@ export function indexCountyView(mesh,pieces,fadeEnd,pad,world){
   eye.setFromMatrixPosition(camera.matrixWorld).sub(origin.setFromMatrixPosition(mesh.matrixWorld));
   let dirty=coverage&&version!==coverage.version;
   if(coverage)version=coverage.version;
+  const occluded=streetVisibility(camera);
   for(const tile of tiles){
-   const visible=camera.isArrayCamera||frustum.intersectsBox(tile.box)&&tile.box.distanceToPoint(eye)<=fadeEnd+1;
+   const visible=camera.isArrayCamera||frustum.intersectsBox(tile.box)&&tile.box.distanceToPoint(eye)<=fadeEnd+1&&!occluded?.(tile.box,mesh.matrixWorld.elements);
    if(visible!==tile.visible){tile.visible=visible;dirty=true;}
   }
   if(!dirty)return;

@@ -1,3 +1,4 @@
+import {terrainCoverage} from './render/terrain-coverage.js';
 import {fitStaticBounds} from './render/static-bounds.js';
 import {createSkyAccess} from './render/sky-access.js';
 import {channels as groundChannels} from './opening-survey.js';
@@ -438,7 +439,7 @@ export class World {
   regionAt(z,x) { if(this.county){const r=this.county.regionAt(z);return x===undefined?r:districtRegion(r,this.county.districts.at(x,z));}this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
   barrierAt(side,z) {
     if(!this.highwayActive(z))return {kind:'none',type:'none',height:0,bottom:0,offset:0};
-    this.roadside ||= createRoadsidePlanner(this.seed,{contained:roadOnly(this),curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
+    this.roadside ||= createRoadsidePlanner(this.seed,{contained:roadOnly(this),curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
     return this.roadside.sample(side,z);
   }
   roadsideNear(z,radius=96) {
@@ -1152,6 +1153,7 @@ export class World {
       surface.renderOrder=1100;
       group.add(surface);
     }
+    group.userData.applyCoverage=yield* terrainCoverage(g,ox,oz);
     yield* this.buildHighwayProfile(ox,oz,group,{length:2048,step:4,lower:.035});
     for(const side of [-1,1])yield* this.buildRibbon(oz,ox,z=>side*(this.roadHalfWidth(z)-.25)-.055,z=>side*(this.roadHalfWidth(z)-.25)+.055,this.paintMaterial,group,.035,undefined,2048,4,false,true);
     return{group,samples,oz,key};

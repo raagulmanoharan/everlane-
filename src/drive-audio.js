@@ -183,6 +183,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     ignition.finish();disposed=true;requested=false;session(false);status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,restore,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,holdRecollection,setNarrativeMix,
+    followCrank(drivetrain){if(running())recordedAudio?.followCrank(drivetrain);},
     // Keep the user's volume independent of the final master fade. This also
     // covers switch clicks, wipers and the limiter's other shared sources.
     storyOutput(level){

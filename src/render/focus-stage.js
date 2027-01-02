@@ -4,7 +4,7 @@ import {dippedBeam,reflectorCos} from './low-beam.js';
 import {stageBindings} from './stage.js';
 import {createNativeClip,createSoftOcclusion,createWetReflection,createThinSurfaceFog,createVolumeComposite} from './optical-compositors.js';
 export function focusStage(uniforms){
- const {vUv,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamUp,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamUp":"vec3","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
+ const {vUv,inverseViewProjection,previousViewProjection,motionAmount,chase,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamUp,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","chase":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamUp":"vec3","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
 
 	const nativeClip = createNativeClip();
 
@@ -281,7 +281,12 @@ export function focusStage(uniforms){
 		// Camera reprojection, only on scenery beyond the car. Three bounded taps
 		// imitate a short shutter without history buffers or temporal ghost trails.
 
-		If( motionAmount.greaterThan( 0. ).and( distance.greaterThan( 10. ) ).and( depth.lessThan( .9999999 ) ), () => {
+		// At the sides let the near verge carry the strongest sense of speed.
+		// Keep the centre deep enough for the far bumper in a moving orbit.
+		const edge = smoothstep(.22,.39,abs(frameUV.x.sub(.5))).mul(chase);
+		const start = mix(10.,8.8,chase).sub(edge.mul(6.3));
+
+		If( motionAmount.greaterThan( 0. ).and( distance.greaterThan( start ) ).and( depth.lessThan( .9999999 ) ), () => {
 
 			const world = (inverseViewProjection.mul( nativeClip( frameUV, depth ) )).toVar();
 			world.divAssign( world.w );
@@ -289,8 +294,8 @@ export function focusStage(uniforms){
 
 			If( prior.w.greaterThan( 0. ), () => {
 
-				const motion = (frameUV.sub( nativeScreen( prior ) ).mul( resolution ).mul( .46 )).toVar();
-				motion.mulAssign( min( 1., div( 4.2, max( length( motion ), .0001 ) ) ) );
+				const motion = (frameUV.sub( nativeScreen( prior ) ).mul( resolution ).mul( mix(.46,.72,chase) )).toVar();
+				motion.mulAssign( min( 1., div( mix(4.2,8.,chase), max( length( motion ), .0001 ) ) ) );
 				motion.divAssign( resolution );
 				const trail = (color).toVar();
 				const total = (float( 1. )).toVar();
@@ -306,7 +311,7 @@ export function focusStage(uniforms){
 
 				} );
 
-				color.assign( mix( color, trail.div( total ), motionAmount.mul( smoothstep( 10., 22., distance ) ) ) );
+				color.assign( mix( color, trail.div( total ), motionAmount.mul( smoothstep( start, mix(22.,14.,chase).sub(edge.mul(8.)), distance ) ) ) );
 
 			} );
 

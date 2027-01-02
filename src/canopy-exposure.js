@@ -6,8 +6,10 @@ const index=(x,y,z)=>(z*n+y)*n+x;
 const directions=[[0,1,0],[.7,.7,0],[-.7,.7,0],[0,.7,.7],[0,.7,-.7]];
 function buildSkyRays(){
  const cells=new Uint16Array(n*n*n*directions.length*8);
+ const offsets=new Uint32Array(n*n*n);
  let cursor=0;
  for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  offsets[index(x,y,z)]=cursor;
   for(const [dx,dy,dz] of directions){
    for(let s=1;s<=7;s++){
     const a=Math.round(x+dx*s),b=Math.round(y+dy*s),c=Math.round(z+dz*s);
@@ -17,7 +19,7 @@ function buildSkyRays(){
    cursor++;
   }
  }
- return cells;
+ return {cells,offsets};
 }
 let rays;
 
@@ -43,20 +45,32 @@ export function canopyExposure(geometry){
    density[index(ix+dx,iy+dy,iz+dz)]+=area*(dx?fx:1-fx)*(dy?fy:1-fy)*(dz?fz:1-fz);
   }
  }
- const sky=rays??=buildSkyRays();
- let cursor=0;
- for(let i=0;i<density.length;i++){
+ const {cells:sky,offsets}=rays??=buildSkyRays();
+ // Sampling only visits the corners bounding a real leaf. Empty margins
+ // and gaps need no sky integration. Use a negative sentinel since a
+ // fully enclosed sample can legitimately underflow to zero.
+ light.fill(-1);
+ function exposure(i){
+  if(light[i]>=0)return light[i];
+  let cursor=offsets[i];
   let visible=0;
   for(let d=0;d<directions.length;d++){
    let optical=density[i]*.35;
    for(let cell=sky[cursor++];cell;cell=sky[cursor++])optical+=density[cell-1];
-   visible+=Math.exp(-optical*.85);
+   visible+=optical===0?1:Math.exp(-optical*.85);
   }
   light[i]=visible/directions.length;
+  return light[i];
  }
  return (x,y,z)=>{
   const a=cell(x,0),b=cell(y,1),c=cell(z,2),ix=Math.min(n-2,Math.floor(a)),iy=Math.min(n-2,Math.floor(b)),iz=Math.min(n-2,Math.floor(c)),fx=a-ix,fy=b-iy,fz=c-iz;
-  let value=0;for(let dz=0;dz<2;dz++)for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)value+=light[index(ix+dx,iy+dy,iz+dz)]*(dx?fx:1-fx)*(dy?fy:1-fy)*(dz?fz:1-fz);
-  return value;
+  // The eight neighbours are contiguous pairs. Preserve accumulation
+  // order for the byte-quantised shading shared by every detail level.
+  const i=index(ix,iy,iz),j=i+n*n;
+  const x0=1-fx,y0=1-fy,z0=1-fz;
+  return exposure(i)*x0*y0*z0+exposure(i+1)*fx*y0*z0+
+   exposure(i+n)*x0*fy*z0+exposure(i+n+1)*fx*fy*z0+
+   exposure(j)*x0*y0*fz+exposure(j+1)*fx*y0*fz+
+   exposure(j+n)*x0*fy*fz+exposure(j+n+1)*fx*fy*fz;
  };
 }

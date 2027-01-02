@@ -5,6 +5,15 @@ import {resolve} from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
+  performance: [
+    'golden-drive','sport-drive','driving-cameras','coachwork','environment-weather-input','gloomy-weather',
+    'drive-benchmark','shader-departure','street-occlusion','plant-shadow-visibility','drive-continuity','v8-rendering',
+    'terrain-sectors','county-view','grass-rows','county-grass-patches','grass-cover','understory-batches',
+    'plant-visibility','vegetation-upload-ranges','tree-page-visibility','postprocessing','performance-policy',
+    'render-budget','gpu-frame-queue','webgpu-frame-timing','gl-frame-timing','webgpu-render-counters','phone-performance',
+    'entry-device','camera-transitions','drive-starts','stream-work-budget','opening-frame',
+    'stream-publication-budget','stream-arrival-budget','vehicle-handling','tyre-spray','tyre-debris'
+  ],
   phone: [
     'stream-arrival-budget','stream-publication-budget','understory-batches','vegetation-upload-ranges',
     'entry-device','phone-performance','phone-driving-memory','phone-county','county-streaming','mobile-world','texture-delivery','cloud-cache','mobile-weather',
@@ -25,11 +34,11 @@ const suites = {
     'architecture-materials', 'architectural-glass',
     'county-landforms', 'county-landform-shading', 'regional-cutting', 'county-junction-guidance', 'groundcover-colonies', 'groundcover-height', 'grass-blade-profile', 'sad-hill-woodland', 'qa-groundcover-layers', 'reclaimed-settlements',
     'highway-strip-owner', 'county-surface-context', 'county-silhouettes', 'county-junction-readability', 'county-settlements', 'county-street-lighting', 'county-material-lighting', 'county-summits', 'county-rail-safety', 'county-water-ownership', 'grass-cover', 'coast-verge', 'groundcover-detail', 'tree-fidelity', 'surface-details-streaming', 'landmark-fidelity', 'fidelity-terrain', 'cloud-cache', 'water-material', 'shore-profile', 'terrain-sampling', 'terrain-relief', 'qa-replay-contract',
-    'county-atlas', 'river-of-hills', 'river-road-visibility', 'river-road-backdrop', 'road-engineering', 'county-masterplan', 'county-districts', 'coastal-county', 'county-streaming', 'entry-device', 'volumetric-fog', 'xz-fog', 'fog-streaming-cover', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'persistent-wet-weather', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
+    'county-atlas', 'county-access', 'river-of-hills', 'river-road-visibility', 'river-road-backdrop', 'road-engineering', 'county-masterplan', 'county-districts', 'coastal-county', 'county-streaming', 'entry-device', 'volumetric-fog', 'xz-fog', 'fog-streaming-cover', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'persistent-wet-weather', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
     'old-growth-grove', 'sad-hill', 'sad-hill-arena', 'sign-orientation', 'wayfinding-arrow', 'billboard-navigation', 'billboard-road-clearance', 'road-material-junctions', 'road-marking-geometry', 'county-highlands', 'county-badlands', 'badlands-ecology', 'meadow-grass', 'vegetation-viewer-anchor', 'regions', 'route-generation', 'journey-registry', 'road-end-treatments', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'forest-stream-progress', 'world-lifecycle', 'streaming-pool', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
-    'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'engine-mounts', 'wipers', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
+    'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'engine-mounts', 'wipers', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'road-audio-cpu', 'collision-staging', 'postprocessing', 'wet-reflections',
     'handbrake-clutch', 'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
@@ -69,7 +78,7 @@ const suites = {
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|phone|encounter|narrative|exploration|exploration-browser|world|roads]');
+  console.error('Usage: node tools/run-checks.mjs [quick|performance|phone|encounter|narrative|exploration|exploration-browser|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.

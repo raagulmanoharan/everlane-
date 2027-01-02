@@ -1,4 +1,5 @@
 import {uiIcon} from './ui-icons.js';
+import {createTiltSteering,displayOrientation} from './phone-tilt.js';
 import './touch-drive.css';
 
 const idle = 10, reverseStart = 9, reverseTravel = 23 - reverseStart;
@@ -86,6 +87,46 @@ export function createTouchDrive({app, action, blocked}) {
   const touch = state(), merged = state();
   const events = new AbortController();
   const listen = (el, name, fn) => el.addEventListener(name, fn, {signal:events.signal});
+  // Ask only from a gesture. Permission and the neutral position are local
+  // to this drive. The same gravity projection also powers the remote pad.
+  const tilt=createTiltSteering();
+  const row=document.createElement('label');
+  row.className='setting-toggle';
+  row.innerHTML='<span>Tilt steering <small role="status"></small></span><input type="checkbox" id="tilt-steering"><span class="toggle-mark" aria-hidden="true"></span>';
+  app.querySelector('#setting-sensitivity')?.closest('label')?.after(row);
+  const toggle=row.querySelector('input'),status=row.querySelector('small');
+  let sensorTimer;
+  function orientation({beta,gamma}){
+    if(!Number.isFinite(beta)||!Number.isFinite(gamma))return;
+    clearTimeout(sensorTimer);
+    if(layer.hidden||document.hidden)return;
+    tilt.update(beta,gamma,displayOrientation());
+    if(!tilt.ready)tilt.calibrate();
+  }
+  function disableTilt(message=''){
+    clearTimeout(sensorTimer);
+    window.removeEventListener('deviceorientation',orientation);
+    toggle.checked=false;
+    showWheel(turn);
+    status.textContent=message;
+    tilt.reset();
+  }
+  listen(toggle,'change',async()=>{
+    if(!toggle.checked)return disableTilt();
+    const sensor=window.DeviceOrientationEvent;
+    if(!sensor)return disableTilt(' · Unavailable');
+    toggle.disabled=true;
+    try{
+      if(sensor.requestPermission&&await sensor.requestPermission()!=='granted')return disableTilt(' · Permission denied');
+      if(events.signal.aborted)return;
+      status.textContent=' · Hold level on resume';
+      listen(window,'deviceorientation',orientation);
+      // Some browsers expose the API even with no sensor. A stationary
+      // phone may stop emitting after its first valid sample.
+      sensorTimer=setTimeout(()=>disableTilt(' · No sensor reading'),4000);
+    }catch{disableTilt(' · Unavailable');}
+    finally{toggle.disabled=false;}
+  });
   let power = 0, turn = 0, steeringHeld = false;
 
   // The whole game is rotated clockwise in portrait. Read the stationary
@@ -118,17 +159,24 @@ export function createTouchDrive({app, action, blocked}) {
     power = 0;
     for (const [id, finger] of contacts) if (finger.scale === drive) contacts.delete(id);
   }
+  let displayedAngle;
+  function showWheel(angle){
+    if(displayedAngle===angle)return;
+    displayedAngle=angle;
+    wheel.style.setProperty('--steer', `${Math.PI/4 + angle}rad`);
+    steering.toggleAttribute('data-engaged', angle !== 0);
+  }
   function sync() {
     touch.brake = touch.handbrake = 0;
     touch.reverse = Math.max(-power, 0);
     touch.gas = Math.max(power, 0);
     for (const finger of contacts.values()) if (!finger.scale) touch[finger.key] = 1;
-    wheel.style.setProperty('--steer', `${Math.PI/4 + turn}rad`);
+    showWheel(turn);
     // Invert the idle detent so grabbing a set ring never changes power.
     const offset = power > 0 ? `calc(${-100 * power}% - ${idle * (1 - power)}px)`
       : power < 0 ? `${reverseStart - reverseTravel * power}px` : '0px';
     drive.style.setProperty('--lift', offset);
-    steering.toggleAttribute('data-engaged', turn !== 0);
+
     throttle.toggleAttribute('data-engaged', power !== 0);
     throttle.toggleAttribute('data-braking', !!touch.brake);
     for (const key of inputs) {
@@ -137,7 +185,9 @@ export function createTouchDrive({app, action, blocked}) {
     }
   }
   function sample(base) {
-    if (!contacts.size && !power) return base;
+    const motion=tilt.value();
+    if(!steeringHeld&&toggle.checked)showWheel(Math.round(motion*90)*Math.PI/360);
+    if (!contacts.size && !power && !motion) return base;
     // Hold and Rev cancel set throttle, even from a keyboard. Service
     // braking only overrides it for as long as the brake is pressed.
     if (power && (base.has('reverse') || base.has('handbrake'))) {
@@ -148,12 +198,14 @@ export function createTouchDrive({app, action, blocked}) {
     merged.reverse = Math.max(touch.reverse, pedal(base,'reverse'));
     merged.brake = Math.max(touch.brake, pedal(base,'brake'));
     merged.handbrake = Math.max(touch.handbrake, pedal(base,'handbrake'));
-    merged.steering = steeringHeld ? touch.steering : (Number.isFinite(base.steering) ? base.steering :
-      Number(base.has('right')) - Number(base.has('left')));
+    const other=Number.isFinite(base.steering) ? base.steering : Number(base.has('right'))-Number(base.has('left'));
+    merged.steering = steeringHeld ? touch.steering : other || motion;
     merged.horn = base.has('horn');
     return brakeFirst(merged);
   }
   function clear() {
+    tilt.reset();
+    showWheel(0);
     if (!contacts.size && !power) return;
     contacts.clear();
     steeringHeld = false;
@@ -227,6 +279,8 @@ export function createTouchDrive({app, action, blocked}) {
   return {
     clear, refresh, sample, meters,
     dispose() {
+      disableTilt();
+      row.remove();
       clear();
       events.abort();
       wheel.remove();

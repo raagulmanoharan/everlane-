@@ -215,7 +215,7 @@ function knowledgeStore(storage, qa, network, geography) {
   const places = new Map(), memories = new Map(), hints = new Set(), dirty = new Set();
   // A partition has two possible keys. The header selects its committed
   // key. Original v1 headers already select the first bank (0 through 31).
-  let slots = new Array(BUCKETS), committed = null;
+  let slots = Array.from({length:BUCKETS}), committed = null;
   // One-road saves keep the header unchanged. Track each payload version
   // independently so a stale tab cannot erase the latest stretch of road.
   const serials = new Float64Array(BUCKETS);

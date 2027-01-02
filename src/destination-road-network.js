@@ -48,7 +48,7 @@ export function vergeClearance(plan,x,z){
  let bins=vergeBins.get(grid);
  if(!bins){
   const radius=8+Math.max(...plan.journey.edges.map(e=>e.width*.5));
-  bins={radius,slots:new Array(256)};vergeBins.set(grid,bins);
+  bins={radius,slots:Array.from({length:256})};vergeBins.set(grid,bins);
  }
  const ix=Math.floor(x/16),iz=Math.floor(z/16),slot=(ix&15)*16+(iz&15);
  let cell=bins.slots[slot];
@@ -81,7 +81,7 @@ export function indexRoadNetwork(network){
    const key=x+','+z;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(segment);
   }
  }
- windows.set(grid,new Array(64));
+ windows.set(grid,Array.from({length:64}));
  Object.defineProperty(network,'grid',{value:grid,configurable:true});return network;
 }
 

@@ -1,0 +1,92 @@
+// Injection shares the renderer and Jolt bindings of main.js in local QA.
+const {site,station,speed,lane,clock,rate,weather,hold,n,fov,view='third-person',pitch=-.08}=shot;
+const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
+const a=world.authored().plan(site),edge=a.journey.edges.find(e=>e.id==='main');
+const pt=({x,z})=>({x:a.x+x*a.c+z*a.s,z:a.z-x*a.s+z*a.c});
+const j=Math.min(edge.points.length-2,edge.points.findIndex(p=>p.s>=station));
+const sampled=edge.points[j],f=pt(sampled),d=pt(edge.points[j+1]);
+const q={...f,y:sampled.y??a.y,yaw:Math.atan2(f.x-d.x,f.z-d.z)};
+q.x-=lane*Math.cos(q.yaw);q.z+=lane*Math.sin(q.yaw);
+rig.place=null;
+ const far=position.distanceTo(vec(q.x,q.y,q.z))>155;
+ engineOff=false;engineTime=5;parkingLights=false;
+ physics.body.setTranslation({x:q.x,y:q.y+1.19,z:q.z},true);
+ physics.body.setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)},true);
+ physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);
+ physics.resetDrivetrain();poses.reset();cameras.reset();syncPose(0);
+ if(far||shot.load){
+    await Promise.all([world.scannedProps.prepare(position),world.headlandModels?.prepare(position)]);
+    await world.preloadAsync(position,{initialDistance:240});
+    await world.vegetation.settled();
+ }
+ for(let i=0;i<100;i++)poses.step(1/60,parked);
+ accumulator=0;poses.reset();cameras.reset();syncPose(0);
+ environment.setState({elapsed:clock,solarElapsed:clock,weatherAmount:.24,cloudCover:.91,wetness:.82,mist:.66,wind:.26,...weather});
+ environment._applyFogImmediately=true;forceCloudUpdate=true;
+ if(view!==cameras.mode)toggleCamera(view);
+ cockpit.glazing.setWiperMode(shot.wipe||'Auto');
+ lookYaw=0;lookPitch=+pitch||0;cameras.reset();syncPose(.016);
+
+await world.siteDetails.ready();
+rig.place=()=>{
+ camera.near=view==='cockpit'?.025:.085;
+ camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+};
+camera.aspect=size.x/size.y;
+post.setPhoto(null);post.resetMotion();render(0,1,false,0);
+let steps=0,s=sampled.s,minContacts=4,maxErr=0,err=0;
+ const clamp=(x,l,h)=>Math.min(h,Math.max(x,l));
+const path=edge.points.map((p,i)=>{
+ const next=edge.points[Math.min(i+1,edge.points.length-1)],prev=edge.points[Math.max(0,i-1)],dx=next.x-prev.x,dz=next.z-prev.z;
+ const x=p.x+(shot.lane??1.42)*dz/Math.hypot(dx,dz),z=p.z-(shot.lane??1.42)*dx/Math.hypot(dx,dz);
+ return {s:p.s,y:p.y,x:a.x+x*a.c+z*a.s,z:a.z-x*a.s+z*a.c};
+});
+function get(s){
+ let i=path.findIndex(p=>p.s>s);if(i<0)return path.at(-1);if(!i)return path[0];
+ let p=path[i-1],d=path[i],t=(s-p.s)/(d.s-p.s);
+ return {s,x:p.x+(d.x-p.x)*t,y:p.y+(d.y-p.y)*t,z:p.z+(d.z-p.z)*t};
+}
+function drive(){
+ const p=physics.body.translation(),vel=Math.abs(physics.speed());
+ for(let k=0;k<2;k++){
+  let u=get(s-.2),v=get(s+.2),c=get(s),dx=v.x-u.x,dz=v.z-u.z;
+  s=clamp(s+((p.x-c.x)*dx+(p.z-c.z)*dz)/Math.hypot(dx,dz),0,edge.length);
+ }
+ let b=get(s);err=Math.hypot(b.x-p.x,b.z-p.z);maxErr=Math.max(err,maxErr);
+ const look=5.5+vel*.4,aim=get(s+look),quat=physics.body.rotation();
+ let direction=Math.atan2(2*(quat.w*quat.y+quat.x*quat.z),1-2*(quat.y**2+quat.x**2));
+ let turn=Math.atan2(p.x-aim.x,p.z-aim.z)-direction;
+ let steering=clamp(-Math.atan(2*2.912*Math.sin(turn)/look)/Math.min(.62,Math.atan(2.912*8.6/Math.max(1,vel**2))),-1,1);
+ poses.step(1/60,{gas:clamp((speed-vel)*.8+.15,0,1),brake:clamp((vel-speed-.2)*.4,0,1),reverse:0,handbrake:0,steering});
+ minContacts=Math.min(minContacts,physics.wheelState().wheels.filter(w=>w.contact).length);
+}
+
+ if(speed){
+  const v=vec(0,0,-speed).applyQuaternion(car.quaternion);physics.body.setLinvel({x:v.x,y:v.y,z:v.z},true);
+ }
+
+const cost=[],trace=[];
+let jpeg;
+for(let i=-hold;i<n;i++){
+ lookYaw=0;lookPitch=pitch;
+ const exact=(i+hold+1)*60/rate,next=Math.ceil(exact-1e-8);
+ while(steps<next){drive();steps++}
+ const stamp=performance.now();
+ render(1/rate,1+exact-next,false,1/rate);
+ await renderer.readRenderTargetPixelsAsync(target,0,0,1,1);
+ const ms=performance.now()-stamp;
+ if(physics.recovery.pending||recoveryTransition.active)throw Error('Recovery at '+site);
+ if(i<0)continue;
+ cost.push({ms,calls:renderer.info.render.drawCalls,tri:renderer.info.render.triangles});
+ if(i===0||i===n-1)trace.push({xyz:position.toArray(),camera:camera.position.toArray()});
+ if(i===2){
+  const c=document.createElement('canvas');c.width=size.x;c.height=size.y;
+  const ctx=c.getContext('2d');
+  const data=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y);
+  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer,data.byteOffset,data.byteLength),size.x,size.y),0,0);
+  if(post.state.backend==='WebGL2'){ctx.translate(0,size.y);ctx.scale(1,-1)}
+  ctx.drawImage(canvas,0,0);
+  jpeg=c.toDataURL('image/jpeg',.983).split(',')[1];
+ }
+}
+return {jpeg,trace,cost,minContacts,maxErr,backend:post.state.backend,presentation:post.state.presentation};

@@ -7,7 +7,7 @@ import {live,surfaceLayer,foliageReflectance,noise2} from './surface-nodes.js';
 /** Isolate the two existing transform representations from all wind graphs.
  * Native instance attributes bind per object; batch textures publish per object.
  * BatchedMesh remains the parity path until the meshlet pilot passes. */
-export const botanicalFrame=Fn(([],builder)=>{
+export const botanicalFrame=Fn((_inputs,builder)=>{
   if(builder.object.isBatchedMesh){
     const matrices=texture(builder.object._matricesTexture).onObjectUpdate(function(frame){this.value=frame.object._matricesTexture;});
     const size=int(textureSize(matrices).x),j=int(batchIndirectIndex).mul(4),x=j.mod(size),y=j.div(size);
@@ -115,7 +115,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   const born=meshlet?attribute('botanicalBorn','float'):varyingProperty('float');
   const snowNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute(leaves?'snowNormal':'normal','vec3'))):varyingProperty('vec3');
   const worldNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute('normal','vec3'))):varyingProperty('vec3');
-  material.positionNode=Fn(([],builder)=>{
+  material.positionNode=Fn((_inputs,builder)=>{
     // r187 fits deformation in a compute stage without an object/model matrix.
     // Give that fitter a conservative sphere envelope, not render-only world
     // references. Its tetrahedral normal probes turn this into a finite margin.

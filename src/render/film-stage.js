@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded film pass. WebGPU depth is 0..1.
-import {screenCoordinate, vec3, sub, vec4, Fn, vec2, fract, dot, length, clamp, pow, normalize, max, sqrt, mul, smoothstep, floor} from 'three/tsl';
+import {screenCoordinate, vec3, sub, vec4, Fn, vec2, fract, dot, length, clamp, normalize, max, sqrt, mul, smoothstep, floor} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function filmStage(uniforms){
  const {vUv,tDiffuse,lensDirt,lightBloom,dirtAmount,grain,vignette,grainFrame,halation,chromatic,resolution}=stageBindings(uniforms,{"tDiffuse":"sampler2D","lensDirt":"sampler2D","lightBloom":"sampler2D","dirtAmount":"float","grain":"float","vignette":"float","grainFrame":"float","halation":"float","chromatic":"float","resolution":"vec2"});

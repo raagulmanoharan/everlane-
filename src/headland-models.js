@@ -2,7 +2,7 @@ import {SAW_CREEK} from './saw-creek.js';
 import {dressCreekBridge} from './render/saw-creek.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from 'three/webgpu';
-import {float,mix,positionLocal,normalLocal,vec2,vec3} from 'three/tsl';
+import {float,mix,positionLocal,normalLocal,vec2} from 'three/tsl';
 import {surfaceLayer,live,finishSampler,noise2} from './render/surface-nodes.js';
 import {sourceReference} from './render/material-inputs.js';
 import {configureSnowMaterial} from './snow.js';

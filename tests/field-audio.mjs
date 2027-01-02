@@ -113,7 +113,7 @@ try{
   report.compatibility=await page.evaluate(async()=>{
     const {createDrivingAudio}=await import('/src/drive-audio.js');
     HTMLMediaElement.prototype.canPlayType=()=>'';
-    const audio=createDrivingAudio({recordingBank:'touring'});
+    const audio=createDrivingAudio({recordingBank:'muscle'});
     await audio.unlock();
     const recorder=audio.state.recordings;
     audio.dispose();
@@ -125,6 +125,8 @@ try{
   assert(!requests.some(n=>n.endsWith('.ogg')));
   assert.equal(report.compatibility.format,'mp3');
   assert.equal(report.compatibility.status,'running');
+  assert.equal(report.compatibility.bank,'muscle');
+  assert.equal(report.compatibility.loopCount,15);
   assert(report.engine.engineReady&&report.engine.status==='running');
   assert(report.foley.ready&&report.foley.out>2&&report.foley.back>2);
   assert.equal(report.foley.switch,2);

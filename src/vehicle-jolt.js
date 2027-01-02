@@ -5,7 +5,6 @@ import {retention} from './street-drainage.js';
 import initJolt from './jolt-runtime.js';
 import {uploadJoltMesh} from './jolt-mesh-upload.js';
 import {readVehicleInput} from './vehicle-input.js';
-import {yawMoment} from './stability.js';
 import {TOURING_REAR,HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse,tyreLoadFactor} from './vehicle-handling.js';
 import {CONTACT_MATERIALS,createVehicleContacts} from './vehicle-contacts.js';
 import {createVehicleAssists} from './vehicle-assists.js';
@@ -83,19 +82,26 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   if(tune.wheelMass)w.mInertia=tune.rollingMassFraction*tune.wheelMass*d.radius*d.radius;
   w.mSuspensionMinLength=.16;w.mSuspensionMaxLength=Math.max(.38,(config.suspensionRest??.5)+.05);
   w.mSuspensionSpring.mFrequency=front?tune.frontFrequency:tune.rearFrequency;w.mSuspensionSpring.mDamping=front?tune.frontDamping:tune.rearDamping;
-  w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(tune.progressiveSteering?(front?1350:800):(front?1150:740))*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
-  curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:touring?TOURING_REAR:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
+  w.mMaxSteerAngle=front?HANDLING.maxSteer:0;
+  const service=tune.sport?(front?1500:880):tune.progressiveSteering?(front?1350:800):(front?1150:740);
+  w.mMaxBrakeTorque=service*mass/1100;
+  w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
+  curve(w.mLongitudinalFriction,tune.compound??TYRE_CURVES.longitudinal);
+  const rear=tune.rearLateral??(touring?TOURING_REAR:TYRE_CURVES.rearLateral);
+  curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:rear);
+  vs.mWheels.push_back(w);
  }
- const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
- cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=touring ? .19 : .24;cs.mTransmission.mClutchReleaseTime=touring ? .16 : .20;cs.mTransmission.mClutchStrength=6;
- cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
- cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=tune.progressiveSteering?1.9:1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
+ const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,tune.torque??TYRE_CURVES.torque);
+ cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=tune.sport ? .13 : touring ? .19 : .24;cs.mTransmission.mClutchReleaseTime=tune.sport ? .12 : touring ? .16 : .20;cs.mTransmission.mClutchStrength=6;
+ const ratios=tune.ratios??[3.45,2.12,1.43,1.05,.82];
+ cs.mTransmission.mGearRatios.clear();for(const r of ratios)cs.mTransmission.mGearRatios.push_back(r);
+ cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=tune.sport?1.85:tune.progressiveSteering?1.9:1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
  for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?tune.frontAntiRoll:tune.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
  const nominalClutchStrength=cs.mTransmission.mClutchStrength;
  const damping=engine.mAngularDamping,upshift=transmission.mShiftUpRPM,downshift=transmission.mShiftDownRPM
- const gearRPM=[0,3.45,2.12,1.43,1.05,.82].map(r=>r*tune.finalDrive*60/(Math.PI*2*wheelDefinitions[2].radius))
+ const gearRPM=[0,...ratios].map(r=>r*tune.finalDrive*60/(Math.PI*2*wheelDefinitions[2].radius))
  let coupling=1,shiftHold=0,unload=0
  function resetCoupling(){
   coupling=1;shiftHold=unload=0
@@ -106,7 +112,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
  const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase,tune),force=vec();
  const surfaces=wheelDefinitions.map(()=>({material:'terrain',body:-1,shape:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
- const assists=createVehicleAssists({touring,enabled:config.drivingAssists!==false}),assistWheels=wheelDefinitions.map(()=>({contact:false,rolling:0,spin:0,grip:1}));
+ const assists=createVehicleAssists({touring,sport:tune.sport,enabled:config.drivingAssists!==false}),assistWheels=wheelDefinitions.map(()=>({contact:false,rolling:0,spin:0,grip:1}));
  const brakeTorques=wheels.map(w=>w.GetSettings().mMaxBrakeTorque);
  const handling={forwardG:0,rightG:0,groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9],loads:[1,1,1,1],assists:assists.state};
  const state={tune:config.drivingTune||'road',damage:condition,backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false,handling};
@@ -132,14 +138,19 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    // A force envelope takes distance to build, but cannot push through
    // a reversal. The native contact solver still determines force sign.
    t.capacity+=(tire-t.capacity)*t.alpha
-   const available=Math.sqrt(Math.max(.16,1-t.use*t.use))
+   // During brake lock, the contact first slides almost lengthwise.
+   // As the slip angle grows, the friction vector turns sideways too.
+   // Leave the sign and the actual impulse to Jolt on each substep.
+   const w=wheels[i]
+   const lock=w.mBrakeImpulse>0?Math.min(1,Math.max(0,(w.mLongitudinalSlip-.45)/.55)):0
+   const scrub=lock ? .35*t.use*lock/(1+(w.mLateralSlip/.06)**2) : 0
+   const available=Math.sqrt(Math.max(.16,1-t.use*t.use))*(1-scrub)
    return Math.min(tire,t.capacity+.035)*cache.grip*available
   }
   return tire*cache.grip;
  };
  tyreContacts.SetVehicleConstraint(vehicle);
- let parkingWindow=0
- function reset(){for(const t of tyres){t.capacity=t.use=0;t.alpha=1}resetCoupling();parkingWindow=0;contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.mClutchStrength=nominalClutchStrength;transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.forwardG=handling.rightG=0;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';handling.loads[i]=1;surfaces[i].grip=.9;surfaces[i].retention=0;}updateState();}
+ function reset(){for(const t of tyres){t.capacity=t.use=0;t.alpha=1}resetCoupling();contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.mClutchStrength=nominalClutchStrength;transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.forwardG=handling.rightG=0;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';handling.loads[i]=1;surfaces[i].grip=.9;surfaces[i].retention=0;}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction()*transmission.mClutchStrength/nominalClutchStrength,shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
  function input(dt,speed,keys){
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
@@ -173,7 +184,10 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    if(touring){
     const w=wheels[i],t=tyres[i],ground=w.HasContact()
     const used=ground?Math.abs(w.GetLongitudinalLambda())/Math.max(3,w.GetSuspensionLambda()*cache.grip*1.12):0
-    const use=Math.min(.9,used)*Math.max(0,Math.min(1,(horizontalSpeed-2)*.25))
+    // Retain some lateral authority under sustained drive torque on the
+    // wider compound. Brake lock still uses the full friction budget.
+    const limit=tune.sport&&!w.mBrakeImpulse ? .68 : .9
+    const use=Math.min(limit,used)*Math.max(0,Math.min(1,(horizontalSpeed-2)*.25))
     t.use+=(use-t.use)*(1-Math.exp(-dt*(use>t.use?26:13)))
     const distance=.36/(1+4*Math.abs(w.mLateralSlip))
     t.alpha=1-Math.exp(-Math.max(5,horizontalSpeed)*dt*.5/distance)
@@ -201,15 +215,10 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
     sample.rolling=(vx+angular.GetY()*dz-angular.GetZ()*dy)*axis.GetX()+(vy+angular.GetZ()*dx-angular.GetX()*dz)*axis.GetY()+(vz+angular.GetX()*dy-angular.GetY()*dx)*axis.GetZ();
    }
   }
-  parkingWindow=input.handbrake>.06?1.8:Math.max(0,parkingWindow-dt)
-  if(touring&&config.drivingAssists!==false&&parkingWindow>0&&speed>1){
-   const tau=yawMoment(handling.slipAngle,angular.GetY(),horizontalSpeed,(axes.handbrake<.05&&Math.abs(axes.steering)<.12? .135:.23),handling.groundedWheels>=2)
-   if(tau){force.Set(0,tau,0);raw.AddTorque(force)}
-  }
   const assisted=assists.update(dt,input,assistWheels);
   for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i]*assisted.brakeScales[i];
   if(touring){
-   applyTouringDrive(dt,axes,input,assisted,steer,speed,horizontalSpeed);
+   applyTouringDrive(dt,axes,input,assisted,steer,speed,horizontalSpeed,wet,cover);
    return;
   }
   // Disengage the clutch progressively while the rear parking brake is held.
@@ -219,7 +228,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   transmission.mClutchStrength=condition.wrecked?0:nominalClutchStrength*(1-input.handbrake)**2;
   controller.SetDriverInput(input.throttle*(1-assisted.tractionCut),steer,input.brake,input.handbrake);body.wakeUp();
  }
- function applyTouringDrive(dt,axes,input,assisted,steer,speed,horizontalSpeed){
+ function applyTouringDrive(dt,axes,input,assisted,steer,speed,horizontalSpeed,wet,cover){
   // Open the clutch before locking the rear wheels. Ignore free engine
   // speed for upshifts until the driveline carries load again.
   const pull=axes.handbrake>.045
@@ -234,12 +243,12 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   // Reserve kickdown and extra torque for deliberate forward acceleration.
   // At full pedal even the widest ratio change lands above the downshift RPM.
   const kick=Math.max(0,(input.throttle-.6)/.4)
-  const shiftUp=2300+1640*demand*demand+660*kick
+  const shiftUp=2300+1640*demand*demand+(tune.sport?1460:660)*kick
   let gear=transmission.GetCurrentGear()
   // Ease into passing kickdown from 58 to 68 km/h. At lower speeds a
   // second downshift under load can break rear grip leaving a wet hairpin.
   const passing=kick*Math.max(0,Math.min(1,(horizontalSpeed-16)/3))
-  const shiftDown=1100+400*demand*demand+(gear>=4?1500:850)*passing
+  const shiftDown=1100+400*demand*demand+(tune.sport?1750:gear>=4?1500:850)*passing
   transmission.mShiftUpRPM=shiftHold>0?5799:shiftUp
   transmission.mShiftDownRPM=shiftHold>0&&horizontalSpeed>1?650:shiftDown
   // Choose a lower gear while unloaded, without overriding a shift in progress.
@@ -261,7 +270,10 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   unload+=((lifting?1:0)-unload)*(1-Math.exp(-dt*(lifting?30:14)))
   // Avoid the extra torque while the driven wheels are digging into mud.
   const mud=surfaces[2].material==='mud'&&surfaces[3].material==='mud';
-  engine.mMaxTorque=tune.torquePer1100kg*(1+(mud?0:.065*kick*coupling))
+  // Limit first-gear wheelspin on standing water. Blend back into
+  // the full rated curve once the launch is traction-independent.
+  const launch=tune.sport?Math.min(1,Math.max(wet,cover))*Math.max(0,Math.min(1,(19-horizontalSpeed)/6)):0
+  engine.mMaxTorque=tune.torquePer1100kg*(1+(mud||tune.sport?0:.065*kick*coupling)-launch*(72/552))
   const pedal=input.throttle*(1-assisted.tractionCut*(mud?1.6:1))*(1-.79*unload)
   const matching=releasing&&speed>1&&!input.brake&&pedal>=0&&gear>0
     ?Math.min(.74,Math.max(0,(roadRPM-revs-90)/900))*(1-coupling):0
@@ -286,13 +298,13 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   }
   return telemetry;
  }
- const soundWheels=wheelDefinitions.map(()=>({contact:false,suspensionLength:0,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,roll:0,sideSlip:0,scrub:0,loadShare:0,material:'terrain'}));
+ const soundWheels=wheelDefinitions.map(()=>({contact:false,suspensionLength:0,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,roll:0,sideSlip:0,scrub:0,slipPower:0,loadShare:0,material:'terrain'}));
  function wheelAudio(){
   const speed=raw.GetLinearVelocity(),angular=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();
   const vx=speed.GetX(),vy=speed.GetY(),vz=speed.GetZ(),wx=angular.GetX(),wy=angular.GetY(),wz=angular.GetZ(),cx=com.GetX(),cy=com.GetY(),cz=com.GetZ();
   for(let i=0;i<4;i++){
    const w=wheels[i],s=soundWheels[i];
-   s.contact=w.HasContact();s.suspensionLength=w.GetSuspensionLength();s.slip=s.roll=s.sideSlip=s.scrub=s.loadShare=0;
+   s.contact=w.HasContact();s.suspensionLength=w.GetSuspensionLength();s.slip=s.roll=s.sideSlip=s.scrub=s.loadShare=s.slipPower=0;
    const rim=w.GetAngularVelocity()*wheelDefinitions[i].radius;s.spin=Math.abs(rim);
    if(!s.contact){s.material='terrain';continue;}
    const p=w.GetContactPosition(),floor=w.GetContactPointVelocity(),forward=w.GetContactLongitudinal(),right=w.GetContactLateral();
@@ -302,6 +314,9 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    const run=x*forward.GetX()+y*forward.GetY()+z*forward.GetZ(),cross=x*right.GetX()+y*right.GetY()+z*right.GetZ();
    s.roll=Math.hypot(run,cross);s.sideSlip=Math.abs(cross);s.scrub=Math.hypot(run-rim,cross);
    s.loadShare=Math.max(0,Math.min(1,w.GetSuspensionLambda()/(mass*9.81*sim.timestep*.5)));
+   // Tangential energy dissipated per second at this patch (watts).
+   // Jolt reports impulses over the last of two collision substeps.
+   s.slipPower=(Math.abs(w.GetLongitudinalLambda()*(run-rim))+Math.abs(w.GetLateralLambda()*cross))*2/sim.timestep;
    s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;
   }
   return soundWheels;
@@ -356,6 +371,6 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
      damage.apply(strongest);
      if(condition.revision!==revision)debris.emit(condition.last,raw,simulationTime,condition.revision);
    }
-   handling.groundedWheels=0;for(const w of wheels)if(w.HasContact())handling.groundedWheels++;handling.airborneSeconds=handling.groundedWheels?0:handling.airborneSeconds+this.timestep;wheelImpacts(before,this.timestep);updateState();},free(){debris.clear();system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();J.destroy(tyreContacts);for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
+   handling.groundedWheels=0;for(const w of wheels)if(w.HasContact())handling.groundedWheels++;handling.airborneSeconds=handling.groundedWheels?0:handling.airborneSeconds+this.timestep;wheelImpacts(before,this.timestep);updateState();},free(){debris.clear();system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();J.destroy(tyreContacts);for(const b of statics)removeCollider(b);for(const b of staged)discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
  return {sim,body,contacts,damage,debris,wheelAudio,vehicle:{setPassengerLoad:kg=>{seatLoad=Math.min(95,Math.max(0,kg));},hasGroundContact:()=>handling.groundedWheels>0||simulationTime-lastBodyGroundContact<.15,wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
 }

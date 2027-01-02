@@ -1,7 +1,9 @@
+import {streetVisibility} from './render/street-occlusion.js';
+import {markDirtyPrefix} from './render/upload-ranges.js';
 import {fitStaticBounds} from './render/static-bounds.js';
 import * as THREE from 'three';
 
-// One vertex grid and one index buffer per LOD, reused for the lifetime of
+// One vertex grid and one canonical index per LOD, reused for the lifetime of
 // the terrain pool. Reorder whole rows of cells once. Disjoint draw ranges
 // let Three test each sector separately for the player and each mirror.
 // Use two-row strips on regular grids and compact diagonal groups
@@ -11,11 +13,19 @@ const divisions=4,stripRows=2;
 // A large sector can just touch the edge of a mirror or wrap behind
 // the car. Trim only whole index strips outside this camera's frustum.
 // Keep one draw, with its original winding, holes and LOD transitions.
-function installStripCull(mesh,strips,cutout){
+function installStripCull(mesh,strips,cutout,source){
   const view=mesh.geometry,clip=new THREE.Matrix4(),frustum=new THREE.Frustum();
-  let start,count;
+  let start,count,version=-1,packed=0,occluded;
+  // One persistent index buffer per sector, shared vertices. A frustum
+  // can cut through the middle of many strips. Keep disjoint visible runs
+  // in winding order and upload only when that set or the LOD changes.
+  if(source){
+    const capacity=source.count/(divisions*divisions);
+    view.setIndex(new THREE.BufferAttribute(new source.array.constructor(capacity),1));
+  }
   const hidden=({box})=>{
     if(!frustum.intersectsBox(box))return true;
+    if(occluded?.(box,mesh.matrixWorld.elements))return true;
     // The three axis-aligned rings translate independently on publication.
     // Read the current finer rectangle, including the shader's seam margin.
     if(!cutout)return false;
@@ -24,10 +34,29 @@ function installStripCull(mesh,strips,cutout){
       box.min.z+m[14]>cutout.y&&box.max.z+m[14]<cutout.w;
   };
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+    occluded=streetVisibility(camera);
     start=view.drawRange.start;count=view.drawRange.count;
-    if(camera.isArrayCamera)return;
+    if(camera.isArrayCamera&&!source)return;
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
     frustum.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
+    if(source){
+      let dirty=version!==source.version;
+      version=source.version;
+      for(const strip of strips){
+        const draw=camera.isArrayCamera||!hidden(strip);
+        if(strip.draw!==draw){strip.draw=draw;dirty=true;}
+      }
+      if(dirty){
+        packed=0;
+        for(const strip of strips)if(strip.draw){
+          view.index.array.set(source.array.subarray(strip.start,strip.end),packed);
+          packed+=strip.end-strip.start;
+        }
+        markDirtyPrefix(view.index,packed);
+      }
+      view.setDrawRange(0,packed);
+      return;
+    }
     let first=0,last=strips.length-1;
     while(first<=last&&hidden(strips[first]))first++;
     if(first>last){view.setDrawRange(start,0);return;}
@@ -37,7 +66,7 @@ function installStripCull(mesh,strips,cutout){
   };
   mesh.onAfterRender=()=>view.setDrawRange(start,count);
 }
-export function terrainSectors(grid, material, reduction=null, cutout=null) {
+export function terrainSectors(grid, material, reduction=null, cutout=null, compact=false) {
   const {widthSegments:n}=grid.parameters;
   if (n%divisions) throw Error('Terrain grid must divide evenly into sectors');
   const cells=n/divisions, src=grid.index.array, ordered=reduction?null:new src.constructor(src.length);
@@ -62,7 +91,7 @@ export function terrainSectors(grid, material, reduction=null, cutout=null) {
     const strips=reduction?mountainBlocks(x,z,cells,n):Array.from({length:Math.ceil(cells/stripRows)},(_,i)=>({
       box:new THREE.Box3(),start:start+i*stripRows*cells*6,end:start+Math.min((i+1)*stripRows,cells)*6*cells
     }));
-    installStripCull(mesh,strips,cutout);
+    installStripCull(mesh,strips,cutout,compact&&reduction?grid.index:null);
     sectors.push({x,z,view,strips});
   }
   if(ordered)src.set(ordered);

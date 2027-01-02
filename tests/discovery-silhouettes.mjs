@@ -20,9 +20,20 @@ try{
  silhouettes.update(new THREE.Vector3(p.x+400,p.y,p.z));assert(!mesh.visible,'retained detail cannot overlap the recognition shell');
  world.authoredSiteInstances.delete(p.id);
  silhouettes.update(new THREE.Vector3(p.x+400,p.y,p.z));assert(mesh.visible,'recognition landmark survives detail streaming distance');
- const shader={fragmentShader:'#include <fog_fragment>'};mesh.material.onBeforeCompile(shader);
- assert(!shader.fragmentShader.includes('gl_FragCoord'),'solid landmarks must never dissolve into screen-door holes');
- assert(shader.fragmentShader.includes('gl_FragColor.a*=1.-smoothstep(800.,1100.'),'only the fogged outer shell reserve fades continuously');
+ assert(mesh.material.isNodeMaterial);
+ assert(mesh.material.userData.surfaceLayers.includes('distant-masonry'));
+ // The active TSL path never uses WebGL's onBeforeCompile. Check that
+ // the fade still lives in output alpha, with just a distance mask.
+ const nodes=[];
+ mesh.material.colorNode.traverse(n=>nodes.push(n));
+ const fade=nodes.find(n=>n.method==='smoothstep');
+ assert(fade,'outer range uses a continuous fade');
+ assert.deepEqual([fade.aNode.value,fade.bNode.value,fade.cNode.method],[800,1100,'length']);
+ const mask=mesh.material.maskNode;
+ assert.equal(mask.op,'&&');
+ assert.equal(mask.bNode.op,'<');
+ assert.equal(mask.bNode.aNode.method,'length');
+ assert.equal(mask.bNode.bNode.value,1100);
  silhouettes.update(new THREE.Vector3(p.x+1500,p.y,p.z));assert(!mesh.visible,'distant draw work stays bounded');
  const template=world.authoredRenderer.build(p).children.find(m=>m.isMesh).geometry;let templateDisposals=0;template.addEventListener('dispose',()=>templateDisposals++);
  const owned=scene.children.map(m=>m.geometry);let released=0;owned.forEach(g=>g.addEventListener('dispose',()=>released++));

@@ -47,6 +47,7 @@ function updateCoverage(world,cx,cz){
     if(ix>=0&&iz>=0&&ix<world.gridSize&&iz<world.gridSize)world.nearCoverageData[(iz*world.gridSize+ix)*4]=255;
   }
   world.nearCoverage.needsUpdate=true;
+  world.farTerrain?.userData?.applyCoverage?.(world);
 }
 
 function updateTreeMembership(world){
@@ -74,6 +75,7 @@ function advanceFarTerrain(world,deadline){
       const next=result.value;
       if(next.key===world.farCell){
         if(world.farTerrain)world.release({group:world.farTerrain});
+        next.group.userData?.applyCoverage?.(world);
         world.farTerrain=next.group;world.scene.add(next.group);
         // Rotation can publish this after the backdrop's regular update.
         // Move its shader cutout in the same frame as the replacement mesh.
@@ -346,6 +348,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   const speed=Math.hypot(world.streamVelocityX,world.streamVelocityZ);
   if(speed>.035)world.streamHeading={x:world.streamVelocityX/speed,z:world.streamVelocityZ/speed};
   world.travelPriority=Math.hypot(dx,dz)>.035?world.streamHeading:null;
+  world.vegetation.setTravelPriority?.(!world.preloading&&!recovery?world.travelPriority:null,speed);
   const direction=Math.abs(world.streamVelocityZ)>.035?Math.sign(world.streamVelocityZ):(world.streamDirection||-1);
   const heading=world.streamHeading,priorityHeading=world.streamPriorityHeading;
   const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
@@ -422,10 +425,10 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
-  // Under load the terrain slice could starve all eight completed meshes
+  // Under load the terrain slice could starve completed meshes
   // and leave both tree workers paused. Give one upload first refusal within
   // the same deadline, then skip its ordinary turn to prevent double uploads.
-  const earlyUpload=!immediate&&world.vegetation.uploads?.length>=4&&performance.now()<work.limit(1.5);
+  const earlyUpload=!immediate&&world.vegetation.uploads?.length>=(world.vegetation.uploadThreshold?.()??4)&&performance.now()<work.limit(1.5);
   if(earlyUpload)world.vegetation.flushUploads(1.5,1);
   const streamBudget=opening?9:recovery?12:nearBacklog?3.65:2.55;
   const deadline=work.limit(streamBudget,{reserveBackground:true});

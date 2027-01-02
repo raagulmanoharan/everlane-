@@ -35,7 +35,7 @@ export function createWorldRadio({stations=INITIAL_STATIONS,nightDesk=false,medi
    if(disposed)return;directorySource=result.source;apiServer=result.server;
    const refreshed=new Map(result.stations.map(s=>[s.id,s]));
    // Stable slots and dial positions; directory failures do not shuffle controls.
-   catalog=catalog.map(s=>s.local?s:({...s,...(refreshed.get(s.id)||{}),dial:s.dial,available:refreshed.has(s.id)}));emit();
+   catalog=catalog.map(s=>s.local?s:({...s,...refreshed.get(s.id),dial:s.dial,available:refreshed.has(s.id)}));emit();
   }).catch(()=>{});}
  }
  function nextIndex(direction){for(let i=1;i<=catalog.length;i++){const candidate=(index+direction*i+catalog.length*2)%catalog.length;if(!bad.has(catalog[candidate].id)&&catalog[candidate].available!==false)return candidate;}return -1;}

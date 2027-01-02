@@ -1,3 +1,4 @@
+import {createGLFrameTiming} from './gl-frame-timing.js';
 /** Opt-in whole-frame GPU sampling. Nothing waits in the animation callback.
  * r187's public resolver returns only its last nested render frame. The isolated
  * query-pool adapter below sums every submitted render/compute pass in our bracket
@@ -7,6 +8,7 @@
  */
 export function createFrameTiming(renderer,{interval=12,capacity=120}={}){
   const backend=renderer.backend,samples=[];
+  if(backend?.gl&&backend.disjoint)return createGLFrameTiming(backend.gl,backend.disjoint,interval,capacity);
   const available=!!backend?.device?.features?.has('timestamp-query');
   let enabled=false,active=false,pending=false,disposed=false,frame=0,error=null;
   const percentile=p=>{if(!samples.length)return null;const values=samples.map(s=>s.total).sort((a,b)=>a-b);return values[Math.min(values.length-1,Math.floor(values.length*p))];};

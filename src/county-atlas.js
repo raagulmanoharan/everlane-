@@ -868,10 +868,33 @@ export function createCountyAtlas({
     }
     return h;
   }
+  // Access intervals share the immutable atlas lifetime. Merge overlaps per
+  // side so a single predecessor query also covers nested entrances.
+  const entrances = new Map();
+  for (const {side, minZ, maxZ} of manifest.access) {
+    if (!entrances.has(side)) entrances.set(side, []);
+    entrances.get(side).push({minZ, maxZ});
+  }
+  for (const spans of entrances.values()) {
+    spans.sort((a, b) => a.minZ - b.minZ);
+    let count = 0;
+    for (const span of spans) {
+      const prev = spans[count - 1];
+      if (prev && span.minZ <= prev.maxZ) prev.maxZ = Math.max(prev.maxZ, span.maxZ);
+      else spans[count++] = span;
+    }
+    spans.length = count;
+  }
   function access(side, z) {
-    return manifest.access.some(
-      (a) => a.side === side && z >= a.minZ && z <= a.maxZ,
-    );
+    const spans = entrances.get(side);
+    if (!spans) return false;
+    let lo = 0, hi = spans.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (spans[mid].minZ <= z) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo > 0 && z <= spans[lo - 1].maxZ;
   }
   function excludes(x, z, margin = 0) {
     const q = nearest(x, z, { radius: 32 + margin });

@@ -1,6 +1,6 @@
 import {PhysicalLightingModel} from 'three/webgpu';
 import {MeshPhysicalNodeMaterial} from './render/materials.js';
-import {vec4,float,mix,floor,texture,positionWorld,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
+import {vec4,float,mix,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
 import {surfaceLayer,live} from './render/surface-nodes.js';
 import {groundSurface} from './render/ground-surface.js';
 import {roadSurface} from './render/road-surface.js';
@@ -212,11 +212,6 @@ export function configureGround(world,material){
     cemeteryCenter:{value:new THREE.Vector2(cemetery?.x??1e8,cemetery?.z??1e8)},
     uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundSoilNormal:{value:world.botanicalSoilNormal||null},uGroundGravel:{value:world.gravelTexture},rockWeathering:{value:world.rockWeatheringTexture}};
   bindSurface(material,groundSurface,shared);
-  if(material===world.farMaterial){
-    const cover=floor(positionWorld.xz.add(32).div(64)).sub(live({value:world.nearCoverageOrigin},'vec2')).add(.5).div(world.gridSize||11);
-    const inside=cover.x.greaterThanEqual(0).and(cover.y.greaterThanEqual(0)).and(cover.x.lessThan(1)).and(cover.y.lessThan(1));
-    material.maskNode=inside.and(texture(world.nearCoverage,cover).r.greaterThan(.5)).not();
-  }
 }
 // The open-sky environment has no buildings or trees. Attenuate only
 // its reflected light in the street canyon. Leave local lamps, the sun,

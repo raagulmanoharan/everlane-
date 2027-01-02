@@ -1,4 +1,5 @@
-// Small, local CC0 sample set. Source pin/credits: assets/car-audio/manifest.json.
+import {createExhaust,pipeFiles} from './exhaust.js';
+// V8 by lonemonk (CC BY 4.0), see assets/v8/manifest.json. Legacy CC0 bank in assets/car-audio.
 // Crossfade concept adapted from Patch car (MIT); see Patch-Car-NOTICES.txt.
 const base='/assets/car-audio/';
 const engineFiles=[0,1,2,3,4].map(i=>`engine-rally-${i}.ogg`),rpms=[750,3360,4099,4954,5775];
@@ -9,6 +10,7 @@ const hornFile='horn-recorded.mp3',tyreTake='tyre-brake-take.ogg';
 export const RECORDED_AUDIO_BUDGET=Object.freeze({sampleRate:32000,encodedBytes:300000,decodedBytes:6000000});
 export const ORIGINAL_AUDIO_FILES=Object.freeze([...engineFiles,...surfaceFiles,...gears,hornFile]);
 const matchedRPM=[840,1475,2010,2550];
+const touringRPM=[1020,1440,1800,2250,2820,3540,4500,5580];
 const matchedFile=(camera,i)=>`engine-bmw-${camera}-${i}.ogg`;
 export function matchedRecordingRPM(rpm){
  return 840+(2550-840)*clamp(((Number.isFinite(rpm)?rpm:850)-850)/(4900-850));
@@ -40,7 +42,8 @@ export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
    // Preserve the mechanical tread sound in the two dry wheel tracks.
    water+=(effort+(.31*scrub+.44*side)*share*roll)*wet*(1+.87*(w.retention||0));
    // A brake chirp is shorter/quieter than sustained sideways scrub.
-   squeal+=share*clamp(side*.96+scrub*.23)*clamp(((w.roll??contact.speed??0)-2)/7);
+   const lock=clamp(((w.scrub??0)-1.45)/5);
+   squeal+=share*clamp(side*.96+lock*.23)*clamp(((w.roll??contact.speed??0)-2)/7);
   }else if(['gravel','dirt','rock','mud','grass'].includes(w.surface)){
    const mm=w.surface==='grass'?.26:w.surface==='mud'?.56:1;
    rough+=(effort+.4*scrub*share*roll)*mm;
@@ -74,34 +77,45 @@ export function quietCabinMix(load,pace){
   cutoff:640+460*throttle, tyreCutoff:1150+300*speed};
 }
 export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis),bank='original',random=Math.random}={}){
- const touring=bank==='touring',quiet=bank==='quiet-cabin',matched=touring||quiet||bank==='matched-car';
- let instrument=null;
- const anchors=matched?matchedRPM:rpms;
- const engineVoices=new Map(matched?['cabin','exterior'].flatMap(p=>anchors.map((rpm,i)=>[matchedFile(p,i),{anchor:i,rpm,p}])):engineFiles.map((file,i)=>[file,{anchor:i,rpm:rpms[i],p:null}]));
+ const muscle=bank==='muscle',touring=muscle||bank==='touring',quiet=bank==='quiet-cabin',matched=touring||quiet||bank==='matched-car';
+ const anchors=touring?touringRPM:matched?matchedRPM:rpms;
+ const engineVoices=new Map();
+ for(const [anchor,rpm] of anchors.entries()){
+   if(touring){
+     // One continuous engine-bay recording. Perspective changes at the
+     // filter and gain bus, never by restarting a loop at a different phase.
+     engineVoices.set(`chevy-${rpm}.ogg`,{anchor,rpm,p:null});
+   }else if(matched){
+     for(const p of ['cabin','exterior'])engineVoices.set(matchedFile(p,anchor),{anchor,rpm,p});
+   }else engineVoices.set(engineFiles[anchor],{anchor,rpm,p:null});
+ }
  const soundClips=matched?[tyreTake]:gears;
- const files=[...engineVoices.keys(),...surfaceFiles,...soundClips,hornFile];
+ const files=[...engineVoices.keys(),...muscle?pipeFiles:[],...surfaceFiles,...soundClips,hornFile];
  // Older WebKit can play the starter MP3 but cannot decode the Vorbis loops.
  // Pick one format before downloading any samples.
  const media=matched&&globalThis.document?.createElement?.('audio');
  const mp3=!!media&&media.canPlayType?.('audio/ogg; codecs="vorbis"')==='';
- const audioPath=file=>mp3&&file.endsWith('.ogg')
+ const audioPath=file=>file.startsWith('chevy-')||file.startsWith('pipe-')
+   ? '/assets/v8/'+(mp3?file.replace('.ogg','.mp3'):file)
+   : mp3&&file.endsWith('.ogg')
    ? '/assets/field-audio/mp3/'+file.slice(0,-4)+'.mp3' : base+file;
  // decodeAudioData resamples to its context's rate. Decoding on a 96 kHz
  // output device otherwise triples this 32 kHz package's retained memory.
  // A one-frame offline context only decodes; playback uses the existing bus.
  let decoder=null;
- const buffers=new Map(),loops=[],shots=new Set(),weights=new Float32Array(5),abort=new AbortController();
+ const buffers=new Map(),loops=[],shots=new Set(),weights=new Float32Array(anchors.length),abort=new AbortController();
  const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter(),tyrePan=context.createStereoPanner?.();engineBus.type=surfaceBus.type='lowpass';
  engineBus.connect(destination);surfaceBus.connect(tyrePan||destination);tyrePan?.connect(destination);
- let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
+ let disposed=false,status='loading',lastUpdate=-Infinity,lastMotor=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
  const levels={engine:0,drift:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
  // Short wall reflections of the engine and tyres. The dry path, passenger and
  // radio stay in place. No feedback, convolution or additional sources.
+ const exhaust=muscle?createExhaust(context,destination,loop,ramp):null;
  let tunnel=null;
  function releaseTunnel(){
   if(!tunnel)return;
-  engineBus.disconnect(tunnel.filter);surfaceBus.disconnect(tunnel.filter);
+  engineBus.disconnect(tunnel.filter);exhaust?.output.disconnect(tunnel.filter);surfaceBus.disconnect(tunnel.filter);
   for(const node of tunnel.nodes)node.disconnect();
   tunnel=null;
  }
@@ -116,7 +130,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     const tap=context.createDelay(.04);tap.delayTime.value=seconds;
     filter.connect(tap);tap.connect(stereo,0,i);nodes.push(tap);
    }
-   engineBus.connect(filter);surfaceBus.connect(filter);
+   engineBus.connect(filter);exhaust?.output.connect(filter);surfaceBus.connect(filter);
    tunnel={filter,mix,nodes,level:0,exit:Infinity};
   }
   const level=cover*(inside?.24:.34);
@@ -129,13 +143,10 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
   // Independent sample phases avoid the entire road/engine bank restarting
   // at the same recognisable transient on each trip. No extra sources/buffers.
   source.start(0,random()*source.buffer.duration);
-  const voice={file,source,gain,colour:1,nextColour:0};loops.push(voice);return voice;
+  const voice={file,source,gain,engine:engineVoices.get(file),colour:1,nextColour:0};loops.push(voice);return voice;
  }
  const timeout=setTimeout(()=>abort.abort(),8000);
  const ready=(async()=>{
-  const library=touring?import('./touring-engine.js').catch(error=>{
-   failures.push({file:'Tone.js',error:error.message});return null;
-  }):null;
   let cursor=0;
   // Bound parallel fetch/decode work; never decode in the driving frame.
   async function worker(){while(cursor<files.length&&!disposed){const file=files[cursor++];try{
@@ -150,12 +161,8 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
   }catch(error){if(!disposed)failures.push({file,error:String(error.message)});}}}
   await Promise.all([worker(),worker()]);decoder=null;clearTimeout(timeout);if(disposed)return;
   loadedEngine=[...engineVoices.keys()].filter(f=>buffers.has(f));engineReady=loadedEngine.length===engineVoices.size;
-  const engine=await library;
-  if(disposed)return;
-  if(engine&&loadedEngine.length){
-   instrument=engine.createTouringEngine(context,engineBus);
-   for(const file of loadedEngine)instrument.add(buffers.get(file),engineVoices.get(file));
-  }else for(const file of loadedEngine)loop(file,engineBus);
+  for(const file of loadedEngine)loop(file,engineBus);
+  exhaust?.attach(buffers);
   for(const file of surfaceFiles)if(buffers.has(file))loop(file,surfaceBus);
   status=failures.length?(loops.length?'partial':'unavailable'):'running';
  })().catch(error=>{clearTimeout(timeout);if(!disposed){failures.push({error:error.message});status='unavailable';}});
@@ -166,38 +173,105 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
   const voice={source,gain};shots.add(voice);
   source.onended=()=>{source.disconnect();gain.disconnect();shots.delete(voice);};source.start();return true;
  }
- function reset(){releaseTunnel();instrument?.reset();lastUpdate=-Infinity;lastShift=null;scrubOn=false;lastTyre=-Infinity;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
- return {ready,get engineReady(){return engineReady;},get gearReady(){return gears.every(f=>buffers.has(f));},
-  update(drivetrain={},contact={},weather={},spatial={}){
-   if(disposed||context.state!=='running')return;
-   const now=context.currentTime;if(now-lastUpdate<1/30)return;lastUpdate=now;
-   values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);values.inside=spatial.cockpit===false?0:1;
-   const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
-   reflect(clamp(spatial.shelter),inside,now);
-   tyreRecordingMix(contact,weather,inside,levels);
-   levels.drift=driftIntensity(contact,weather);
-   const cabin=quietInside||touring&&inside?quietCabinMix(values.load,pace):null;
+ function reset(){
+  releaseTunnel();
+  exhaust?.reset();
+  lastMotor=lastUpdate=lastTyre=-Infinity;
+  lastShift=null;
+  scrubOn=false;
+  for(const v of loops){
+   v.active=false;
+   ramp(v.gain.gain,0,.025);
+  }
+  for(const v of shots){
+   v.source.stop();
+   v.source.disconnect();
+   v.gain.disconnect();
+  }
+  shots.clear();
+ }
+
+ function updateEngineVoice(voice,rate,level,shifting,now){
+  if(level===0&&!voice.active)return;
+  const pitch=voice.source.playbackRate;
+  // A fresh layer must enter at crank speed, without sliding up from
+  // the pitch it held before the last shift or perspective change.
+  if(!voice.active){
+   pitch.cancelScheduledValues(now);
+   pitch.setValueAtTime(rate,now);
+  }else ramp(pitch,rate,touring?(shifting?.018:.029):.06);
+  ramp(voice.gain.gain,level,touring?(shifting?.027:.048):.12);
+  voice.active=level>0;
+ }
+
+ function driveEngine(drivetrain,inside,cabin,now){
+   lastMotor=now;
+   values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);
+   const effort=values.load*(.45+.55*clamp(drivetrain.clutch??1));
+   const revs=clamp((values.rpm-900)/3600);
    levels.engine=cabin?.engine??(.105+.065*values.load)*(inside?.8:1);
+   // Let the intake open with the pedal. On lift, engine braking still
+   // carries the crank pitch while tyre hiss moves into the foreground.
+   if(touring){
+    const idle=1-clamp((values.rpm-850)/900);
+    const coast=(inside?.052:.084)+.022*revs+idle*(inside?.025:.051);
+    levels.engine=coast+effort*(inside?.132:.158);
+   }
+   if(muscle){
+    // Intake stays present in the cabin as the pipes recede behind glass.
+    levels.engine=(inside?.089:.051)+effort*((inside?.184:.139)+.10*revs);
+    exhaust.update(now,values.rpm,effort,inside,drivetrain.shifting,drivetrain.idleGain??1,drivetrain.damage?.wrecked);
+   }
    if(drivetrain.damage?.wrecked)levels.engine=0;
-   ramp(engineBus.frequency,cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200)),.12);ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1700:5200),.15);
-   if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
-   const lateral=clamp(levels.squeal/.115);
-   const spray=clamp(levels.wetRoad/.135);
-   const audibleRPM=instrument?values.rpm:matched?matchedRecordingRPM(values.rpm):values.rpm;
+   const cutoff=muscle?(inside?690:1060)+revs*630+effort*(inside?1490:3450):touring
+     ? inside?460+230*revs+810*effort:780+480*revs+2100*effort
+     : cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200));
+   ramp(engineBus.frequency,cutoff,drivetrain.shifting?.035:.085);
+   const audibleRPM=matched&&!touring?matchedRecordingRPM(values.rpm):values.rpm;
    if(matched)rpmBlend(audibleRPM,anchors,weights);else engineBlend(values.rpm,weights);
    let nearest=null;
    if(!engineReady&&loadedEngine.length)nearest=loadedEngine.reduce((a,b)=>Math.abs(engineVoices.get(a).rpm-audibleRPM)<Math.abs(engineVoices.get(b).rpm-audibleRPM)?a:b);
    const idleGain=drivetrain.idleGain??1;
-   if(instrument){
-    const coupled=clamp(drivetrain.clutch??1);
-    const effort=values.load*(.45+.55*coupled);
-    levels.engine=drivetrain.damage?.wrecked?0:(inside?.084:.108)+effort*(inside?.096:.106)+.015*clamp((values.rpm-900)/3000);
-    instrument.update(audibleRPM,weights,inside,levels.engine*idleGain,drivetrain.shifting,engineVoices.get(nearest));
-   }
+   const perspective=inside?'cabin':'exterior';
    for(const v of loops){
-    const spec=engineVoices.get(v.file),surface=surfaces[v.file];
-    const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
-    let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*idleGain*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
+    const spec=v.engine;
+    if(spec){
+     const visible=!spec.p||spec.p===perspective;
+     const weight=nearest?Number(nearest===v.file):visible?weights[spec.anchor]:0;
+     // Equalise recorded RMS before the equal-power blend.
+     const trim=matched||spec.anchor!==0?1:.7;
+     const rate=clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4);
+     updateEngineVoice(v,rate,weight*levels.engine*idleGain*trim,drivetrain.shifting,now);
+    }
+   }
+ }
+
+ return {ready,get engineReady(){return engineReady;},get gearReady(){return gears.every(f=>buffers.has(f));},
+  // A pending GPU frame can skip the visual update. Keep the pitch tied
+  // to fixed-step Jolt without consuming contact, impact or foley events.
+  followCrank(drivetrain){
+   if(!touring||disposed||context.state!=='running'||!engineReady)return;
+   const now=context.currentTime;
+   if(now-lastMotor>=1/30)driveEngine(drivetrain,values.inside,null,now);
+  },
+  update(drivetrain={},contact={},weather={},spatial={}){
+   if(disposed||context.state!=='running')return;
+   const now=context.currentTime;if(now-lastUpdate<1/30)return;lastUpdate=now;
+   values.inside=spatial.cockpit===false?0:1;
+   const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
+   reflect(clamp(spatial.shelter),inside,now);
+   tyreRecordingMix(contact,weather,inside,levels);
+   levels.drift=driftIntensity(contact,weather);
+   const cabin=quietInside?quietCabinMix(drivetrain.shifting?0:clamp(drivetrain.load),pace):null;
+   driveEngine(drivetrain,inside,cabin,now);
+   ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1450:5200),.15);
+   if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
+   const lateral=clamp(levels.squeal/.115);
+   const spray=clamp(levels.wetRoad/.135);
+   for(const v of loops){
+    if(v.engine||v.exhaust)continue;
+    const surface=surfaces[v.file];
+    let level=levels[surface];
     if(surface==='squeal'){
      if(matched)level*=quietInside?.10:.42;
      // The tyre recording follows actual sliding load through the entire
@@ -206,14 +280,14 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     }
     // Irregular, slowly interpolated timbral movement; never wobble the RPM
     // pitch or modulate every layer with a shared periodic LFO.
-    if(now>=v.nextColour){v.colour=1+(random()*2-1)*(spec?.035:.10);v.nextColour=now+1.7+random()*4.3;}
+    if(now>=v.nextColour){v.colour=1+(random()*2-1)*.10;v.nextColour=now+1.7+random()*4.3;}
     // Tread rumble follows road speed. A slide has a much faster
     // attack and pitch follows the scrub energy at the tyres.
     const skid=surface==='squeal',water=surface==='wetRoad';
-    ramp(v.gain.gain,level*v.colour,spec?.12:skid?.055:water?.14:.24);
-    if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
-    const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4)
-      :skid?.75+.17*lateral+.12*pace+.19*levels.drift:water?.76+.34*pace+.15*spray:.8+pace*.42;
+    ramp(v.gain.gain,level*v.colour,skid?.055:water?.14:.24);
+    v.gain.gain.setTargetAtTime(0,now+.6,.12);
+    const rate=skid?.75+.17*lateral+.12*pace+.19*levels.drift
+      :water?.76+.34*pace+.15*spray:.8+pace*.42;
     ramp(v.source.playbackRate,rate,.06);
    }
    const shift=drivetrain.shiftId??0;
@@ -225,7 +299,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    }
    lastShift=shift;
   },reset,horn:()=>playShot(hornFile,.24,destination),
-  get state(){return {status,engineReady,format:mp3?'mp3':'vorbis',loopCount:loops.length+(instrument?loadedEngine.length:0),shotCount:shots.size,shotCapacity:3,bufferCount:buffers.size,decodeSampleRate:RECORDED_AUDIO_BUDGET.sampleRate,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:matched?'GiocoSound BMW 120d, matched cabin and exterior recordings':'CC0 recorded flat-four loops, adapted sedan mix',bank,thread:instrument?'Tone.js / Web Audio':'Web Audio buffer sources'};},
-  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();instrument?.dispose();instrument=null;decodedBytes=0;engineBus.disconnect();surfaceBus.disconnect();tyrePan?.disconnect();status='disposed';},
+  get state(){return {status,engineReady,format:mp3?'mp3':'vorbis',loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bufferCount:buffers.size,decodeSampleRate:RECORDED_AUDIO_BUDGET.sampleRate,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:muscle?'Cross-plane V8, intake and tailpipe':touring?'Chevrolet 350 V8, lonemonk, CC BY 4.0':matched?'GiocoSound BMW 120d, matched cabin and exterior recordings':'CC0 recorded flat-four loops, adapted sedan mix',bank,thread:'Web Audio buffer sources'};},
+  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();decodedBytes=0;exhaust?.dispose();engineBus.disconnect();surfaceBus.disconnect();tyrePan?.disconnect();status='disposed';},
  };
 }

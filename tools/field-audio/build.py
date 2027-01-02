@@ -118,7 +118,7 @@ manifest.write_text(json.dumps(matched, indent=2) + '\n')
 
 # Older WebKit lacks Vorbis. Only that browser requests these alternate
 # encodings of the same CC0 Touring set, never a second bank on startup.
-for pattern in ['engine-bmw-*.ogg', 'loop-*.ogg', 'tyre-brake-take.ogg']:
+for pattern in ['engine-bmw-*.ogg', 'engine-rally-[23].ogg', 'loop-*.ogg', 'tyre-brake-take.ogg']:
     for path in sorted(bank.glob(pattern)):
         encode(out / 'mp3' / (path.stem + '.mp3'), read(path, 1), 56)
 (here / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')

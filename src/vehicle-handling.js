@@ -9,18 +9,26 @@ export const HANDLING=Object.freeze({...BASELINE_ROAD,progressiveSteering:true,
  frontFrequency:1.47,rearFrequency:1.41,frontDamping:.70,rearDamping:.72,
  frontAntiRoll:3900,rearAntiRoll:2900,centreOfMassDrop:.14,
  wheelMass:21,rollingMassFraction:.78});
-// The production sedan uses the Handling Lab's Touring setup. Keep the
-// previous road and crest profiles available for their comparison runs.
+// Keep the original Touring setup for archived drives and handling comparisons.
 const TOURING=Object.freeze({...HANDLING,touring:true,maxSpeed:41.5,torquePer1100kg:280,
  frontFrequency:1.26,rearFrequency:1.24,frontDamping:.51,rearDamping:.54,
  frontAntiRoll:590,rearAntiRoll:410,centreOfMassDrop:.265});
+// Naturally aspirated V8 torque curve, same shell, driven axle and suspension mounts.
+// Taller first gear and final drive keep the launch usable on wet pavement.
+const SPORT=Object.freeze({...TOURING,sport:true,maxSpeed:56,torquePer1100kg:552,finalDrive:3.23,
+ frontFrequency:1.36,rearFrequency:1.32,frontDamping:.59,rearDamping:.61,
+ frontAntiRoll:1340,rearAntiRoll:890,
+ ratios:[2.55,1.68,1.24,.96,.75],
+ rearLateral:[[0,0],[4,.98],[8,1.1],[16,.95],[32,.87],[90,.70]],
+ compound:[[0,0],[.06,1.02],[.13,1.22],[.3,1.09],[.8,.9],[1,.8]],
+ torque:[[0,.64],[.2,.82],[.4,.95],[.62,1],[.83,.95],[1,.79]]});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
 export const CREST_TEST_HANDLING=Object.freeze({...BASELINE_ROAD,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
 // Mesh wheelbase and suspension mounts stay authoritative. The authored
 // 750 kg comes from an old gameplay tune, not the weight of this saloon.
-export const roadSedanConfig=asset=>({...asset,mass:1350,drivingTune:'touring'});
-export const handlingFor=config=>config?.drivingTune==='touring'?TOURING:config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:config?.drivingTune==='baseline-road'?BASELINE_ROAD:HANDLING;
+export const roadSedanConfig=(asset,sport=false)=>({...asset,mass:1350,drivingTune:sport?'sport':'touring'});
+export const handlingFor=config=>config?.drivingTune==='sport'?SPORT:config?.drivingTune==='touring'?TOURING:config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:config?.drivingTune==='baseline-road'?BASELINE_ROAD:HANDLING;
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
  frontLateral:[[0,0],[4,.86],[8,1.08],[15,.96],[30,.79],[90,.65]],
@@ -51,7 +59,7 @@ function roadSteeringAuthority(wheelbase,pace,hand,touring){
   // Progressive rack. Allow close to full lock for parking, with a
   // gentler response to a held key at the start of a back-road bend.
   Math.atan(wheelbase*(9.25-2.7*ease+(touring?1.3*clamp((16-pace)/6,0,1):0))/Math.max(1,pace*pace))+
-  hand*(touring?.123-.08*ease:.175-.10*ease));
+  (touring?0:hand*(.175-.10*ease)));
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
  let steering=0,pedal=0,hand=0,pressure=0;
@@ -87,12 +95,14 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    // brake. Only an input pointing along the measured local velocity
    // gets extra lock. Neutral and normal lane changes are unaffected.
    const catchAngle=profile.progressiveSteering&&speed>5&&input*slipAngle>0
-     ? clamp((Math.abs(slipAngle)-.068)*.65,0,.17)*clamp((pace-5)/7,0,1) : 0;
+     ? clamp((Math.abs(slipAngle)-.068)*(profile.touring?.9:.65),0,profile.touring?.28:.17)*clamp((pace-5)/7,0,1) : 0;
    const target=demand*Math.min(profile.maxSteer,authority+catchAngle);
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
    const agility=profile.touring?clamp((17-pace)/9,0,1):0;
-   const turnRate=9.5-3.6*clamp((pace-6)/20,0,1)+agility*4.8;
+   // Shorter rack at back-road speeds. Keep motorway response progressive.
+   const quick=profile.sport?1.65*clamp((30-pace)/12,0,1):0;
+   const turnRate=9.5-3.6*clamp((pace-6)/20,0,1)+agility*4.8+quick;
    const returnRate=7.2+agility*4+6.0*clamp(pace/19,0,1);
    // Only speed up a deliberate reversal while the parking brake is unwinding.
    const counter=profile.touring&&hand>.05&&steering*target<0;
